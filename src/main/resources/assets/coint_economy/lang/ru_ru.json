@@ -1,0 +1,17 @@
+{
+  "coint_economy.currency.name": "Глюоны",
+  "coint_economy.currency.name_short": "глю",
+  "coint_economy.command.balance": "Ваш баланс: %s глюонов",
+  "coint_economy.command.balance_other": "Баланс %s: %s глюонов",
+  "coint_economy.dashboard.title": "COINT ECONOMY",
+  "coint_economy.dashboard.subtitle": "АДМИН-ДЭШБОРД",
+  "key.categories.coint_economy": "COINT Economy",
+  "key.coint_economy.calculate_price": "Рассчитать стоимость",
+  "block.coint_economy.exchanger": "Торговый терминал",
+  "itemGroup.coint_economy": "COINT Economy",
+  "gui.coint_economy.exchanger.tier": "Тир: %s",
+  "gui.coint_economy.exchanger.no_tier": "без ограничений",
+  "coint_economy.sale.title": "COINT · продажа",
+  "coint_economy.sale.sold": "Продан лот: %s × %s за",
+  "coint_economy.sale.buyer": "Покупатель: %s"
+}

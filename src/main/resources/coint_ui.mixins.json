@@ -1,0 +1,12 @@
+{
+  "required": false,
+  "minVersion": "0.8",
+  "package": "com.coint.ui.mixin",
+  "compatibilityLevel": "JAVA_17",
+  "client": [
+    "EmiScreenManagerNullGuard"
+  ],
+  "injectors": {
+    "defaultRequire": 0
+  }
+}

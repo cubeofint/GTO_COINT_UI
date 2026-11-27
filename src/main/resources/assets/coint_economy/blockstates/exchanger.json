@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "coint_economy:block/exchanger"
+    },
+    "facing=east": {
+      "model": "coint_economy:block/exchanger",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "coint_economy:block/exchanger",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "coint_economy:block/exchanger",
+      "y": 270
+    }
+  }
+}

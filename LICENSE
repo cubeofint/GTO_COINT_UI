@@ -1,0 +1,59 @@
+COINT Proprietary License
+Copyright (c) 2026 COINT TEAM. All Rights Reserved.
+
+Project: COINT — Minecraft 1.20.1 Forge mods (COINT UI, COINT Cosmetics,
+COINT Economy) and all related repositories.
+
+This is a proprietary license. It is NOT an open-source license.
+
+1. NO LICENSE GRANTED
+No right or license is granted to you except the limited permissions in
+section 2. All other rights are expressly reserved by the copyright holder.
+
+2. PERMITTED USE
+You may:
+  (a) view this repository through GitHub's interface;
+  (b) download and run official COINT builds, unmodified, solely to play on
+      official COINT servers or in single-player;
+  (c) quote short excerpts for commentary, review, news or bug reports.
+
+3. PROHIBITED USE
+You may NOT, in whole or in part:
+  (a) copy, reproduce, mirror or archive the Work outside GitHub;
+  (b) modify, adapt, translate, patch or create derivative works;
+  (c) redistribute, publish, sublicense, sell, rent or lend the Work;
+  (d) include the Work or any part of it in another mod, modpack, server,
+      launcher, product or service;
+  (e) run the Work on any server other than official COINT servers;
+  (f) extract, convert or reuse 3D models, textures, animations or sounds
+      for any purpose, including as reference or "inspiration" assets;
+  (g) remove or alter copyright notices, watermarks or credits;
+  (h) use the COINT name, logo or branding;
+  (i) decompile, disassemble or reverse engineer the Work, except to the
+      extent such a restriction is prohibited by applicable law.
+
+4. THIRD-PARTY COMPONENTS
+Third-party libraries, mods, fonts and icons keep their own licenses and are
+NOT covered by this license. See THIRD-PARTY.md. Nothing here overrides them.
+
+5. CONTRIBUTIONS
+By submitting a pull request, patch or any other contribution, you grant
+COINT TEAM a perpetual, irrevocable, worldwide, royalty-free right to use,
+modify, distribute and relicense your contribution in any form, and you
+confirm that you have the right to grant it.
+
+6. TERMINATION
+Any violation terminates all permissions granted in section 2 automatically
+and immediately. Sections 3, 5, 7 and 8 survive termination.
+
+7. NO WARRANTY
+The Work is provided "AS IS", without warranty of any kind, express or
+implied, including merchantability, fitness for a particular purpose and
+non-infringement. COINT TEAM is not liable for any damages arising from the
+use of, or inability to use, the Work.
+
+8. GOVERNING LAW
+This license is governed by the laws of the copyright holder's country of
+residence. Nothing in it limits rights granted to you by mandatory local law.
+
+Contact: https://github.com/Admiralovv

@@ -1,0 +1,17 @@
+{
+	    "minecraft:planks": 0.05,
+	    "minecraft:logs_that_burn":0.05,
+	    "forge:chests/wooden": 0.45,
+	    "forge:glass": 0.01,
+	    "minecraft:stone_crafting_materials": 0.005,
+	    "gtceu:tools/crafting_wrenches": 0.005,
+	    "gtceu:circuits/ulv": 1.2,
+	    "gtceu:resistors": 0.15,
+	    "gtceu:capacitors": 0.1,
+	    "gtceu:inductors":0.1,
+	    "gtceu:transistors": 0.1,
+	    "gtceu:circuits/lv": 2,
+	    "gtceu:circuits/mv": 8,
+	    "gtceu:circuits/hv": 13.1,
+	    "gtceu:circuits/ev": 65
+}

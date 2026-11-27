@@ -1,0 +1,693 @@
+package com.coint.ui.npc;
+
+import com.coint.ui.data.BpData;
+import com.coint.ui.data.Wallet;
+import com.coint.ui.integration.EconomyBridge;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.StringTag;
+import net.minecraft.nbt.Tag;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.level.material.Fluid;
+import net.minecraftforge.common.capabilities.ForgeCapabilities;
+import net.minecraftforge.event.entity.player.PlayerEvent;
+import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.fluids.FluidStack;
+import net.minecraftforge.fluids.capability.IFluidHandler;
+import net.minecraftforge.fluids.capability.IFluidHandlerItem;
+import net.minecraftforge.fml.common.Mod;
+import net.minecraftforge.registries.ForgeRegistries;
+
+import java.time.LocalDate;
+import java.time.ZoneId;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.HashSet;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.Set;
+
+/**
+ * Daily contract boards. Every NPC has its own five hidden slots, its own three picks and its own
+ * reset at 00:00 MSK.
+ *
+ * <p>Contracts may require several lines at once: plain items and/or a fluid amount. Fluids are
+ * paid from any container item (cells of every size, drums, universal cells), so the board never
+ * forces one specific container.</p>
+ */
+@Mod.EventBusSubscriber(modid = com.coint.ui.CointUiMod.MOD_ID)
+public final class NpcQuests {
+
+    public static final int SLOTS = 5;
+    public static final int PICKS = 3;
+    /** Premium players may open every card on the board. */
+    public static final int PREMIUM_PICKS = 5;
+
+    private static final String ROOT = "coint_npc";
+    private static final String DAY = "day";
+    private static final String PICKS_USED = "picks";
+    private static final String DONE = "done";
+    private static final String DECK = "deck";
+    private static final String DECK_POS = "deckPos";
+    private static final String DECK_VER = "deckVer";
+    /** Bump when the pool changes enough that old rotations should be rebuilt. */
+    private static final int DECK_VERSION = 3;
+    private static final ZoneId MSK = ZoneId.of("Europe/Moscow");
+
+    public enum Result {
+        OK("ok"), NPC("npc"), SLOT("slot"), HIDDEN("hidden"), ALREADY("already"),
+        LIMIT("limit"), DONE("done"), TIER("tier"), ITEMS("items"), FLUIDS("fluids"),
+        ECONOMY("economy");
+
+        private final String key;
+        Result(String key) { this.key = key; }
+        public String key() { return key; }
+    }
+
+    private NpcQuests() {}
+
+    /** Admin: regenerate every NPC board right now (fresh 5 hidden slots, 3 picks each). */
+    public static void resetContracts(ServerPlayer player) {
+        CompoundTag root = root(player);
+        for (NpcKind kind : NpcKind.values()) {
+            String key = NpcKind.key(kind.id());
+            CompoundTag board = new CompoundTag();
+            root.put(key, board);
+            resetBoard(player, board, LocalDate.now(MSK).toString(), kind.id());
+        }
+    }
+
+    /** Admin: regenerate one NPC board (known id or a custom admin id). */
+    public static void resetContracts(ServerPlayer player, String npcId) {
+        CompoundTag root = root(player);
+        CompoundTag board = new CompoundTag();
+        root.put(NpcKind.key(npcId), board);
+        resetBoard(player, board, LocalDate.now(MSK).toString(), npcId);
+    }
+
+    /** Admin: regenerate every NPC board for every online player (after editing contracts). */
+    public static void resetAllOnline(net.minecraft.server.MinecraftServer server) {
+        if (server == null) return;
+        for (ServerPlayer player : server.getPlayerList().getPlayers()) {
+            resetContracts(player);
+        }
+    }
+
+    /** How many contracts the player has turned in today across the four standard NPCs. */
+    public static int doneToday(ServerPlayer player) {
+        CompoundTag root = root(player);
+        String today = LocalDate.now(MSK).toString();
+        int total = 0;
+        for (NpcKind kind : NpcKind.values()) {
+            CompoundTag board = root.getCompound(NpcKind.key(kind.id()));
+            if (today.equals(board.getString(DAY))) {
+                total += Integer.bitCount(board.getInt(DONE) & 0x1F);
+            }
+        }
+        return total;
+    }
+
+    public static NpcMenuData build(ServerPlayer player, String npcId) {
+        CompoundTag board = board(player, npcId);
+        ensureDay(player, board, npcId);
+
+        int playerTier = NpcTiers.of(player);
+        List<NpcMenuData.Entry> entries = new ArrayList<>(SLOTS);
+        for (int i = 0; i < SLOTS; i++) {
+            CompoundTag slot = board.getCompound("s" + i);
+            boolean revealed = slot.getBoolean("revealed");
+            if (!revealed) {
+                entries.add(new NpcMenuData.Entry(i, "", List.of(),
+                        false, false, true, "", 0, 0, "", "", List.of()));
+                continue;
+            }
+            String slotKind = slot.getString("kind");
+            String tier = slot.getString("tier");
+            int tierIndex = slot.getInt("tierIndex");
+            List<NpcContracts.Line> lines = readLines(slot);
+            List<NpcIngredient> ingredients = new ArrayList<>(lines.size());
+            for (NpcContracts.Line line : lines) {
+                int need = line.amount();
+                int have = Math.min(countLine(player, line), need);
+                ingredients.add(new NpcIngredient(line.itemId(), line.fluidId(), need, have,
+                        line.stack() == null ? net.minecraft.world.item.ItemStack.EMPTY : line.stack()));
+            }
+            boolean done = (board.getInt(DONE) & (1 << i)) != 0;
+            boolean tierOk = playerTier < 0 || playerTier >= tierIndex;
+            entries.add(new NpcMenuData.Entry(i, slotKind, List.copyOf(ingredients),
+                    true, done, tierOk, tier, slot.getInt("xp"), slot.getInt("g"),
+                    slot.getString("title"), slot.getString("desc"), readRewards(slot)));
+        }
+        int picksLeft = Math.max(0, picksTotal(player) - board.getInt(PICKS_USED));
+        return new NpcMenuData(npcId, NpcTiers.name(playerTier), playerTier,
+                picksLeft, picksTotal(player), entries);
+    }
+
+    private static int picksTotal(ServerPlayer player) {
+        return com.coint.ui.data.BpData.isPremium(player) ? PREMIUM_PICKS : PICKS;
+    }
+
+    public static Result reveal(ServerPlayer player, String npcId, int slot) {
+        if (npcNear(player, npcId) == null) return Result.NPC;
+        if (slot < 0 || slot >= SLOTS) return Result.SLOT;
+        CompoundTag board = board(player, npcId);
+        ensureDay(player, board, npcId);
+        CompoundTag entry = board.getCompound("s" + slot);
+        if (entry.getBoolean("revealed")) return Result.ALREADY;
+        if (board.getInt(PICKS_USED) >= picksTotal(player)) return Result.LIMIT;
+        entry.putBoolean("revealed", true);
+        board.put("s" + slot, entry);
+        board.putInt(PICKS_USED, board.getInt(PICKS_USED) + 1);
+        return Result.OK;
+    }
+
+    public static Result claim(ServerPlayer player, String npcId, int slot) {
+        if (npcNear(player, npcId) == null) return Result.NPC;
+        if (slot < 0 || slot >= SLOTS) return Result.SLOT;
+        CompoundTag board = board(player, npcId);
+        ensureDay(player, board, npcId);
+        CompoundTag entry = board.getCompound("s" + slot);
+        if (!entry.getBoolean("revealed")) return Result.HIDDEN;
+        if ((board.getInt(DONE) & (1 << slot)) != 0) return Result.DONE;
+
+        int playerTier = NpcTiers.of(player);
+        int tierIndex = entry.getInt("tierIndex");
+        if (playerTier >= 0 && playerTier < tierIndex) return Result.TIER;
+
+        List<NpcContracts.Line> lines = readLines(entry);
+        if (lines.isEmpty()) return Result.HIDDEN;
+
+        boolean missingFluid = false;
+        for (NpcContracts.Line line : lines) {
+            boolean enough = countLine(player, line) >= line.amount();
+            if (!enough) {
+                if (line.fluid()) missingFluid = true;
+                else return Result.ITEMS;
+            }
+        }
+        if (missingFluid) return Result.FLUIDS;
+        int xp = entry.getInt("xp");
+        int g = entry.getInt("g");
+        if (g > 0 && !EconomyBridge.available()) return Result.ECONOMY;
+
+        for (NpcContracts.Line line : lines) {
+            if (!removeLine(player, line)) {
+                giveBackLines(player, lines);
+                return Result.ITEMS;
+            }
+        }
+
+        if (g > 0 && !EconomyBridge.credit(player.getUUID(), g * 1000L, "contract")) {
+            giveBackLines(player, lines);
+            return Result.ECONOMY;
+        }
+
+        if (xp > 0) {
+            int gained = BpData.addXp(player, xp);
+            com.coint.ui.network.BpNetwork.sync(player);
+            if (gained > 0) {
+                com.coint.ui.network.BpNetwork.fx(player, com.coint.ui.network.BpNetwork.FX_LEVEL_UP);
+            }
+        }
+        giveRewardItems(player, readRewards(entry));
+        Wallet.sendState(player);
+        com.coint.ui.data.Achievements.add(player,
+                com.coint.ui.data.Quests.Metric.CONTRACTS, 1);
+        board.putInt(DONE, board.getInt(DONE) | (1 << slot));
+        return Result.OK;
+    }
+
+    public static NpcEntity npcNear(ServerPlayer player, String npcId) {
+        if (player == null || npcId == null) return null;
+        return player.serverLevel()
+                .getEntitiesOfClass(NpcEntity.class, player.getBoundingBox().inflate(8.0D),
+                        npc -> npcId.equalsIgnoreCase(npc.getNpcId()))
+                .stream().findFirst().orElse(null);
+    }
+
+    /* --------------------------------------------------------------- day */
+
+    private static void ensureDay(ServerPlayer player, CompoundTag board, String npcId) {
+        String today = LocalDate.now(MSK).toString();
+        if (!today.equals(board.getString(DAY)) || !board.contains("s0", Tag.TAG_COMPOUND)
+                || !board.contains(DECK, Tag.TAG_LIST)
+                || board.getInt(DECK_VER) != DECK_VERSION
+                || !validBoard(board)) {
+            resetBoard(player, board, today, npcId);
+        }
+    }
+
+    /** A board generated by an older version (single item) is rebuilt once after the update. */
+    private static boolean validBoard(CompoundTag board) {
+        for (int i = 0; i < SLOTS; i++) {
+            CompoundTag slot = board.getCompound("s" + i);
+            if (!slot.contains("ing", Tag.TAG_LIST)) return false;
+            List<NpcContracts.Line> lines = readLines(slot);
+            if (lines.isEmpty()) return false;
+            for (NpcContracts.Line line : lines) {
+                if (line.fluid() ? !NpcContracts.fluidExists(line.fluidId())
+                        : !NpcContracts.itemExists(line.itemId())) {
+                    return false;
+                }
+            }
+            if (slot.getInt("xp") < 0 || slot.getInt("g") < 0) return false;
+        }
+        return true;
+    }
+
+    private static NpcContracts.Proto fallbackProto(int lv) {
+        if (NpcContracts.itemExists("gtceu:lv_electric_motor")) {
+            return new NpcContracts.Proto("motor",
+                    List.of(new NpcContracts.Line("gtceu:lv_electric_motor", "", 8)),
+                    100, 50, "LV", lv);
+        }
+        return new NpcContracts.Proto("geo_stone",
+                List.of(new NpcContracts.Line("minecraft:stone", "", 64)),
+                60, 30, "LV", lv);
+    }
+
+    /** Stable identity of a generated contract, used by the no-repeat deck. */
+    private static String signature(NpcContracts.Proto proto) {
+        StringBuilder sb = new StringBuilder(proto.kind());
+        sb.append('|').append(proto.title()).append('|').append(proto.xp())
+                .append(':').append(proto.g());
+        for (NpcContracts.Line line : proto.lines()) {
+            sb.append('|').append(line.itemId())
+                    .append(':').append(line.fluidId() == null ? "" : line.fluidId())
+                    .append(':').append(line.amount());
+        }
+        for (net.minecraft.world.item.ItemStack reward : proto.rewardItems()) {
+            sb.append('|').append(reward.getItem()).append(':').append(reward.getCount());
+        }
+        return sb.toString();
+    }
+
+    private static List<String> readDeck(CompoundTag board) {
+        List<String> out = new ArrayList<>();
+        if (!board.contains(DECK, Tag.TAG_LIST)) return out;
+        ListTag tag = board.getList(DECK, Tag.TAG_STRING);
+        for (int i = 0; i < tag.size(); i++) out.add(tag.getString(i));
+        return out;
+    }
+
+    private static ListTag toDeckTag(List<String> deck) {
+        ListTag tag = new ListTag();
+        for (String sig : deck) tag.add(StringTag.valueOf(sig));
+        return tag;
+    }
+
+    private static void resetBoard(ServerPlayer player, CompoundTag board, String today, String npcId) {
+        int playerTier = NpcTiers.of(player);
+        int lv = lvIndex();
+        int start = playerTier < 0 ? lv : Math.max(playerTier, lv);
+
+        List<NpcContracts.Proto> pool = new ArrayList<>(
+                ContractStore.offers(NpcKind.of(npcId), start));
+        Map<String, NpcContracts.Proto> bySig = new LinkedHashMap<>();
+        for (NpcContracts.Proto proto : pool) {
+            bySig.putIfAbsent(signature(proto), proto);
+        }
+        if (bySig.isEmpty()) {
+            NpcContracts.Proto fallback = fallbackProto(lv);
+            bySig.put(signature(fallback), fallback);
+        }
+
+        List<String> deck = readDeck(board);
+        if (board.getInt(DECK_VER) != DECK_VERSION || deck.isEmpty()) {
+            deck = new ArrayList<>(bySig.keySet());
+            Collections.shuffle(deck);
+            board.putInt(DECK_POS, 0);
+        } else {
+            deck.removeIf(sig -> !bySig.containsKey(sig));
+            for (String sig : bySig.keySet()) {
+                if (!deck.contains(sig)) deck.add(sig);
+            }
+            if (deck.isEmpty()) {
+                deck.addAll(bySig.keySet());
+                Collections.shuffle(deck);
+            }
+        }
+        board.put(DECK, toDeckTag(deck));
+        board.putInt(DECK_VER, DECK_VERSION);
+
+        int pos = Math.floorMod(board.getInt(DECK_POS), deck.size());
+        List<NpcContracts.Proto> chosen = new ArrayList<>(SLOTS);
+        Set<String> usedKinds = new HashSet<>();
+        Set<String> usedSigs = new HashSet<>();
+        int lastOffset = 0;
+
+        // First pass: five different contract kinds, so a board never shows two identical cards.
+        for (int i = 0; i < deck.size() && chosen.size() < SLOTS; i++) {
+            String sig = deck.get((pos + i) % deck.size());
+            NpcContracts.Proto proto = bySig.get(sig);
+            if (proto == null || usedSigs.contains(sig)) continue;
+            if (usedKinds.add(proto.kind())) {
+                chosen.add(proto);
+                usedSigs.add(sig);
+                lastOffset = Math.max(lastOffset, i);
+            }
+        }
+        // Second pass: fill the rest if the pool has fewer than five kinds.
+        for (int i = 0; i < deck.size() && chosen.size() < SLOTS; i++) {
+            String sig = deck.get((pos + i) % deck.size());
+            NpcContracts.Proto proto = bySig.get(sig);
+            if (proto == null || usedSigs.contains(sig)) continue;
+            chosen.add(proto);
+            usedSigs.add(sig);
+            lastOffset = Math.max(lastOffset, i);
+        }
+        while (chosen.size() < SLOTS) {
+            chosen.add(chosen.get(chosen.size() % chosen.size()));
+        }
+        // Resume after the furthest card dealt, so tomorrow never repeats today's cards.
+        board.putInt(DECK_POS, Math.floorMod(pos + lastOffset + 1, deck.size()));
+
+        for (int i = 0; i < SLOTS; i++) {
+            NpcContracts.Proto proto = chosen.get(i);
+            CompoundTag slot = new CompoundTag();
+            slot.putString("kind", proto.kind());
+            slot.putString("tier", proto.tier());
+            slot.putInt("tierIndex", proto.tierIndex());
+            slot.putInt("xp", proto.xp());
+            slot.putInt("g", proto.g());
+            slot.putString("title", proto.title() == null ? "" : proto.title());
+            slot.putString("desc", proto.description() == null ? "" : proto.description());
+            slot.putBoolean("revealed", false);
+            ListTag list = new ListTag();
+            for (NpcContracts.Line line : proto.lines()) {
+                CompoundTag ing = new CompoundTag();
+                ing.putString("item", line.itemId());
+                ing.putString("fluid", line.fluidId() == null ? "" : line.fluidId());
+                ing.putInt("n", line.amount());
+                ing.putString("snbt", NpcContracts.snbt(
+                        line.stack() == null ? net.minecraft.world.item.ItemStack.EMPTY
+                                : line.stack().copyWithCount(1)));
+                list.add(ing);
+            }
+            slot.put("ing", list);
+            ListTag rewards = new ListTag();
+            for (net.minecraft.world.item.ItemStack reward : proto.rewardItems()) {
+                if (reward == null || reward.isEmpty()) continue;
+                CompoundTag tag = new CompoundTag();
+                reward.save(tag);
+                rewards.add(tag);
+            }
+            slot.put("rew", rewards);
+            board.put("s" + i, slot);
+        }
+        board.putString(DAY, today);
+        board.putInt(PICKS_USED, 0);
+        board.putInt(DONE, 0);
+    }
+
+    /* ------------------------------------------------------------ storage */
+
+    private static List<NpcContracts.Line> readLines(CompoundTag slot) {
+        if (!slot.contains("ing", Tag.TAG_LIST)) return List.of();
+        ListTag list = slot.getList("ing", Tag.TAG_COMPOUND);
+        List<NpcContracts.Line> lines = new ArrayList<>(list.size());
+        for (int i = 0; i < list.size(); i++) {
+            CompoundTag ing = list.getCompound(i);
+            String item = ing.getString("item");
+            String fluid = ing.getString("fluid");
+            int amount = ing.getInt("n");
+            if (amount <= 0 || item.isBlank()) continue;
+            net.minecraft.world.item.ItemStack stack = ContractStore.parseStack(ing.getString("snbt"));
+            lines.add(new NpcContracts.Line(item, fluid, amount, stack));
+        }
+        return lines;
+    }
+
+    private static List<net.minecraft.world.item.ItemStack> readRewards(CompoundTag slot) {
+        if (!slot.contains("rew", Tag.TAG_LIST)) return List.of();
+        ListTag list = slot.getList("rew", Tag.TAG_COMPOUND);
+        List<net.minecraft.world.item.ItemStack> out = new ArrayList<>(list.size());
+        for (int i = 0; i < list.size(); i++) {
+            net.minecraft.world.item.ItemStack stack =
+                    net.minecraft.world.item.ItemStack.of(list.getCompound(i));
+            if (stack != null && !stack.isEmpty()) out.add(stack);
+        }
+        return out;
+    }
+
+    /* --------------------------------------------------------------- items */
+
+    private static Item item(String id) {
+        if (id == null || id.isBlank()) return null;
+        Item item = ForgeRegistries.ITEMS.getValue(new ResourceLocation(id));
+        return item == Items.AIR ? null : item;
+    }
+
+    private static int countItem(Player player, String id) {
+        Item item = item(id);
+        if (item == null) return 0;
+        int total = 0;
+        Inventory inv = player.getInventory();
+        for (ItemStack stack : inv.items) {
+            if (stack.is(item)) total += stack.getCount();
+        }
+        for (ItemStack stack : inv.offhand) {
+            if (stack.is(item)) total += stack.getCount();
+        }
+        return total;
+    }
+
+    private static boolean removeItem(Player player, Item item, int amount) {
+        int left = amount;
+        Inventory inv = player.getInventory();
+        for (ItemStack stack : inv.items) {
+            if (left <= 0) break;
+            if (!stack.is(item)) continue;
+            int take = Math.min(left, stack.getCount());
+            stack.shrink(take);
+            left -= take;
+        }
+        for (ItemStack stack : inv.offhand) {
+            if (left <= 0) break;
+            if (!stack.is(item)) continue;
+            int take = Math.min(left, stack.getCount());
+            stack.shrink(take);
+            left -= take;
+        }
+        inv.setChanged();
+        return left == 0;
+    }
+
+    private static int countLine(Player player, NpcContracts.Line line) {
+        if (line.fluid()) return countFluid(player, line.fluidId());
+        ItemStack template = line.stack();
+        if (template != null && !template.isEmpty()) {
+            return countStack(player, template);
+        }
+        return countItem(player, line.itemId());
+    }
+
+    private static boolean removeLine(Player player, NpcContracts.Line line) {
+        if (line.fluid()) {
+            takeFluid(player, line.fluidId(), line.amount());
+            return true;
+        }
+        ItemStack template = line.stack();
+        if (template != null && !template.isEmpty()) {
+            return removeStack(player, template, line.amount());
+        }
+        Item item = item(line.itemId());
+        return item != null && removeItem(player, item, line.amount());
+    }
+
+    private static int countStack(Player player, ItemStack template) {
+        int total = 0;
+        Inventory inv = player.getInventory();
+        for (ItemStack stack : inv.items) {
+            if (ItemStack.isSameItemSameTags(stack, template)) total += stack.getCount();
+        }
+        for (ItemStack stack : inv.offhand) {
+            if (ItemStack.isSameItemSameTags(stack, template)) total += stack.getCount();
+        }
+        return total;
+    }
+
+    private static boolean removeStack(Player player, ItemStack template, int amount) {
+        int left = amount;
+        Inventory inv = player.getInventory();
+        for (ItemStack stack : inv.items) {
+            if (left <= 0) break;
+            if (!ItemStack.isSameItemSameTags(stack, template)) continue;
+            int take = Math.min(left, stack.getCount());
+            stack.shrink(take);
+            left -= take;
+        }
+        for (ItemStack stack : inv.offhand) {
+            if (left <= 0) break;
+            if (!ItemStack.isSameItemSameTags(stack, template)) continue;
+            int take = Math.min(left, stack.getCount());
+            stack.shrink(take);
+            left -= take;
+        }
+        inv.setChanged();
+        return left == 0;
+    }
+
+    private static void giveRewardItems(Player player, List<ItemStack> rewards) {
+        for (ItemStack reward : rewards) {
+            if (reward == null || reward.isEmpty()) continue;
+            ItemStack copy = reward.copy();
+            if (!player.getInventory().add(copy)) player.drop(copy, false);
+        }
+    }
+
+    /* -------------------------------------------------------------- fluids */
+
+    private static Fluid fluid(String id) {
+        if (id == null || id.isBlank()) return null;
+        ResourceLocation key = new ResourceLocation(id);
+        Fluid fluid = ForgeRegistries.FLUIDS.getValue(key);
+        if (fluid == null || !key.equals(ForgeRegistries.FLUIDS.getKey(fluid))) return null;
+        return fluid;
+    }
+
+    private static int countFluid(Player player, String fluidId) {
+        Fluid fluid = fluid(fluidId);
+        if (fluid == null) return 0;
+        long total = 0L;
+        Inventory inv = player.getInventory();
+        for (int i = 0; i < inv.getContainerSize(); i++) {
+            ItemStack stack = inv.getItem(i);
+            if (stack.isEmpty()) continue;
+            int per = drainable(stack, fluid);
+            if (per <= 0) continue;
+            total += (long) per * stack.getCount();
+            if (total >= Integer.MAX_VALUE) return Integer.MAX_VALUE;
+        }
+        return (int) total;
+    }
+
+    private static int drainable(ItemStack stack, Fluid fluid) {
+        if (stack.isEmpty()) return 0;
+        ItemStack probe = stack.copyWithCount(1);
+        IFluidHandlerItem handler = probe.getCapability(ForgeCapabilities.FLUID_HANDLER_ITEM)
+                .resolve().orElse(null);
+        if (handler == null) return 0;
+        FluidStack sim = handler.drain(new FluidStack(fluid, Integer.MAX_VALUE),
+                IFluidHandler.FluidAction.SIMULATE);
+        return sim.isEmpty() ? 0 : sim.getAmount();
+    }
+
+    /**
+     * Drains fluid from any container items in the inventory. A single large tank item can cover
+     * the whole contract; small cells are consumed one by one.
+     */
+    private static int takeFluid(Player player, String fluidId, int amount) {
+        Fluid fluid = fluid(fluidId);
+        if (fluid == null) return 0;
+        int left = amount;
+        Inventory inv = player.getInventory();
+        for (int i = 0; i < inv.getContainerSize() && left > 0; i++) {
+            // A slot may hold a stack of small cells; keep draining it until it is empty.
+            for (int guard = 0; guard < 4096 && left > 0; guard++) {
+                ItemStack stack = inv.getItem(i);
+                if (stack.isEmpty()) break;
+                int have = drainable(stack, fluid);
+                if (have <= 0) break;
+
+                ItemStack one = stack.copyWithCount(1);
+                IFluidHandlerItem handler = one.getCapability(ForgeCapabilities.FLUID_HANDLER_ITEM)
+                        .resolve().orElse(null);
+                if (handler == null) break;
+                FluidStack drained = handler.drain(new FluidStack(fluid, Math.min(left, have)),
+                        IFluidHandler.FluidAction.EXECUTE);
+                if (drained.isEmpty()) break;
+                left -= drained.getAmount();
+
+                ItemStack out = handler.getContainer();
+                stack.shrink(1);
+                if (out.isEmpty()) continue;
+                if (stack.isEmpty()) {
+                    inv.setItem(i, out);
+                } else if (!inv.add(out)) {
+                    player.drop(out, false);
+                }
+            }
+        }
+        inv.setChanged();
+        return amount - left;
+    }
+
+    /** Best-effort rollback: refill containers with what was just taken. */
+    private static void giveBackFluid(Player player, String fluidId, int amount) {
+        Fluid fluid = fluid(fluidId);
+        if (fluid == null) return;
+        int left = amount;
+        int guard = 0;
+        while (left > 0 && guard++ < 256) {
+            String cellId = NpcContracts.cellFor(left);
+            Item item = item(cellId);
+            if (item == null) return;
+            ItemStack stack = new ItemStack(item);
+            IFluidHandlerItem handler = stack.getCapability(ForgeCapabilities.FLUID_HANDLER_ITEM)
+                    .resolve().orElse(null);
+            if (handler == null) return;
+            int filled = handler.fill(new FluidStack(fluid, left), IFluidHandler.FluidAction.EXECUTE);
+            if (filled <= 0) return;
+            ItemStack out = handler.getContainer();
+            if (!player.getInventory().add(out)) player.drop(out, false);
+            left -= filled;
+        }
+    }
+
+    private static void giveBackLines(Player player, List<NpcContracts.Line> lines) {
+        for (NpcContracts.Line line : lines) {
+            if (line.fluid()) {
+                giveBackFluid(player, line.fluidId(), line.amount());
+                continue;
+            }
+            ItemStack stack = line.stack();
+            if (stack == null || stack.isEmpty()) {
+                Item item = item(line.itemId());
+                if (item == null) continue;
+                stack = new ItemStack(item, line.amount());
+            } else {
+                stack = stack.copy();
+                stack.setCount(Math.max(1, line.amount()));
+            }
+            if (!player.getInventory().add(stack)) player.drop(stack, false);
+        }
+    }
+
+    /* --------------------------------------------------------------- nbt */
+
+    private static CompoundTag board(Player player, String npcId) {
+        CompoundTag root = root(player);
+        String key = NpcKind.key(npcId);
+        if (!root.contains(key, Tag.TAG_COMPOUND)) root.put(key, new CompoundTag());
+        return root.getCompound(key);
+    }
+
+    private static CompoundTag root(Player player) {
+        CompoundTag data = player.getPersistentData();
+        if (!data.contains(ROOT, Tag.TAG_COMPOUND)) data.put(ROOT, new CompoundTag());
+        return data.getCompound(ROOT);
+    }
+
+    private static int lvIndex() {
+        int lv = NpcTiers.index("lv");
+        return lv < 0 ? 0 : lv;
+    }
+
+    @SubscribeEvent
+    public static void onClone(PlayerEvent.Clone event) {
+        if (!(event.getEntity() instanceof ServerPlayer to)) return;
+        CompoundTag original = event.getOriginal().getPersistentData();
+        if (original.contains(ROOT, Tag.TAG_COMPOUND)) {
+            to.getPersistentData().put(ROOT, original.getCompound(ROOT).copy());
+        }
+    }
+}

@@ -1,0 +1,443 @@
+package com.coint.ui.command;
+
+import com.coint.ui.data.BpData;
+import com.coint.ui.integration.EconomyBridge;
+import com.coint.ui.npc.NpcEntity;
+import com.coint.ui.npc.NpcQuests;
+import com.coint.ui.npc.NpcTiers;
+import com.mojang.brigadier.arguments.StringArgumentType;
+import com.mojang.brigadier.builder.LiteralArgumentBuilder;
+import com.mojang.brigadier.context.CommandContext;
+import com.mojang.brigadier.tree.CommandNode;
+import com.mojang.brigadier.tree.LiteralCommandNode;
+import net.minecraft.ChatFormatting;
+import net.minecraft.commands.CommandSourceStack;
+import net.minecraft.commands.Commands;
+import net.minecraft.commands.arguments.EntityArgument;
+import net.minecraft.network.chat.ClickEvent;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.HoverEvent;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.Entity;
+import net.minecraftforge.event.RegisterCommandsEvent;
+import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.fml.ModList;
+import net.minecraftforge.fml.common.Mod;
+
+import java.lang.reflect.Field;
+import java.lang.reflect.Method;
+import java.util.Collection;
+import java.util.List;
+import java.util.Locale;
+
+/**
+ * One admin entry point: every COINT command lives under {@code /coint}.
+ *
+ * <p>The UI/BP/NPC/quest/misc nodes are built here. Economy, price-calculator and cosmetics
+ * nodes are attached reflectively, so this mod keeps working even if one of them is missing.</p>
+ */
+@Mod.EventBusSubscriber(modid = "coint_ui")
+public final class CointCommand {
+
+    private CointCommand() {}
+
+    @SubscribeEvent
+    public static void onRegisterCommands(RegisterCommandsEvent event) {
+        LiteralCommandNode<CommandSourceStack> root = event.getDispatcher().register(
+                Commands.literal("coint")
+                        .executes(CointUiCommand::open)
+                        .then(help())
+                        .then(status())
+                        .then(who())
+                        .then(com.coint.ui.npc.NpcCommands.subtree())
+                        .then(CointBpCommand.subtree())
+                        .then(quest())
+                        .then(title())
+                        .then(notifyNode())
+                        .then(trade())
+                        .then(contracts())
+        );
+        attach(root, "com.coint.economy.command.EconomyCommands", "cointSubtree");
+        attach(root, "com.coint.economy.pricecalc.PriceCalcCommands", "cointSubtree");
+        attach(root, "com.coint.cosmetics.command.CosmeticCommands", "cointSubtree");
+    }
+
+    /* ------------------------------------------------------------------- help */
+
+    private static LiteralArgumentBuilder<CommandSourceStack> help() {
+        LiteralArgumentBuilder<CommandSourceStack> node = Commands.literal("help");
+        node.executes(ctx -> {
+            line(ctx, "COINT — единое дерево команд", "/coint help");
+            line(ctx, "/coint help npc      — контракты и NPC", "/coint help npc");
+            line(ctx, "/coint help bp       — боевой пропуск", "/coint help bp");
+            line(ctx, "/coint help econ     — глюоны и цены", "/coint help econ");
+            line(ctx, "/coint help price    — калькулятор цен", "/coint help price");
+            line(ctx, "/coint help cos      — косметика", "/coint help cos");
+            line(ctx, "/coint help quest    — задания", "/coint help quest");
+            line(ctx, "/coint help misc     — надписи, уведомления, торговля", "/coint help misc");
+            return 1;
+        });
+        node.then(Commands.literal("npc").executes(ctx -> module(ctx, "npc")));
+        node.then(Commands.literal("bp").executes(ctx -> module(ctx, "bp")));
+        node.then(Commands.literal("econ").executes(ctx -> module(ctx, "econ")));
+        node.then(Commands.literal("price").executes(ctx -> module(ctx, "price")));
+        node.then(Commands.literal("cos").executes(ctx -> module(ctx, "cos")));
+        node.then(Commands.literal("quest").executes(ctx -> module(ctx, "quest")));
+        node.then(Commands.literal("misc").executes(ctx -> module(ctx, "misc")));
+        return node;
+    }
+
+    private static int module(CommandContext<CommandSourceStack> ctx, String module) {
+        switch (module) {
+            case "npc" -> {
+                line(ctx, "NPC и ежедневные контракты", "/coint npc list");
+                line(ctx, "/coint npc spawn <id> — поставить NPC с предметом из руки", "/coint npc spawn Engineer");
+                line(ctx, "/coint npc statue <ник> [подпись] — статуя игрока; &-цвета во 2-й строке", "/coint npc statue Dayni &3Модератор");
+                line(ctx, "/coint npc remove <id> — удалить", "/coint npc remove Engineer");
+                line(ctx, "/coint npc list — все NPC и координаты", "/coint npc list");
+                line(ctx, "/coint npc tp <id> — телепорт к NPC", "/coint npc tp Engineer");
+                line(ctx, "/coint npc reset [игрок|@a] [npc] — сбросить доски", "/coint npc reset @a");
+            }
+            case "bp" -> {
+                line(ctx, "Боевой пропуск", "/coint bp set 50");
+                line(ctx, "/coint bp set <lvl> [игрок|@a] — выставить уровень", "/coint bp set 50");
+                line(ctx, "/coint bp add <n> [игрок|@a] — прибавить уровни", "/coint bp add 5");
+                line(ctx, "/coint bp reset [игрок|@a] — полный сброс", "/coint bp reset @a");
+                line(ctx, "/coint bp premium <on|off> [игрок|@a] — премиум-трек", "/coint bp premium on");
+                line(ctx, "/coint bp award <lvl> [игрок|@a] [premium] [force] — повторно выдать награду уровня", "/coint bp award 30");
+                line(ctx, "/coint bp unclaim <lvl> [игрок|@a] [premium] — снять отметку «получено»", "/coint bp unclaim 30");
+                line(ctx, "/coint bp exp <n> [игрок|@a] — выдать XP", "/coint bp exp 1000");
+                line(ctx, "/coint bp slot <free|prem> <lvl> <amount> — глюоны в награду уровня", "/coint bp slot free 10 100");
+                line(ctx, "/coint bp pool <free|prem> — прочитать сундук перед тобой как пул наград", "/coint bp pool free");
+            }
+            case "econ" -> {
+                line(ctx, "Экономика глюонов", "/coint econ balance");
+                line(ctx, "/coint econ grant <сумма> [игрок|@a] — начислить глюоны", "/coint econ grant 100");
+                line(ctx, "/coint econ take <сумма> [игрок|@a] — списать глюоны", "/coint econ take 100");
+                line(ctx, "/coint econ balance [игрок] — показать баланс", "/coint econ balance");
+                line(ctx, "/coint econ price set <item|hand> <цена> — задать ручную цену", "/coint econ price set hand 12.5");
+                line(ctx, "/coint econ price remove <item|hand> — убрать ручную цену", "/coint econ price remove hand");
+                line(ctx, "/coint econ terminal remove <игрок> — удалить торгомат и его лоты", "/coint econ terminal remove Steve");
+                line(ctx, "/coint econ top [n] — богатейшие игроки", "/coint econ top 10");
+            }
+            case "price" -> {
+                line(ctx, "Калькулятор цен (COINT Economy)", "/coint price status");
+                line(ctx, "/coint price status — состояние расчёта", "/coint price status");
+                line(ctx, "/coint price reload — пересчитать", "/coint price reload");
+                line(ctx, "/coint price calc — запустить расчёт", "/coint price calc");
+                line(ctx, "/coint price clear — очистить кэш", "/coint price clear");
+                line(ctx, "/coint price tooltip — инфо о предмете в руке", "/coint price tooltip");
+                line(ctx, "/coint price blacklist <item|hand> — редактор исключений", "/coint price blacklist hand");
+                line(ctx, "/coint price system <on|off> — вкл/выкл расчёт", "/coint price system on");
+                line(ctx, "/coint price base tag|item|fluid <id> <цена> — базовая цена", "/coint price base tag minecraft:planks 0.05");
+            }
+            case "cos" -> {
+                line(ctx, "Косметика", "/coint cos list");
+                line(ctx, "/coint cos list — все предметы", "/coint cos list");
+                line(ctx, "/coint cos available [игрок] — доступное игроку", "/coint cos available");
+                line(ctx, "/coint cos give <игрок|@a> <id> — выдать косметику", "/coint cos give Steve hat_party");
+                line(ctx, "/coint cos take <игрок|@a> <id> — забрать косметику", "/coint cos take Steve hat_party");
+                line(ctx, "/coint cos tune <id> <значения> — отладка смещений", "/coint cos tune robot_valera 0 0 0");
+            }
+            case "quest" -> {
+                line(ctx, "Ежедневные и недельные задания", "/coint quest reset daily");
+                line(ctx, "/coint quest reset daily [игрок|@a] — сбросить ежедневные", "/coint quest reset daily @a");
+                line(ctx, "/coint quest reset weekly [игрок|@a] — сбросить недельные", "/coint quest reset weekly @a");
+                line(ctx, "/coint quest achievements <игрок|@a> — сброс достижений", "/coint quest achievements @a");
+            }
+            case "misc" -> {
+                line(ctx, "Прочее", "/coint status");
+                line(ctx, "/coint status — версии, протоколы, экономика", "/coint status");
+                line(ctx, "/coint who [игрок] — карточка игрока", "/coint who");
+                line(ctx, "/coint title set <текст> — надпись над головой", "/coint title set МЕТКА");
+                line(ctx, "/coint title remove — убрать ближайшую", "/coint title remove");
+                line(ctx, "/coint notify <игрок|@a> <текст> — уведомление игрокам", "/coint notify @a Привет");
+                line(ctx, "/coint contracts — админ-редактор пула контрактов", "/coint contracts");
+                line(ctx, "/coint trade <игрок> — запрос обмена", "/coint trade Steve");
+                line(ctx, "/pay <игрок> <сумма> — перевод глюонов (короткий алиас)", "/pay Steve 10");
+                line(ctx, "/trade <игрок> — запрос обмена (короткий алиас)", "/trade Steve");
+            }
+            default -> {
+                return 0;
+            }
+        }
+        return 1;
+    }
+
+    private static void line(CommandContext<CommandSourceStack> ctx, String text, String suggest) {
+        Component component = Component.literal(text).withStyle(style -> style
+                .withColor(ChatFormatting.GRAY)
+                .withClickEvent(new ClickEvent(ClickEvent.Action.SUGGEST_COMMAND, suggest))
+                .withHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT,
+                        Component.literal("Подставить: " + suggest))));
+        ctx.getSource().sendSuccess(() -> component, false);
+    }
+
+    /* ----------------------------------------------------------------- status */
+
+    private static LiteralArgumentBuilder<CommandSourceStack> status() {
+        return Commands.literal("status").executes(ctx -> {
+            CommandSourceStack source = ctx.getSource();
+            source.sendSuccess(() -> Component.literal("COINT — статус")
+                    .withStyle(ChatFormatting.GOLD), false);
+            source.sendSuccess(() -> Component.literal("  UI: " + version("coint_ui")
+                            + "   Economy: " + version("coint_economy")
+                            + "   Cosmetics: " + version("coint_cosmetics"))
+                    .withStyle(ChatFormatting.GRAY), false);
+            source.sendSuccess(() -> Component.literal("  Протоколы — UI: " + protocolOf("com.coint.ui.network.BpNetwork")
+                            + ", NPC: " + protocolOf("com.coint.ui.network.NpcNetwork")
+                            + ", Economy: " + protocolOf("com.coint.economy.network.EconomyNetwork")
+                            + ", Cosmetics: " + protocolOf("com.coint.cosmetics.network.CosmeticNetwork"))
+                    .withStyle(ChatFormatting.GRAY), false);
+
+            String mode = "недоступна";
+            String prices = "—";
+            if (EconomyBridge.available()) {
+                try {
+                    Class<?> cfg = Class.forName("com.coint.economy.economy.EconomyConfig");
+                    boolean flat = (boolean) cfg.getMethod("flatMode").invoke(null);
+                    mode = flat ? "flat" : "computed";
+                    Class<?> registry = Class.forName("com.coint.economy.economy.PriceRegistry");
+                    prices = String.valueOf(registry.getMethod("size").invoke(null));
+                } catch (Throwable ignored) {
+                    mode = "ошибка";
+                }
+            }
+            final String modeText = mode;
+            final String priceText = prices;
+            source.sendSuccess(() -> Component.literal("  Экономика: " + modeText
+                            + ", цен: " + priceText)
+                    .withStyle(ChatFormatting.GRAY), false);
+
+            int npc = 0;
+            for (ServerLevel level : source.getServer().getAllLevels()) {
+                for (Entity entity : level.getEntities().getAll()) {
+                    if (entity instanceof NpcEntity) npc++;
+                }
+            }
+            final int npcCount = npc;
+            source.sendSuccess(() -> Component.literal("  NPC: " + npcCount
+                            + ", онлайн: " + source.getServer().getPlayerList().getPlayerCount())
+                    .withStyle(ChatFormatting.GRAY), false);
+            return 1;
+        });
+    }
+
+    private static String version(String modId) {
+        return ModList.get().getModContainerById(modId)
+                .map(container -> container.getModInfo().getVersion().toString())
+                .orElse("—");
+    }
+
+    private static String protocolOf(String className) {
+        try {
+            Field field = Class.forName(className).getDeclaredField("PROTOCOL");
+            field.setAccessible(true);
+            return String.valueOf(field.get(null));
+        } catch (Throwable ignored) {
+            return "—";
+        }
+    }
+
+    /* -------------------------------------------------------------------- who */
+
+    private static LiteralArgumentBuilder<CommandSourceStack> who() {
+        return Commands.literal("who")
+                .executes(ctx -> who(ctx, ctx.getSource().getPlayer()))
+                .then(Commands.argument("player", EntityArgument.player())
+                        .executes(ctx -> who(ctx, EntityArgument.getPlayer(ctx, "player"))));
+    }
+
+    private static int who(CommandContext<CommandSourceStack> ctx, ServerPlayer target) {
+        if (target == null) {
+            ctx.getSource().sendFailure(Component.literal("Укажи игрока."));
+            return 0;
+        }
+        ServerPlayer sender = ctx.getSource().getPlayer();
+        if (sender != null && sender != target && !ctx.getSource().hasPermission(2)) {
+            ctx.getSource().sendFailure(Component.literal("Смотреть чужие карточки — только админ."));
+            return 0;
+        }
+        CommandSourceStack source = ctx.getSource();
+        source.sendSuccess(() -> Component.literal("Игрок: " + target.getGameProfile().getName()
+                        + "  (" + target.getUUID() + ")")
+                .withStyle(ChatFormatting.GOLD), false);
+        source.sendSuccess(() -> Component.literal("  Баланс: " + money(EconomyBridge.balance(target.getUUID()))
+                        + "   Эпоха: " + NpcTiers.name(NpcTiers.of(target)))
+                .withStyle(ChatFormatting.GRAY), false);
+        source.sendSuccess(() -> Component.literal("  БП: уровень " + BpData.getLevel(target)
+                        + (BpData.isPremium(target) ? " (premium)" : "")
+                        + ", XP " + BpData.getXp(target))
+                .withStyle(ChatFormatting.GRAY), false);
+        source.sendSuccess(() -> Component.literal("  Контрактов сдано сегодня: "
+                        + NpcQuests.doneToday(target))
+                .withStyle(ChatFormatting.GRAY), false);
+        source.sendSuccess(() -> Component.literal("  Мир: " + target.level().dimension().location()
+                        + "  " + target.blockPosition().getX() + " "
+                        + target.blockPosition().getY() + " "
+                        + target.blockPosition().getZ())
+                .withStyle(ChatFormatting.GRAY), false);
+        return 1;
+    }
+
+    private static String money(long units) {
+        return String.format(Locale.ROOT, "%,.3f G", units / 1000.0D).replace(',', ' ');
+    }
+
+    /* ------------------------------------------------------------------ quest */
+
+    private static LiteralArgumentBuilder<CommandSourceStack> quest() {
+        LiteralArgumentBuilder<CommandSourceStack> reset = Commands.literal("reset")
+                .then(Commands.literal("daily")
+                        .executes(ctx -> resetQuests(ctx, true, self(ctx)))
+                        .then(players("players", ctx -> resetQuests(ctx, true, players(ctx)))))
+                .then(Commands.literal("weekly")
+                        .executes(ctx -> resetQuests(ctx, false, self(ctx)))
+                        .then(players("players", ctx -> resetQuests(ctx, false, players(ctx)))));
+
+        return Commands.literal("quest")
+                .requires(src -> src.hasPermission(2))
+                .then(reset)
+                .then(Commands.literal("achievements")
+                        .executes(ctx -> resetAchievements(ctx, self(ctx)))
+                        .then(players("players", ctx -> resetAchievements(ctx, players(ctx)))));
+    }
+
+    private static com.mojang.brigadier.builder.RequiredArgumentBuilder<CommandSourceStack, ?> players(
+            String name, CommandRunner run) {
+        return Commands.argument(name, EntityArgument.players())
+                .executes(ctx -> run.run(ctx));
+    }
+
+    private interface CommandRunner {
+        int run(CommandContext<CommandSourceStack> ctx) throws com.mojang.brigadier.exceptions.CommandSyntaxException;
+    }
+
+    private static Collection<ServerPlayer> players(CommandContext<CommandSourceStack> ctx)
+            throws com.mojang.brigadier.exceptions.CommandSyntaxException {
+        return EntityArgument.getPlayers(ctx, "players");
+    }
+
+    private static Collection<ServerPlayer> self(CommandContext<CommandSourceStack> ctx) {
+        ServerPlayer player = ctx.getSource().getPlayer();
+        if (player == null) {
+            ctx.getSource().sendFailure(Component.literal("Укажи игроков (@a) или запусти от игрока."));
+            return List.of();
+        }
+        return List.of(player);
+    }
+
+    private static int resetQuests(CommandContext<CommandSourceStack> ctx, boolean daily,
+                                   Collection<ServerPlayer> targets) {
+        if (targets.isEmpty()) return 0;
+        for (ServerPlayer target : targets) {
+            if (daily) com.coint.ui.data.Quests.resetDaily(target);
+            else com.coint.ui.data.Quests.resetWeekly(target);
+            com.coint.ui.network.BpNetwork.sendQuests(target);
+        }
+        ctx.getSource().sendSuccess(() -> Component.literal(
+                        (daily ? "Ежедневные" : "Недельные") + " задания сброшены: "
+                                + targets.size() + " игр.")
+                .withStyle(ChatFormatting.GOLD), false);
+        return targets.size();
+    }
+
+    private static int resetAchievements(CommandContext<CommandSourceStack> ctx,
+                                         Collection<ServerPlayer> targets) {
+        if (targets.isEmpty()) return 0;
+        for (ServerPlayer target : targets) {
+            com.coint.ui.data.Achievements.reset(target);
+            com.coint.ui.network.BpNetwork.sendAchievements(target);
+        }
+        ctx.getSource().sendSuccess(() -> Component.literal(
+                        "Достижения сброшены: " + targets.size() + " игр.")
+                .withStyle(ChatFormatting.GOLD), false);
+        return targets.size();
+    }
+
+    /* ------------------------------------------------------------ title/notify */
+
+    private static LiteralArgumentBuilder<CommandSourceStack> title() {
+        return Commands.literal("title")
+                .requires(src -> src.hasPermission(2))
+                .then(Commands.literal("set")
+                        .then(Commands.argument("text", StringArgumentType.greedyString())
+                                .executes(CointUiCommand::setTitle)))
+                .then(Commands.literal("remove")
+                        .executes(CointUiCommand::removeTitle));
+    }
+
+    private static LiteralArgumentBuilder<CommandSourceStack> notifyNode() {
+        return Commands.literal("notify")
+                .requires(src -> src.hasPermission(2))
+                .then(Commands.argument("players", EntityArgument.players())
+                        .then(Commands.argument("text", StringArgumentType.greedyString())
+                                .executes(ctx -> {
+                                    Collection<ServerPlayer> targets =
+                                            EntityArgument.getPlayers(ctx, "players");
+                                    String text = StringArgumentType.getString(ctx, "text");
+                                    for (ServerPlayer target : targets) {
+                                        com.coint.ui.network.BpNetwork.notify(target, text);
+                                    }
+                                    ctx.getSource().sendSuccess(() -> Component.literal(
+                                                    "Уведомление отправлено: " + targets.size() + " игр.")
+                                            .withStyle(ChatFormatting.GOLD), false);
+                                    return targets.size();
+                                })));
+    }
+
+    private static LiteralArgumentBuilder<CommandSourceStack> contracts() {
+        return Commands.literal("contracts")
+                .requires(src -> src.hasPermission(2))
+                .executes(ctx -> {
+                    ServerPlayer player = ctx.getSource().getPlayer();
+                    if (player == null) {
+                        ctx.getSource().sendFailure(Component.literal("Только для игрока."));
+                        return 0;
+                    }
+                    com.coint.ui.network.NpcNetwork.requestAdmin();
+                    return 1;
+                })
+                .then(Commands.literal("reload")
+                        .executes(ctx -> {
+                            com.coint.ui.npc.ContractStore.reload();
+                            com.coint.ui.npc.NpcQuests.resetAllOnline(ctx.getSource().getServer());
+                            ctx.getSource().sendSuccess(() -> Component.literal(
+                                            "Пул контрактов перечитан, доски пересобраны.")
+                                    .withStyle(ChatFormatting.GOLD), true);
+                            return 1;
+                        }));
+    }
+
+    private static LiteralArgumentBuilder<CommandSourceStack> trade() {        return Commands.literal("trade")
+                .then(Commands.argument("target", EntityArgument.player())
+                        .executes(CointUiCommand::tradeRequest))
+                .then(Commands.literal("accept")
+                        .then(Commands.argument("from", StringArgumentType.word())
+                                .executes(ctx -> CointUiCommand.tradeAnswer(ctx, true))))
+                .then(Commands.literal("decline")
+                        .then(Commands.argument("from", StringArgumentType.word())
+                                .executes(ctx -> CointUiCommand.tradeAnswer(ctx, false))));
+    }
+
+    /* ---------------------------------------------------------------- attach */
+
+    private static void attach(LiteralCommandNode<CommandSourceStack> root,
+                               String className, String methodName) {
+        try {
+            Method method = Class.forName(className).getMethod(methodName);
+            Object node = method.invoke(null);
+            if (node instanceof CommandNode<?> commandNode) {
+                @SuppressWarnings("unchecked")
+                CommandNode<CommandSourceStack> child = (CommandNode<CommandSourceStack>) commandNode;
+                root.addChild(child);
+            }
+        } catch (ClassNotFoundException ignored) {
+            // Module not installed: the rest of the tree still works.
+        } catch (Throwable t) {
+            com.coint.ui.CointUiMod.LOGGER.warn("[COINT] cannot attach command node {}#{}: {}",
+                    className, methodName, t.toString());
+        }
+    }
+}

@@ -1,0 +1,10 @@
+Palui SP Demo Bold
+Author: Alexander Pavlenko (HayoYuka)
+License: Freeware (as published by the author / font catalogs, 2021)
+Source: https://myskotom.ru/tproduct/504619321-269958330282-palui-sp-demo
+
+Converted from the original CFF/OTF outline format to TrueType (glyf) with
+fontTools + cu2qu so Minecraft's stb_truetype font provider can render it.
+The original OTF is not shipped in the mod jar.
+
+Inter Regular is licensed under the SIL Open Font License 1.1 — see OFL-Inter.txt.

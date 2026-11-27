@@ -1,0 +1,7 @@
+{
+  "click": {
+    "sounds": [
+      { "name": "coint_cosmetics:click", "category": "ui", "volume": 1.0, "pitch": 1.0 }
+    ]
+  }
+}
