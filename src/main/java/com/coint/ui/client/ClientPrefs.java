@@ -2,11 +2,14 @@ package com.coint.ui.client;
 
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
+import com.coint.ui.client.radio.RadioCustomStation;
 import net.minecraftforge.fml.loading.FMLPaths;
 
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.List;
 
 /**
  * Client-only preferences (sounds, animations). Stored in {@code config/coint_ui-client.json}
@@ -37,6 +40,24 @@ public final class ClientPrefs {
         String font = "coint:alumni"; // see MuiFonts options
         int textSize = 1;         // 0 = small, 1 = medium, 2 = large
         String language = "auto"; // auto | ru_ru | en_us
+        // ---- radio (client-only) ----
+        boolean radioOn = false;
+        String radioStation = "lofi";
+        int radioVolume = 10;     // 0..100
+        int radioX = -1;          // design coords (1920x1080), -1 = default
+        int radioY = -1;
+        int radioW = 0;           // design width, 0 = default
+        boolean radioWidgetHidden = false; // panel toggle: hide the HUD widget, keep playback
+        List<String> radioFavorites = new ArrayList<>();
+        List<RadioCustomStation> radioCustomStations = new ArrayList<>();
+        int radioCustomRevision = 0;
+        // ---- UI quality of life ----
+        boolean hudDnd = false;           // do not disturb: suppress HUD toasts
+        boolean hideOtherCosmetics = false; // do not render cosmetics worn by other players
+        List<String> tradeRecent = new ArrayList<>();
+        int radioKey = 78;        // GLFW_KEY_N
+        int radioMods = 1;        // GLFW_MOD_SHIFT
+        int radioCursorKey = 342; // GLFW_KEY_LEFT_ALT (hold to free the cursor)
         String site = "https://cubeofinterest.ru";
         String forum = "https://cubeofinterest.ru/forum";
         String guides = "https://cubeofinterest.ru/forum/gro-guides";
@@ -236,6 +257,189 @@ public final class ClientPrefs {
     public static void setMenuOpacityPct(int pct) {
         ensure();
         data.opacityPct = Math.max(20, Math.min(100, pct));
+        save();
+    }
+
+    /* ------------------------------------------------------------------ radio */
+
+    public static boolean radioOn() {
+        ensure();
+        return data.radioOn;
+    }
+
+    public static void setRadioOn(boolean on) {
+        ensure();
+        data.radioOn = on;
+        save();
+    }
+
+    public static boolean radioWidgetHidden() {
+        ensure();
+        return data.radioWidgetHidden;
+    }
+
+    public static void setRadioWidgetHidden(boolean hidden) {
+        ensure();
+        data.radioWidgetHidden = hidden;
+        save();
+    }
+
+    public static List<String> radioFavorites() {
+        ensure();
+        if (data.radioFavorites == null) data.radioFavorites = new ArrayList<>();
+        return data.radioFavorites;
+    }
+
+    public static boolean isRadioFavorite(String id) {
+        return id != null && radioFavorites().contains(id);
+    }
+
+    public static void toggleRadioFavorite(String id) {
+        if (id == null || id.isBlank()) return;
+        List<String> favorites = radioFavorites();
+        if (!favorites.remove(id)) favorites.add(id);
+        save();
+    }
+
+    public static List<RadioCustomStation> radioCustomStations() {
+        ensure();
+        if (data.radioCustomStations == null) data.radioCustomStations = new ArrayList<>();
+        return data.radioCustomStations;
+    }
+
+    public static int radioCustomRevision() {
+        ensure();
+        return data.radioCustomRevision;
+    }
+
+    public static void addRadioCustomStation(RadioCustomStation station) {
+        if (station == null) return;
+        radioCustomStations().add(station);
+        data.radioCustomRevision++;
+        save();
+    }
+
+    public static void removeRadioCustomStation(String id) {
+        if (id == null) return;
+        if (radioCustomStations().removeIf(s -> id.equals(s.id))) {
+            data.radioCustomRevision++;
+            save();
+        }
+    }
+
+    public static boolean hudDnd() {
+        ensure();
+        return data.hudDnd;
+    }
+
+    public static void setHudDnd(boolean on) {
+        ensure();
+        data.hudDnd = on;
+        save();
+    }
+
+    public static boolean hideOtherCosmetics() {
+        ensure();
+        return data.hideOtherCosmetics;
+    }
+
+    public static void setHideOtherCosmetics(boolean hidden) {
+        ensure();
+        data.hideOtherCosmetics = hidden;
+        save();
+    }
+
+    public static List<String> tradeRecent() {
+        ensure();
+        if (data.tradeRecent == null) data.tradeRecent = new ArrayList<>();
+        return data.tradeRecent;
+    }
+
+    /** Remembers the latest trade partners, newest first, without duplicates. */
+    public static void pushTradePartner(String name) {
+        if (name == null || name.isBlank()) return;
+        List<String> recent = tradeRecent();
+        recent.removeIf(n -> n.equalsIgnoreCase(name));
+        recent.add(0, name);
+        while (recent.size() > 5) recent.remove(recent.size() - 1);
+        save();
+    }
+
+    public static String radioStation() {
+        ensure();
+        return data.radioStation == null || data.radioStation.isBlank() ? "lofi" : data.radioStation;
+    }
+
+    public static void setRadioStation(String id) {
+        ensure();
+        data.radioStation = id == null || id.isBlank() ? "lofi" : id;
+        save();
+    }
+
+    public static int radioVolume() {
+        ensure();
+        return Math.max(0, Math.min(100, data.radioVolume));
+    }
+
+    public static void setRadioVolume(int percent) {
+        ensure();
+        data.radioVolume = Math.max(0, Math.min(100, percent));
+        save();
+    }
+
+    public static int radioX() {
+        ensure();
+        return data.radioX;
+    }
+
+    public static int radioY() {
+        ensure();
+        return data.radioY;
+    }
+
+    public static void setRadioPosition(int x, int y) {
+        ensure();
+        data.radioX = x;
+        data.radioY = y;
+        save();
+    }
+
+    public static int radioWidth() {
+        ensure();
+        return data.radioW;
+    }
+
+    public static void setRadioWidth(int width) {
+        ensure();
+        data.radioW = Math.max(0, width);
+        save();
+    }
+
+    public static int radioKey() {
+        ensure();
+        return data.radioKey;
+    }
+
+    public static int radioMods() {
+        ensure();
+        return data.radioMods;
+    }
+
+    public static void setRadioCombo(int key, int mods) {
+        ensure();
+        data.radioKey = key;
+        data.radioMods = mods;
+        save();
+    }
+
+    public static int radioCursorKey() {
+        ensure();
+        return data.radioCursorKey;
+    }
+
+    public static void setRadioCursorKey(int key) {
+        ensure();
+        data.radioCursorKey = key;
         save();
     }
 

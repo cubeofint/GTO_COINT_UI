@@ -2,6 +2,7 @@ package com.coint.ui.client;
 
 import net.minecraft.client.Minecraft;
 import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.client.event.ClientPlayerNetworkEvent;
 import net.minecraftforge.client.event.RenderGuiEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
@@ -20,6 +21,8 @@ import java.util.Deque;
 public final class HudToasts {
     /** Pause between two toasts so they do not blur together. */
     private static final long GAP = 160L;
+    /** Hard cap: a login burst must not turn into two minutes of popups. */
+    private static final int MAX_QUEUE = 4;
 
     private static final Deque<Entry> QUEUE = new ArrayDeque<>();
     private static long freeAt;
@@ -28,10 +31,11 @@ public final class HudToasts {
 
     private HudToasts() {}
 
-    /** Queues a toast. Ignored while a screen is open: HUD toasts are not visible there anyway. */
+    /** Queues a toast. Ignored while a screen is open or when "do not disturb" is on. */
     public static void push(long durationMs, Runnable show) {
         if (Minecraft.getInstance().screen != null) return;
-        if (!ClientPrefs.hudToasts()) return;
+        if (!ClientPrefs.hudToasts() || ClientPrefs.hudDnd()) return;
+        if (QUEUE.size() >= MAX_QUEUE) return;
 
         long now = System.currentTimeMillis();
         if (QUEUE.isEmpty() && now >= freeAt) {
@@ -65,6 +69,11 @@ public final class HudToasts {
         Minecraft mc = Minecraft.getInstance();
         if (mc.player == null) return false;
         return mc.screen == null || mc.screen instanceof net.minecraft.client.gui.screens.ChatScreen;
+    }
+
+    @SubscribeEvent
+    public static void onLogout(ClientPlayerNetworkEvent.LoggingOut event) {
+        clear();
     }
 
     public static void clear() {

@@ -48,6 +48,10 @@ public final class CosmeticOwnership {
     }
 
     public static void grant(ServerPlayer player, String id) {
+        grant(player, id, "Выдача");
+    }
+
+    public static void grant(ServerPlayer player, String id, String source) {
         migrate(player);
         if (contains(player, id)) {
             return;
@@ -55,6 +59,14 @@ public final class CosmeticOwnership {
         ListTag list = player.getPersistentData().getList(KEY, Tag.TAG_STRING).copy();
         list.add(StringTag.valueOf(id));
         player.getPersistentData().put(KEY, list);
+        String name = com.coint.cosmetics.CosmeticMod.getCosmeticById(id)
+                .map(com.coint.cosmetics.api.CosmeticNames::of)
+                .orElse(id);
+        com.coint.ui.discord.DiscordLog.cosmetic("Косметика получена",
+                "Игрок: **" + player.getGameProfile().getName() + "**\n"
+                        + "Косметика: **" + name + "**\n"
+                        + "ID: `" + id + "`\n"
+                        + "Причина: **" + (source == null || source.isBlank() ? "Выдача" : source) + "**");
     }
 
     public static void revoke(ServerPlayer player, String id) {

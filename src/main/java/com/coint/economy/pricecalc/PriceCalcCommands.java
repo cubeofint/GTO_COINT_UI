@@ -117,6 +117,7 @@ public final class PriceCalcCommands {
       }
 
       PriceImporter.reload();
+      PriceCalcNetwork.broadcastPublicPrices();
       ServerPlayer player = context.getSource().getPlayer();
       if (player != null) {
          PriceCalcNetwork.sendAccess(player, true);

@@ -341,6 +341,15 @@ public final class TradeSessions {
             return;
         }
 
+        String aToB = describeTrade(forB, s.aCoins);
+        String bToA = describeTrade(forA, s.bCoins);
+        com.coint.ui.risk.TradeRisk.Report risk =
+                com.coint.ui.risk.TradeRisk.evaluate(a, b, forA, forB, s.aCoins, s.bCoins);
+        if (risk.score() > 0 || risk.unpriced() > 0) {
+            com.coint.ui.CointUiMod.LOGGER.info("[Risk] {} <-> {} score={} unpriced={} {}",
+                    s.aName, s.bName, risk.score(), risk.unpriced(), risk.reasons());
+        }
+
         take(a, s.aSlots, s.aCounts);
         take(b, s.bSlots, s.bCounts);
         // the fit was simulated, but never delete a stack if the real inventory disagrees
@@ -356,7 +365,47 @@ public final class TradeSessions {
         // coins moved: refresh the wallet chips without waiting for the 10 s heartbeat
         com.coint.ui.data.Wallet.pushBalance(a);
         com.coint.ui.data.Wallet.pushBalance(b);
+
+        com.coint.ui.discord.DiscordLog.trade("Обмен завершён",
+                "**" + s.aName + " → " + s.bName + "**\n"
+                        + aToB
+                        + "\n**" + s.bName + " → " + s.aName + "**\n"
+                        + bToA,
+                risk.score(), risk.reasons(), risk.unpriced());
         close(s, "Обмен завершён", true);
+    }
+
+    /** Item list for one direction: quantity, id and the display name, plus the gluon amount. */
+    private static String describeTrade(ItemStack[] stacks, long coins) {
+        java.util.LinkedHashMap<String, Integer> counts = new java.util.LinkedHashMap<>();
+        java.util.LinkedHashMap<String, String> names = new java.util.LinkedHashMap<>();
+        for (ItemStack stack : stacks) {
+            if (stack == null || stack.isEmpty()) continue;
+            var key = net.minecraftforge.registries.ForgeRegistries.ITEMS.getKey(stack.getItem());
+            String id = key == null ? stack.getItem().toString() : key.toString();
+            counts.merge(id, stack.getCount(), Integer::sum);
+            names.putIfAbsent(id, com.coint.economy.trade.ItemNames.display(stack));
+        }
+
+        StringBuilder text = new StringBuilder();
+        int shown = 0;
+        for (var entry : counts.entrySet()) {
+            if (shown >= 20 || text.length() > 1400) {
+                text.append("• … ещё ").append(counts.size() - shown).append(" поз.\n");
+                break;
+            }
+            String id = entry.getKey();
+            String name = names.getOrDefault(id, id);
+            text.append("• ").append(entry.getValue()).append(" × **").append(name)
+                    .append("** (`").append(id).append("`)\n");
+            shown++;
+        }
+        if (coins > 0L) {
+            text.append("• **").append(com.coint.economy.economy.GluonMath.format(coins))
+                    .append(" G**\n");
+        }
+        if (text.length() == 0) text.append("• пусто\n");
+        return text.toString();
     }
 
     private static boolean contains(int[] slots, int length, int slot) {

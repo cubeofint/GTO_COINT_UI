@@ -65,6 +65,7 @@ public final class TradeFragment extends Fragment {
     private TextView theirCoinsLabel;
     private TextView myStats;
     private TextView theirStats;
+    private TextView offerWarning;
     private LinearLayout chatLines;
     private EditText chatInput;
     private View confirmButton;
@@ -300,6 +301,12 @@ public final class TradeFragment extends Fragment {
         panel.addView(status, new AbsoluteLayout.LayoutParams(d(400), d(30),
                 d(480), d(296)));
 
+        offerWarning = MuiUi.text(ctx, "", 13F * s, 0xFFFFB347, MuiUi.alumniBold());
+        offerWarning.setGravity(Gravity.CENTER);
+        offerWarning.setVisibility(View.GONE);
+        panel.addView(offerWarning, new AbsoluteLayout.LayoutParams(d(400), d(18),
+                d(480), d(324)));
+
         // their offer 4x3
         addText(panel, L10n.tr("coint_ui.trade.their_offer", ClientTradeScreen.opponent()),
                 15F, MuiUi.alumniBold(), DIM, d(480), d(344), d(400), d(18), Gravity.START);
@@ -462,6 +469,12 @@ public final class TradeFragment extends Fragment {
             ItemStack stack = i < theirs.length ? theirs[i] : ItemStack.EMPTY;
             if (!stack.isEmpty()) theirStacks++;
             fillCell(theirOfferCells.get(i), stack, OFFER_CELL);
+            // Removed stacks must not leave an orange ghost cell behind: only occupied slots
+            // are highlighted, and the border is reset on every rebuild.
+            boolean changed = !stack.isEmpty() && ClientTradeScreen.changedSlot(i);
+            setCellBorder(theirOfferCells.get(i), changed
+                    ? 0xFFFFB347
+                    : (!stack.isEmpty() ? OFFER_ACTIVE_EDGE : OFFER_EDGE));
         }
 
         refreshTooltip();
@@ -512,6 +525,10 @@ public final class TradeFragment extends Fragment {
         confirmLabel.setText(L10n.tr(myConfirm
                 ? "coint_ui.trade.confirmed" : "coint_ui.trade.confirm"));
         confirmButton.setAlpha(myConfirm ? 0.6F : 1F);
+
+        String warning = ClientTradeScreen.offerWarning();
+        offerWarning.setVisibility(warning == null ? View.GONE : View.VISIBLE);
+        if (warning != null) offerWarning.setText(warning);
     }
 
     /** Renders the last few private chat messages above the input. */

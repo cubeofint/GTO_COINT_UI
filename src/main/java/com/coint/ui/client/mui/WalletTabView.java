@@ -99,6 +99,8 @@ public final class WalletTabView extends AbsoluteLayout {
     private ValueAnimator rowsAnim;
     private TextView statusText;
     private TextView balanceValue;
+    private EditText historySearch;
+    private String historyQuery = "";
     private TextView balanceUnit;
     private TextView updatedLabel;
     private TextView sendLabel;
@@ -382,6 +384,32 @@ public final class WalletTabView extends AbsoluteLayout {
         addText(historyCard, L10n.tr("coint_ui.wallet.history"), 16F, MuiUi.alumniBold(), GOLD,
                 d(LIST_X), d(6), d(200), d(22), Gravity.START);
 
+        AbsoluteLayout searchBox = inputBox(230F, 28F);
+        historySearch = new EditText(getContext());
+        historySearch.setHint(L10n.tr("coint_ui.wallet.search"));
+        historySearch.setHintTextColor(MUTED);
+        historySearch.setTextColor(WHITE);
+        historySearch.setTextSize(14F * s);
+        historySearch.setTypeface(MuiUi.alumni());
+        historySearch.setSingleLine(true);
+        historySearch.addTextChangedListener(new TextWatcher() {
+            @Override
+            public void beforeTextChanged(CharSequence text, int start, int count, int after) { }
+
+            @Override
+            public void onTextChanged(CharSequence text, int start, int before, int count) {
+                historyQuery = text == null ? "" : text.toString().trim().toLowerCase(Locale.ROOT);
+                scrollOffset = 0;
+                applyHistory();
+            }
+
+            @Override
+            public void afterTextChanged(Editable text) { }
+        });
+        searchBox.addView(historySearch, new AbsoluteLayout.LayoutParams(
+                d(206F), d(24F), d(12F), d(2F)));
+        historyCard.addView(searchBox, at(230F, 28F, 200F, 4F));
+
         String[] keys = {"coint_ui.wallet.filter.all", "coint_ui.wallet.filter.in",
                 "coint_ui.wallet.filter.out"};
         float chipsX = HIST_W - SB_RIGHT - (3F * 78F + 2F * 4F);   // flush with the right edge
@@ -656,11 +684,15 @@ public final class WalletTabView extends AbsoluteLayout {
                 || target == shownBalance) {
             shownBalance = target;
             balanceValue.setText(WalletFormat.format(target));
+            balanceValue.setTranslationY(0F);
+            balanceValue.setAlpha(1F);
             return;
         }
         if (balanceAnim != null) balanceAnim.cancel();
         long from = shownBalance;
         shownBalance = target;
+        balanceValue.setTranslationY(0F);
+        balanceValue.setAlpha(1F);
         balanceAnim = icyllis.modernui.animation.ValueAnimator.ofFloat(0F, 1F);
         balanceAnim.setDuration(320L);
         balanceAnim.addUpdateListener(a -> {
@@ -676,11 +708,23 @@ public final class WalletTabView extends AbsoluteLayout {
         for (ClientWallet.Entry entry : ClientWallet.entries()) {
             if (filter == FILTER_IN && !"IN".equals(entry.direction())) continue;
             if (filter == FILTER_OUT && !"OUT".equals(entry.direction())) continue;
+            if (!historyQuery.isEmpty() && !matchesQuery(entry)) continue;
             rows.add(entry);
         }
         filtered = rows;
         scrollOffset = Math.max(0, Math.min(Math.max(0, rows.size() - VISIBLE_ROWS), scrollOffset));
         renderRows();
+    }
+
+    private boolean matchesQuery(ClientWallet.Entry entry) {
+        String haystack = (safe(entry.counterparty()) + " " + reasonText(entry) + " "
+                + entry.direction() + " " + WalletFormat.format(entry.amount()))
+                .toLowerCase(Locale.ROOT);
+        return haystack.contains(historyQuery);
+    }
+
+    private static String safe(String value) {
+        return value == null ? "" : value;
     }
 
     /** Rebuilds the visible page of history rows plus the scrollbar thumb. */
@@ -804,7 +848,27 @@ public final class WalletTabView extends AbsoluteLayout {
         int lineH = Math.max(1, d(1));
         holder.addView(separator, new AbsoluteLayout.LayoutParams(
                 d(LIST_W), lineH, 0, d(ROW_H) - lineH));
+        if (outgoing && "pay".equals(entry.reason()) && entry.counterparty() != null
+                && !entry.counterparty().isBlank()) {
+            holder.setOnClickListener(v -> repeatPayment(entry));
+        }
         return holder;
+    }
+
+    /** Fills the transfer card from an outgoing payment row. */
+    private void repeatPayment(ClientWallet.Entry entry) {
+        if (targetInput == null || amountInput == null) return;
+        UiSounds.click();
+        targetInput.setText(entry.counterparty());
+        targetInput.setSelection(entry.counterparty().length());
+        String amount = WalletFormat.format(entry.amount());
+        amountInput.setText(amount);
+        amountInput.setSelection(amount.length());
+        if (statusText != null) {
+            localText = L10n.tr("coint_ui.wallet.repeat_hint", entry.counterparty());
+            localOk = true;
+            localAt = System.currentTimeMillis();
+        }
     }
 
     private void applyStatus() {

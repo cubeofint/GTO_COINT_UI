@@ -221,6 +221,26 @@ public final class NpcQuests {
         Wallet.sendState(player);
         com.coint.ui.data.Achievements.add(player,
                 com.coint.ui.data.Quests.Metric.CONTRACTS, 1);
+        String contractTitle = entry.getString("title");
+        if (contractTitle == null || contractTitle.isBlank()) contractTitle = entry.getString("kind");
+        if (contractTitle == null || contractTitle.isBlank()) contractTitle = "контракт";
+        StringBuilder contractLog = new StringBuilder();
+        contractLog.append("Игрок: **").append(player.getGameProfile().getName()).append("**\n")
+                .append("NPC: `").append(npcId).append("`\n")
+                .append("Контракт: **").append(contractTitle).append("**\n")
+                .append("Условия:\n");
+        int shown = 0;
+        for (NpcContracts.Line line : lines) {
+            if (shown >= 10) {
+                contractLog.append("• … ещё ").append(lines.size() - shown).append("\n");
+                break;
+            }
+            contractLog.append("• ").append(conditionText(line)).append("\n");
+            shown++;
+        }
+        contractLog.append("Награда: +").append(xp).append(" XP")
+                .append(g > 0 ? ", +" + g + " G" : "");
+        com.coint.ui.discord.DiscordLog.quests("Контракт NPC выполнен", contractLog.toString());
         board.putInt(DONE, board.getInt(DONE) | (1 << slot));
         return Result.OK;
     }
@@ -680,6 +700,30 @@ public final class NpcQuests {
     private static int lvIndex() {
         int lv = NpcTiers.index("lv");
         return lv < 0 ? 0 : lv;
+    }
+
+    private static String conditionText(NpcContracts.Line line) {
+        if (line.fluid()) {
+            String id = line.fluidId();
+            String name = id;
+            try {
+                net.minecraft.resources.ResourceLocation rl =
+                        net.minecraft.resources.ResourceLocation.tryParse(id);
+                net.minecraft.world.level.material.Fluid fluid =
+                        net.minecraftforge.registries.ForgeRegistries.FLUIDS.getValue(rl);
+                if (fluid != null) {
+                    name = new net.minecraftforge.fluids.FluidStack(fluid,
+                            Math.max(1, line.amount())).getDisplayName().getString();
+                }
+            } catch (Throwable ignored) {
+            }
+            return line.amount() + " mB **" + name + "** (`" + id + "`)";
+        }
+        net.minecraft.world.item.ItemStack stack = line.stack();
+        String name = stack != null && !stack.isEmpty()
+                ? com.coint.economy.trade.ItemNames.display(stack)
+                : line.itemId();
+        return line.amount() + " × **" + name + "** (`" + line.itemId() + "`)";
     }
 
     @SubscribeEvent

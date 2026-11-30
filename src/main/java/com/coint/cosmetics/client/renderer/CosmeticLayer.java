@@ -39,6 +39,11 @@ public class CosmeticLayer extends RenderLayer<AbstractClientPlayer, PlayerModel
     public void render(PoseStack poseStack, MultiBufferSource bufferSource, int packedLight, AbstractClientPlayer player,
                        float limbSwing, float limbSwingAmount, float partialTick, float ageInTicks,
                        float netHeadYaw, float headPitch) {
+        // Quality-of-life switch: keep the world readable and save FPS in busy hubs.
+        if (player != net.minecraft.client.Minecraft.getInstance().player
+                && com.coint.ui.client.ClientPrefs.hideOtherCosmetics()) {
+            return;
+        }
         Map<CosmeticCategory, ItemStack> worn = ClientCosmeticCache.getAll(player.getUUID());
         if (worn.isEmpty() && PREVIEW_ITEM == null || player.isInvisible()) {
             return;

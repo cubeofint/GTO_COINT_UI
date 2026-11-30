@@ -185,8 +185,18 @@ public final class CosmeticSlots {
     /** Takes off every worn cosmetic. Used by sneak + right-click with an empty hand. */
     public static boolean unequip(ServerPlayer player) {
         boolean any = false;
+        java.util.List<String> removed = new java.util.ArrayList<>();
         for (CosmeticCategory category : CosmeticCategory.values()) {
-            any |= unequip(player, category);
+            ItemStack worn = get(player, category);
+            if (worn.isEmpty()) continue;
+            set(player, category, ItemStack.EMPTY);
+            removed.add(CosmeticNames.of(worn.getItem()));
+            any = true;
+        }
+        if (any) {
+            player.displayClientMessage(
+                    Component.literal("Took off " + String.join(", ", removed))
+                            .withStyle(ChatFormatting.GRAY), true);
         }
         return any;
     }

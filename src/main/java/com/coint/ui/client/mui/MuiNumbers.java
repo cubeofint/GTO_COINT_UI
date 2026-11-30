@@ -37,9 +37,13 @@ public final class MuiNumbers {
 
         if (from == value || !com.coint.ui.client.ClientPrefs.motionFx() || duration <= 0L) {
             view.setText(format.apply(value));
+            view.setTranslationY(0F);
+            view.setAlpha(1F);
             return;
         }
 
+        view.setTranslationY(0F);
+        view.setAlpha(1F);
         ValueAnimator anim = MuiAnim.spring(ValueAnimator.ofFloat(0F, 1F));
         anim.setDuration(duration);
         anim.addUpdateListener(a -> {

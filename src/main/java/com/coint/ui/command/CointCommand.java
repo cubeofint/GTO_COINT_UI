@@ -57,6 +57,7 @@ public final class CointCommand {
                         .then(notifyNode())
                         .then(trade())
                         .then(contracts())
+                        .then(com.coint.ui.discord.WebhookCommand.subtree())
         );
         attach(root, "com.coint.economy.command.EconomyCommands", "cointSubtree");
         attach(root, "com.coint.economy.pricecalc.PriceCalcCommands", "cointSubtree");
@@ -127,7 +128,8 @@ public final class CointCommand {
                 line(ctx, "/coint price reload — пересчитать", "/coint price reload");
                 line(ctx, "/coint price calc — запустить расчёт", "/coint price calc");
                 line(ctx, "/coint price clear — очистить кэш", "/coint price clear");
-                line(ctx, "/coint price tooltip — инфо о предмете в руке", "/coint price tooltip");
+                line(ctx, "/coint price tooltip — вкл/выкл подсказку и клавиши P/O", "/coint price tooltip");
+                line(ctx, "Клавиши: P — рассчитать, O (Щ) — минимальная цена", "");
                 line(ctx, "/coint price blacklist <item|hand> — редактор исключений", "/coint price blacklist hand");
                 line(ctx, "/coint price system <on|off> — вкл/выкл расчёт", "/coint price system on");
                 line(ctx, "/coint price base tag|item|fluid <id> <цена> — базовая цена", "/coint price base tag minecraft:planks 0.05");

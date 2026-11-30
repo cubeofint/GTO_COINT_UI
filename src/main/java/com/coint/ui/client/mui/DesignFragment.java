@@ -99,6 +99,9 @@ public final class DesignFragment extends Fragment {
     private FrameLayout root;
     private float s = 1F;
     private int activeTab;
+    private boolean animateContentIn;
+    private boolean switchingTab;
+    private boolean firstBuildDone;
     private int hoveredTab = -1;
     private final List<View> tabViews = new ArrayList<>();
     private View profileLayer;
@@ -208,11 +211,58 @@ public final class DesignFragment extends Fragment {
         if (index == activeTab) return;
         UiSounds.click();
         activeTab = index;
+        animateContentIn = true;
         if (root != null) {
             root.post(this::rebuild);
         } else {
             updateTabs();
         }
+    }
+
+    private View contentView(int tab) {
+        return switch (tab) {
+            case 0 -> profileLayer;
+            case 1 -> bpView;
+            case 2 -> questsView;
+            case 3 -> achievementsView;
+            case 4 -> exchangeView;
+            case 5 -> walletView;
+            case 6 -> settingsView;
+            default -> null;
+        };
+    }
+
+    /** Cached tab views must be fully opaque when they are attached again. */
+    private static void resetForTab(View view) {
+        if (view == null) return;
+        view.setAlpha(1F);
+        view.setTranslationY(0F);
+        if (view instanceof icyllis.modernui.view.ViewGroup group) {
+            int count = Math.min(10, group.getChildCount());
+            for (int i = 0; i < count; i++) {
+                View child = group.getChildAt(i);
+                child.setAlpha(1F);
+                child.setTranslationY(0F);
+            }
+        }
+    }
+
+    /** Fade + short stagger for the tab content, run right after the panel is rebuilt. */
+    private void animateContentIn() {
+        View content = contentView(activeTab);
+        if (content == null || !com.coint.ui.client.ClientPrefs.motionFx()) return;
+        float contentAlpha = content.getAlpha();
+        content.setAlpha(0F);
+        content.setTranslationY(d(10F));
+        icyllis.modernui.animation.ValueAnimator in =
+                icyllis.modernui.animation.ValueAnimator.ofFloat(0F, 1F);
+        in.setDuration(220L);
+        in.addUpdateListener(a -> {
+            float t = (float) a.getAnimatedValue();
+            content.setAlpha(contentAlpha * t);
+            content.setTranslationY(d(10F) * (1F - t));
+        });
+        in.start();
     }
 
     public void onStart() {
@@ -525,6 +575,8 @@ public final class DesignFragment extends Fragment {
 
     private void rebuild() {
         if (root == null || ctx == null) return;
+        boolean firstBuild = !firstBuildDone;
+        firstBuildDone = true;
         // Tab views are cached between rebuilds. A font / text-size / language change makes every
         // cached TextView stale (they hold their typeface), so those instances must be dropped.
         String sig = MuiFonts.current() + "|" + com.coint.ui.client.ClientPrefs.textSize()
@@ -589,6 +641,15 @@ public final class DesignFragment extends Fragment {
 
         if (tooltipSurface != null) tooltipSurface.setUiScale(s);
         applyTabAccent();
+
+        if (animateContentIn || firstBuild) {
+            animateContentIn = false;
+            if (activeTab == 0) {
+                canvas.postDelayed(this::animateContentIn, 30L);
+            } else {
+                animateContentIn();
+            }
+        }
     }
 
     /** Tinted wash colour of the active tab. */
@@ -719,6 +780,7 @@ public final class DesignFragment extends Fragment {
             if (bpView.getParent() instanceof ViewGroup oldParent) {
                 oldParent.removeView(bpView);
             }
+            resetForTab(bpView);
             panel.addView(bpView, at(1086F, 490F, 30F, 165F));
         }
 
@@ -732,6 +794,7 @@ public final class DesignFragment extends Fragment {
             if (achievementsView.getParent() instanceof ViewGroup oldParent) {
                 oldParent.removeView(achievementsView);
             }
+            resetForTab(achievementsView);
             panel.addView(achievementsView, at(1086F, 490F, 30F, 165F));
         }
 
@@ -743,6 +806,7 @@ public final class DesignFragment extends Fragment {
             if (exchangeView.getParent() instanceof ViewGroup oldParent) {
                 oldParent.removeView(exchangeView);
             }
+            resetForTab(exchangeView);
             panel.addView(exchangeView, at(1086F, 490F, 30F, 165F));
         }
 
@@ -754,6 +818,7 @@ public final class DesignFragment extends Fragment {
             if (walletView.getParent() instanceof ViewGroup oldParent) {
                 oldParent.removeView(walletView);
             }
+            resetForTab(walletView);
             panel.addView(walletView, at(1086F, 490F, 30F, 165F));
         }
 
@@ -767,6 +832,7 @@ public final class DesignFragment extends Fragment {
             if (settingsView.getParent() instanceof ViewGroup oldParent) {
                 oldParent.removeView(settingsView);
             }
+            resetForTab(settingsView);
             panel.addView(settingsView, at(1086F, 490F, 30F, 165F));
         }
 
@@ -778,6 +844,7 @@ public final class DesignFragment extends Fragment {
             if (questsView.getParent() instanceof ViewGroup oldParent) {
                 oldParent.removeView(questsView);
             }
+            resetForTab(questsView);
             panel.addView(questsView, at(1086F, 490F, 30F, 165F));
         }
 
@@ -851,16 +918,7 @@ public final class DesignFragment extends Fragment {
             return false;
         });
 
-        tab.setOnClickListener(v -> {
-            if (activeTab == index) return;
-            UiSounds.click();
-            activeTab = index;
-            if (root != null) {
-                root.post(this::rebuild);
-            } else {
-                updateTabs();
-            }
-        });
+        tab.setOnClickListener(v -> switchTab(index));
         return tab;
     }
 
@@ -1038,7 +1096,7 @@ public final class DesignFragment extends Fragment {
                     card.addView(surface, new FrameLayout.LayoutParams(
                             ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT,
                             Gravity.CENTER));
-                    fadeIn(surface, 80L);
+                    fadeIn(surface, 0L);
                 } catch (Throwable t) {
                     CointUiMod.LOGGER.warn("[D2C] preview unavailable: {}", t.toString());
                 }
@@ -1494,6 +1552,15 @@ public final class DesignFragment extends Fragment {
         float startY = baseY + d(PANEL_Y + 165F + FREE_Y_HINT);
         float endX = baseX + d(PANEL_X + PANEL_W / 2F);
         float endY = baseY + d(PANEL_Y + PANEL_H - 4F);
+
+        // Start the reward at the card the player actually clicked, not at a fixed grid spot.
+        if (bpView != null && bpView.lastClaimView() instanceof View claimed
+                && claimed.isAttachedToWindow()) {
+            int[] cardLoc = new int[2];
+            claimed.getLocationInWindow(cardLoc);
+            startX = (cardLoc[0] - loc[0]) / gs + claimed.getWidth() / 2F;
+            startY = (cardLoc[1] - loc[1]) / gs + claimed.getHeight() / 2F;
+        }
 
         fly.fly(startX, startY, endX, endY, () -> {
             if (flyLayer != null) flyLayer.removeView(fly);

@@ -27,6 +27,15 @@ public final class ClientTradeScreen {
     private static long theirCoins;
     /** true once the server ended the trade, so closing the view must not send another cancel */
     private static boolean serverClosed;
+    private static ItemStack[] lastTheirs = empty();
+    private static long lastTheirCoins;
+    private static boolean lastTheirConfirm;
+    private static String offerWarning;
+    private static long offerWarningAt;
+    private static final long WARNING_TTL = 3000L;
+    private static final boolean[] CHANGED = new boolean[SLOTS];
+    private static long changedAt;
+    private static boolean sawTheirOffer;
 
     private ClientTradeScreen() {}
 
@@ -49,6 +58,15 @@ public final class ClientTradeScreen {
         coins = 0;
         theirCoins = 0;
         serverClosed = false;
+        lastTheirs = empty();
+        lastTheirCoins = 0L;
+        lastTheirConfirm = false;
+        offerWarning = null;
+        offerWarningAt = 0L;
+        java.util.Arrays.fill(CHANGED, false);
+        changedAt = 0L;
+        sawTheirOffer = false;
+        ClientPrefs.pushTradePartner(opponent);
         ClientTradeChat.open();
 
         Minecraft mc = Minecraft.getInstance();
@@ -64,6 +82,36 @@ public final class ClientTradeScreen {
                               long myRev, int[] mySlots, int[] myCounts) {
         if (name != null && !name.isEmpty()) opponent = name;
         if (my != null) mine = my;
+
+        boolean partnerChanged = false;
+        java.util.Arrays.fill(CHANGED, false);
+        if (their != null) {
+            if (!sawTheirOffer) {
+                sawTheirOffer = true;
+                lastTheirs = their.clone();
+            } else {
+                for (int i = 0; i < SLOTS; i++) {
+                    ItemStack next = i < their.length ? their[i] : ItemStack.EMPTY;
+                    ItemStack prev = i < lastTheirs.length ? lastTheirs[i] : ItemStack.EMPTY;
+                    if (!ItemStack.matches(prev, next)) {
+                        partnerChanged = true;
+                        CHANGED[i] = true;
+                    }
+                }
+                lastTheirs = their.clone();
+            }
+            if (theirCoins != lastTheirCoins && sawTheirOffer) partnerChanged = true;
+            if (lastTheirConfirm && !theirOk) partnerChanged = true;
+        }
+        lastTheirCoins = theirCoins;
+        lastTheirConfirm = theirOk;
+        if (partnerChanged) changedAt = System.currentTimeMillis();
+
+        if (partnerChanged && myConfirm) {
+            offerWarning = L10n.tr("coint_ui.trade.offer_changed");
+            offerWarningAt = System.currentTimeMillis();
+        }
+
         if (their != null) theirs = their;
         myConfirm = mineConfirm;
         theirConfirm = theirOk;
@@ -113,6 +161,27 @@ public final class ClientTradeScreen {
 
     public static boolean theirConfirm() { return theirConfirm; }
 
+    /** True for three seconds after this slot changed in the partner's offer. */
+    public static boolean changedSlot(int index) {
+        return index >= 0 && index < SLOTS && CHANGED[index]
+                && System.currentTimeMillis() - changedAt < 3000L;
+    }
+
+    /** True while our offer is locked by the confirm button. */
+    public static boolean locked() {
+        return myConfirm;
+    }
+
+    /** Visible for a few seconds after the partner edits the offer while we were ready. */
+    public static String offerWarning() {
+        if (offerWarning == null) return null;
+        if (System.currentTimeMillis() - offerWarningAt > WARNING_TTL) {
+            offerWarning = null;
+            return null;
+        }
+        return offerWarning;
+    }
+
     /** Seconds left before the trade is finalised, counted locally so the number actually ticks. */
     public static int countdown() {
         if (countdownUntil <= 0L) return 0;
@@ -134,12 +203,14 @@ public final class ClientTradeScreen {
     }
 
     public static void setCoins(long amount) {
+        if (myConfirm) return;
         coins = Math.max(0L, amount);
         myConfirm = false;
         sendOffer();
     }
 
     public static void clearSlot(int index) {
+        if (myConfirm) return;
         if (index < 0 || index >= SLOTS) return;
         slots[index] = -1;
         counts[index] = 1;
@@ -149,6 +220,7 @@ public final class ClientTradeScreen {
 
     /** Left click: offer the whole stack, or take the whole offer back. */
     public static void clickInventorySlot(int inventorySlot) {
+        if (myConfirm) return;
         int offer = offerIndexOf(inventorySlot);
         if (offer >= 0) {
             clearSlot(offer);
@@ -177,6 +249,7 @@ public final class ClientTradeScreen {
 
     /** Mouse wheel over an offered cell: +/- amount, shift gives a bigger step. */
     public static void adjustOfferCount(int index, int delta) {
+        if (myConfirm) return;
         if (index < 0 || index >= SLOTS || slots[index] < 0) return;
         int max = Math.max(1, Math.min(64, stackSize(slots[index])));
         int next = counts[index] + delta;
@@ -195,6 +268,7 @@ public final class ClientTradeScreen {
      * shows the remainder. Wheel down shrinks an existing offer; click still takes the whole stack.
      */
     public static void adjustInventoryCount(int inventorySlot, int delta) {
+        if (myConfirm) return;
         int index = offerIndexOf(inventorySlot);
         if (index >= 0) {
             adjustOfferCount(index, delta);

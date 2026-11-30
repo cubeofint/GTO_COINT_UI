@@ -29,6 +29,8 @@ public final class BalanceChartView extends View {
     private float[] values = new float[0];
     private long[] times = new long[0];
     private int hoverIndex = -1;
+    private float reveal = 1F;
+    private icyllis.modernui.animation.ValueAnimator revealAnim;
 
     public BalanceChartView(Context context) {
         super(context);
@@ -66,9 +68,34 @@ public final class BalanceChartView extends View {
 
     /** @param series balances in gluons; {@code stamps} matching epoch millis per point */
     public void setSeries(float[] series, long[] stamps) {
-        values = series == null ? new float[0] : series;
-        times = stamps == null ? new long[0] : stamps;
+        float[] nextValues = series == null ? new float[0] : series;
+        long[] nextTimes = stamps == null ? new long[0] : stamps;
+        boolean same = nextValues.length == values.length && nextTimes.length == times.length;
+        if (same) {
+            for (int i = 0; i < nextValues.length && same; i++) {
+                if (nextValues[i] != values[i] || nextTimes[i] != times[i]) same = false;
+            }
+        }
+        values = nextValues;
+        times = nextTimes;
         if (hoverIndex >= values.length) hoverIndex = -1;
+        if (revealAnim != null) revealAnim.cancel();
+        if (same) {
+            invalidate();
+            return;
+        }
+        if (com.coint.ui.client.ClientPrefs.motionFx() && values.length > 1) {
+            reveal = 0F;
+            revealAnim = icyllis.modernui.animation.ValueAnimator.ofFloat(0F, 1F);
+            revealAnim.setDuration(520L);
+            revealAnim.addUpdateListener(a -> {
+                reveal = (float) a.getAnimatedValue();
+                invalidate();
+            });
+            revealAnim.start();
+        } else {
+            reveal = 1F;
+        }
         invalidate();
     }
 
@@ -138,15 +165,32 @@ public final class BalanceChartView extends View {
             pts[i * 2 + 1] = h - (values[i] - min) / span * h;
         }
         // Segment by segment: ModernUI's drawLines stride is unreliable here and produced dashes.
-        for (int i = 1; i < values.length; i++) {
+        float reached = (values.length - 1) * reveal;
+        int full = Math.min(values.length - 1, (int) Math.floor(reached));
+        float part = Math.max(0F, reached - full);
+        for (int i = 1; i <= full; i++) {
             c.drawLine(pts[i * 2 - 2], pts[i * 2 - 1], pts[i * 2], pts[i * 2 + 1], glowPaint);
         }
-        for (int i = 1; i < values.length; i++) {
+        if (part > 0F && full + 1 < values.length) {
+            float x = pts[full * 2] + (pts[full * 2 + 2] - pts[full * 2]) * part;
+            float y = pts[full * 2 + 1] + (pts[full * 2 + 3] - pts[full * 2 + 1]) * part;
+            c.drawLine(pts[full * 2], pts[full * 2 + 1], x, y, glowPaint);
+        }
+        for (int i = 1; i <= full; i++) {
             c.drawLine(pts[i * 2 - 2], pts[i * 2 - 1], pts[i * 2], pts[i * 2 + 1], linePaint);
         }
+        if (part > 0F && full + 1 < values.length) {
+            float x = pts[full * 2] + (pts[full * 2 + 2] - pts[full * 2]) * part;
+            float y = pts[full * 2 + 1] + (pts[full * 2 + 3] - pts[full * 2 + 1]) * part;
+            c.drawLine(pts[full * 2], pts[full * 2 + 1], x, y, linePaint);
+        }
 
-        float lastX = pts[pts.length - 2];
-        float lastY = pts[pts.length - 1];
+        float lastX = pts[full * 2];
+        float lastY = pts[full * 2 + 1];
+        if (part > 0F && full + 1 < values.length) {
+            lastX += (pts[full * 2 + 2] - pts[full * 2]) * part;
+            lastY += (pts[full * 2 + 3] - pts[full * 2 + 1]) * part;
+        }
 
         // dashed guide to the right edge: marks the current balance level
         for (float x = lastX + 2F; x < plotRight; x += 7.5F) {

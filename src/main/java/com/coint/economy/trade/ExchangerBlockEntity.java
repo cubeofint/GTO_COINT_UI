@@ -589,6 +589,13 @@ public class ExchangerBlockEntity extends BlockEntity implements IInWorldGridNod
                         .withStyle(ChatFormatting.AQUA));
             }
         }
+        com.coint.ui.discord.DiscordLog.economy("Продажа в терминале",
+                "Продавец: **" + seller.getGameProfile().getName() + "**\n"
+                        + "Покупатель: **" + (ownerName.isBlank() ? "консоль" : ownerName) + "**\n"
+                        + "Товар: " + amount + " × " + ItemNames.display(order.item()) + "\n"
+                        + "Сумма: **" + GluonMath.format(totalPrice) + " G**");
+        com.coint.economy.risk.WashTradeDetector.recordSell(seller, ownerUuid,
+                ownerName.isBlank() ? "консоль" : ownerName, order.item(), amount, totalPrice);
         return true;
     }
 
@@ -737,6 +744,13 @@ public class ExchangerBlockEntity extends BlockEntity implements IInWorldGridNod
         com.coint.economy.network.EconomyNetwork.CHANNEL.send(
                 net.minecraftforge.network.PacketDistributor.PLAYER.with(() -> buyer),
                 new S2CPurchasePopupPacket(offer.item(), amount, totalPrice, false));
+        com.coint.ui.discord.DiscordLog.economy("Покупка в терминале",
+                "Покупатель: **" + buyerName + "**\n"
+                        + "Продавец: **" + (ownerName.isBlank() ? "консоль" : ownerName) + "**\n"
+                        + "Товар: " + amount + " × " + ItemNames.display(offer.item()) + "\n"
+                        + "Сумма: **" + GluonMath.format(totalPrice) + " G**");
+        com.coint.economy.risk.WashTradeDetector.recordBuy(buyer, ownerUuid,
+                ownerName.isBlank() ? "консоль" : ownerName, offer.item(), amount, totalPrice);
         return true;
     }
 

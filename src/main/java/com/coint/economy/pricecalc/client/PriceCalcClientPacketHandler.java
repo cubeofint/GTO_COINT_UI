@@ -44,7 +44,7 @@ public final class PriceCalcClientPacketHandler {
                   }
 
                   boolean flag = PriceCalcClientEvents.toggleTooltip();
-                  minecraft.player.displayClientMessage(Component.literal(flag ? "\u00a7a[PriceCalc] \u041f\u043e\u0434\u0441\u043a\u0430\u0437\u043a\u0430 \u0446\u0435\u043d\u044b \u0432\u043a\u043b\u044e\u0447\u0435\u043d\u0430." : "\u00a7e[PriceCalc] \u041f\u043e\u0434\u0441\u043a\u0430\u0437\u043a\u0430 \u0446\u0435\u043d\u044b \u0432\u044b\u043a\u043b\u044e\u0447\u0435\u043d\u0430."), false);
+                  minecraft.player.displayClientMessage(Component.literal(flag ? "\u00a7a[PriceCalc] \u041f\u043e\u0434\u0441\u043a\u0430\u0437\u043a\u0430 \u0438 \u0446\u0435\u043d\u043e\u0432\u044b\u0435 \u043a\u043b\u0430\u0432\u0438\u0448\u0438 \u0432\u043a\u043b\u044e\u0447\u0435\u043d\u044b. \u00a77P \u2014 \u0440\u0430\u0441\u0447\u0451\u0442, O/\u0429 \u2014 \u043c\u0438\u043d\u0438\u043c\u0430\u043b\u044c\u043d\u0430\u044f \u0446\u0435\u043d\u0430." : "\u00a7e[PriceCalc] \u041f\u043e\u0434\u0441\u043a\u0430\u0437\u043a\u0430 \u0438 \u0446\u0435\u043d\u043e\u0432\u044b\u0435 \u043a\u043b\u0430\u0432\u0438\u0448\u0438 \u0432\u044b\u043a\u043b\u044e\u0447\u0435\u043d\u044b."), false);
                   break;
                case TOGGLE_SYSTEM:
                   showSystemState(minecraft, PriceCalcClientEvents.toggleSystem());
@@ -82,6 +82,7 @@ public final class PriceCalcClientPacketHandler {
          minecraft.player.displayClientMessage(Component.literal("\u00a76[PriceCalc] \u00a7f\u0421\u0442\u0430\u0442\u0443\u0441"), false);
          minecraft.player.displayClientMessage(Component.literal("\u00a77\u0421\u0438\u0441\u0442\u0435\u043c\u0430: " + (PriceCalcClientEvents.isSystemEnabled() ? "\u00a7aON" : "\u00a7cOFF")), false);
          minecraft.player.displayClientMessage(Component.literal("\u00a77\u0422\u0443\u043b\u0442\u0438\u043f: " + (PriceCalcClientEvents.isTooltipEnabled() ? "\u00a7aON" : "\u00a7cOFF")), false);
+         minecraft.player.displayClientMessage(Component.literal("\u00a77\u041a\u043b\u0430\u0432\u0438\u0448\u0438 P/O: " + (PriceCalcClientEvents.isTooltipEnabled() ? "\u00a7aON" : "\u00a7cOFF")), false);
          minecraft.player.displayClientMessage(Component.literal("\u00a77\u041f\u0440\u0430\u0432\u0430: \u00a7aOK"), false);
          minecraft.player.displayClientMessage(Component.literal("\u00a77\u041f\u043e\u0441\u0447\u0438\u0442\u0430\u043d\u043d\u044b\u0445 \u0446\u0435\u043d: \u00a7f" + PriceCalcStorage.getComputedPriceCount()), false);
          minecraft.player.displayClientMessage(Component.literal("\u00a77\u041f\u0440\u0435\u0434\u043f\u043e\u0447\u0442\u0438\u0442\u0435\u043b\u044c\u043d\u044b\u0445 \u0440\u0435\u0446\u0435\u043f\u0442\u043e\u0432: \u00a7f" + PriceCalcStorage.getPreferredRecipeCount()), false);

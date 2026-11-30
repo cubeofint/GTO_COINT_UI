@@ -126,6 +126,12 @@ public final class PriceCalcStorage {
       return sanitizePrice(itemPrices.get(id.toString()));
    }
 
+   /** Copy of all public item base prices (display gluons), safe for network snapshots. */
+   public static synchronized java.util.Map<String, Double> itemUnitPrices() {
+      ensureLoaded();
+      return new java.util.LinkedHashMap<>(itemPrices);
+   }
+
    public static synchronized Double getFluidUnitPrice(ResourceLocation id) {
       ensureLoaded();
       return sanitizePrice(fluidPrices.get(id.toString()));

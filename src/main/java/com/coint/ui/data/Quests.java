@@ -15,6 +15,7 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Locale;
 import java.util.Objects;
 import java.util.Random;
 import java.util.Set;
@@ -319,6 +320,59 @@ public final class Quests {
         return n;
     }
 
+    /** Human-readable Russian name for a quest metric, used by Discord logs. */
+    public static String metricName(String metric) {
+        if (metric == null) return "?";
+        return switch (metric.toUpperCase(Locale.ROOT)) {
+            case "BLOCKS" -> "Добыть блоков";
+            case "ORES" -> "Добыть руды";
+            case "GT_ORES" -> "Добыть руды GT";
+            case "RUN" -> "Пробежать блоков";
+            case "KILLS" -> "Убить мобов";
+            case "HOSTILE" -> "Убить враждебных";
+            case "BOSS" -> "Убить элитных";
+            case "CRAFT" -> "Скрафтить предметов";
+            case "SMELT" -> "Переплавить предметов";
+            case "INGOTS" -> "Выплавить слитков";
+            case "FOOD" -> "Собрать еды";
+            case "DEPTH" -> "Под землёй";
+            case "BIOMES" -> "Посетить биомов";
+            case "CHESTS" -> "Открыть сундуков";
+            case "FISH" -> "Поймать рыбы";
+            case "MACHINES" -> "Машины GT";
+            case "PLATES" -> "Пластины и провода";
+            case "DAILY_DONE" -> "Закрыть дейликов";
+            case "PLACED" -> "Поставить блоков";
+            case "HARVEST" -> "Собрать урожай";
+            case "PLANT" -> "Посадить семян";
+            case "WOOD" -> "Добыть дерева";
+            case "DIAMOND" -> "Добыть алмазов";
+            case "TOOLS" -> "Скрафтить инструментов";
+            case "ARMOR" -> "Скрафтить брони";
+            case "POTIONS" -> "Сварить зелий";
+            case "EATEN" -> "Съесть еды";
+            case "DRUNK" -> "Выпить зелий";
+            case "TAME" -> "Приручить животных";
+            case "ANIMALS" -> "Убить животных";
+            case "ZOMBIE" -> "Убить зомби";
+            case "SKELETON" -> "Убить скелетов";
+            case "CREEPER" -> "Убить криперов";
+            case "REPAIR" -> "Починить предметов";
+            case "TRADE" -> "Сделок с жителями";
+            case "MOUNTED" -> "Проехать верхом";
+            case "NETHER_TIME" -> "В Нижнем мире";
+            case "PLAY_TIME" -> "Время в игре";
+            case "DEATHS" -> "Смертей";
+            case "DEATH_FALL" -> "Смертей от падения";
+            case "DEATH_DROWN" -> "Смертей в воде";
+            case "DEATH_LAVA" -> "Смертей в лаве";
+            case "NO_DEATH_TIME" -> "Без смертей";
+            case "GRADUATED" -> "Окончить обучение";
+            case "CONTRACTS" -> "Контрактов";
+            default -> metric;
+        };
+    }
+
     /** Pays XP for every quest that finished since the last call and reports each one. */
     public static List<Done> payout(ServerPlayer player) {
         CompoundTag t = root(player);
@@ -341,6 +395,15 @@ public final class Quests {
         if (total > 0) {
             BpData.addXp(player, total);
             markDirty(player);
+            StringBuilder text = new StringBuilder();
+            text.append("Игрок: **").append(player.getGameProfile().getName()).append("**\n");
+            text.append("Опыт: **+").append(total).append(" XP**\n");
+            for (Done entry : done) {
+                text.append("• ").append(entry.weekly() ? "недельный" : "дневной")
+                        .append(" «").append(metricName(entry.metric())).append("» +")
+                        .append(entry.xp()).append(" XP\n");
+            }
+            com.coint.ui.discord.DiscordLog.quests("Квест выполнен", text.toString());
         }
         return done;
     }

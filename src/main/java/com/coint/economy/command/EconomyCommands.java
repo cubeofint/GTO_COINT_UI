@@ -429,6 +429,18 @@ public final class EconomyCommands {
             }
         }
         pushToCaller(ctx);
+        if (ok > 0) {
+            StringBuilder names = new StringBuilder();
+            for (ServerPlayer target : targets) {
+                if (names.length() > 0) names.append(", ");
+                names.append(target.getGameProfile().getName());
+            }
+            com.coint.ui.discord.DiscordLog.admin(
+                    grant ? "Админ-начисление" : "Админ-списание",
+                    "Оператор: **" + ctx.getSource().getTextName() + "**\n"
+                            + "Игрок: " + names + "\n"
+                            + "Сумма: **" + GluonMath.format(units) + " G**");
+        }
         final int done = ok;
         final int missed = skipped;
         ctx.getSource().sendSuccess(() -> Component.literal(

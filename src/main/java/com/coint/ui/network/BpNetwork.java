@@ -599,7 +599,7 @@ public final class BpNetwork {
                 String cosmeticId = com.coint.ui.integration.CosmeticGrants.available()
                         ? com.coint.ui.integration.CosmeticGrants.cosmeticIdOf(stack) : null;
                 if (cosmeticId != null) {
-                    com.coint.ui.integration.CosmeticGrants.unlock(player, cosmeticId);
+                    com.coint.ui.integration.CosmeticGrants.unlock(player, cosmeticId, "Боевой пропуск");
                     BpData.setClaimed(player, tier, premium);
                     claimed++;
                     continue;
@@ -700,7 +700,7 @@ public final class BpNetwork {
         String cosmeticId = com.coint.ui.integration.CosmeticGrants.available()
                 ? com.coint.ui.integration.CosmeticGrants.cosmeticIdOf(item) : null;
         if (cosmeticId != null) {
-            com.coint.ui.integration.CosmeticGrants.unlock(player, cosmeticId);
+            com.coint.ui.integration.CosmeticGrants.unlock(player, cosmeticId, "Боевой пропуск");
             player.sendSystemMessage(net.minecraft.network.chat.Component
                     .literal("[COINT] Косметика разблокирована: " + cosmeticId)
                     .withStyle(net.minecraft.ChatFormatting.GOLD));

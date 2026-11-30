@@ -47,9 +47,13 @@ public final class ExchangeTabView extends AbsoluteLayout {
     private TextView statusText;
     private TextView onlineTitle;
     private AbsoluteLayout onlineLayer;
+    private AbsoluteLayout recentLayer;
+    private TextView recentTitle;
     private String onlineSig = "\u0000";
     private boolean dropdownOpen;
     private boolean suppressed;          // hidden right after picking a name
+    private boolean picking;             // set while a pill/dropdown row writes the input
+    private boolean userTyped;           // the dropdown must not pop up just from opening the tab
     private int scrollOffset;
     private List<String> lastMatches = new ArrayList<>();
     private final icyllis.modernui.mc.MuiModApi.OnScrollListener wheel = (dx, dy) -> {
@@ -124,6 +128,8 @@ public final class ExchangeTabView extends AbsoluteLayout {
 
             @Override
             public void onTextChanged(CharSequence s, int start, int before, int count) {
+                if (picking) return;
+                userTyped = true;
                 suppressed = false;
                 scrollOffset = 0;
                 rebuildDropdown(s == null ? "" : s.toString());
@@ -152,12 +158,20 @@ public final class ExchangeTabView extends AbsoluteLayout {
         addView(button, at(190F, 44F, INPUT_X + INPUT_W + 14F, INPUT_Y));
 
         // "Онлайн: N" sits on the right side of the picker row, not as a lone line in the middle.
-        onlineTitle = MuiUi.text(getContext(), "", 14F * s, GOLD, MuiUi.alumniBold());
-        onlineTitle.setGravity(Gravity.END | Gravity.CENTER_VERTICAL);
-        addView(onlineTitle, new AbsoluteLayout.LayoutParams(d(400), d(20), d(667F), d(66F)));
+        // Section directly under the picker: recent partners (offline) and online players.
+        recentTitle = MuiUi.text(getContext(), L10n.tr("coint_ui.exchange.recent"),
+                12F * s, MUTED, MuiUi.alumniBold());
+        recentTitle.setGravity(Gravity.START | Gravity.CENTER_VERTICAL);
+        addView(recentTitle, new AbsoluteLayout.LayoutParams(d(300), d(16), d(INPUT_X), d(156F)));
+        recentLayer = new AbsoluteLayout(getContext());
+        addView(recentLayer, at(620F, 26F, INPUT_X, 174F));
+
+        onlineTitle = MuiUi.text(getContext(), "", 12F * s, MUTED, MuiUi.alumniBold());
+        onlineTitle.setGravity(Gravity.START | Gravity.CENTER_VERTICAL);
+        addView(onlineTitle, new AbsoluteLayout.LayoutParams(d(400), d(16), d(INPUT_X), d(206F)));
 
         onlineLayer = new AbsoluteLayout(getContext());
-        addView(onlineLayer, at(1048F, 156F, INPUT_X, 318F));
+        addView(onlineLayer, at(620F, 156F, INPUT_X, 224F));
 
         // status: compact card next to the picker, not a half-empty panel
         statusCard = new AbsoluteLayout(getContext());
@@ -226,6 +240,10 @@ public final class ExchangeTabView extends AbsoluteLayout {
 
         int from = scrollOffset;
         int to = Math.min(matches.size(), from + MAX_ROWS);
+        int rows = Math.max(0, to - from);
+        AbsoluteLayout.LayoutParams dlp = (AbsoluteLayout.LayoutParams) dropdown.getLayoutParams();
+        dlp.height = d(Math.max(1, rows) * ROW_H);
+        dropdown.setLayoutParams(dlp);
         for (int i = from; i < to; i++) {
             String name = matches.get(i);
             TextView row = MuiUi.text(getContext(), name, 17F * s, DIM, MuiUi.alumni());
@@ -237,8 +255,10 @@ public final class ExchangeTabView extends AbsoluteLayout {
             });
             row.setOnClickListener(v -> {
                 suppressed = true;
+                picking = true;
                 input.setText(name);
                 input.setSelection(name.length());
+                picking = false;
                 setDropdown(false);
             });
             dropdown.addView(row, at(INPUT_W - 8F, ROW_H, 4F, (i - from) * ROW_H));
@@ -249,13 +269,73 @@ public final class ExchangeTabView extends AbsoluteLayout {
     private void setDropdown(boolean open) {
         dropdownOpen = open;
         dropdown.setVisibility(open ? View.VISIBLE : View.INVISIBLE);
+        if (recentLayer != null) {
+            java.util.List<String> recent = com.coint.ui.client.ClientPrefs.tradeRecent();
+            java.util.List<String> online = ClientTrade.online();
+            String self = net.minecraft.client.Minecraft.getInstance().player != null
+                    ? net.minecraft.client.Minecraft.getInstance().player.getScoreboardName() : "";
+            boolean anyOffline = recent.stream().anyMatch(n -> !n.equalsIgnoreCase(self)
+                    && online.stream().noneMatch(o -> o.equalsIgnoreCase(n)));
+            boolean hide = open || !anyOffline;
+            recentLayer.setVisibility(hide ? View.GONE : View.VISIBLE);
+            if (recentTitle != null) recentTitle.setVisibility(hide ? View.GONE : View.VISIBLE);
+        }
     }
 
     private void apply() {
         if (!isAttachedToWindow()) return;
         applyStatus();
         rebuildOnline();
-        if (!suppressed) rebuildFromInput();
+        rebuildRecent();
+        if (!suppressed && userTyped) rebuildFromInput();
+    }
+
+    /** Latest trade partners as pills: click sends the request right away. */
+    private void rebuildRecent() {
+        if (recentLayer == null) return;
+        recentLayer.removeAllViews();
+        java.util.List<String> recent = new java.util.ArrayList<>(
+                com.coint.ui.client.ClientPrefs.tradeRecent());
+        String self = net.minecraft.client.Minecraft.getInstance().player != null
+                ? net.minecraft.client.Minecraft.getInstance().player.getScoreboardName() : "";
+        // Online partners already have their own pill below - keep the two sections distinct.
+        java.util.List<String> online = ClientTrade.online();
+        recent.removeIf(name -> name.equalsIgnoreCase(self)
+                || online.stream().anyMatch(o -> o.equalsIgnoreCase(name)));
+        boolean hide = recent.isEmpty() || dropdownOpen;
+        recentLayer.setVisibility(hide ? View.GONE : View.VISIBLE);
+        if (recentTitle != null) {
+            recentTitle.setVisibility(hide ? View.GONE : View.VISIBLE);
+        }
+        float x = 0F;
+        for (String name : recent) {
+            AbsoluteLayout chip = new AbsoluteLayout(getContext());
+            GradientDrawable bg = MuiUi.solid(0xFF0A1A33, d(12));
+            bg.setStroke(Math.max(1, d(1)), 0xFF2F6BD8);
+            chip.setBackground(bg);
+            addText(chip, trimName(name), 13F, MuiUi.alumniBold(), DIM,
+                    0, 0, 112, 24, Gravity.CENTER);
+            chip.setOnHoverListener((v, event) -> {
+                boolean in = event.getActionMasked() != MotionEvent.ACTION_HOVER_EXIT;
+                v.setBackground(in ? MuiUi.solid(0xFF12294A, d(12)) : bg);
+                return false;
+            });
+            chip.setOnClickListener(v -> {
+                picking = true;
+                input.setText(name);
+                input.setSelection(name.length());
+                picking = false;
+                setDropdown(false);
+                send();
+            });
+            recentLayer.addView(chip, at(112F, 24F, x, 0F));
+            x += 118F;
+        }
+    }
+
+    private static String trimName(String name) {
+        if (name == null) return "";
+        return name.length() <= 14 ? name : name.substring(0, 13) + "…";
     }
 
     /**
@@ -268,17 +348,20 @@ public final class ExchangeTabView extends AbsoluteLayout {
         String self = net.minecraft.client.Minecraft.getInstance().player != null
                 ? net.minecraft.client.Minecraft.getInstance().player.getScoreboardName() : "";
         names.removeIf(name -> name.equalsIgnoreCase(self));
+        int onlineCount = names.size();
         String sig = String.join("\u0001", names);
         if (sig.equals(onlineSig)) return;
         onlineSig = sig;
 
         onlineLayer.removeAllViews();
-        onlineTitle.setText(L10n.tr("coint_ui.exchange.online", names.size()));
+        onlineTitle.setText(L10n.tr("coint_ui.exchange.online", onlineCount));
         if (names.isEmpty()) {
-            TextView empty = MuiUi.text(getContext(), L10n.tr("coint_ui.exchange.online_empty"),
-                    15F * s, MUTED, MuiUi.alumni());
-            empty.setGravity(Gravity.START | Gravity.CENTER_VERTICAL);
-            onlineLayer.addView(empty, at(600F, 30F, 0F, 0F));
+            if (onlineCount == 0) {
+                TextView empty = MuiUi.text(getContext(), L10n.tr("coint_ui.exchange.online_empty"),
+                        15F * s, MUTED, MuiUi.alumni());
+                empty.setGravity(Gravity.START | Gravity.CENTER_VERTICAL);
+                onlineLayer.addView(empty, at(600F, 30F, 0F, 0F));
+            }
             return;
         }
 
@@ -286,7 +369,7 @@ public final class ExchangeTabView extends AbsoluteLayout {
         float y = 0F;
         final float pillH = 30F;
         final float gap = 8F;
-        final float maxW = 1048F;
+        final float maxW = 620F;
         for (String name : names) {
             TextView probe = MuiUi.text(getContext(), name, 15F * s, WHITE, MuiUi.alumni());
             float textW = MuiUi.textWidth(probe) / Math.max(0.0001F, s);
@@ -314,8 +397,10 @@ public final class ExchangeTabView extends AbsoluteLayout {
             pill.setOnClickListener(v -> {
                 UiSounds.click();
                 suppressed = true;
+                picking = true;
                 input.setText(target);
                 input.setSelection(target.length());
+                picking = false;
                 setDropdown(false);
             });
             onlineLayer.addView(pill, at(pillW, pillH, x, y));

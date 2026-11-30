@@ -7,6 +7,7 @@
   "coint_economy.dashboard.subtitle": "ADMIN DASHBOARD",
   "key.categories.coint_economy": "COINT Economy",
   "key.coint_economy.calculate_price": "Calculate price",
+  "key.coint_economy.set_min_price": "Set minimum price",
   "block.coint_economy.exchanger": "Trading Terminal",
   "itemGroup.coint_economy": "COINT Economy",
   "gui.coint_economy.exchanger.tier": "Tier: %s",

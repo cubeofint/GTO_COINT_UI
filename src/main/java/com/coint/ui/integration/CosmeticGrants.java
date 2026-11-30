@@ -30,11 +30,15 @@ public final class CosmeticGrants {
     }
 
     public static void unlock(ServerPlayer player, String id) {
-        invoke("grant", player, id);
+        unlock(player, id, "Выдача");
+    }
+
+    public static void unlock(ServerPlayer player, String id, String source) {
+        invoke("grant", player, id, source);
     }
 
     public static void revoke(ServerPlayer player, String id) {
-        invoke("revoke", player, id);
+        invoke("revoke", player, id, "Выдача");
     }
 
     public static boolean isUnlocked(ServerPlayer player, String id) {
@@ -58,9 +62,21 @@ public final class CosmeticGrants {
     }
 
     private static void invoke(String name, ServerPlayer player, String id) {
+        invoke(name, player, id, "Выдача");
+    }
+
+    private static void invoke(String name, ServerPlayer player, String id, String source) {
         try {
             Method method;
             if ("grant".equals(name)) {
+                try {
+                    Method withSource = Class.forName("com.coint.cosmetics.api.CosmeticOwnership")
+                            .getMethod("grant", ServerPlayer.class, String.class, String.class);
+                    withSource.invoke(null, player, id, source);
+                    return;
+                } catch (NoSuchMethodException ignored) {
+                    // older standalone cosmetics build: fall back to the 2-arg method
+                }
                 if (grantMethod == null) {
                     grantMethod = Class.forName("com.coint.cosmetics.api.CosmeticOwnership")
                             .getMethod("grant", ServerPlayer.class, String.class);

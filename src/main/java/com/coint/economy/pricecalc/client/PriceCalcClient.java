@@ -139,6 +139,40 @@ public final class PriceCalcClient {
       }
    }
 
+    /** Opens the minimum-price prompt for the hovered EMI/slot stack or the held item. */
+    public static void openMinPriceEditor() {
+       Minecraft minecraft = Minecraft.getInstance();
+       if (minecraft == null || minecraft.player == null) return;
+       EmiStack stack = findTarget(minecraft);
+       if (stack == null || stack.isEmpty()) {
+          message("\u00a7c[PriceCalc] \u041d\u0430\u0432\u0435\u0434\u0438 \u043a\u0443\u0440\u0441\u043e\u0440 \u043d\u0430 \u043f\u0440\u0435\u0434\u043c\u0435\u0442 \u0438\u043b\u0438 \u0432\u043e\u0437\u044c\u043c\u0438 \u0435\u0433\u043e \u0432 \u0440\u0443\u043a\u0443.");
+          return;
+       }
+       PriceCalcResolver.PriceKey key = PriceCalcResolver.PriceKey.of(stack);
+       if (key == null) {
+          message("\u00a7c[PriceCalc] \u042d\u0442\u043e\u0442 \u0442\u0438\u043f \u043d\u0435 \u043f\u043e\u0434\u0434\u0435\u0440\u0436\u0438\u0432\u0430\u0435\u0442\u0441\u044f.");
+          return;
+       }
+       PriceCalcStorage.ensureLoaded();
+       double initial = 0.0D;
+       try {
+          Double base = key.kind() == PriceCalcResolver.Kind.ITEM
+                  ? PriceCalcStorage.getItemUnitPrice(key.id())
+                  : PriceCalcStorage.getFluidUnitPrice(key.id());
+          if (base != null && Double.isFinite(base) && base > 0.0D) initial = base;
+       } catch (Throwable ignored) {
+       }
+       if (initial <= 0.0D && key.kind() == PriceCalcResolver.Kind.ITEM) {
+          long units = com.coint.economy.pricecalc.PublicPrices.priceOf(key.id().toString());
+          if (units > 0L) {
+             initial = units / (double) com.coint.economy.economy.GluonMath.UNITS_PER_GLUON;
+          }
+       }
+       String name = stack.getName().getString();
+       minecraft.setScreen(new SetPublicPriceScreen(minecraft.screen, key.id().toString(),
+               name, key.kind() == PriceCalcResolver.Kind.FLUID, initial));
+    }
+
    static boolean hasHoveredTarget() {
       Minecraft minecraft = Minecraft.getInstance();
       if (minecraft != null && minecraft.screen != null) {

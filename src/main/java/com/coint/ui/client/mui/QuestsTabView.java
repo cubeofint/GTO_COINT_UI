@@ -162,11 +162,13 @@ public final class QuestsTabView extends AbsoluteLayout {
         for (Card card : cards) removeView(card.root);
         cards.clear();
 
-        for (int i = 0; i < daily.size(); i++) {
-            addCard(daily.get(i), i, DAILY_Y, false);
+        List<Quests.Entry> dailyShown = daily;
+        List<Quests.Entry> weeklyShown = weekly;
+        for (int i = 0; i < dailyShown.size(); i++) {
+            addCard(dailyShown.get(i), i, DAILY_Y, false);
         }
-        for (int i = 0; i < weekly.size(); i++) {
-            addCard(weekly.get(i), i, WEEKLY_Y, true);
+        for (int i = 0; i < weeklyShown.size(); i++) {
+            addCard(weeklyShown.get(i), i, WEEKLY_Y, true);
         }
         com.coint.ui.client.UiOpacity.apply(this,
                 com.coint.ui.client.ClientPrefs.menuOpacity());

@@ -25,6 +25,7 @@ import net.minecraftforge.registries.ForgeRegistries;
 
 public final class PriceCalcClientEvents {
    public static final KeyMapping CALCULATE_PRICE = new KeyMapping("key.coint_economy.calculate_price", Type.KEYSYM, 80, "key.categories.coint_economy");
+   public static final KeyMapping SET_MIN_PRICE = new KeyMapping("key.coint_economy.set_min_price", Type.KEYSYM, 79, "key.categories.coint_economy");
    private static final int ACCESS_REFRESH_TICKS = 100;
    private static boolean accessAllowed;
    private static boolean systemEnabled;
@@ -102,6 +103,18 @@ public final class PriceCalcClientEvents {
       return Component.literal("\u00a76" + s1);
    }
 
+   /** Public layer: the minimum unit price every player sees, in lime green. */
+   private static Component minPriceTooltip(double rawPrice) {
+      long units = Math.round(rawPrice * com.coint.economy.economy.GluonMath.UNITS_PER_GLUON);
+      if (rawPrice > 0.0D && units <= 0L) units = 1L;
+      return minPriceTooltip(units);
+   }
+
+   private static Component minPriceTooltip(long units) {
+      return Component.literal("\u00a7a\u041c\u0438\u043d\u0438\u043c\u0430\u043b\u044c\u043d\u0430\u044f \u0446\u0435\u043d\u0430: "
+              + com.coint.economy.economy.GluonMath.formatPlain(units) + " G");
+   }
+
    /** Converts the calculator's raw gluon price into fixed-point units for display. */
    private static String gluons(double rawPrice) {
       long units = Math.round(rawPrice * com.coint.economy.economy.GluonMath.UNITS_PER_GLUON);
@@ -154,6 +167,7 @@ public final class PriceCalcClientEvents {
          PriceCalcClientEvents.tooltipEnabled = false;
          PriceCalcClientEvents.defaultsApplied = false;
          PriceCalcClientEvents.accessRefreshTicks = 0;
+         com.coint.economy.pricecalc.PublicPrices.clear();
          PriceCalcClientEvents.drainCalculateClicks();
       }
 
@@ -169,13 +183,24 @@ public final class PriceCalcClientEvents {
                   PriceCalcClientEvents.accessRefreshTicks = 100;
                }
 
-               if (PriceCalcClientEvents.accessAllowed && PriceCalcClientEvents.systemEnabled && minecraft.screen == null) {
+               if (PriceCalcClientEvents.isTooltipEnabled() && minecraft.screen == null) {
                   while(PriceCalcClientEvents.CALCULATE_PRICE.consumeClick()) {
                      PriceCalcNetwork.requestCalculation();
                   }
 
                } else {
                   PriceCalcClientEvents.drainCalculateClicks();
+               }
+
+               if (minecraft.screen == null) {
+                  while (PriceCalcClientEvents.SET_MIN_PRICE.consumeClick()) {
+                     if (PriceCalcClientEvents.isTooltipEnabled()) {
+                        PriceCalcClient.openMinPriceEditor();
+                     }
+                  }
+               } else {
+                  while (PriceCalcClientEvents.SET_MIN_PRICE.consumeClick()) {
+                  }
                }
             } else {
                PriceCalcClientEvents.drainCalculateClicks();
@@ -185,38 +210,66 @@ public final class PriceCalcClientEvents {
 
       @SubscribeEvent
       public static void onScreenKey(ScreenEvent.KeyPressed.Pre event) {
-         if (PriceCalcClientEvents.accessAllowed && PriceCalcClientEvents.systemEnabled) {
-            if (!(event.getScreen() instanceof ChatScreen) && !(event.getScreen() instanceof PriceRecipePickerScreen)) {
-               if (!PriceCalcClientEvents.isTextInputFocused(event.getScreen())) {
-                  if (PriceCalcClientEvents.CALCULATE_PRICE.matches(event.getKeyCode(), event.getScanCode())) {
-                     if (PriceCalcClient.hasHoveredTarget()) {
-                        PriceCalcNetwork.requestCalculation();
-                        event.setCanceled(true);
-                     }
-                  }
-               }
+         if (!PriceCalcClientEvents.accessAllowed) {
+            return;
+         }
+         if (event.getScreen() instanceof ChatScreen
+                 || event.getScreen() instanceof PriceRecipePickerScreen
+                 || event.getScreen() instanceof SetPublicPriceScreen) {
+            return;
+         }
+         if (PriceCalcClientEvents.isTextInputFocused(event.getScreen())) {
+            return;
+         }
+
+         if (PriceCalcClientEvents.isTooltipEnabled()
+                 && PriceCalcClientEvents.CALCULATE_PRICE.matches(event.getKeyCode(), event.getScanCode())) {
+            if (PriceCalcClient.hasHoveredTarget()) {
+               PriceCalcNetwork.requestCalculation();
+               event.setCanceled(true);
+            }
+         }
+
+         if (PriceCalcClientEvents.isTooltipEnabled()
+                 && PriceCalcClientEvents.SET_MIN_PRICE.matches(event.getKeyCode(), event.getScanCode())) {
+            if (PriceCalcClient.hasHoveredTarget()) {
+               PriceCalcClient.openMinPriceEditor();
+               event.setCanceled(true);
             }
          }
       }
 
       @SubscribeEvent
       public static void onTooltip(ItemTooltipEvent event) {
-         if (PriceCalcClientEvents.accessAllowed && PriceCalcClientEvents.systemEnabled && PriceCalcClientEvents.tooltipEnabled && !event.getItemStack().isEmpty()) {
-            PriceCalcStorage.ensureLoaded();
-            ResourceLocation resourcelocation = ForgeRegistries.ITEMS.getKey(event.getItemStack().getItem());
-            if (resourcelocation != null) {
-               PriceCalcStorage.ComputedPrice pricecalcstorage$computedprice = PriceCalcStorage.getComputedPrice(resourcelocation.toString());
-               if (pricecalcstorage$computedprice != null && Double.isFinite(pricecalcstorage$computedprice.price) && pricecalcstorage$computedprice.price >= 0.0D) {
-                  event.getToolTip().add(PriceCalcClientEvents.formatPriceTooltip(PriceCalcStorage.getTooltipPriceFormat(), PriceCalcClientEvents.gluons(pricecalcstorage$computedprice.price)));
-               } else {
-                  Double d0 = PriceCalcStorage.getItemUnitPrice(resourcelocation);
-                  if (d0 != null) {
-                     event.getToolTip().add(PriceCalcClientEvents.formatPriceTooltip(PriceCalcStorage.getTooltipBasePriceFormat(), PriceCalcClientEvents.gluons(d0)));
-                  } else {
-                     event.getToolTip().add(Component.literal("\u00a78" + PriceCalcStorage.getTooltipUncalculatedText()));
-                  }
-               }
-            }
+         if (event.getItemStack().isEmpty()) {
+            return;
+         }
+         PriceCalcStorage.ensureLoaded();
+         ResourceLocation resourcelocation = ForgeRegistries.ITEMS.getKey(event.getItemStack().getItem());
+         if (resourcelocation == null) {
+            return;
+         }
+
+         // Public layer: minimum unit price is visible to everyone. Prefer the server-synced
+         // value; fall back to the local calculator config in single-player / offline.
+         long publicUnits = com.coint.economy.pricecalc.PublicPrices.priceOf(resourcelocation.toString());
+         Double base = PriceCalcStorage.getItemUnitPrice(resourcelocation);
+         if (publicUnits <= 0L && base != null && Double.isFinite(base) && base > 0.0D) {
+            publicUnits = Math.round(base * com.coint.economy.economy.GluonMath.UNITS_PER_GLUON);
+         }
+         if (publicUnits > 0L) {
+            event.getToolTip().add(PriceCalcClientEvents.minPriceTooltip(publicUnits));
+         }
+
+         // Admin layer: the precise calculated value, gated by price-calculator access.
+         if (!(PriceCalcClientEvents.accessAllowed && PriceCalcClientEvents.systemEnabled && PriceCalcClientEvents.tooltipEnabled)) {
+            return;
+         }
+         PriceCalcStorage.ComputedPrice pricecalcstorage$computedprice = PriceCalcStorage.getComputedPrice(resourcelocation.toString());
+         if (pricecalcstorage$computedprice != null && Double.isFinite(pricecalcstorage$computedprice.price) && pricecalcstorage$computedprice.price >= 0.0D) {
+            event.getToolTip().add(PriceCalcClientEvents.formatPriceTooltip(PriceCalcStorage.getTooltipPriceFormat(), PriceCalcClientEvents.gluons(pricecalcstorage$computedprice.price)));
+         } else if (publicUnits <= 0L) {
+            event.getToolTip().add(Component.literal("\u00a78" + PriceCalcStorage.getTooltipUncalculatedText()));
          }
       }
    }
@@ -234,6 +287,7 @@ public final class PriceCalcClientEvents {
       public static void onRegisterKeys(RegisterKeyMappingsEvent event) {
          PriceCalcStorage.ensureLoaded();
          event.register(PriceCalcClientEvents.CALCULATE_PRICE);
+         event.register(PriceCalcClientEvents.SET_MIN_PRICE);
       }
    }
 }

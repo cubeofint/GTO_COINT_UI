@@ -83,6 +83,7 @@ public final class BpTabView extends AbsoluteLayout {
     private final float s;
     private int page;
     private View claimAllButton;
+    private View lastClaimView;
     private AbsoluteLayout gridLayer;
     /** Cards of the page that is sliding out. */
     private final java.util.List<View> outgoing = new java.util.ArrayList<>();
@@ -976,12 +977,18 @@ public final class BpTabView extends AbsoluteLayout {
         if (claimable) {
             card.setOnClickListener(v -> {
                 UiSounds.click();
+                lastClaimView = v;
                 pendingClaims.add(new long[]{tier, premium ? 1 : 0, System.currentTimeMillis()});
                 BpNetwork.CHANNEL.sendToServer(new BpNetwork.ClaimPacket(tier, premium));
-                pulse(v);
+                shrink(v);
             });
         }
         return card;
+    }
+
+    /** The claimed card collapses before its reward flies to the hotbar. */
+    public View lastClaimView() {
+        return lastClaimView;
     }
 
     /* --------------------------------------------------------------- effects */
@@ -996,6 +1003,27 @@ public final class BpTabView extends AbsoluteLayout {
             view.setScaleY(k);
         });
         anim.start();
+    }
+
+    private void shrink(View view) {
+        ValueAnimator anim = ValueAnimator.ofFloat(0F, 1F);
+        anim.setDuration(140L);
+        anim.addUpdateListener(a -> {
+            float t = (float) a.getAnimatedValue();
+            float k = 1F - 0.14F * t;
+            view.setScaleX(k);
+            view.setScaleY(k);
+            view.setAlpha(1F - 0.55F * t);
+        });
+        anim.start();
+        // If the server is slow, do not leave the card half-transparent forever.
+        postDelayed(() -> {
+            if (view.isAttachedToWindow()) {
+                view.setScaleX(1F);
+                view.setScaleY(1F);
+                view.setAlpha(1F);
+            }
+        }, 750L);
     }
 
     private void fadeIn(View view, long delay) {
