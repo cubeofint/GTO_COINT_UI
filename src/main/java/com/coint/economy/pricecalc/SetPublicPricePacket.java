@@ -16,16 +16,22 @@ import java.util.function.Supplier;
  * <p>The server re-checks permission level 2, writes the base price and immediately
  * re-broadcasts public prices to every connected client.</p>
  */
-public record SetPublicPricePacket(String id, boolean fluid, double price) {
+public record SetPublicPricePacket(String id, boolean fluid, double price, boolean keepComputed) {
+
+    public SetPublicPricePacket(String id, boolean fluid, double price) {
+        this(id, fluid, price, false);
+    }
 
     public static void encode(SetPublicPricePacket packet, FriendlyByteBuf buf) {
         buf.writeUtf(packet.id(), 200);
         buf.writeBoolean(packet.fluid());
         buf.writeDouble(packet.price());
+        buf.writeBoolean(packet.keepComputed());
     }
 
     public static SetPublicPricePacket decode(FriendlyByteBuf buf) {
-        return new SetPublicPricePacket(buf.readUtf(200), buf.readBoolean(), buf.readDouble());
+        return new SetPublicPricePacket(buf.readUtf(200), buf.readBoolean(),
+                buf.readDouble(), buf.readBoolean());
     }
 
     public static void handle(SetPublicPricePacket packet, Supplier<NetworkEvent.Context> contextSupplier) {
@@ -41,9 +47,17 @@ public record SetPublicPricePacket(String id, boolean fluid, double price) {
             }
             try {
                 if (packet.fluid()) {
-                    PriceCalcStorage.setFluidUnitPrice(id.toString(), packet.price());
+                    if (packet.keepComputed()) {
+                        PriceCalcStorage.setFluidUnitPriceKeepComputed(id.toString(), packet.price());
+                    } else {
+                        PriceCalcStorage.setFluidUnitPrice(id.toString(), packet.price());
+                    }
                 } else {
-                    PriceCalcStorage.setItemUnitPrice(id.toString(), packet.price());
+                    if (packet.keepComputed()) {
+                        PriceCalcStorage.setItemUnitPriceKeepComputed(id.toString(), packet.price());
+                    } else {
+                        PriceCalcStorage.setItemUnitPrice(id.toString(), packet.price());
+                    }
                 }
                 PriceImporter.reload();
                 PriceCalcNetwork.broadcastPublicPrices();

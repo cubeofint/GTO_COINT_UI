@@ -154,20 +154,30 @@ public final class PriceCalcStorage {
 
    /** Manual base price for an item (registry path without {@code #} or {@code fluid:}). */
    public static synchronized Path setItemUnitPrice(String id, double price) throws IOException {
-      return setBasePrice(ITEMS_FILE, id, price);
+      return setBasePrice(ITEMS_FILE, id, price, false);
+   }
+
+   /** Base price update that keeps already calculated values (used by the P hotkey). */
+   public static synchronized Path setItemUnitPriceKeepComputed(String id, double price) throws IOException {
+      return setBasePrice(ITEMS_FILE, id, price, true);
    }
 
    /** Manual base price for a fluid. */
    public static synchronized Path setFluidUnitPrice(String id, double price) throws IOException {
-      return setBasePrice(FLUIDS_FILE, id, price);
+      return setBasePrice(FLUIDS_FILE, id, price, false);
+   }
+
+   public static synchronized Path setFluidUnitPriceKeepComputed(String id, double price) throws IOException {
+      return setBasePrice(FLUIDS_FILE, id, price, true);
    }
 
    /** Manual base price for an item/block tag ({@code #minecraft:logs} or {@code minecraft:logs}). */
    public static synchronized Path setTagUnitPrice(String id, double price) throws IOException {
-      return setBasePrice(TAGS_FILE, id, price);
+      return setBasePrice(TAGS_FILE, id, price, false);
    }
 
-   private static Path setBasePrice(Path file, String rawId, double price) throws IOException {
+   private static Path setBasePrice(Path file, String rawId, double price, boolean keepComputed)
+         throws IOException {
       ensureLoaded();
       String id = rawId == null ? "" : rawId.trim();
       if (id.startsWith("#")) id = id.substring(1);
@@ -187,15 +197,17 @@ public final class PriceCalcStorage {
          tags.put(id, value);
       }
 
-      LinkedHashMap<String, PriceCalcStorage.ComputedPrice> cleared = new LinkedHashMap<>();
       writeJsonChecked(file, file.equals(ITEMS_FILE) ? items : file.equals(FLUIDS_FILE) ? fluids : tags);
-      // Any computed price may depend on the changed base resource.
-      writeJsonChecked(COMPUTED_FILE, cleared);
-
       itemPrices = items;
       fluidPrices = fluids;
       tagPrices = tags;
-      computedPrices = cleared;
+
+      if (!keepComputed) {
+         LinkedHashMap<String, PriceCalcStorage.ComputedPrice> cleared = new LinkedHashMap<>();
+         // Any computed price may depend on the changed base resource.
+         writeJsonChecked(COMPUTED_FILE, cleared);
+         computedPrices = cleared;
+      }
       return backup;
    }
 

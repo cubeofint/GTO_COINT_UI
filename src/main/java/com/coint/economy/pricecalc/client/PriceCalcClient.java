@@ -76,7 +76,16 @@ public final class PriceCalcClient {
                map.put(pricecalcresolver$pricekey.storageKey(), new PriceCalcResultEntry(pricecalcresolver$resolution.price, pricecalcresolver$resolution.recipeId));
                PriceCalcStorage.putComputedPrices(map);
                PriceCalcNetwork.sendComputed(map);
-               message("\u00a76[PriceCalc] \u00a7f" + emistack.getName().getString() + "\u00a77: \u00a7a" + formatPrice(pricecalcresolver$resolution.price));
+               // P also publishes the calculated value as the public minimum, so every player
+               // sees the green tooltip line. O still allows a manual override.
+               if (pricecalcresolver$resolution.price > 0.0D
+                       && Double.isFinite(pricecalcresolver$resolution.price)) {
+                  PriceCalcNetwork.setPublicPriceKeepComputed(
+                          pricecalcresolver$pricekey.id().toString(),
+                          pricecalcresolver$pricekey.kind() == PriceCalcResolver.Kind.FLUID,
+                          pricecalcresolver$resolution.price);
+               }
+               message("\u00a76[PriceCalc] \u00a7f" + emistack.getName().getString() + "\u00a77: \u00a7a" + formatPrice(pricecalcresolver$resolution.price) + " \u00a77\u00b7 \u00a7a\u043c\u0438\u043d. \u0446\u0435\u043d\u0430 \u043e\u0431\u043d\u043e\u0432\u043b\u0435\u043d\u0430");
                pendingRoot = null;
             } else {
                switch (pricecalcresolver$resolution.status) {

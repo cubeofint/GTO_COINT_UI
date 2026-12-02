@@ -18,8 +18,8 @@ import net.minecraftforge.network.simple.SimpleChannel;
    bus = Bus.MOD
 )
 public final class PriceCalcNetwork {
-   private static final String PROTOCOL_VERSION = "5";
-   private static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(new ResourceLocation("coint_economy", "pricecalc"), () -> "5", "5"::equals, "5"::equals);
+   private static final String PROTOCOL_VERSION = "6";
+   private static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(new ResourceLocation("coint_economy", "pricecalc"), () -> "6", "6"::equals, "6"::equals);
    private static int packetId;
    private static boolean initialized;
 
@@ -45,7 +45,12 @@ public final class PriceCalcNetwork {
 
    /** Prompted by the in-game "set minimum price" key; server-side permission is re-checked. */
    public static void setPublicPrice(String id, boolean fluid, double price) {
-      CHANNEL.sendToServer(new SetPublicPricePacket(id, fluid, price));
+      CHANNEL.sendToServer(new SetPublicPricePacket(id, fluid, price, false));
+   }
+
+   /** Automatic variant used after P: keeps the freshly calculated value. */
+   public static void setPublicPriceKeepComputed(String id, boolean fluid, double price) {
+      CHANNEL.sendToServer(new SetPublicPricePacket(id, fluid, price, true));
    }
 
    /** Sends the public minimum prices to one player (login or manual resync). */
