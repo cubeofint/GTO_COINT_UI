@@ -107,6 +107,8 @@ public final class TerminalBuyOrderPacket {
                         case BAD_PRICE -> fail(player, "Укажи цену больше нуля.");
                         case BAD_QUANTITY -> fail(player, "Укажи количество больше нуля.");
                         case BAD_ITEM -> fail(player, "Некорректный предмет.");
+                        case BELOW_MIN_PRICE -> fail(player, TradeText.minPrice(
+                                ExchangerBlockEntity.minimumPrice(m.item)));
                         case BLOCKED_ITEM -> fail(player, "Этот предмет нельзя скупать.");
                         default -> fail(player, "Не удалось создать заявку.");
                     }
@@ -115,8 +117,17 @@ public final class TerminalBuyOrderPacket {
                     int index = resolveIndex(console, m.index, m.item);
                     if (index < 0) {
                         fail(player, "Заявка не найдена — обнови список.");
-                    } else if (console.updateBuy(index, m.price, m.tier, m.quantity)) {
-                        info(player, "Заявка обновлена.");
+                    } else {
+                        BuyOrder order = console.buy(index);
+                        long min = order == null ? 0L
+                                : ExchangerBlockEntity.minimumPrice(order.item());
+                        if (min > 0L && m.price < min) {
+                            fail(player, TradeText.minPrice(min));
+                        } else if (console.updateBuy(index, m.price, m.tier, m.quantity)) {
+                            info(player, "Заявка обновлена.");
+                        } else {
+                            fail(player, "Не удалось обновить заявку.");
+                        }
                     }
                 }
                 case REMOVE -> {

@@ -998,6 +998,11 @@ public final class TerminalFragment extends Fragment {
                 return;
             }
             long unitPrice = parse(priceField.getText().toString());
+            long min = publicMinPriceOf(pickerItem);
+            if (min > 0L && unitPrice < min) {
+                minPriceNotice(min);
+                return;
+            }
             int cap = (int) Math.max(1L, Math.min(65_536L, parseLimit(limit.getText().toString())));
             TerminalOfferPacket.add(data.selfPos(), pickerItem, unitPrice, currentTier(), cap,
                     pickerSource);
@@ -1193,9 +1198,16 @@ public final class TerminalFragment extends Fragment {
         card.addView(price, at(130F, 32F, 430F, 12F));
 
         AbsoluteLayout apply = button("✓", 32F, 32F, false);
-        apply.setOnClickListener(v -> TerminalOfferPacket.update(
-                openConsole(), entry.offerIndex(),
-                parse(price.getText().toString()), entry.tier(), entry.limit(), entry.item()));
+        apply.setOnClickListener(v -> {
+            long unitPrice = parse(price.getText().toString());
+            long min = publicMinPriceOf(entry.item());
+            if (min > 0L && unitPrice < min) {
+                minPriceNotice(min);
+                return;
+            }
+            TerminalOfferPacket.update(openConsole(), entry.offerIndex(),
+                    unitPrice, entry.tier(), entry.limit(), entry.item());
+        });
         card.addView(apply, at(32F, 32F, 568F, 12F));
 
         AbsoluteLayout tier = button(tr("ТИР: ") + tierLabel(entry.tier()), 140F, 32F, false);
@@ -1428,6 +1440,30 @@ public final class TerminalFragment extends Fragment {
         return 0L;
     }
 
+    /** Public minimum price (the green tooltip line), 0 when the item has no minimum. */
+    private static long publicMinPriceOf(ItemStack stack) {
+        if (stack == null || stack.isEmpty()) return 0L;
+        var id = net.minecraftforge.registries.ForgeRegistries.ITEMS.getKey(stack.getItem());
+        if (id == null) return 0L;
+        long synced = com.coint.economy.pricecalc.PublicPrices.priceOf(id.toString());
+        if (synced > 0L) return synced;
+        try {
+            Double base = PriceCalcStorage.getItemUnitPrice(id);
+            if (base != null && Double.isFinite(base) && base > 0D) {
+                return GluonMath.fromDisplay(base);
+            }
+        } catch (Throwable ignored) {
+            // no minimum is better than a broken terminal
+        }
+        return 0L;
+    }
+
+    private static void minPriceNotice(long min) {
+        ClientNoticeData.set(new ClientNoticeData.Notice(
+                "Минимальная цена: " + GluonMath.formatPlain(min) + " G",
+                true, System.currentTimeMillis()));
+    }
+
     /**
      * The same base ("minimum") price the item tooltip prints: the price calculator's unit price,
      * or the computed recipe price when the base one is missing.
@@ -1630,6 +1666,11 @@ public final class TerminalFragment extends Fragment {
                 return;
             }
             long unitPrice = parse(buyPriceField == null ? "" : buyPriceField.getText().toString());
+            long min = publicMinPriceOf(pickerItem);
+            if (min > 0L && unitPrice < min) {
+                minPriceNotice(min);
+                return;
+            }
             int wanted = (int) parseLimit(buyQtyField == null ? "64"
                     : buyQtyField.getText().toString());
             TerminalBuyOrderPacket.add(data.selfPos(), pickerItem, unitPrice, currentBuyTier(),
@@ -1876,9 +1917,16 @@ public final class TerminalFragment extends Fragment {
         card.addView(buyEditQtyField, at(140F, 40F, 176F, 338F));
 
         AbsoluteLayout update = button(tr("ОБНОВИТЬ"), 140F, 44F, true);
-        update.setOnClickListener(v -> TerminalBuyOrderPacket.update(data.selfPos(), -1,
-                parse(buyEditPriceField.getText().toString()), entry.tier(),
-                (int) parseLimit(buyEditQtyField.getText().toString()), entry.item()));
+        update.setOnClickListener(v -> {
+            long unitPrice = parse(buyEditPriceField.getText().toString());
+            long min = publicMinPriceOf(entry.item());
+            if (min > 0L && unitPrice < min) {
+                minPriceNotice(min);
+                return;
+            }
+            TerminalBuyOrderPacket.update(data.selfPos(), -1, unitPrice, entry.tier(),
+                    (int) parseLimit(buyEditQtyField.getText().toString()), entry.item());
+        });
         card.addView(update, at(140F, 44F, 20F, 392F));
 
         AbsoluteLayout remove = button(tr("СНЯТЬ ЗАЯВКУ"), 140F, 44F, false);

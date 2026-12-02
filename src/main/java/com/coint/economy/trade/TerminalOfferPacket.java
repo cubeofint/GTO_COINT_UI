@@ -139,6 +139,8 @@ public final class TerminalOfferPacket {
                         case BAD_PRICE -> fail(player, "Укажи цену больше нуля.");
                         case BAD_QUANTITY -> fail(player, "Укажи количество больше нуля.");
                         case BAD_ITEM -> fail(player, "Некорректный предмет.");
+                        case BELOW_MIN_PRICE -> fail(player, TradeText.minPrice(
+                                ExchangerBlockEntity.minimumPrice(m.item)));
                         case BLOCKED_ITEM -> fail(player,
                                 "Этот предмет нельзя выставлять на продажу.");
                     }
@@ -156,8 +158,16 @@ public final class TerminalOfferPacket {
                     if (index < 0) {
                         fail(player, "Лот не найден — обнови витрину.");
                     } else {
-                        console.updateOffer(index, m.price, m.tier, m.limit);
-                        info(player, "Лот обновлён.");
+                        TradeOffer offer = console.offer(index);
+                        long min = offer == null ? 0L
+                                : ExchangerBlockEntity.minimumPrice(offer.item());
+                        if (min > 0L && m.price < min) {
+                            fail(player, TradeText.minPrice(min));
+                        } else if (!console.updateOffer(index, m.price, m.tier, m.limit)) {
+                            fail(player, "Не удалось обновить лот.");
+                        } else {
+                            info(player, "Лот обновлён.");
+                        }
                     }
                 }
                 case CYCLE_TIER -> {

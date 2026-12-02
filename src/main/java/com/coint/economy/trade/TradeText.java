@@ -39,4 +39,10 @@ public final class TradeText {
         out = out.trim().toLowerCase(java.util.Locale.ROOT);
         return out.length() > 64 ? out.substring(0, 64) : out;
     }
+
+    /** User-facing floor message, amount is in fixed gluon units. */
+    public static String minPrice(long units) {
+        return "Минимальная цена: "
+                + com.coint.economy.economy.GluonMath.formatPlain(Math.max(0L, units)) + " G";
+    }
 }

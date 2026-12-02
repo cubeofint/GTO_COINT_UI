@@ -198,7 +198,38 @@ public class ExchangerBlockEntity extends BlockEntity implements IInWorldGridNod
 
     public enum AddResult {
         OK, NO_ME, NO_STOCK, NO_SPACE, DUPLICATE, FULL, BAD_ITEM, BAD_PRICE, BAD_QUANTITY,
-        BLOCKED_ITEM
+        BLOCKED_ITEM, BELOW_MIN_PRICE
+    }
+
+    /**
+     * Public minimum unit price in fixed gluon units, 0 when the item has no minimum.
+     * Matches the green "Минимальная цена" line in the item tooltip.
+     */
+    public static long minimumPrice(ItemStack stack) {
+        if (stack == null || stack.isEmpty()) {
+            return 0L;
+        }
+        var id = net.minecraftforge.registries.ForgeRegistries.ITEMS.getKey(stack.getItem());
+        if (id == null) {
+            return 0L;
+        }
+        try {
+            Double base = com.coint.economy.pricecalc.PriceCalcStorage.getItemUnitPrice(id);
+            if (base != null && Double.isFinite(base) && base > 0D) {
+                return GluonMath.fromDisplay(base);
+            }
+        } catch (Throwable ignored) {
+            // No minimum is better than breaking the terminal.
+        }
+        return 0L;
+    }
+
+    private static AddResult checkPrice(ItemStack stack, long price) {
+        if (price <= 0L) {
+            return AddResult.BAD_PRICE;
+        }
+        long min = minimumPrice(stack);
+        return min > 0L && price < min ? AddResult.BELOW_MIN_PRICE : AddResult.OK;
     }
 
     public AddResult addOffer(ServerPlayer player, ItemStack stack, long price, String tier,
@@ -209,8 +240,9 @@ public class ExchangerBlockEntity extends BlockEntity implements IInWorldGridNod
         if (TradeRules.isBlocked(stack)) {
             return AddResult.BLOCKED_ITEM;
         }
-        if (price <= 0L) {
-            return AddResult.BAD_PRICE;
+        AddResult priceCheck = checkPrice(stack, price);
+        if (priceCheck != AddResult.OK) {
+            return priceCheck;
         }
         int cap = player == null ? MAX_OFFERS : TradeTiers.maxLots(player);
         if (offers.size() >= cap) {
@@ -250,8 +282,9 @@ public class ExchangerBlockEntity extends BlockEntity implements IInWorldGridNod
         if (TradeRules.isBlocked(wanted)) {
             return AddResult.BLOCKED_ITEM;
         }
-        if (price <= 0L) {
-            return AddResult.BAD_PRICE;
+        AddResult priceCheck = checkPrice(wanted, price);
+        if (priceCheck != AddResult.OK) {
+            return priceCheck;
         }
         if (offers.size() >= TradeTiers.maxLots(player)) {
             return AddResult.FULL;
@@ -318,8 +351,12 @@ public class ExchangerBlockEntity extends BlockEntity implements IInWorldGridNod
         return AddResult.OK;
     }
 
-    public boolean updateOffer(int index, long price, String tier, int limit) {        TradeOffer offer = offer(index);
+    public boolean updateOffer(int index, long price, String tier, int limit) {
+        TradeOffer offer = offer(index);
         if (offer == null) {
+            return false;
+        }
+        if (checkPrice(offer.item(), price) != AddResult.OK) {
             return false;
         }
         offer.setPrice(price);
@@ -385,8 +422,9 @@ public class ExchangerBlockEntity extends BlockEntity implements IInWorldGridNod
         if (TradeRules.isBlocked(stack)) {
             return AddResult.BLOCKED_ITEM;
         }
-        if (price <= 0L) {
-            return AddResult.BAD_PRICE;
+        AddResult priceCheck = checkPrice(stack, price);
+        if (priceCheck != AddResult.OK) {
+            return priceCheck;
         }
         if (quantity <= 0) {
             return AddResult.BAD_QUANTITY;
@@ -411,6 +449,9 @@ public class ExchangerBlockEntity extends BlockEntity implements IInWorldGridNod
     public boolean updateBuy(int index, long price, String tier, int quantity) {
         BuyOrder order = buy(index);
         if (order == null) {
+            return false;
+        }
+        if (checkPrice(order.item(), price) != AddResult.OK) {
             return false;
         }
         order.setPrice(price);
