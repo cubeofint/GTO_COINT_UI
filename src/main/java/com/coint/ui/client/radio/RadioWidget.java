@@ -95,14 +95,12 @@ public final class RadioWidget {
         int w = width(g.guiWidth());
         int h = Math.max(24, Math.round(w * (BASE_H / (float) BASE_W)));
 
-        int gx = ClientPrefs.radioX() < 0
-                ? g.guiWidth() - w - Math.round(24 * k)
-                : Math.round(prefX() * k);
-        int gy = ClientPrefs.radioY() < 0 ? Math.round(DEFAULT_Y * k) : Math.round(prefY() * k);
-        if (dragging) {
-            gx = dragX;
-            gy = dragY;
-        }
+        // A saved position from a taller window can fall outside the 1920x1080 artboard;
+        // reset it instead of rendering the widget off-screen.
+        repairBadPosition();
+
+        int gx = dragging ? dragX : originX(g.guiWidth(), w);
+        int gy = dragging ? dragY : originY(g.guiWidth(), g.guiHeight(), h);
 
         hovered = interactive && mx >= gx && mx <= gx + w && my >= gy && my <= gy + h;
 
@@ -218,12 +216,9 @@ public final class RadioWidget {
         int gh = mc.getWindow().getGuiScaledHeight();
         int w = width(gw);
         int h = Math.max(24, Math.round(w * (BASE_H / (float) BASE_W)));
-        int x = ClientPrefs.radioX() < 0
-                ? gw - w - Math.round(24 * (gw / 1920F))
-                : Math.round(prefX() * (gw / 1920F));
-        int y = ClientPrefs.radioY() < 0
-                ? Math.round(DEFAULT_Y * (gw / 1920F))
-                : Math.round(prefY() * (gw / 1920F));
+        repairBadPosition();
+        int x = originX(gw, w);
+        int y = originY(gw, gh, h);
 
         if (mx < x || mx > x + w || my < y || my > y + h) return false;
 
@@ -283,7 +278,12 @@ public final class RadioWidget {
         float k = gw / 1920F;
         int cx = Math.max(0, Math.min(gw - w, dragX));
         int cy = Math.max(0, Math.min(gh - h, dragY));
-        ClientPrefs.setRadioPosition(Math.round(cx / k), Math.round(cy / k));
+        // Save back in design coordinates and never outside the 1920x1080 artboard.
+        int maxDesignX = Math.max(0, Math.round(1920 - w / k));
+        int maxDesignY = Math.max(0, Math.round(1080 - h / k));
+        int dx = Math.max(0, Math.min(maxDesignX, Math.round(cx / k)));
+        int dy = Math.max(0, Math.min(maxDesignY, Math.round(cy / k)));
+        ClientPrefs.setRadioPosition(dx, dy);
         return true;
     }
 
@@ -582,6 +582,29 @@ public final class RadioWidget {
         if (current <= 0) current = BASE_W;
         ClientPrefs.setRadioWidth(Math.max(240, Math.min(640, current + delta)));
         com.coint.ui.client.UiSounds.click();
+    }
+
+    /** Resets a position saved outside the design artboard (e.g. after an aspect-ratio change). */
+    private static void repairBadPosition() {
+        int x = ClientPrefs.radioX();
+        int y = ClientPrefs.radioY();
+        if (x > 1920 || y > 1080) {
+            ClientPrefs.setRadioPosition(-1, -1);
+        }
+    }
+
+    private static int originX(int gw, int w) {
+        int x = ClientPrefs.radioX() < 0
+                ? gw - w - Math.round(24 * (gw / 1920F))
+                : Math.round(prefX() * (gw / 1920F));
+        return Math.max(0, Math.min(gw - w, x));
+    }
+
+    private static int originY(int gw, int gh, int h) {
+        int y = ClientPrefs.radioY() < 0
+                ? Math.round(DEFAULT_Y * (gw / 1920F))
+                : Math.round(prefY() * (gw / 1920F));
+        return Math.max(0, Math.min(gh - h, y));
     }
 
     private static int prefX() {
