@@ -409,7 +409,7 @@
   "coint_ui.npc.menu.tier": "ЭПОХА: %s",
   "coint_ui.npc.reward": "%s XP  ·  +%s G",
   "coint_ui.npc.turnin": "СДАТЬ",
-  "coint_ui.npc.claimed": "ПОЛУЧЕНО",
+  "coint_ui.npc.claimed": "ВЫПОЛНЕНО",
   "coint_ui.npc.not_enough": "НЕ ХВАТАЕТ",
   "coint_ui.npc.locked": "НУЖНА ЭПОХА %s",
   "coint_ui.npc.done_msg": "Контракт выполнен: +%s XP, +%s G",

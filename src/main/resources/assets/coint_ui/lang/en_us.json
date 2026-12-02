@@ -409,7 +409,7 @@
   "coint_ui.npc.menu.tier": "ERA: %s",
   "coint_ui.npc.reward": "%s XP  ·  +%s G",
   "coint_ui.npc.turnin": "TURN IN",
-  "coint_ui.npc.claimed": "CLAIMED",
+  "coint_ui.npc.claimed": "COMPLETED",
   "coint_ui.npc.not_enough": "NOT ENOUGH",
   "coint_ui.npc.locked": "REQUIRES %s",
   "coint_ui.npc.done_msg": "Contract complete: +%s XP, +%s G",
