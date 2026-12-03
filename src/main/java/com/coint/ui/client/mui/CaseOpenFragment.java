@@ -25,6 +25,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.world.item.ItemStack;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
@@ -363,7 +364,25 @@ public final class CaseOpenFragment extends Fragment {
     private void fillReel(List<ItemStack> reel, CaseDefinition def) {
         if (reelView == null) return;
         int index = ClientCases.result() == null ? 40 : ClientCases.result().index();
-        reelView.setReel(reel, index);
+        reelView.setReel(reel, index, rarityMap(def));
+    }
+
+    private static Map<String, String> rarityMap(CaseDefinition def) {
+        Map<String, String> map = new HashMap<>();
+        if (def == null) return map;
+        int total = def.totalWeight();
+        for (CaseDefinition.Reward reward : def.pool) {
+            if (reward == null) continue;
+            map.put(reward.item, CaseCatalog.rewardRarity(reward, total));
+        }
+        return map;
+    }
+
+    private static String rarityOf(CaseDefinition def, ItemStack stack) {
+        if (def == null || stack == null || stack.isEmpty()) return "common";
+        var id = net.minecraftforge.registries.ForgeRegistries.ITEMS.getKey(stack.getItem());
+        if (id == null) return "common";
+        return rarityMap(def).getOrDefault(id.toString(), "common");
     }
 
     private void startReel() {
@@ -371,6 +390,8 @@ public final class CaseOpenFragment extends Fragment {
         if (result == null || reelView == null || root == null) return;
         com.coint.ui.CointUiMod.LOGGER.info("[Cases] reel start index={} cells={}",
                 result.index(), result.reel().size());
+        CaseDefinition def = CaseCatalog.byId(result.caseId());
+        reelView.setSuspense("legendary".equals(rarityOf(def, result.reward())));
         status.setText("Крутим...");
         reelView.start(7600L, () -> {
             com.coint.ui.CointUiMod.LOGGER.info("[Cases] reel end, showing result");

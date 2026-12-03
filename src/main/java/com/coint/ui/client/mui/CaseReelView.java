@@ -11,8 +11,10 @@ import icyllis.modernui.text.StaticLayout;
 import icyllis.modernui.text.TextPaint;
 import icyllis.modernui.view.View;
 import net.minecraft.world.item.ItemStack;
+import net.minecraftforge.registries.ForgeRegistries;
 
 import java.util.List;
+import java.util.Map;
 
 /**
  * Custom-drawn CS:GO reel. Everything (cards, icons, offset) is painted in {@link #onDraw},
@@ -29,9 +31,11 @@ public final class CaseReelView extends View {
     private final TextPaint textPaint = new TextPaint();
 
     private List<ItemStack> reel = List.of();
+    private Map<String, String> rarityByItem = Map.of();
     private int resultIndex = 40;
     private float offset;
     private int lastTick = -1;
+    private boolean suspense;
     private ValueAnimator anim;
 
     public CaseReelView(Context context) {
@@ -51,12 +55,18 @@ public final class CaseReelView extends View {
         setFocusable(false);
     }
 
-    public void setReel(List<ItemStack> stacks, int index) {
+    public void setReel(List<ItemStack> stacks, int index, Map<String, String> rarityByItem) {
         reel = stacks == null ? List.of() : List.copyOf(stacks);
+        this.rarityByItem = rarityByItem == null ? Map.of() : Map.copyOf(rarityByItem);
         resultIndex = Math.max(0, Math.min(index, Math.max(0, reel.size() - 1)));
         offset = 0F;
         for (ItemStack stack : reel) ItemIcons.warm(stack);
         invalidate();
+    }
+
+    /** Legendary wins crawl through a suspense window in the middle of the spin. */
+    public void setSuspense(boolean suspense) {
+        this.suspense = suspense;
     }
 
     public boolean isEmpty() {
@@ -75,7 +85,7 @@ public final class CaseReelView extends View {
         invalidate();
         ValueAnimator valueAnimator = ValueAnimator.ofFloat(0F, 1F);
         valueAnimator.setDuration(Math.max(1L, duration));
-        valueAnimator.setInterpolator(MuiAnim.EASE_OUT);
+        valueAnimator.setInterpolator(suspense ? CaseReelView::suspenseCurve : MuiAnim.EASE_OUT);
         anim = valueAnimator;
         valueAnimator.addUpdateListener(a -> {
             float p = (float) a.getAnimatedValue();
@@ -118,10 +128,23 @@ public final class CaseReelView extends View {
             float x = i * STEP + offset;
             if (x + CELL_W < -20F || x > w + 20F) continue;
 
+            ItemStack stack = reel.get(i);
+            String rarity = rarity(stack);
+            boolean legendary = "legendary".equals(rarity);
+            fill.setColor(switch (rarity) {
+                case "rare" -> 0xFF0A2238;
+                case "legendary" -> 0xFF2A1E08;
+                default -> 0xFF0A1A33;
+            });
+            stroke.setColor(switch (rarity) {
+                case "rare" -> 0xFF2FA8D8;
+                case "legendary" -> 0xFFE8B84A;
+                default -> 0xFF1B3466;
+            });
+            stroke.setStrokeWidth(legendary ? 2F : 1F);
             c.drawRoundRect(x, y, x + CELL_W, y + CELL_H, 12F, fill);
             c.drawRoundRect(x, y, x + CELL_W, y + CELL_H, 12F, stroke);
 
-            ItemStack stack = reel.get(i);
             ImageDrawable icon = ItemIcons.drawable(stack);
             if (icon != null) {
                 int iconSave = c.save();
@@ -163,5 +186,24 @@ public final class CaseReelView extends View {
         } catch (Throwable ignored) {
             return null;
         }
+    }
+
+    private String rarity(ItemStack stack) {
+        if (stack == null || stack.isEmpty()) return "common";
+        var id = ForgeRegistries.ITEMS.getKey(stack.getItem());
+        if (id == null) return "common";
+        return rarityByItem.getOrDefault(id.toString(), "common");
+    }
+
+    /**
+     * Fast start, a deliberate crawl around the middle (the "will it stop?" moment),
+     * then a normal ease into the winning cell.
+     */
+    private static float suspenseCurve(float t) {
+        if (t <= 0.42F) return 0.58F * (t / 0.42F);
+        if (t <= 0.68F) return 0.58F + 0.15F * ((t - 0.42F) / 0.26F);
+        float x = (t - 0.68F) / 0.32F;
+        float eased = 1F - (1F - x) * (1F - x);
+        return 0.73F + 0.27F * eased;
     }
 }
