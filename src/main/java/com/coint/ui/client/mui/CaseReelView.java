@@ -132,10 +132,12 @@ public final class CaseReelView extends View {
             ItemStack stack = reel.get(i);
             ImageDrawable icon = ItemIcons.drawable(stack);
             if (icon != null) {
+                int iconSave = c.save();
                 icon.setBounds(Math.round(x + 14F), Math.round(y + 10F),
                         Math.round(x + CELL_W - 14F), Math.round(y + 82F));
                 icon.setAlpha(255);
                 icon.draw(c);
+                c.restoreToCount(iconSave);
             }
 
             if (stack != null && !stack.isEmpty()) {

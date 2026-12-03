@@ -85,12 +85,12 @@ public final class DesignFragment extends Fragment {
     private static final TabSpec[] TABS = {
             new TabSpec("coint_ui.tab.profile", 30F, 170F, 19.6F, "ic_profile"),
             new TabSpec("coint_ui.tab.battlepass", 220F, 154F, 17.6F, "ic_battlepass"),
-            new TabSpec("coint_ui.tab.quests", 394F, 154F, 17.6F, "ic_quests"),
-            new TabSpec("coint_ui.tab.achievements", 568F, 120F, 17.6F, "ic_achievements"),
-            new TabSpec("coint_ui.tab.exchange", 708F, 101F, 17.6F, "ic_exchange"),
-            new TabSpec("coint_ui.tab.wallet", 829F, 112F, 17.6F, "ic_wallet"),
-            new TabSpec("coint_ui.tab.settings", 1017F, 112F, 17.6F, "ic_settings"),
-        new TabSpec("coint_ui.tab.cases", 1140F, 100F, 17.6F, "ic_archive"),
+            new TabSpec("coint_ui.tab.cases", 394F, 100F, 17.6F, "ic_archive"),
+            new TabSpec("coint_ui.tab.quests", 512F, 154F, 17.6F, "ic_quests"),
+            new TabSpec("coint_ui.tab.achievements", 686F, 120F, 17.6F, "ic_achievements"),
+            new TabSpec("coint_ui.tab.exchange", 826F, 101F, 17.6F, "ic_exchange"),
+            new TabSpec("coint_ui.tab.wallet", 947F, 112F, 17.6F, "ic_wallet"),
+            new TabSpec("coint_ui.tab.settings", 1079F, 112F, 17.6F, "ic_settings"),
     };
 
     private final MuiModApi.OnWindowResizeListener resizeListener =
@@ -226,12 +226,12 @@ public final class DesignFragment extends Fragment {
         return switch (tab) {
             case 0 -> profileLayer;
             case 1 -> bpView;
-            case 2 -> questsView;
-            case 3 -> achievementsView;
-            case 4 -> exchangeView;
-            case 5 -> walletView;
-            case 6 -> settingsView;
-            case 7 -> casesView;
+            case 2 -> casesView;
+            case 3 -> questsView;
+            case 4 -> achievementsView;
+            case 5 -> exchangeView;
+            case 6 -> walletView;
+            case 7 -> settingsView;
             default -> null;
         };
     }
@@ -660,12 +660,12 @@ public final class DesignFragment extends Fragment {
     private static int accentFor(int tab) {
         return switch (tab) {
             case 1 -> 0xFFFFD166;   // battle pass
-            case 2 -> 0xFF54E0B0;   // quests
-            case 3 -> 0xFFBB63FF;   // achievements
-            case 4 -> 0xFF2FE18A;   // exchange
-            case 5 -> 0xFF7A9BFF;   // wallet
-            case 6 -> 0xFF8FA4C8;   // settings
-            case 7 -> 0xFF62D7FF;   // cases
+            case 2 -> 0xFF62D7FF;   // cases
+            case 3 -> 0xFF54E0B0;   // quests
+            case 4 -> 0xFFBB63FF;   // achievements
+            case 5 -> 0xFF2FE18A;   // exchange
+            case 6 -> 0xFF7A9BFF;   // wallet
+            case 7 -> 0xFF8FA4C8;   // settings
             default -> 0xFF62D7FF;  // profile
         };
     }
@@ -789,7 +789,7 @@ public final class DesignFragment extends Fragment {
             panel.addView(bpView, at(1086F, 490F, 30F, 165F));
         }
 
-        if (activeTab == 3) {
+        if (activeTab == 4) {
             if (achievementsView == null || Math.abs(achievementsScale - s) > 1e-4F) {
                 achievementsView = new AchievementsTabView(ctx, s, lines -> {
                     if (tooltipSurface != null) tooltipSurface.setText(lines);
@@ -803,7 +803,7 @@ public final class DesignFragment extends Fragment {
             panel.addView(achievementsView, at(1086F, 490F, 30F, 165F));
         }
 
-        if (activeTab == 4) {
+        if (activeTab == 5) {
             if (exchangeView == null || Math.abs(exchangeScale - s) > 1e-4F) {
                 exchangeView = new ExchangeTabView(ctx, s);
                 exchangeScale = s;
@@ -815,7 +815,7 @@ public final class DesignFragment extends Fragment {
             panel.addView(exchangeView, at(1086F, 490F, 30F, 165F));
         }
 
-        if (activeTab == 5) {
+        if (activeTab == 6) {
             if (walletView == null || Math.abs(walletScale - s) > 1e-4F) {
                 walletView = new WalletTabView(ctx, s, tooltipSurface);
                 walletScale = s;
@@ -827,7 +827,7 @@ public final class DesignFragment extends Fragment {
             panel.addView(walletView, at(1086F, 490F, 30F, 165F));
         }
 
-        if (activeTab == 6) {
+        if (activeTab == 7) {
             // recreated every rebuild so slider values and toggles always match the prefs
             settingsView = new SettingsTabView(ctx, s,
                     () -> { if (root != null) root.post(this::rebuild); },
@@ -841,7 +841,7 @@ public final class DesignFragment extends Fragment {
             panel.addView(settingsView, at(1086F, 490F, 30F, 165F));
         }
 
-        if (activeTab == 7) {
+        if (activeTab == 2) {
             if (casesView == null || Math.abs(casesScale - s) > 1e-4F) {
                 casesView = new CasesTabView(ctx, s);
                 casesScale = s;
@@ -853,7 +853,7 @@ public final class DesignFragment extends Fragment {
             panel.addView(casesView, at(1086F, 490F, 30F, 165F));
         }
 
-        if (activeTab == 2) {
+        if (activeTab == 3) {
             if (questsView == null || Math.abs(questsScale - s) > 1e-4F) {
                 questsView = new QuestsTabView(ctx, s, tooltipSurface);
                 questsScale = s;
