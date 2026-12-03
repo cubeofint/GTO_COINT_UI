@@ -240,8 +240,8 @@ public final class CaseOpenFragment extends Fragment {
         AbsoluteLayout card = new AbsoluteLayout(ctx);
         resultCard.addView(card, at(460F, 220F, 0F, 0F));
 
-        ImageView icon = new ImageView(ctx);
-        ItemIcons.apply(icon, result.reward());
+        ItemSurface icon = new ItemSurface(ctx, result.reward());
+        icon.setShowCount(false);
         card.addView(icon, at(80F, 80F, 24F, 20F));
 
         CaseDefinition def = CaseCatalog.byId(result.caseId());

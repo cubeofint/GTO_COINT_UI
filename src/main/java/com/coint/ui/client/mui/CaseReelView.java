@@ -7,10 +7,14 @@ import icyllis.modernui.core.Context;
 import icyllis.modernui.graphics.Canvas;
 import icyllis.modernui.graphics.Paint;
 import icyllis.modernui.graphics.drawable.ImageDrawable;
+import icyllis.modernui.text.StaticLayout;
+import icyllis.modernui.text.TextPaint;
 import icyllis.modernui.view.View;
 import net.minecraft.world.item.ItemStack;
 
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 /**
  * Custom-drawn CS:GO reel. Everything (cards, icons, offset) is painted in {@link #onDraw},
@@ -26,6 +30,8 @@ public final class CaseReelView extends View {
     private final Paint stroke = new Paint();
     private final Paint iconPaint = new Paint();
     private final Paint countPaint = new Paint();
+    private final TextPaint textPaint = new TextPaint();
+    private final Map<String, StaticLayout> textCache = new HashMap<>();
 
     private List<ItemStack> reel = List.of();
     private int resultIndex = 40;
@@ -44,6 +50,10 @@ public final class CaseReelView extends View {
         iconPaint.setAntiAlias(true);
         countPaint.setAntiAlias(false);
         countPaint.setStyle(Paint.Style.FILL);
+        textPaint.setAntiAlias(true);
+        textPaint.setTypeface(MuiUi.alumniBold());
+        textPaint.setTextSize(12F);
+        textPaint.setColor(0xFFFFD166);
         setClickable(false);
         setFocusable(false);
     }
@@ -122,11 +132,15 @@ public final class CaseReelView extends View {
             }
 
             if (stack != null && !stack.isEmpty()) {
-                String count = "x" + stack.getCount();
-                float scale = 2F;
-                float tw = count.length() * 6F * scale - scale;
-                drawPixelText(c, count, x + (CELL_W - tw) / 2F, y + CELL_H - 40F,
-                        scale, 0xFFFFD166);
+                StaticLayout layout = countLayout("\u00d7" + stack.getCount());
+                if (layout != null) {
+                    float tx = x + (CELL_W - layout.getWidth()) / 2F;
+                    float ty = y + CELL_H - 42F;
+                    int textSave = c.save();
+                    c.translate(tx, ty);
+                    layout.draw(c);
+                    c.restoreToCount(textSave);
+                }
             }
 
             // rarity accent under the icon
@@ -147,41 +161,16 @@ public final class CaseReelView extends View {
         c.restoreToCount(save);
     }
 
-    /** Tiny 5x7 pixel font: digits and x only, enough for the reel count. */
-    private void drawPixelText(Canvas c, String text, float x, float y, float scale, int color) {
-        countPaint.setColor(color);
-        float px = x;
-        for (int i = 0; i < text.length(); i++) {
-            String[] glyph = glyph(text.charAt(i));
-            if (glyph != null) {
-                for (int row = 0; row < 7; row++) {
-                    String bits = glyph[row];
-                    for (int col = 0; col < 5; col++) {
-                        if (bits.charAt(col) != '1') continue;
-                        float left = px + col * scale;
-                        float top = y + row * scale;
-                        c.drawRect(left, top, left + scale, top + scale, countPaint);
-                    }
-                }
-            }
-            px += 6F * scale;
+    private StaticLayout countLayout(String text) {
+        StaticLayout cached = textCache.get(text);
+        if (cached != null) return cached;
+        try {
+            StaticLayout layout = StaticLayout.builder(text, 0, text.length(), textPaint,
+                    Math.round(CELL_W - 12F)).build();
+            textCache.put(text, layout);
+            return layout;
+        } catch (Throwable ignored) {
+            return null;
         }
-    }
-
-    private static String[] glyph(char ch) {
-        return switch (ch) {
-            case '0' -> new String[]{"01110","10001","10011","10101","11001","10001","01110"};
-            case '1' -> new String[]{"00100","01100","00100","00100","00100","00100","01110"};
-            case '2' -> new String[]{"01110","10001","00001","00010","00100","01000","11111"};
-            case '3' -> new String[]{"11110","00001","00001","01110","00001","00001","11110"};
-            case '4' -> new String[]{"00010","00110","01010","10010","11111","00010","00010"};
-            case '5' -> new String[]{"11111","10000","11110","00001","00001","10001","01110"};
-            case '6' -> new String[]{"00110","01000","10000","11110","10001","10001","01110"};
-            case '7' -> new String[]{"11111","00001","00010","00100","01000","01000","01000"};
-            case '8' -> new String[]{"01110","10001","10001","01110","10001","10001","01110"};
-            case '9' -> new String[]{"01110","10001","10001","01111","00001","00010","01100"};
-            case 'x', 'X' -> new String[]{"10001","10001","01010","00100","01010","10001","10001"};
-            default -> null;
-        };
     }
 }
