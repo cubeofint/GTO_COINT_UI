@@ -21,7 +21,7 @@ import java.util.function.Supplier;
 
 /** Network channel for virtual cases: list sync, open request, result and errors. */
 public final class CaseNetwork {
-    private static final String PROTOCOL = "2";
+    private static final String PROTOCOL = "3";
     private static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(
             new ResourceLocation(CointUiMod.MOD_ID, "cases"),
             () -> PROTOCOL, PROTOCOL::equals, PROTOCOL::equals);
@@ -48,6 +48,16 @@ public final class CaseNetwork {
         CHANNEL.messageBuilder(CaseClaimedPacket.class, 5)
                 .encoder(CaseClaimedPacket::encode).decoder(CaseClaimedPacket::decode)
                 .consumerMainThread(CaseClaimedPacket::handle).add();
+        CHANNEL.messageBuilder(CaseCatalogPacket.class, 6)
+                .encoder(CaseCatalogPacket::encode).decoder(CaseCatalogPacket::decode)
+                .consumerMainThread(CaseCatalogPacket::handle).add();
+    }
+
+    /** Pushes the full case catalog (pools included) so the client showcase matches the server. */
+    public static void syncCatalog(ServerPlayer player) {
+        if (player == null) return;
+        CHANNEL.send(PacketDistributor.PLAYER.with(() -> player),
+                new CaseCatalogPacket(CaseCatalog.toJson()));
     }
 
     public static void sync(ServerPlayer player) {
@@ -87,6 +97,28 @@ public final class CaseNetwork {
     }
 
     public record Entry(String id, int count) {
+    }
+
+    public static final class CaseCatalogPacket {
+        private final String json;
+
+        public CaseCatalogPacket(String json) {
+            this.json = json == null ? "" : json;
+        }
+
+        static void encode(CaseCatalogPacket packet, FriendlyByteBuf buf) {
+            buf.writeUtf(packet.json, 32767);
+        }
+
+        static CaseCatalogPacket decode(FriendlyByteBuf buf) {
+            return new CaseCatalogPacket(buf.readUtf(32767));
+        }
+
+        static void handle(CaseCatalogPacket packet, Supplier<NetworkEvent.Context> ctx) {
+            NetworkEvent.Context context = ctx.get();
+            context.enqueueWork(() -> CaseCatalog.applyJson(packet.json));
+            context.setPacketHandled(true);
+        }
     }
 
     public static final class CaseListPacket {

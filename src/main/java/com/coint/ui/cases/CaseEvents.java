@@ -15,6 +15,7 @@ public final class CaseEvents {
     @SubscribeEvent
     public static void onLogin(PlayerEvent.PlayerLoggedInEvent event) {
         if (event.getEntity() instanceof ServerPlayer player) {
+            CaseNetwork.syncCatalog(player);
             CaseNetwork.sync(player);
         }
     }
@@ -23,6 +24,7 @@ public final class CaseEvents {
     public static void onClone(PlayerEvent.Clone event) {
         if (event.getEntity() instanceof ServerPlayer to) {
             CaseInventory.copy(event.getOriginal(), to);
+            CaseNetwork.syncCatalog(to);
             CaseNetwork.sync(to);
         }
     }

@@ -1009,6 +1009,9 @@ public final class DesignFragment extends Fragment {
     private void applyUiOpacity() {
         if (panelView == null) return;
         float opacity = com.coint.ui.client.ClientPrefs.menuOpacity();
+        // The cases tab is reward-heavy: keep it fully solid even with a low menu opacity,
+        // otherwise the card art, counts and buttons drown in the world behind the panel.
+        if (activeTab == 2) opacity = 1F;
         com.coint.ui.client.UiOpacity.apply(panelView, opacity);
         // the panel itself keeps the exact slider value
         panelView.setBackground(panelEdge(opacity));

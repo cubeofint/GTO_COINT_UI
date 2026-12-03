@@ -8,13 +8,21 @@ import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
+import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import net.minecraft.ChatFormatting;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.SharedSuggestionProvider;
 import net.minecraft.commands.arguments.EntityArgument;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.item.ItemStack;
+import net.minecraftforge.registries.ForgeRegistries;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Locale;
 
 /** {@code /coint cases ...} — temporary local inventory while the website API is being built. */
 public final class CaseCommands {
@@ -46,7 +54,95 @@ public final class CaseCommands {
                                         .then(Commands.argument("count",
                                                         IntegerArgumentType.integer(1, 999))
                                                 .executes(CaseCommands::take)))))
-                .then(Commands.literal("reload").executes(CaseCommands::reload));
+                .then(Commands.literal("reload").executes(CaseCommands::reload))
+                .then(Commands.literal("create")
+                        .then(Commands.argument("case", StringArgumentType.word())
+                                .suggests((ctx, builder) ->
+                                        SharedSuggestionProvider.suggest(
+                                                CaseCatalog.all().stream()
+                                                        .map(def -> def.id).toList(), builder))
+                                .executes(ctx -> create(ctx, null))
+                                .then(Commands.argument("grade", StringArgumentType.word())
+                                        .suggests((ctx, builder) ->
+                                                SharedSuggestionProvider.suggest(GRADES.stream(), builder))
+                                        .executes(ctx -> create(ctx,
+                                                StringArgumentType.getString(ctx, "grade"))))));
+    }
+
+    private static final List<String> GRADES =
+            List.of("common", "uncommon", "rare", "epic", "legendary");
+    /** Inventory rows 9-17 / 18-26 / 27-35 map to these reward tiers. */
+    private static final String[] ROW_RARITY = {"common", "rare", "legendary"};
+
+    private static int create(CommandContext<CommandSourceStack> ctx, String gradeArg)
+            throws CommandSyntaxException {
+        ServerPlayer player = ctx.getSource().getPlayerOrException();
+        String caseId = StringArgumentType.getString(ctx, "case").trim().toLowerCase(Locale.ROOT);
+        if (!caseId.matches("[a-z0-9_\\-]{2,32}")) {
+            ctx.getSource().sendFailure(Component.literal(
+                    "id кейса: только a-z, 0-9, _ и -, 2-32 символа."));
+            return 0;
+        }
+        String grade = gradeArg == null ? null : gradeArg.trim().toLowerCase(Locale.ROOT);
+        if (grade != null && !GRADES.contains(grade)) {
+            ctx.getSource().sendFailure(Component.literal(
+                    "Редкость кейса: " + String.join(", ", GRADES)));
+            return 0;
+        }
+
+        List<CaseDefinition.Reward> pool = new ArrayList<>();
+        int[] perRow = new int[ROW_RARITY.length];
+        for (int row = 0; row < ROW_RARITY.length; row++) {
+            for (int col = 0; col < 9; col++) {
+                ItemStack stack = player.getInventory().getItem(9 + row * 9 + col);
+                if (stack.isEmpty()) continue;
+                ResourceLocation itemId = ForgeRegistries.ITEMS.getKey(stack.getItem());
+                if (itemId == null) continue;
+                CaseDefinition.Reward reward = new CaseDefinition.Reward();
+                reward.item = itemId.toString();
+                reward.min = Math.max(1, Math.min(64, stack.getCount()));
+                reward.max = reward.min;
+                reward.weight = 1;
+                reward.rarity = ROW_RARITY[row];
+                pool.add(reward);
+                perRow[row]++;
+            }
+        }
+        if (pool.isEmpty()) {
+            ctx.getSource().sendFailure(Component.literal(
+                    "Пусто. Положи награды в первые три строки инвентаря (слоты 9-35): "
+                            + "1-я — обычные, 2-я — редкие, 3-я — легендарные. Хотбар не читается."));
+            return 0;
+        }
+
+        CaseDefinition def = CaseCatalog.byId(caseId);
+        boolean created = def == null;
+        if (def == null) {
+            def = new CaseDefinition();
+            def.id = caseId;
+            def.name = caseId;
+            def.rolls = 1;
+            def.grade = grade == null ? "common" : grade;
+        } else if (grade != null) {
+            def.grade = grade;
+        }
+        if (def.icon == null || def.icon.isBlank()) def.icon = pool.get(0).item;
+        def.pool = new ArrayList<>(pool);
+        CaseCatalog.put(def);
+        CaseDefinition result = def;
+        boolean saved = CaseCatalog.save();
+
+        for (ServerPlayer online : ctx.getSource().getServer().getPlayerList().getPlayers()) {
+            CaseNetwork.syncCatalog(online);
+            CaseNetwork.sync(online);
+        }
+        String verb = created ? "создан" : "обновлён";
+        String tail = saved ? "" : " · ОШИБКА записи config/coint_ui/cases.json";
+        ctx.getSource().sendSuccess(() -> Component.literal(
+                        "Пул кейса «" + result.id + "» " + verb + ": обычных " + perRow[0]
+                                + ", редких " + perRow[1] + ", легендарных " + perRow[2] + tail)
+                .withStyle(saved ? ChatFormatting.GREEN : ChatFormatting.RED), true);
+        return 1;
     }
 
     private static int list(CommandContext<CommandSourceStack> ctx) {
@@ -110,6 +206,7 @@ public final class CaseCommands {
     private static int reload(CommandContext<CommandSourceStack> ctx) {
         CaseCatalog.reload();
         for (ServerPlayer player : ctx.getSource().getServer().getPlayerList().getPlayers()) {
+            CaseNetwork.syncCatalog(player);
             CaseNetwork.sync(player);
         }
         ctx.getSource().sendSuccess(() -> Component.literal(

@@ -19,6 +19,7 @@ import icyllis.modernui.view.ViewGroup;
 import icyllis.modernui.widget.AbsoluteLayout;
 import icyllis.modernui.widget.FrameLayout;
 import icyllis.modernui.widget.ImageView;
+import icyllis.modernui.widget.ScrollView;
 import icyllis.modernui.widget.TextView;
 import net.minecraft.client.Minecraft;
 import net.minecraft.world.item.ItemStack;
@@ -62,7 +63,6 @@ public final class CaseOpenFragment extends Fragment {
     private boolean claimed;
     private boolean spinClicked;
     private boolean closed;
-    private boolean closing;
     private int lastTickCell = -1;
     private AbsoluteLayout resultButton;
     private AbsoluteLayout showcaseView;
@@ -73,6 +73,7 @@ public final class CaseOpenFragment extends Fragment {
     private final Runnable refresh = () -> {
         if (root != null) root.post(this::onCasesChanged);
     };
+    private final Runnable autoClose = this::closeToMenu;
 
     public CaseOpenFragment(String caseId) {
         this.caseId = caseId == null ? "" : caseId;
@@ -82,6 +83,14 @@ public final class CaseOpenFragment extends Fragment {
     public View onCreateView(LayoutInflater inflater, ViewGroup container, DataSet state) {
         ctx = requireContext();
         root = new FrameLayout(ctx);
+        root.setOnTouchListener((v, event) -> {
+            if (resultShown && !closed) armAutoClose();
+            return false;
+        });
+        root.setOnHoverListener((v, event) -> {
+            if (resultShown && !closed) armAutoClose();
+            return false;
+        });
         rebuild();
         return root;
     }
@@ -155,6 +164,7 @@ public final class CaseOpenFragment extends Fragment {
 
         reelView = new CaseReelView(ctx);
         reelView.setBackground(MuiUi.solid(0x66071122, d(14)));
+        reelView.setGrade(def == null ? "common" : def.grade);
         reelView.setVisibility(View.GONE);
         panel.addView(reelView, at(REEL_W, REEL_H, REEL_X, REEL_Y));
 
@@ -232,10 +242,6 @@ public final class CaseOpenFragment extends Fragment {
                     && resultButton.getChildAt(0) instanceof TextView label) {
                 label.setText("Закрыть");
             }
-            if (!closing) {
-                closing = true;
-                root.postDelayed(this::closeToMenu, 1600L);
-            }
             return;
         }
         if (!spinClicked || started || resultShown) return;
@@ -274,10 +280,9 @@ public final class CaseOpenFragment extends Fragment {
         String[] tiers = {"common", "rare", "legendary"};
         float colW = 330F;
         float gap = 15F;
-        int maxRows = 1;
-        for (String tier : tiers) maxRows = Math.max(maxRows, groups.get(tier).size());
-        float rowH = Math.min(46F, 250F / maxRows);
-        float colH = 40F + maxRows * rowH + 10F;
+        float colH = 330F;
+        float listW = colW - 16F;
+        float rowH = 40F;
 
         for (int i = 0; i < tiers.length; i++) {
             String tier = tiers[i];
@@ -285,7 +290,7 @@ public final class CaseOpenFragment extends Fragment {
             List<CaseDefinition.Reward> rows = groups.get(tier);
 
             AbsoluteLayout col = new AbsoluteLayout(ctx);
-            GradientDrawable bg = MuiUi.solid(0x66071122, d(12));
+            GradientDrawable bg = MuiUi.solid(0xCC071226, d(12));
             bg.setStroke(Math.max(1, d(1)), (0x55 << 24) | (color & 0xFFFFFF));
             col.setBackground(bg);
             wrap.addView(col, at(colW, colH, i * (colW + gap), 76F));
@@ -299,14 +304,21 @@ public final class CaseOpenFragment extends Fragment {
             addText(col, chanceText(sum), 13F, MuiUi.alumniBold(), color,
                     colW - 92F, 10F, 80F, 20F, Gravity.END);
 
+            // Fixed row height + scroll: long pools never squash the text or overflow the card.
+            ScrollView scroll = new ScrollView(ctx);
+            scroll.setVerticalScrollBarEnabled(false);
+            AbsoluteLayout list = new AbsoluteLayout(ctx);
+            float listH = Math.max(rowH, rows.size() * rowH + 4F);
+            scroll.addView(list, new FrameLayout.LayoutParams(d(listW), d(listH)));
+            col.addView(scroll, at(listW, colH - 42F, 8F, 36F));
+
             for (int row = 0; row < rows.size(); row++) {
                 CaseDefinition.Reward reward = rows.get(row);
-                float ry = 38F + row * rowH;
                 float lineH = rowH - 4F;
 
                 AbsoluteLayout line = new AbsoluteLayout(ctx);
-                line.setBackground(MuiUi.solid(row % 2 == 0 ? 0x3310203C : 0x220A172B, d(8)));
-                col.addView(line, at(colW - 16F, lineH, 8F, ry));
+                line.setBackground(MuiUi.solid(row % 2 == 0 ? 0x5510203C : 0x330A172B, d(8)));
+                list.addView(line, at(listW, lineH, 0F, row * rowH));
 
                 ItemStack stack = CaseCatalog.stack(reward.item, 1);
                 ImageView icon = new ImageView(ctx);
@@ -316,15 +328,15 @@ public final class CaseOpenFragment extends Fragment {
 
                 addText(line, stack.isEmpty() ? reward.item : stack.getHoverName().getString(),
                         10.5F, MuiUi.alumniBold(), WHITE,
-                        38F, 3F, colW - 16F - 38F - 70F, 17F, Gravity.START);
+                        38F, 3F, listW - 38F - 70F, 17F, Gravity.START);
                 String amount = reward.min == reward.max ? "\u00d7" + reward.min
                         : "\u00d7" + Math.min(reward.min, reward.max) + "\u2013"
                         + Math.max(reward.min, reward.max);
                 addText(line, amount, 9F, MuiUi.alumni(), MUTED,
-                        38F, 19F, colW - 16F - 38F - 70F, 14F, Gravity.START);
+                        38F, 19F, listW - 38F - 70F, 14F, Gravity.START);
                 addText(line, chanceText(100D * reward.weight / Math.max(1, total)),
                         12F, MuiUi.alumniBold(), color,
-                        colW - 16F - 62F, 0F, 54F, lineH, Gravity.END);
+                        listW - 62F, 0F, 54F, lineH, Gravity.END);
             }
         }
         return wrap;
@@ -416,11 +428,24 @@ public final class CaseOpenFragment extends Fragment {
             resultCard.setScaleY(0.86F + 0.14F * p);
         });
         in.start();
+        armAutoClose();
+    }
+
+    /** Result screen: return to the cases tab after 15 s without any input. */
+    private void armAutoClose() {
+        if (root == null) return;
+        root.removeCallbacks(autoClose);
+        root.postDelayed(autoClose, 15000L);
+    }
+
+    private void disarmAutoClose() {
+        if (root != null) root.removeCallbacks(autoClose);
     }
 
     private void closeToMenu() {
         if (closed) return;
         closed = true;
+        disarmAutoClose();
         ClientCases.removeListener(refresh);
         // ModernUI clicks run on its UI thread; creating/replacing a Minecraft screen there
         // touches RenderSystem and crashes. Bounce back to the render thread first.

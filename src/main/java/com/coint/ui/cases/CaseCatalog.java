@@ -10,55 +10,137 @@ import net.minecraftforge.registries.ForgeRegistries;
 
 import java.io.InputStream;
 import java.io.InputStreamReader;
+import java.io.Reader;
+import java.io.Writer;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 
+import net.minecraftforge.fml.loading.FMLPaths;
+
 /** Bundled case catalog shared by the server (rolls) and the client (UI). */
 public final class CaseCatalog {
-    private static final Gson GSON = new GsonBuilder().create();
+    private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
     private static volatile List<CaseDefinition> ALL = List.of();
     private static volatile boolean loaded;
 
     private CaseCatalog() {
     }
 
+    /** Admin override written by {@code /coint cases create}; wins over the bundled JSON. */
+    private static Path overridePath() {
+        try {
+            return FMLPaths.CONFIGDIR.get().resolve("coint_ui").resolve("cases.json");
+        } catch (Throwable ignored) {
+            return null;
+        }
+    }
+
     public static synchronized void load() {
         if (loaded) return;
         loaded = true;
-        try (InputStream in = CaseCatalog.class.getResourceAsStream("/assets/coint_ui/cases.json")) {
-            if (in == null) {
-                CointUiMod.LOGGER.warn("[Cases] cases.json is missing from the jar");
+        Root root = null;
+
+        Path external = overridePath();
+        if (external != null && Files.isRegularFile(external)) {
+            try (Reader reader = Files.newBufferedReader(external, StandardCharsets.UTF_8)) {
+                root = GSON.fromJson(reader, Root.class);
+                CointUiMod.LOGGER.info("[Cases] using override {}", external);
+            } catch (Throwable throwable) {
+                CointUiMod.LOGGER.warn("[Cases] cannot read override {}: {}",
+                        external, throwable.toString());
+            }
+        }
+
+        if (root == null) {
+            try (InputStream in = CaseCatalog.class.getResourceAsStream("/assets/coint_ui/cases.json")) {
+                if (in == null) {
+                    CointUiMod.LOGGER.warn("[Cases] cases.json is missing from the jar");
+                    return;
+                }
+                try (InputStreamReader reader = new InputStreamReader(in, StandardCharsets.UTF_8)) {
+                    root = GSON.fromJson(reader, Root.class);
+                }
+            } catch (Throwable throwable) {
+                CointUiMod.LOGGER.warn("[Cases] cannot load cases.json: {}", throwable.toString());
                 return;
             }
-            Root root;
-            try (InputStreamReader reader = new InputStreamReader(in, StandardCharsets.UTF_8)) {
-                root = GSON.fromJson(reader, Root.class);
-            }
-            if (root == null || root.cases == null) return;
-            List<CaseDefinition> list = new ArrayList<>();
-            for (CaseDefinition def : root.cases) {
-                if (def == null || !def.usable()) continue;
-                def.id = def.id.trim().toLowerCase(Locale.ROOT);
-                if (byId(list, def.id) != null) continue;
-                // Drop rewards whose item id is not present in this pack.
-                def.pool.removeIf(reward -> reward == null || stack(reward.item, 1).isEmpty());
-                if (def.pool.isEmpty()) continue;
-                if (def.rolls <= 0) def.rolls = 1;
-                list.add(def);
-            }
-            ALL = List.copyOf(list);
-            CointUiMod.LOGGER.info("[Cases] loaded {} case(s)", ALL.size());
-        } catch (Throwable throwable) {
-            CointUiMod.LOGGER.warn("[Cases] cannot load cases.json: {}", throwable.toString());
         }
+        if (root == null || root.cases == null) return;
+        ALL = normalize(root.cases);
+        CointUiMod.LOGGER.info("[Cases] loaded {} case(s)", ALL.size());
+    }
+
+    private static List<CaseDefinition> normalize(List<CaseDefinition> input) {
+        List<CaseDefinition> list = new ArrayList<>();
+        for (CaseDefinition def : input) {
+            if (def == null || !def.usable()) continue;
+            def.id = def.id.trim().toLowerCase(Locale.ROOT);
+            if (byId(list, def.id) != null) continue;
+            // Drop rewards whose item id is not present in this pack.
+            def.pool.removeIf(reward -> reward == null || stack(reward.item, 1).isEmpty());
+            if (def.pool.isEmpty()) continue;
+            if (def.rolls <= 0) def.rolls = 1;
+            list.add(def);
+        }
+        return List.copyOf(list);
     }
 
     public static void reload() {
         loaded = false;
         ALL = List.of();
         load();
+    }
+
+    /** Replaces the live catalog from a JSON document (network sync or admin edit). */
+    public static synchronized void applyJson(String json) {
+        if (json == null || json.isBlank()) return;
+        try {
+            Root root = GSON.fromJson(json, Root.class);
+            if (root == null || root.cases == null) return;
+            ALL = normalize(root.cases);
+            loaded = true;
+            CointUiMod.LOGGER.info("[Cases] catalog synced ({} case(s))", ALL.size());
+        } catch (Throwable throwable) {
+            CointUiMod.LOGGER.warn("[Cases] cannot apply catalog JSON: {}", throwable.toString());
+        }
+    }
+
+    public static synchronized String toJson() {
+        load();
+        Root root = new Root();
+        root.version = 1;
+        root.cases = new ArrayList<>(ALL);
+        return GSON.toJson(root);
+    }
+
+    /** Writes the live catalog to {@code config/coint_ui/cases.json}. */
+    public static synchronized boolean save() {
+        Path file = overridePath();
+        if (file == null) return false;
+        try {
+            Files.createDirectories(file.getParent());
+            try (Writer writer = Files.newBufferedWriter(file, StandardCharsets.UTF_8)) {
+                writer.write(toJson());
+            }
+            CointUiMod.LOGGER.info("[Cases] saved override {}", file);
+            return true;
+        } catch (Throwable throwable) {
+            CointUiMod.LOGGER.warn("[Cases] cannot save override: {}", throwable.toString());
+            return false;
+        }
+    }
+
+    /** Adds or replaces one case in the live catalog. */
+    public static synchronized void put(CaseDefinition def) {
+        if (def == null || !def.usable()) return;
+        List<CaseDefinition> next = new ArrayList<>(ALL);
+        next.removeIf(existing -> existing.id.equals(def.id));
+        next.add(def);
+        ALL = List.copyOf(next);
     }
 
     public static List<CaseDefinition> all() {
@@ -181,6 +263,7 @@ public final class CaseCatalog {
     }
 
     private static final class Root {
+        int version = 1;
         List<CaseDefinition> cases;
     }
 }

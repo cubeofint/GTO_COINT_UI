@@ -20,6 +20,9 @@ public final class UiOpacity {
     }
 
     private static void walk(View view, int alpha) {
+        // The cases tab is the one screen where transparency destroys readability:
+        // its cards, buttons and drop rows must stay solid even with a low menu opacity.
+        if (view instanceof com.coint.ui.client.mui.CasesTabView) return;
         Drawable bg = view.getBackground();
         if (bg != null) {
             bg.setAlpha(alpha);
