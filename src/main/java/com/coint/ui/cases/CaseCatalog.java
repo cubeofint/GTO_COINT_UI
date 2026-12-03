@@ -122,6 +122,25 @@ public final class CaseCatalog {
         };
     }
 
+    /** PNG name under textures/gui/cases for the case card art. */
+    public static String artFile(CaseDefinition def) {
+        if (def == null) return "basic";
+        return switch (def.id) {
+            case "scrap" -> "basic";
+            case "industrial" -> "prom";
+            case "advanced" -> "advanced";
+            case "elite" -> "elite";
+            case "legendary" -> "legendary";
+            default -> switch (def.grade == null ? "common" : def.grade.toLowerCase(Locale.ROOT)) {
+                case "uncommon" -> "prom";
+                case "rare" -> "advanced";
+                case "epic" -> "elite";
+                case "legendary" -> "legendary";
+                default -> "basic";
+            };
+        };
+    }
+
     private static CaseDefinition byId(List<CaseDefinition> list, String id) {
         for (CaseDefinition def : list) {
             if (def.id.equals(id)) return def;

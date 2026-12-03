@@ -9,6 +9,7 @@ import com.coint.ui.client.UiSounds;
 import com.coint.ui.network.CaseNetwork;
 import icyllis.modernui.core.Context;
 import icyllis.modernui.graphics.drawable.GradientDrawable;
+import icyllis.modernui.graphics.drawable.ImageDrawable;
 import icyllis.modernui.view.Gravity;
 import icyllis.modernui.view.MotionEvent;
 import icyllis.modernui.view.View;
@@ -16,7 +17,11 @@ import icyllis.modernui.widget.AbsoluteLayout;
 import icyllis.modernui.widget.ImageView;
 import icyllis.modernui.widget.TextView;
 
+import java.io.ByteArrayInputStream;
+import java.io.InputStream;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 /** Cases tab: digital cases owned by the player, with counts and an open button. */
 public final class CasesTabView extends AbsoluteLayout {
@@ -29,6 +34,8 @@ public final class CasesTabView extends AbsoluteLayout {
     private static final float CARD_H = 190F;
     private static final float GAP_X = 20F;
     private static final float GAP_Y = 20F;
+
+    private static final Map<String, ImageDrawable> ART = new HashMap<>();
 
     private final float s;
     private final Runnable refresh = () -> post(this::rebuild);
@@ -85,8 +92,13 @@ public final class CasesTabView extends AbsoluteLayout {
         card.setBackground(bg);
 
         ImageView icon = new ImageView(getContext());
-        ItemIcons.apply(icon, CaseCatalog.icon(def));
-        card.addView(icon, at(64F, 64F, 16F, 16F));
+        ImageDrawable art = caseArt(CaseCatalog.artFile(def));
+        if (art != null) {
+            icon.setImageDrawable(art);
+        } else {
+            ItemIcons.apply(icon, CaseCatalog.icon(def));
+        }
+        card.addView(icon, at(72F, 72F, 12F, 12F));
 
         addText(card, def.name, 17F, MuiUi.alumniBold(), WHITE,
                 92F, 14F, 232F, 24F, Gravity.START);
@@ -133,6 +145,20 @@ public final class CasesTabView extends AbsoluteLayout {
             return false;
         });
         return card;
+    }
+
+    private static ImageDrawable caseArt(String name) {
+        ImageDrawable cached = ART.get(name);
+        if (cached != null) return cached;
+        String path = "/assets/coint_ui/textures/gui/cases/" + name + ".png";
+        try (InputStream in = CasesTabView.class.getResourceAsStream(path)) {
+            if (in == null) return null;
+            ImageDrawable drawable = new ImageDrawable(new ByteArrayInputStream(in.readAllBytes()));
+            ART.put(name, drawable);
+            return drawable;
+        } catch (Throwable ignored) {
+            return null;
+        }
     }
 
     private AbsoluteLayout button(String label, int color, boolean enabled) {
