@@ -96,6 +96,21 @@ public final class ItemIcons {
         return CACHE.containsKey(key(stack));
     }
 
+    /** Cached icon for custom drawing; null until the bake finishes. */
+    public static ImageDrawable drawable(ItemStack stack) {
+        if (stack == null || stack.isEmpty()) return null;
+        return CACHE.get(key(stack));
+    }
+
+    /** Queues a bake without an ImageView (custom-drawn reels). */
+    public static void warm(ItemStack stack) {
+        if (stack == null || stack.isEmpty()) return;
+        String key = key(stack);
+        if (CACHE.containsKey(key) || PENDING.containsKey(key)) return;
+        PENDING.put(key, stack.copy());
+        ORDER.addLast(key);
+    }
+
     /** Called from the client tick: bakes at most {@link #PER_TICK} new icons. */
     public static void pump() {
         if (ORDER.isEmpty() || bakingFailed) return;

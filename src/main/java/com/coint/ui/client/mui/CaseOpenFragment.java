@@ -50,7 +50,7 @@ public final class CaseOpenFragment extends Fragment {
     private Context ctx;
     private float s = 1F;
     private FrameLayout root;
-    private AbsoluteLayout strip;
+    private AbsoluteLayout rootPanel;    private CaseReelView reelView;
     private AbsoluteLayout resultCard;
     private TextView status;
     private boolean started;
@@ -58,10 +58,7 @@ public final class CaseOpenFragment extends Fragment {
     private boolean claimed;
     private boolean requested;
     private int lastTickCell = -1;
-    private Runnable reelFrame;
-    private ValueAnimator reelAnim;
     private AbsoluteLayout resultButton;
-    private long reelWaitAt;
 
     private final Runnable refresh = () -> {
         if (root != null) root.post(this::onCasesChanged);
@@ -97,14 +94,7 @@ public final class CaseOpenFragment extends Fragment {
         if (!claimed && result != null && caseId.equals(result.caseId())) {
             CaseNetwork.claim(caseId);   // do not leave a reserved reward behind
         }
-        if (reelFrame != null && root != null) {
-            root.removeCallbacks(reelFrame);
-            reelFrame = null;
-        }
-        if (reelAnim != null) {
-            reelAnim.cancel();
-            reelAnim = null;
-        }
+        if (reelView != null) reelView.stop();
         super.onStop();
     }
 
@@ -155,22 +145,14 @@ public final class CaseOpenFragment extends Fragment {
         status.setGravity(Gravity.CENTER);
         panel.addView(status, at(400F, 24F, 350F, 226F));
 
-        ClipLayout clip = new ClipLayout(ctx);
-        clip.setBackground(MuiUi.solid(0x66071122, d(14)));
-        panel.addView(clip, at(REEL_W, REEL_H, REEL_X, REEL_Y));
-
-        strip = new AbsoluteLayout(ctx);
-        clip.addView(strip, new AbsoluteLayout.LayoutParams(
-                Math.round(CELL_W * 45 * s), d(REEL_H), 0, 0));
+        reelView = new CaseReelView(ctx);
+        reelView.setBackground(MuiUi.solid(0x66071122, d(14)));
+        panel.addView(reelView, at(REEL_W, REEL_H, REEL_X, REEL_Y));
 
         List<ItemStack> reel = ClientCases.result() == null ? List.of()
                 : ClientCases.result().reel();
         fillReel(reel, def);
 
-        // centre marker
-        View marker = new View(ctx);
-        marker.setBackground(MuiUi.solid(0xFF62D7FF, d(1)));
-        panel.addView(marker, at(2F, REEL_H + 8F, REEL_X + REEL_W / 2F - 1F, REEL_Y - 4F));
         addText(panel, "▼", 18F, MuiUi.alumniBold(), CYAN,
                 REEL_X + REEL_W / 2F - 20F, REEL_Y - 26F, 40F, 20F, Gravity.CENTER);
 
@@ -210,7 +192,7 @@ public final class CaseOpenFragment extends Fragment {
         ClientCases.Result result = ClientCases.result();
         if (result == null || !caseId.equals(result.caseId())) return;
         if (result.reel().isEmpty()) return;
-        if (strip != null && strip.getChildCount() == 0) {
+        if (reelView != null && reelView.isEmpty()) {
             fillReel(result.reel(), CaseCatalog.byId(caseId));
         }
         started = true;
@@ -220,66 +202,21 @@ public final class CaseOpenFragment extends Fragment {
 
     /** Fills the reel after the packet arrives, even if the screen was built before it. */
     private void fillReel(List<ItemStack> reel, CaseDefinition def) {
-        if (strip == null) return;
-        strip.removeAllViews();
-        int color = def == null ? CYAN : CaseCatalog.gradeColor(def.grade);
-        for (int i = 0; i < reel.size(); i++) {
-            AbsoluteLayout cell = new AbsoluteLayout(ctx);
-            GradientDrawable bg = MuiUi.card(d(12), d(1));
-            bg.setStroke(Math.max(1, d(1)), (0x88 << 24) | (color & 0xFFFFFF));
-            cell.setBackground(bg);
-            ImageView icon = new ImageView(ctx);
-            ItemIcons.apply(icon, reel.get(i));
-            cell.addView(icon, at(72F, 72F, 19F, 10F));
-            ItemStack stack = reel.get(i);
-            addText(cell, stack.isEmpty() ? "?" : "×" + stack.getCount(),
-                    12F, MuiUi.alumniBold(), GOLD, 12F, 92F, 86F, 18F, Gravity.CENTER);
-            strip.addView(cell, at(CELL_W - 10F, CELL_H, i * CELL_W, 4F));
-        }
-        AbsoluteLayout.LayoutParams lp = (AbsoluteLayout.LayoutParams) strip.getLayoutParams();
-        lp.width = d(Math.max(CELL_W, reel.size() * CELL_W));
-        strip.setLayoutParams(lp);
+        if (reelView == null) return;
+        int index = ClientCases.result() == null ? 40 : ClientCases.result().index();
+        reelView.setReel(reel, index);
     }
 
     private void startReel() {
         ClientCases.Result result = ClientCases.result();
-        if (result == null || strip == null || root == null) return;
-        int index = Math.max(0, Math.min(result.index(), result.reel().size() - 1));
-        float target = (REEL_W / 2F) - (index * CELL_W + CELL_W / 2F);
-        AbsoluteLayout.LayoutParams lp = (AbsoluteLayout.LayoutParams) strip.getLayoutParams();
-        lp.x = 0;
-        strip.setLayoutParams(lp);
-        strip.invalidate();
-        com.coint.ui.CointUiMod.LOGGER.info("[Cases] reel start index={} target={} cells={}",
-                index, target, strip.getChildCount());
-
-        ValueAnimator anim = ValueAnimator.ofFloat(0F, 1F);
-        anim.setDuration(3800L);
-        anim.setInterpolator(MuiAnim.EASE_OUT);
-        reelAnim = anim;
-        anim.addUpdateListener(a -> {
-            float p = (float) a.getAnimatedValue();
-            AbsoluteLayout.LayoutParams current =
-                    (AbsoluteLayout.LayoutParams) strip.getLayoutParams();
-            current.x = d(target * p);
-            strip.setLayoutParams(current);
-            strip.invalidate();
-            if (root != null) root.invalidate();
-            int cell = (int) (index * p);
-            if (cell != lastTickCell) {
-                lastTickCell = cell;
-                UiSounds.hover();
-            }
+        if (result == null || reelView == null || root == null) return;
+        com.coint.ui.CointUiMod.LOGGER.info("[Cases] reel start index={} cells={}",
+                result.index(), result.reel().size());
+        status.setText("Крутим...");
+        reelView.start(3800L, () -> {
+            com.coint.ui.CointUiMod.LOGGER.info("[Cases] reel end, showing result");
+            showResult(result);
         });
-        anim.addListener(new icyllis.modernui.animation.AnimatorListener() {
-            @Override
-            public void onAnimationEnd(icyllis.modernui.animation.Animator animation) {
-                com.coint.ui.CointUiMod.LOGGER.info("[Cases] reel end, showing result");
-                showResult(result);
-            }
-        });
-        anim.start();
-        // Safety net: even if the animator is disabled globally, the result still appears.
         root.postDelayed(() -> showResult(result), 4500L);
     }
 
