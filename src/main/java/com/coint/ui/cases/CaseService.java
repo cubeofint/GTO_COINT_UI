@@ -7,12 +7,20 @@ import net.minecraft.world.item.ItemStack;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
+import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ThreadLocalRandom;
 
 /** Server-side case opening: weighted roll, inventory check, grant and reel generation. */
 public final class CaseService {
     public static final int REEL_SIZE = 45;
     public static final int RESULT_INDEX = 40;
+
+    private record Pending(String caseId, ItemStack reward) {
+    }
+
+    private static final Map<UUID, Pending> PENDING = new ConcurrentHashMap<>();
 
     private CaseService() {
     }
@@ -21,6 +29,10 @@ public final class CaseService {
         CaseDefinition def = CaseCatalog.byId(caseId);
         if (def == null) {
             CaseNetwork.error(player, "Кейс не найден.");
+            return;
+        }
+        if (PENDING.containsKey(player.getUUID())) {
+            CaseNetwork.error(player, "Сначала забери предыдущую награду.");
             return;
         }
         int owned = CaseInventory.count(player, def.id);
@@ -51,19 +63,46 @@ public final class CaseService {
             return;
         }
 
-        ItemStack granted = reward.copy();
-        if (!player.getInventory().add(granted)) {
-            // The fit check should make this unreachable, but never lose a reward.
-            player.drop(granted, false);
-        }
-
+        // The reward is reserved until the client finishes the reel and asks for it.
+        PENDING.put(player.getUUID(), new Pending(def.id, reward.copy()));
         List<ItemStack> reel = buildReel(def, reward, random);
         int remaining = CaseInventory.count(player, def.id);
         CaseNetwork.result(player, def.id, reward, RESULT_INDEX, reel, remaining);
         CaseNetwork.sync(player);
 
-        CointUiMod.LOGGER.info("[Cases] {} opened {} -> {} x{} (left {})",
+        CointUiMod.LOGGER.info("[Cases] {} opening {} -> {} x{} (left {})",
                 player.getGameProfile().getName(), def.id, picked.item, amount, remaining);
+    }
+
+    public static void claim(ServerPlayer player, String caseId) {
+        Pending pending = PENDING.get(player.getUUID());
+        if (pending == null || !pending.caseId().equals(caseId)) {
+            CaseNetwork.error(player, "Награда не найдена.");
+            return;
+        }
+        if (!canFit(player, pending.reward())) {
+            CaseNetwork.error(player, "Инвентарь полон — освободи место и забери награду.");
+            return;
+        }
+        ItemStack granted = pending.reward().copy();
+        if (!player.getInventory().add(granted)) {
+            player.drop(granted, false);
+        }
+        PENDING.remove(player.getUUID());
+        CaseNetwork.claimed(player, caseId);
+        CaseNetwork.sync(player);
+        CointUiMod.LOGGER.info("[Cases] {} claimed {} x{}",
+                player.getGameProfile().getName(), pending.caseId(), granted.getCount());
+    }
+
+    /** Safety net: a player who disconnects mid-reel still receives the reserved reward. */
+    public static void grantPending(ServerPlayer player) {
+        Pending pending = PENDING.remove(player.getUUID());
+        if (pending == null) return;
+        ItemStack granted = pending.reward().copy();
+        if (!player.getInventory().add(granted)) {
+            player.drop(granted, false);
+        }
     }
 
     /** True when the whole stack can be merged into an existing stack or an empty slot. */

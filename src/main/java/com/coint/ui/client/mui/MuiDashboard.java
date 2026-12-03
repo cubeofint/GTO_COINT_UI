@@ -51,15 +51,17 @@ public final class MuiDashboard {
         }
     }
 
-    /** Case opening screen (digital case, CS:GO style reel). */
+    /** Case opening screen (digital case, CS:GO style reel). Safe to call from the UI thread. */
     public static boolean openCase(String caseId) {
-        try {
-            openScreen(new CaseOpenFragment(caseId));
-            return true;
-        } catch (Throwable t) {
-            com.coint.ui.CointUiMod.LOGGER.warn("[MUI] cannot open case: {}", t.toString());
-            return false;
-        }
+        net.minecraft.client.Minecraft mc = net.minecraft.client.Minecraft.getInstance();
+        mc.execute(() -> {
+            try {
+                openScreen(new CaseOpenFragment(caseId));
+            } catch (Throwable t) {
+                com.coint.ui.CointUiMod.LOGGER.warn("[MUI] cannot open case: {}", t.toString());
+            }
+        });
+        return true;
     }
 
     /** Engineer contracts window (server sends the quest state right before this call). */

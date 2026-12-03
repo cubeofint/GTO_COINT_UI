@@ -106,7 +106,6 @@ public final class CasesTabView extends AbsoluteLayout {
             if (!canOpen) return;
             UiSounds.click();
             ClientCases.clearResult();
-            CaseNetwork.open(def.id);
             MuiDashboard.openCase(def.id);
         });
         card.addView(open, at(180F, 36F, 16F, 140F));

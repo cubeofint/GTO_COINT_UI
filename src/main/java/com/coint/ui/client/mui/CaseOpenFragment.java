@@ -4,6 +4,7 @@ import com.coint.ui.cases.CaseCatalog;
 import com.coint.ui.cases.CaseDefinition;
 import com.coint.ui.client.ClientCases;
 import com.coint.ui.client.UiSounds;
+import com.coint.ui.network.CaseNetwork;
 import icyllis.modernui.animation.ValueAnimator;
 import icyllis.modernui.core.Context;
 import icyllis.modernui.fragment.Fragment;
@@ -53,8 +54,11 @@ public final class CaseOpenFragment extends Fragment {
     private TextView status;
     private boolean started;
     private boolean resultShown;
+    private boolean claimed;
+    private boolean requested;
     private int lastTickCell = -1;
     private ValueAnimator reelAnim;
+    private AbsoluteLayout resultButton;
 
     private final Runnable refresh = () -> {
         if (root != null) root.post(this::onCasesChanged);
@@ -76,12 +80,20 @@ public final class CaseOpenFragment extends Fragment {
     public void onStart() {
         super.onStart();
         ClientCases.addListener(refresh);
+        if (!requested && ClientCases.result() == null && ClientCases.error() == null) {
+            requested = true;
+            CaseNetwork.open(caseId);
+        }
         if (root != null) root.postDelayed(this::onCasesChanged, 250L);
     }
 
     @Override
     public void onStop() {
         ClientCases.removeListener(refresh);
+        ClientCases.Result result = ClientCases.result();
+        if (!claimed && result != null && caseId.equals(result.caseId())) {
+            CaseNetwork.claim(caseId);   // do not leave a reserved reward behind
+        }
         if (reelAnim != null) {
             reelAnim.cancel();
             reelAnim = null;
@@ -162,13 +174,22 @@ public final class CaseOpenFragment extends Fragment {
     }
 
     private void onCasesChanged() {
-        if (started || resultShown || root == null || !root.isAttachedToWindow()) return;
+        if (root == null || !root.isAttachedToWindow()) return;
         String error = ClientCases.error();
         if (error != null && !error.isBlank()) {
             status.setText(error);
             status.setTextColor(0xFFFF6B6B);
-            return;
         }
+        String claimedCase = ClientCases.claimedCase();
+        if (claimedCase != null && claimedCase.equals(caseId)) {
+            claimed = true;
+            status.setText("Награда получена");
+            status.setTextColor(0xFF2FE18A);
+            if (resultButton != null) {
+                ((TextView) resultButton.getChildAt(0)).setText("ЗАКРЫТЬ");
+            }
+        }
+        if (started || resultShown) return;
         ClientCases.Result result = ClientCases.result();
         if (result == null || !caseId.equals(result.caseId())) return;
         if (result.reel().isEmpty()) return;
@@ -234,7 +255,9 @@ public final class CaseOpenFragment extends Fragment {
     private void showResult(ClientCases.Result result) {
         if (resultShown || root == null || !root.isAttachedToWindow()) return;
         resultShown = true;
-        status.setText("");
+        claimed = false;
+        status.setText("Забираем награду...");
+        status.setTextColor(MUTED);
         UiSounds.reward();
 
         resultCard.removeAllViews();
@@ -257,8 +280,18 @@ public final class CaseOpenFragment extends Fragment {
                 24F, 112F, 400F, 20F, Gravity.START);
 
         AbsoluteLayout again = button("ЗАБРАТЬ", 200F, 40F, 0xFF175CFF);
-        again.setOnClickListener(v -> closeToMenu());
+        again.setOnClickListener(v -> {
+            if (claimed) {
+                closeToMenu();
+            } else {
+                CaseNetwork.claim(caseId);
+            }
+        });
         card.addView(again, at(200F, 40F, 130F, 156F));
+        resultButton = again;
+
+        // Grant only after the reel has finished, not on the initial click.
+        CaseNetwork.claim(caseId);
 
         resultCard.setVisibility(View.VISIBLE);
         resultCard.setAlpha(0F);
@@ -277,8 +310,9 @@ public final class CaseOpenFragment extends Fragment {
 
     private void closeToMenu() {
         ClientCases.removeListener(refresh);
-        Minecraft.getInstance().setScreen(null);
-        MuiDashboard.open();
+        // ModernUI clicks run on its UI thread; creating/replacing a Minecraft screen there
+        // touches RenderSystem and crashes. Bounce back to the render thread first.
+        Minecraft.getInstance().execute(MuiDashboard::open);
     }
 
     private AbsoluteLayout button(String label, float w, float h, int color) {

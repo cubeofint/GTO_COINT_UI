@@ -18,6 +18,7 @@ public final class ClientCases {
     private static volatile List<Entry> entries = List.of();
     private static volatile Result result;
     private static volatile String error;
+    private static volatile String claimedCase;
 
     private ClientCases() {
     }
@@ -30,7 +31,18 @@ public final class ClientCases {
     public static void applyResult(Result next) {
         result = next;
         error = null;
+        claimedCase = null;
         notifyListeners();
+    }
+
+    public static void applyClaimed(String caseId) {
+        claimedCase = caseId;
+        error = null;
+        notifyListeners();
+    }
+
+    public static String claimedCase() {
+        return claimedCase;
     }
 
     public static void applyError(String message) {
@@ -46,6 +58,7 @@ public final class ClientCases {
         entries = List.of();
         result = null;
         error = null;
+        claimedCase = null;
     }
 
     public static List<Entry> entries() {
@@ -67,6 +80,7 @@ public final class ClientCases {
     public static void clearResult() {
         result = null;
         error = null;
+        claimedCase = null;
     }
 
     public static void addListener(Runnable listener) {

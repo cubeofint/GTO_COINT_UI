@@ -42,6 +42,12 @@ public final class CaseNetwork {
         CHANNEL.messageBuilder(CaseErrorPacket.class, 3)
                 .encoder(CaseErrorPacket::encode).decoder(CaseErrorPacket::decode)
                 .consumerMainThread(CaseErrorPacket::handle).add();
+        CHANNEL.messageBuilder(ClaimCasePacket.class, 4)
+                .encoder(ClaimCasePacket::encode).decoder(ClaimCasePacket::decode)
+                .consumerMainThread(ClaimCasePacket::handle).add();
+        CHANNEL.messageBuilder(CaseClaimedPacket.class, 5)
+                .encoder(CaseClaimedPacket::encode).decoder(CaseClaimedPacket::decode)
+                .consumerMainThread(CaseClaimedPacket::handle).add();
     }
 
     public static void sync(ServerPlayer player) {
@@ -68,6 +74,16 @@ public final class CaseNetwork {
 
     public static void open(String caseId) {
         CHANNEL.sendToServer(new OpenCasePacket(caseId));
+    }
+
+    public static void claim(String caseId) {
+        CHANNEL.sendToServer(new ClaimCasePacket(caseId));
+    }
+
+    public static void claimed(ServerPlayer player, String caseId) {
+        if (player == null) return;
+        CHANNEL.send(PacketDistributor.PLAYER.with(() -> player),
+                new CaseClaimedPacket(caseId));
     }
 
     public record Entry(String id, int count) {
@@ -204,6 +220,55 @@ public final class CaseNetwork {
                     NotificationToast.show(packet.message);
                 }
             });
+            context.setPacketHandled(true);
+        }
+    }
+
+    public static final class ClaimCasePacket {
+        private final String caseId;
+
+        public ClaimCasePacket(String caseId) {
+            this.caseId = caseId == null ? "" : caseId;
+        }
+
+        static void encode(ClaimCasePacket packet, FriendlyByteBuf buf) {
+            buf.writeUtf(packet.caseId, 64);
+        }
+
+        static ClaimCasePacket decode(FriendlyByteBuf buf) {
+            return new ClaimCasePacket(buf.readUtf(64));
+        }
+
+        static void handle(ClaimCasePacket packet, Supplier<NetworkEvent.Context> ctx) {
+            NetworkEvent.Context context = ctx.get();
+            context.enqueueWork(() -> {
+                ServerPlayer player = context.getSender();
+                if (player == null) return;
+                if (!com.coint.economy.trade.PacketGuard.allow(player, "case-claim", 200L)) return;
+                CaseService.claim(player, packet.caseId);
+            });
+            context.setPacketHandled(true);
+        }
+    }
+
+    public static final class CaseClaimedPacket {
+        private final String caseId;
+
+        public CaseClaimedPacket(String caseId) {
+            this.caseId = caseId == null ? "" : caseId;
+        }
+
+        static void encode(CaseClaimedPacket packet, FriendlyByteBuf buf) {
+            buf.writeUtf(packet.caseId, 64);
+        }
+
+        static CaseClaimedPacket decode(FriendlyByteBuf buf) {
+            return new CaseClaimedPacket(buf.readUtf(64));
+        }
+
+        static void handle(CaseClaimedPacket packet, Supplier<NetworkEvent.Context> ctx) {
+            NetworkEvent.Context context = ctx.get();
+            context.enqueueWork(() -> ClientCases.applyClaimed(packet.caseId));
             context.setPacketHandled(true);
         }
     }

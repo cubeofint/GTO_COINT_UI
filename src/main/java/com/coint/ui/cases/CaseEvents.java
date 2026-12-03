@@ -26,4 +26,11 @@ public final class CaseEvents {
             CaseNetwork.sync(to);
         }
     }
+
+    @SubscribeEvent
+    public static void onLogout(PlayerEvent.PlayerLoggedOutEvent event) {
+        if (event.getEntity() instanceof ServerPlayer player) {
+            CaseService.grantPending(player);
+        }
+    }
 }
