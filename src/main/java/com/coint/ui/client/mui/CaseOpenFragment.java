@@ -358,7 +358,7 @@ public final class CaseOpenFragment extends Fragment {
     }
 
     private void showResult(ClientCases.Result result) {
-        if (resultShown || root == null) return;
+        if (resultShown || root == null || closed) return;
         resultShown = true;
         claimed = false;
         status.setText("Забираем награду...");
