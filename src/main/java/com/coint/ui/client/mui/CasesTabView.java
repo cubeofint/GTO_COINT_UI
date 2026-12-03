@@ -92,13 +92,14 @@ public final class CasesTabView extends AbsoluteLayout {
         card.setBackground(bg);
 
         ImageView icon = new ImageView(getContext());
+        icon.setScaleType(ImageView.ScaleType.FIT_CENTER);
         ImageDrawable art = caseArt(CaseCatalog.artFile(def));
         if (art != null) {
             icon.setImageDrawable(art);
         } else {
             ItemIcons.apply(icon, CaseCatalog.icon(def));
         }
-        card.addView(icon, at(72F, 72F, 12F, 12F));
+        card.addView(icon, at(76F, 80F, 10F, 8F));
 
         addText(card, def.name, 17F, MuiUi.alumniBold(), WHITE,
                 92F, 14F, 232F, 24F, Gravity.START);
@@ -147,7 +148,7 @@ public final class CasesTabView extends AbsoluteLayout {
         return card;
     }
 
-    private static ImageDrawable caseArt(String name) {
+    public static ImageDrawable caseArt(String name) {
         ImageDrawable cached = ART.get(name);
         if (cached != null) return cached;
         String path = "/assets/coint_ui/textures/gui/cases/" + name + ".png";

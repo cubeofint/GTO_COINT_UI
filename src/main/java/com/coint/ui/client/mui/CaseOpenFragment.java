@@ -9,6 +9,7 @@ import icyllis.modernui.animation.ValueAnimator;
 import icyllis.modernui.core.Context;
 import icyllis.modernui.fragment.Fragment;
 import icyllis.modernui.graphics.drawable.GradientDrawable;
+import icyllis.modernui.graphics.drawable.ImageDrawable;
 import icyllis.modernui.util.DataSet;
 import icyllis.modernui.util.DisplayMetrics;
 import icyllis.modernui.view.Gravity;
@@ -133,6 +134,16 @@ public final class CaseOpenFragment extends Fragment {
                 60F, 24F, 600F, 34F, Gravity.START);
         addText(panel, name, 16F, MuiUi.alumni(), CYAN,
                 60F, 58F, 600F, 22F, Gravity.START);
+
+        if (def != null) {
+            ImageDrawable art = CasesTabView.caseArt(CaseCatalog.artFile(def));
+            if (art != null) {
+                ImageView artView = new ImageView(ctx);
+                artView.setScaleType(ImageView.ScaleType.FIT_CENTER);
+                artView.setImageDrawable(art);
+                panel.addView(artView, at(64F, 70F, 952F, 14F));
+            }
+        }
 
         status = MuiUi.text(ctx, "Открываем...", 14F * s, MUTED, MuiUi.alumni());
         status.setGravity(Gravity.CENTER);
