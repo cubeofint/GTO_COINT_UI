@@ -90,6 +90,12 @@ public final class ItemIcons {
         }
     }
 
+    /** True when this stack already has a baked icon (no queue wait needed). */
+    public static boolean ready(ItemStack stack) {
+        if (stack == null || stack.isEmpty()) return true;
+        return CACHE.containsKey(key(stack));
+    }
+
     /** Called from the client tick: bakes at most {@link #PER_TICK} new icons. */
     public static void pump() {
         if (ORDER.isEmpty() || bakingFailed) return;

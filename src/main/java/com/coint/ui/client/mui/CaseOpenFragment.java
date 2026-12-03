@@ -60,6 +60,7 @@ public final class CaseOpenFragment extends Fragment {
     private int lastTickCell = -1;
     private Runnable reelFrame;
     private AbsoluteLayout resultButton;
+    private long reelWaitAt;
 
     private final Runnable refresh = () -> {
         if (root != null) root.post(this::onCasesChanged);
@@ -238,6 +239,15 @@ public final class CaseOpenFragment extends Fragment {
     private void startReel() {
         ClientCases.Result result = ClientCases.result();
         if (result == null || strip == null || root == null) return;
+        if (!iconsReady(result.reel()) && (reelWaitAt == 0L
+                || System.currentTimeMillis() - reelWaitAt < 5000L)) {
+            if (reelWaitAt == 0L) reelWaitAt = System.currentTimeMillis();
+            status.setText("Загружаем...");
+            reelFrame = this::startReel;
+            root.postDelayed(reelFrame, 180L);
+            return;
+        }
+        reelWaitAt = 0L;
         int index = Math.max(0, Math.min(result.index(), result.reel().size() - 1));
         float target = (REEL_W / 2F) - (index * CELL_W + CELL_W / 2F);
         strip.setTranslationX(0F);
@@ -276,6 +286,14 @@ public final class CaseOpenFragment extends Fragment {
         root.postOnAnimationDelayed(frame[0], 16L);
         // Safety net: even if the UI thread stops pumping frames, the result still appears.
         root.postDelayed(() -> showResult(result), 8000L);
+    }
+
+    /** Waits until all reel icons are baked, so the reel never freezes on the first frame. */
+    private static boolean iconsReady(List<ItemStack> reel) {
+        for (ItemStack stack : reel) {
+            if (!ItemIcons.ready(stack)) return false;
+        }
+        return true;
     }
 
     private void showResult(ClientCases.Result result) {
