@@ -57,7 +57,7 @@ public final class CaseOpenFragment extends Fragment {
     private boolean claimed;
     private boolean requested;
     private int lastTickCell = -1;
-    private ValueAnimator reelAnim;
+    private Runnable reelFrame;
     private AbsoluteLayout resultButton;
 
     private final Runnable refresh = () -> {
@@ -94,9 +94,9 @@ public final class CaseOpenFragment extends Fragment {
         if (!claimed && result != null && caseId.equals(result.caseId())) {
             CaseNetwork.claim(caseId);   // do not leave a reserved reward behind
         }
-        if (reelAnim != null) {
-            reelAnim.cancel();
-            reelAnim = null;
+        if (reelFrame != null && root != null) {
+            root.removeCallbacks(reelFrame);
+            reelFrame = null;
         }
         super.onStop();
     }
@@ -174,7 +174,7 @@ public final class CaseOpenFragment extends Fragment {
     }
 
     private void onCasesChanged() {
-        if (root == null || !root.isAttachedToWindow()) return;
+        if (root == null) return;
         String error = ClientCases.error();
         if (error != null && !error.isBlank()) {
             status.setText(error);
@@ -229,31 +229,31 @@ public final class CaseOpenFragment extends Fragment {
         if (result == null || strip == null) return;
         int index = Math.max(0, Math.min(result.index(), result.reel().size() - 1));
         float target = (REEL_W / 2F) - (index * CELL_W + CELL_W / 2F);
-
-        ValueAnimator anim = ValueAnimator.ofFloat(0F, 1F);
-        anim.setDuration(3800L);
-        anim.setInterpolator(MuiAnim.EASE_OUT);
-        reelAnim = anim;
-        anim.addUpdateListener(a -> {
-            float p = (float) a.getAnimatedValue();
+        final long start = System.currentTimeMillis();
+        final long duration = 3800L;
+        Runnable[] frame = new Runnable[1];
+        frame[0] = () -> {
+            if (root == null || !root.isAttachedToWindow()) return;
+            float t = Math.min(1F, (System.currentTimeMillis() - start) / (float) duration);
+            float p = 1F - (float) Math.pow(1F - t, 3D);
             strip.setTranslationX(d(target * p));
-            int cell = (int) ((index * CELL_W * p) / CELL_W);
+            int cell = (int) (index * t);
             if (cell != lastTickCell) {
                 lastTickCell = cell;
                 UiSounds.hover();
             }
-        });
-        anim.addListener(new icyllis.modernui.animation.AnimatorListener() {
-            @Override
-            public void onAnimationEnd(icyllis.modernui.animation.Animator animation) {
+            if (t < 1F) {
+                root.postDelayed(frame[0], 16L);
+            } else {
                 showResult(result);
             }
-        });
-        anim.start();
+        };
+        reelFrame = frame[0];
+        root.post(frame[0]);
     }
 
     private void showResult(ClientCases.Result result) {
-        if (resultShown || root == null || !root.isAttachedToWindow()) return;
+        if (resultShown || root == null) return;
         resultShown = true;
         claimed = false;
         status.setText("Забираем награду...");

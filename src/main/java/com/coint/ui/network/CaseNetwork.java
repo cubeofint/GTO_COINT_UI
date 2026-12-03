@@ -21,7 +21,7 @@ import java.util.function.Supplier;
 
 /** Network channel for virtual cases: list sync, open request, result and errors. */
 public final class CaseNetwork {
-    private static final String PROTOCOL = "1";
+    private static final String PROTOCOL = "2";
     private static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(
             new ResourceLocation(CointUiMod.MOD_ID, "cases"),
             () -> PROTOCOL, PROTOCOL::equals, PROTOCOL::equals);
