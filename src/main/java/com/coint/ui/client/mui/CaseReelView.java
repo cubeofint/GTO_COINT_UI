@@ -25,6 +25,7 @@ public final class CaseReelView extends View {
     private final Paint fill = new Paint();
     private final Paint stroke = new Paint();
     private final Paint iconPaint = new Paint();
+    private final Paint countPaint = new Paint();
 
     private List<ItemStack> reel = List.of();
     private int resultIndex = 40;
@@ -41,6 +42,8 @@ public final class CaseReelView extends View {
         stroke.setStrokeWidth(1F);
         stroke.setColor(0xFF1B3466);
         iconPaint.setAntiAlias(true);
+        countPaint.setAntiAlias(false);
+        countPaint.setStyle(Paint.Style.FILL);
         setClickable(false);
         setFocusable(false);
     }
@@ -118,6 +121,14 @@ public final class CaseReelView extends View {
                 icon.draw(c);
             }
 
+            if (stack != null && !stack.isEmpty()) {
+                String count = "x" + stack.getCount();
+                float scale = 2F;
+                float tw = count.length() * 6F * scale - scale;
+                drawPixelText(c, count, x + (CELL_W - tw) / 2F, y + CELL_H - 40F,
+                        scale, 0xFFFFD166);
+            }
+
             // rarity accent under the icon
             int accent = stack == null || stack.isEmpty() ? 0xFF2F6BD8 : 0xFF62D7FF;
             fill.setColor((0x33 << 24) | (accent & 0xFFFFFF));
@@ -134,5 +145,43 @@ public final class CaseReelView extends View {
         stroke.setColor(0xFF1B3466);
 
         c.restoreToCount(save);
+    }
+
+    /** Tiny 5x7 pixel font: digits and x only, enough for the reel count. */
+    private void drawPixelText(Canvas c, String text, float x, float y, float scale, int color) {
+        countPaint.setColor(color);
+        float px = x;
+        for (int i = 0; i < text.length(); i++) {
+            String[] glyph = glyph(text.charAt(i));
+            if (glyph != null) {
+                for (int row = 0; row < 7; row++) {
+                    String bits = glyph[row];
+                    for (int col = 0; col < 5; col++) {
+                        if (bits.charAt(col) != '1') continue;
+                        float left = px + col * scale;
+                        float top = y + row * scale;
+                        c.drawRect(left, top, left + scale, top + scale, countPaint);
+                    }
+                }
+            }
+            px += 6F * scale;
+        }
+    }
+
+    private static String[] glyph(char ch) {
+        return switch (ch) {
+            case '0' -> new String[]{"01110","10001","10011","10101","11001","10001","01110"};
+            case '1' -> new String[]{"00100","01100","00100","00100","00100","00100","01110"};
+            case '2' -> new String[]{"01110","10001","00001","00010","00100","01000","11111"};
+            case '3' -> new String[]{"11110","00001","00001","01110","00001","00001","11110"};
+            case '4' -> new String[]{"00010","00110","01010","10010","11111","00010","00010"};
+            case '5' -> new String[]{"11111","10000","11110","00001","00001","10001","01110"};
+            case '6' -> new String[]{"00110","01000","10000","11110","10001","10001","01110"};
+            case '7' -> new String[]{"11111","00001","00010","00100","01000","01000","01000"};
+            case '8' -> new String[]{"01110","10001","10001","01110","10001","10001","01110"};
+            case '9' -> new String[]{"01110","10001","10001","01111","00001","00010","01100"};
+            case 'x', 'X' -> new String[]{"10001","10001","01010","00100","01010","10001","10001"};
+            default -> null;
+        };
     }
 }
