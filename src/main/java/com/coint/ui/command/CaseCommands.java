@@ -92,7 +92,9 @@ public final class CaseCommands {
 
         List<CaseDefinition.Reward> pool = new ArrayList<>();
         int[] perRow = new int[ROW_RARITY.length];
+        int[][] rowRange = new int[ROW_RARITY.length][2];
         for (int row = 0; row < ROW_RARITY.length; row++) {
+            rowRange[row][0] = pool.size();
             for (int col = 0; col < 9; col++) {
                 ItemStack stack = player.getInventory().getItem(9 + row * 9 + col);
                 if (stack.isEmpty()) continue;
@@ -106,6 +108,17 @@ public final class CaseCommands {
                 reward.rarity = ROW_RARITY[row];
                 pool.add(reward);
                 perRow[row]++;
+            }
+            rowRange[row][1] = pool.size();
+        }
+        // Row tiers keep their intended rarity: ~60% common, ~30% rare, ~10% legendary,
+        // split evenly between the items placed in that row.
+        int[] tierWeight = {60, 30, 10};
+        for (int row = 0; row < ROW_RARITY.length; row++) {
+            if (perRow[row] <= 0) continue;
+            int weight = Math.max(1, Math.round(tierWeight[row] / (float) perRow[row]));
+            for (int i = rowRange[row][0]; i < rowRange[row][1]; i++) {
+                pool.get(i).weight = weight;
             }
         }
         if (pool.isEmpty()) {
