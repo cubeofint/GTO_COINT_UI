@@ -69,6 +69,7 @@ public final class CaseOpenFragment extends Fragment {
     private AbsoluteLayout spinButton;
     private TextView reelArrow;
     private TesseractView tesseractView;
+    private CaseFxView fxView;
 
     private final Runnable refresh = () -> {
         if (root != null) root.post(this::onCasesChanged);
@@ -110,6 +111,7 @@ public final class CaseOpenFragment extends Fragment {
             CaseNetwork.claim(caseId);   // do not leave a reserved reward behind
         }
         if (reelView != null) reelView.stop();
+        if (fxView != null) fxView.setRunning(false);
         super.onStop();
     }
 
@@ -158,13 +160,18 @@ public final class CaseOpenFragment extends Fragment {
             }
         }
 
+        // Full-panel spark layer: added before the reel so the cards always cover it.
+        fxView = new CaseFxView(ctx);
+        fxView.setGrade(def == null ? "common" : def.grade);
+        fxView.setVisibility(View.GONE);
+        panel.addView(fxView, at(940F, 470F, 80F, 82F));
+
         status = MuiUi.text(ctx, "Изучи награды и запусти прокрут", 14F * s, MUTED, MuiUi.alumni());
         status.setGravity(Gravity.CENTER);
         panel.addView(status, at(400F, 24F, 350F, 226F));
 
         reelView = new CaseReelView(ctx);
         reelView.setBackground(MuiUi.solid(0x66071122, d(14)));
-        reelView.setGrade(def == null ? "common" : def.grade);
         reelView.setVisibility(View.GONE);
         panel.addView(reelView, at(REEL_W, REEL_H, REEL_X, REEL_Y));
 
@@ -209,6 +216,11 @@ public final class CaseOpenFragment extends Fragment {
         if (reelArrow != null) reelArrow.setVisibility(active ? View.VISIBLE : View.GONE);
         // While the reward list is open the cube stays in the background, dimmed.
         if (tesseractView != null) tesseractView.setAlpha(active ? 1F : 0.35F);
+        boolean fx = active && !resultShown;
+        if (fxView != null) {
+            fxView.setVisibility(fx ? View.VISIBLE : View.GONE);
+            fxView.setRunning(fx);
+        }
     }
 
     private void beginSpin() {
@@ -380,6 +392,10 @@ public final class CaseOpenFragment extends Fragment {
         if (resultShown || root == null || closed) return;
         resultShown = true;
         claimed = false;
+        if (fxView != null) {
+            fxView.setRunning(false);
+            fxView.setVisibility(View.GONE);
+        }
         status.setText("Забираем награду...");
         status.setTextColor(MUTED);
         UiSounds.reward();
