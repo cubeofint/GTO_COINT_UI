@@ -59,6 +59,7 @@ public final class CaseOpenFragment extends Fragment {
     private boolean requested;
     private int lastTickCell = -1;
     private Runnable reelFrame;
+    private ValueAnimator reelAnim;
     private AbsoluteLayout resultButton;
     private long reelWaitAt;
 
@@ -99,6 +100,10 @@ public final class CaseOpenFragment extends Fragment {
         if (reelFrame != null && root != null) {
             root.removeCallbacks(reelFrame);
             reelFrame = null;
+        }
+        if (reelAnim != null) {
+            reelAnim.cancel();
+            reelAnim = null;
         }
         super.onStop();
     }
@@ -239,58 +244,43 @@ public final class CaseOpenFragment extends Fragment {
     private void startReel() {
         ClientCases.Result result = ClientCases.result();
         if (result == null || strip == null || root == null) return;
-        if (!iconsReady(result.reel()) && (reelWaitAt == 0L
-                || System.currentTimeMillis() - reelWaitAt < 5000L)) {
-            if (reelWaitAt == 0L) reelWaitAt = System.currentTimeMillis();
-            status.setText("Загружаем...");
-            reelFrame = this::startReel;
-            root.postDelayed(reelFrame, 180L);
-            return;
-        }
-        reelWaitAt = 0L;
         int index = Math.max(0, Math.min(result.index(), result.reel().size() - 1));
         float target = (REEL_W / 2F) - (index * CELL_W + CELL_W / 2F);
         AbsoluteLayout.LayoutParams lp = (AbsoluteLayout.LayoutParams) strip.getLayoutParams();
         lp.x = 0;
         strip.setLayoutParams(lp);
         strip.invalidate();
-        final long duration = 3800L;
-        final float[] progress = {0F};
-        final long[] last = {System.currentTimeMillis()};
         com.coint.ui.CointUiMod.LOGGER.info("[Cases] reel start index={} target={} cells={}",
                 index, target, strip.getChildCount());
-        Runnable[] frame = new Runnable[1];
-        frame[0] = () -> {
-            if (root == null || strip == null) return;
-            long now = System.currentTimeMillis();
-            // Never jump more than 50 ms in one frame: a UI stall must not skip the reel.
-            long dt = Math.max(0L, Math.min(50L, now - last[0]));
-            last[0] = now;
-            progress[0] = Math.min(1F, progress[0] + dt / (float) duration);
-            float t = progress[0];
-            float p = 1F - (float) Math.pow(1F - t, 3D);
+
+        ValueAnimator anim = ValueAnimator.ofFloat(0F, 1F);
+        anim.setDuration(3800L);
+        anim.setInterpolator(MuiAnim.EASE_OUT);
+        reelAnim = anim;
+        anim.addUpdateListener(a -> {
+            float p = (float) a.getAnimatedValue();
             AbsoluteLayout.LayoutParams current =
                     (AbsoluteLayout.LayoutParams) strip.getLayoutParams();
             current.x = d(target * p);
             strip.setLayoutParams(current);
             strip.invalidate();
-            root.invalidate();
-            int cell = (int) (index * t);
+            if (root != null) root.invalidate();
+            int cell = (int) (index * p);
             if (cell != lastTickCell) {
                 lastTickCell = cell;
                 UiSounds.hover();
             }
-            if (t < 1F) {
-                root.postOnAnimationDelayed(frame[0], 16L);
-            } else {
+        });
+        anim.addListener(new icyllis.modernui.animation.AnimatorListener() {
+            @Override
+            public void onAnimationEnd(icyllis.modernui.animation.Animator animation) {
                 com.coint.ui.CointUiMod.LOGGER.info("[Cases] reel end, showing result");
                 showResult(result);
             }
-        };
-        reelFrame = frame[0];
-        root.postOnAnimationDelayed(frame[0], 16L);
-        // Safety net: even if the UI thread stops pumping frames, the result still appears.
-        root.postDelayed(() -> showResult(result), 8000L);
+        });
+        anim.start();
+        // Safety net: even if the animator is disabled globally, the result still appears.
+        root.postDelayed(() -> showResult(result), 4500L);
     }
 
     /** Waits until all reel icons are baked, so the reel never freezes on the first frame. */
