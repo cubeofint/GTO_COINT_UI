@@ -30,10 +30,10 @@ public final class CasesTabView extends AbsoluteLayout {
     private static final int GOLD = 0xFFFFD166;
     private static final int CYAN = 0xFF62D7FF;
 
-    private static final float CARD_W = 340F;
-    private static final float CARD_H = 190F;
-    private static final float GAP_X = 20F;
-    private static final float GAP_Y = 20F;
+    private static final float CARD_W = 200F;
+    private static final float CARD_H = 400F;
+    private static final float GAP_X = 16F;
+    private static final float GAP_Y = 16F;
 
     private static final Map<String, ImageDrawable> ART = new HashMap<>();
 
@@ -76,9 +76,9 @@ public final class CasesTabView extends AbsoluteLayout {
                     d(0), d(90), d(600), d(30), Gravity.START);
             return;
         }
-        for (int i = 0; i < cases.size() && i < 6; i++) {
-            float x = (i % 3) * (CARD_W + GAP_X);
-            float y = 82F + (i / 3) * (CARD_H + GAP_Y);
+        for (int i = 0; i < cases.size() && i < 5; i++) {
+            float x = i * (CARD_W + GAP_X);
+            float y = 82F;
             View card = card(cases.get(i), i);
             addView(card, at(CARD_W, CARD_H, x, y));
             MuiAnim.staggerIn(card, i, d(10F));
@@ -99,18 +99,18 @@ public final class CasesTabView extends AbsoluteLayout {
         } else {
             ItemIcons.apply(icon, CaseCatalog.icon(def));
         }
-        card.addView(icon, at(76F, 80F, 10F, 8F));
+        card.addView(icon, at(110F, 120F, 45F, 14F));
 
-        addText(card, def.name, 17F, MuiUi.alumniBold(), WHITE,
-                92F, 14F, 232F, 24F, Gravity.START);
+        addText(card, def.name, 16F, MuiUi.alumniBold(), WHITE,
+                10F, 142F, 180F, 24F, Gravity.CENTER);
         addText(card, CaseCatalog.gradeLabel(def.grade), 10F, MuiUi.alumniBold(),
-                CaseCatalog.gradeColor(def.grade), 92F, 42F, 232F, 16F, Gravity.START);
+                CaseCatalog.gradeColor(def.grade), 10F, 168F, 180F, 16F, Gravity.CENTER);
 
         int count = ClientCases.count(def.id);
-        addText(card, count > 0 ? "×" + count : "0", 24F, MuiUi.alumniBold(),
-                count > 0 ? GOLD : MUTED, 16F, 98F, 120F, 30F, Gravity.START);
-        addText(card, "шт.", 11F, MuiUi.alumni(), MUTED,
-                16F, 126F, 80F, 14F, Gravity.START);
+        addText(card, count > 0 ? "×" + count : "0", 26F, MuiUi.alumniBold(),
+                count > 0 ? GOLD : MUTED, 10F, 196F, 180F, 32F, Gravity.CENTER);
+        addText(card, "шт.", 10F, MuiUi.alumni(), MUTED,
+                10F, 228F, 180F, 14F, Gravity.CENTER);
 
         boolean canOpen = count > 0;
         AbsoluteLayout open = button(canOpen ? "ОТКРЫТЬ" : "НЕТ КЕЙСОВ",
@@ -121,9 +121,9 @@ public final class CasesTabView extends AbsoluteLayout {
             ClientCases.clearResult();
             MuiDashboard.openCase(def.id);
         });
-        card.addView(open, at(180F, 36F, 16F, 140F));
+        card.addView(open, at(168F, 40F, 16F, 262F));
 
-        TextView buy = MuiUi.text(getContext(), "КУПИТЬ", 10F * s, CYAN, MuiUi.alumniBold());
+        TextView buy = MuiUi.text(getContext(), "КУПИТЬ НА САЙТЕ", 9F * s, CYAN, MuiUi.alumniBold());
         buy.setGravity(Gravity.CENTER);
         buy.setBackground(MuiUi.solid(0xFF0A1A33, d(10)));
         buy.setOnClickListener(v -> {
@@ -135,7 +135,7 @@ public final class CasesTabView extends AbsoluteLayout {
             } catch (Throwable ignored) {
             }
         });
-        card.addView(buy, at(118F, 26F, 206F, 145F));
+        card.addView(buy, at(168F, 26F, 16F, 314F));
 
         card.setOnHoverListener((v, event) -> {
             boolean in = event.getActionMasked() != MotionEvent.ACTION_HOVER_EXIT;
@@ -170,7 +170,7 @@ public final class CasesTabView extends AbsoluteLayout {
         TextView text = MuiUi.text(getContext(), label, 13F * s, enabled ? WHITE : MUTED,
                 MuiUi.alumniBold());
         text.setGravity(Gravity.CENTER);
-        button.addView(text, at(180F, 36F, 0F, 0F));
+        button.addView(text, at(168F, 40F, 0F, 0F));
         if (enabled) {
             button.setOnHoverListener((v, event) -> {
                 boolean in = event.getActionMasked() != MotionEvent.ACTION_HOVER_EXIT;

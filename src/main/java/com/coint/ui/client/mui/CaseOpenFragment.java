@@ -237,30 +237,45 @@ public final class CaseOpenFragment extends Fragment {
 
     private void startReel() {
         ClientCases.Result result = ClientCases.result();
-        if (result == null || strip == null) return;
+        if (result == null || strip == null || root == null) return;
         int index = Math.max(0, Math.min(result.index(), result.reel().size() - 1));
         float target = (REEL_W / 2F) - (index * CELL_W + CELL_W / 2F);
-        final long start = System.currentTimeMillis();
+        strip.setTranslationX(0F);
+        strip.invalidate();
         final long duration = 3800L;
+        final float[] progress = {0F};
+        final long[] last = {System.currentTimeMillis()};
+        com.coint.ui.CointUiMod.LOGGER.info("[Cases] reel start index={} target={} cells={}",
+                index, target, strip.getChildCount());
         Runnable[] frame = new Runnable[1];
         frame[0] = () -> {
-            if (root == null || !root.isAttachedToWindow()) return;
-            float t = Math.min(1F, (System.currentTimeMillis() - start) / (float) duration);
+            if (root == null || strip == null) return;
+            long now = System.currentTimeMillis();
+            // Never jump more than 50 ms in one frame: a UI stall must not skip the reel.
+            long dt = Math.max(0L, Math.min(50L, now - last[0]));
+            last[0] = now;
+            progress[0] = Math.min(1F, progress[0] + dt / (float) duration);
+            float t = progress[0];
             float p = 1F - (float) Math.pow(1F - t, 3D);
             strip.setTranslationX(d(target * p));
+            strip.invalidate();
+            root.invalidate();
             int cell = (int) (index * t);
             if (cell != lastTickCell) {
                 lastTickCell = cell;
                 UiSounds.hover();
             }
             if (t < 1F) {
-                root.postDelayed(frame[0], 16L);
+                root.postOnAnimationDelayed(frame[0], 16L);
             } else {
+                com.coint.ui.CointUiMod.LOGGER.info("[Cases] reel end, showing result");
                 showResult(result);
             }
         };
         reelFrame = frame[0];
-        root.post(frame[0]);
+        root.postOnAnimationDelayed(frame[0], 16L);
+        // Safety net: even if the UI thread stops pumping frames, the result still appears.
+        root.postDelayed(() -> showResult(result), 8000L);
     }
 
     private void showResult(ClientCases.Result result) {
