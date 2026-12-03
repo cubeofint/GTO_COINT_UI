@@ -372,12 +372,12 @@ public final class CaseOpenFragment extends Fragment {
         com.coint.ui.CointUiMod.LOGGER.info("[Cases] reel start index={} cells={}",
                 result.index(), result.reel().size());
         status.setText("Крутим...");
-        reelView.start(3800L, () -> {
+        reelView.start(7600L, () -> {
             com.coint.ui.CointUiMod.LOGGER.info("[Cases] reel end, showing result");
             showResult(result);
         }, cell -> UiSounds.caseTick(0.8F + 1.1F * cell
                 / Math.max(1F, result.reel().size() - 1F)));
-        root.postDelayed(() -> showResult(result), 4500L);
+        root.postDelayed(() -> showResult(result), 8300L);
     }
 
     /** Waits until all reel icons are baked, so the reel never freezes on the first frame. */
