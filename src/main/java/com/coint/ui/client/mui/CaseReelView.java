@@ -141,11 +141,9 @@ public final class CaseReelView extends View {
             if (stack != null && !stack.isEmpty()) {
                 StaticLayout layout = countLayout("\u00d7" + stack.getCount());
                 if (layout != null) {
-                    float tw = layout.getLineMax(0);
-                    float tx = x + (CELL_W - tw) / 2F;
-                    float ty = y + CELL_H - 42F;
+                    float ty = y + CELL_H - 44F;
                     int textSave = c.save();
-                    c.translate(tx, ty);
+                    c.translate(x, ty);
                     layout.draw(c);
                     c.restoreToCount(textSave);
                 }
@@ -174,7 +172,9 @@ public final class CaseReelView extends View {
         if (cached != null) return cached;
         try {
             StaticLayout layout = StaticLayout.builder(text, 0, text.length(), textPaint,
-                    Math.round(CELL_W)).setMaxLines(1).build();
+                    Math.round(CELL_W))
+                    .setAlignment(icyllis.modernui.text.Layout.Alignment.ALIGN_CENTER)
+                    .setMaxLines(1).build();
             textCache.put(text, layout);
             return layout;
         } catch (Throwable ignored) {

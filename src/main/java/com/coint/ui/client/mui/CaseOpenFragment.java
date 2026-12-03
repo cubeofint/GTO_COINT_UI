@@ -163,7 +163,7 @@ public final class CaseOpenFragment extends Fragment {
         resultCard = new AbsoluteLayout(ctx);
         resultCard.setBackground(MuiUi.card(d(16), d(2)));
         resultCard.setVisibility(View.GONE);
-        panel.addView(resultCard, at(460F, 220F, (PANEL_W - 460F) / 2F, 180F));
+        panel.addView(resultCard, at(520F, 290F, (PANEL_W - 520F) / 2F, 165F));
 
         AbsoluteLayout again = button("ЗАБРАТЬ", 200F, 40F, 0xFF175CFF);
         again.setOnClickListener(v -> closeToMenu());
@@ -213,7 +213,6 @@ public final class CaseOpenFragment extends Fragment {
         com.coint.ui.CointUiMod.LOGGER.info("[Cases] reel start index={} cells={}",
                 result.index(), result.reel().size());
         status.setText("Крутим...");
-        UiSounds.caseOpen();
         reelView.start(3800L, () -> {
             com.coint.ui.CointUiMod.LOGGER.info("[Cases] reel end, showing result");
             showResult(result);
@@ -240,24 +239,28 @@ public final class CaseOpenFragment extends Fragment {
 
         resultCard.removeAllViews();
         AbsoluteLayout card = new AbsoluteLayout(ctx);
-        resultCard.addView(card, at(460F, 220F, 0F, 0F));
+        resultCard.addView(card, at(520F, 290F, 0F, 0F));
 
         ItemSurface icon = new ItemSurface(ctx, result.reward());
         icon.setShowCount(false);
-        card.addView(icon, at(80F, 80F, 24F, 20F));
+        card.addView(icon, at(84F, 84F, 218F, 18F));
 
         CaseDefinition def = CaseCatalog.byId(result.caseId());
         int color = def == null ? GOLD : CaseCatalog.gradeColor(def.grade);
-        addText(card, "ТВОЯ НАГРАДА", 11F, MuiUi.alumniBold(), MUTED,
-                120F, 18F, 300F, 18F, Gravity.START);
-        addText(card, result.reward().getHoverName().getString(), 18F, MuiUi.alumniBold(), WHITE,
-                120F, 40F, 310F, 26F, Gravity.START);
-        addText(card, "×" + result.reward().getCount(), 24F, MuiUi.alumniBold(), color,
-                120F, 70F, 310F, 30F, Gravity.CENTER);
-        addText(card, "Осталось кейсов: " + result.remaining(), 12F, MuiUi.alumni(), MUTED,
-                24F, 112F, 400F, 20F, Gravity.START);
+        GradientDrawable resultBg = MuiUi.card(d(16), d(2));
+        resultBg.setStroke(Math.max(1, d(2)), (0xCC << 24) | (color & 0xFFFFFF));
+        resultCard.setBackground(resultBg);
 
-        AbsoluteLayout again = button("ЗАБРАТЬ", 200F, 40F, 0xFF175CFF);
+        addText(card, "ТВОЯ НАГРАДА", 11F, MuiUi.alumniBold(), MUTED,
+                20F, 108F, 480F, 18F, Gravity.CENTER);
+        addText(card, result.reward().getHoverName().getString(), 18F, MuiUi.alumniBold(), WHITE,
+                30F, 128F, 460F, 26F, Gravity.CENTER);
+        addText(card, "\u00d7" + result.reward().getCount(), 26F, MuiUi.alumniBold(), color,
+                20F, 156F, 480F, 30F, Gravity.CENTER);
+        addText(card, "Осталось кейсов: " + result.remaining(), 12F, MuiUi.alumni(), MUTED,
+                20F, 194F, 480F, 18F, Gravity.CENTER);
+
+        AbsoluteLayout again = button("ЗАБРАТЬ", 220F, 40F, 0xFF175CFF);
         again.setOnClickListener(v -> {
             if (claimed) {
                 closeToMenu();
@@ -265,7 +268,7 @@ public final class CaseOpenFragment extends Fragment {
                 CaseNetwork.claim(caseId);
             }
         });
-        card.addView(again, at(200F, 40F, 130F, 156F));
+        card.addView(again, at(220F, 40F, 150F, 226F));
         resultButton = again;
 
         // Grant only after the reel has finished, not on the initial click.
