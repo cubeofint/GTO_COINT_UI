@@ -113,7 +113,7 @@ public final class CasesTabView extends AbsoluteLayout {
                 10F, 228F, 180F, 14F, Gravity.CENTER);
 
         boolean canOpen = count > 0;
-        AbsoluteLayout open = button(canOpen ? "ОТКРЫТЬ" : "НЕТ КЕЙСОВ",
+        AbsoluteLayout open = button(canOpen ? "Открыть" : "Нет кейсов",
                 canOpen ? 0xFF175CFF : 0xFF14233D, canOpen);
         open.setOnClickListener(v -> {
             if (!canOpen) return;
@@ -123,7 +123,7 @@ public final class CasesTabView extends AbsoluteLayout {
         });
         card.addView(open, at(168F, 40F, 16F, 262F));
 
-        TextView buy = MuiUi.text(getContext(), "КУПИТЬ НА САЙТЕ", 9F * s, CYAN, MuiUi.alumniBold());
+        TextView buy = MuiUi.text(getContext(), "Купить на сайте", 9F * s, CYAN, MuiUi.alumniBold());
         buy.setGravity(Gravity.CENTER);
         buy.setBackground(MuiUi.solid(0xFF0A1A33, d(10)));
         buy.setOnClickListener(v -> {

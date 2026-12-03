@@ -112,13 +112,13 @@ public final class CaseCatalog {
     }
 
     public static String gradeLabel(String grade) {
-        if (grade == null) return "ОБЫЧНЫЙ";
+        if (grade == null) return "Обычный";
         return switch (grade.toLowerCase(Locale.ROOT)) {
-            case "uncommon" -> "НЕОБЫЧНЫЙ";
-            case "rare" -> "РЕДКИЙ";
-            case "epic" -> "ЭПИЧЕСКИЙ";
-            case "legendary" -> "ЛЕГЕНДАРНЫЙ";
-            default -> "ОБЫЧНЫЙ";
+            case "uncommon" -> "Необычный";
+            case "rare" -> "Редкий";
+            case "epic" -> "Эпический";
+            case "legendary" -> "Легендарный";
+            default -> "Обычный";
         };
     }
 
@@ -137,11 +137,11 @@ public final class CaseCatalog {
     }
 
     public static String rewardLabel(String rarity) {
-        if (rarity == null) return "ОБЫЧНЫЙ";
+        if (rarity == null) return "Обычный";
         return switch (rarity.toLowerCase(Locale.ROOT)) {
-            case "rare" -> "РЕДКИЙ";
-            case "legendary" -> "ЛЕГЕНДАРНЫЙ";
-            default -> "ОБЫЧНЫЙ";
+            case "rare" -> "Редкий";
+            case "legendary" -> "Легендарный";
+            default -> "Обычный";
         };
     }
 

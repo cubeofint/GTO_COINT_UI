@@ -68,6 +68,7 @@ public final class CaseOpenFragment extends Fragment {
     private AbsoluteLayout showcaseView;
     private AbsoluteLayout spinButton;
     private TextView reelArrow;
+    private TesseractView tesseractView;
 
     private final Runnable refresh = () -> {
         if (root != null) root.post(this::onCasesChanged);
@@ -126,12 +127,14 @@ public final class CaseOpenFragment extends Fragment {
         panel.addView(fill, new AbsoluteLayout.LayoutParams(d(PANEL_W) - 2, d(PANEL_H) - 2, 1, 1));
         canvas.addView(panel, at(PANEL_W, PANEL_H, PANEL_X, PANEL_Y));
 
-        TesseractView tesseract = new TesseractView(ctx);
-        panel.addView(tesseract, at(900F, 520F, 100F, 50F));
-
         CaseDefinition def = CaseCatalog.byId(caseId);
         String name = def == null ? "КЕЙС" : def.name;
-        addText(panel, "ОТКРЫТИЕ КЕЙСА", 26F, MuiUi.alumniBold(), WHITE,
+
+        tesseractView = new TesseractView(ctx);
+        tesseractView.setGrade(def == null ? "common" : def.grade);
+        panel.addView(tesseractView, at(900F, 520F, 100F, 50F));
+
+        addText(panel, "Открытие кейса", 26F, MuiUi.alumniBold(), WHITE,
                 60F, 24F, 600F, 34F, Gravity.START);
         addText(panel, name, 16F, MuiUi.alumni(), CYAN,
                 60F, 58F, 600F, 22F, Gravity.START);
@@ -166,7 +169,7 @@ public final class CaseOpenFragment extends Fragment {
         showcaseView = buildShowcase(def);
         panel.addView(showcaseView, at(1020F, 420F, 40F, 96F));
 
-        spinButton = button("ПРОКРУТИТЬ", 280F, 54F, 0xFF175CFF);
+        spinButton = button("Прокрутить", 280F, 54F, 0xFF175CFF);
         spinButton.setOnClickListener(v -> beginSpin());
         panel.addView(spinButton, at(280F, 54F, 410F, 526F));
 
@@ -177,11 +180,11 @@ public final class CaseOpenFragment extends Fragment {
         resultCard = new AbsoluteLayout(ctx);
         resultCard.setBackground(MuiUi.card(d(16), d(2)));
         resultCard.setVisibility(View.GONE);
-        panel.addView(resultCard, at(520F, 290F, (PANEL_W - 520F) / 2F, 165F));
+        panel.addView(resultCard, at(440F, 280F, (PANEL_W - 440F) / 2F, 165F));
 
-        AbsoluteLayout again = button("ЗАБРАТЬ", 200F, 40F, 0xFF175CFF);
+        AbsoluteLayout again = button("Забрать", 200F, 40F, 0xFF175CFF);
         again.setOnClickListener(v -> closeToMenu());
-        resultCard.addView(again, at(200F, 40F, 130F, 156F));
+        resultCard.addView(again, at(200F, 40F, 120F, 156F));
 
         applySpinState();
         onCasesChanged();
@@ -194,6 +197,8 @@ public final class CaseOpenFragment extends Fragment {
         if (spinButton != null) spinButton.setVisibility(active ? View.GONE : View.VISIBLE);
         if (reelView != null) reelView.setVisibility(active ? View.VISIBLE : View.GONE);
         if (reelArrow != null) reelArrow.setVisibility(active ? View.VISIBLE : View.GONE);
+        // While the reward list is open the cube stays in the background, dimmed.
+        if (tesseractView != null) tesseractView.setAlpha(active ? 1F : 0.35F);
     }
 
     private void beginSpin() {
@@ -225,7 +230,7 @@ public final class CaseOpenFragment extends Fragment {
             status.setTextColor(0xFF2FE18A);
             if (resultButton != null && resultButton.getChildCount() > 0
                     && resultButton.getChildAt(0) instanceof TextView label) {
-                label.setText("ЗАКРЫТЬ");
+                label.setText("Закрыть");
             }
             if (!closing) {
                 closing = true;
@@ -248,7 +253,9 @@ public final class CaseOpenFragment extends Fragment {
     private AbsoluteLayout buildShowcase(CaseDefinition def) {
         AbsoluteLayout wrap = new AbsoluteLayout(ctx);
         if (def == null) return wrap;
-        addText(wrap, "СОДЕРЖИМОЕ КЕЙСА", 20F, MuiUi.alumniBold(), WHITE,
+        // Opaque backdrop: the rotating tesseract behind must not show through the reward cards.
+        wrap.setBackground(MuiUi.solid(0xFF030D1D, d(16)));
+        addText(wrap, "Содержимое кейса", 20F, MuiUi.alumniBold(), WHITE,
                 0F, 6F, 1020F, 28F, Gravity.START);
         addText(wrap, "Шансы за один прокрут. Сначала смотри, потом крути.", 11F,
                 MuiUi.alumni(), MUTED, 0F, 34F, 1020F, 18F, Gravity.START);
@@ -367,11 +374,11 @@ public final class CaseOpenFragment extends Fragment {
 
         resultCard.removeAllViews();
         AbsoluteLayout card = new AbsoluteLayout(ctx);
-        resultCard.addView(card, at(520F, 290F, 0F, 0F));
+        resultCard.addView(card, at(440F, 280F, 0F, 0F));
 
         ItemSurface icon = new ItemSurface(ctx, result.reward());
         icon.setShowCount(false);
-        card.addView(icon, at(84F, 84F, 218F, 18F));
+        card.addView(icon, at(84F, 84F, 178F, 12F));
 
         CaseDefinition def = CaseCatalog.byId(result.caseId());
         int color = def == null ? GOLD : CaseCatalog.gradeColor(def.grade);
@@ -379,18 +386,18 @@ public final class CaseOpenFragment extends Fragment {
         resultBg.setStroke(Math.max(1, d(2)), (0xCC << 24) | (color & 0xFFFFFF));
         resultCard.setBackground(resultBg);
 
-        addText(card, "ТВОЯ НАГРАДА", 11F, MuiUi.alumniBold(), MUTED,
-                20F, 108F, 480F, 18F, Gravity.CENTER);
-        addText(card, result.reward().getHoverName().getString(), 18F, MuiUi.alumniBold(), WHITE,
-                30F, 128F, 460F, 26F, Gravity.CENTER);
+        addText(card, "Твоя награда", 11F, MuiUi.alumniBold(), MUTED,
+                20F, 100F, 400F, 18F, Gravity.CENTER);
+        addText(card, result.reward().getHoverName().getString(), 17F, MuiUi.alumniBold(), WHITE,
+                20F, 118F, 400F, 26F, Gravity.CENTER);
         addText(card, "\u00d7" + result.reward().getCount(), 26F, MuiUi.alumniBold(), color,
-                20F, 156F, 480F, 30F, Gravity.CENTER);
+                20F, 146F, 400F, 28F, Gravity.CENTER);
         addText(card, "Осталось кейсов: " + result.remaining(), 12F, MuiUi.alumni(), MUTED,
-                20F, 194F, 480F, 18F, Gravity.CENTER);
+                20F, 178F, 400F, 18F, Gravity.CENTER);
 
-        AbsoluteLayout again = button("ЗАКРЫТЬ", 220F, 40F, 0xFF175CFF);
+        AbsoluteLayout again = button("Закрыть", 220F, 40F, 0xFF175CFF);
         again.setOnClickListener(v -> closeToMenu());
-        card.addView(again, at(220F, 40F, 150F, 226F));
+        card.addView(again, at(220F, 40F, 110F, 208F));
         resultButton = again;
 
         // Grant only after the reel has finished, not on the initial click.

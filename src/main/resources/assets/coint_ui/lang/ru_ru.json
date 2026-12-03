@@ -56,7 +56,7 @@
   "coint_ui.bp.claimed": "ПОЛУЧЕНО",
   "coint_ui.login.hint": "Нажмите [%s], чтобы открыть COINT MENU: баттл-пасс, задания, архив куба, обмен и кошелёк.",
   "coint_ui.tab.settings": "Настройки",
-  "coint_ui.tab.cases": "КЕЙСЫ",
+  "coint_ui.tab.cases": "Кейсы",
   "coint_ui.cases.title": "Кейсы",
   "coint_ui.cases.subtitle": "Цифровые кейсы с наградами. Открывай и забирай добычу.",
   "coint_ui.placeholder": "Раздел ещё не сверстан",
