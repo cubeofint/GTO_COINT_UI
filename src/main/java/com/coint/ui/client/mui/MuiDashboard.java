@@ -64,6 +64,19 @@ public final class MuiDashboard {
         return true;
     }
 
+    /** Back to the cases tab after an opening; wraps back to the render thread. */
+    public static boolean openCases() {
+        net.minecraft.client.Minecraft mc = net.minecraft.client.Minecraft.getInstance();
+        mc.execute(() -> {
+            try {
+                openScreen(new DesignFragment().initialTab(2));
+            } catch (Throwable t) {
+                com.coint.ui.CointUiMod.LOGGER.warn("[MUI] cannot open cases tab: {}", t.toString());
+            }
+        });
+        return true;
+    }
+
     /** Engineer contracts window (server sends the quest state right before this call). */
     public static boolean openNpc(com.coint.ui.npc.NpcMenuData data) {
         try {

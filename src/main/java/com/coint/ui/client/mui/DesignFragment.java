@@ -100,6 +100,8 @@ public final class DesignFragment extends Fragment {
     private FrameLayout root;
     private float s = 1F;
     private int activeTab;
+    /** Tab to select on first build (0 = profile). */
+    private int initialTab;
     private boolean animateContentIn;
     private boolean switchingTab;
     private boolean firstBuildDone;
@@ -161,9 +163,16 @@ public final class DesignFragment extends Fragment {
     private final Runnable cacheSync = () -> { if (root != null) root.post(this::onCacheSync); };
     private TooltipSurface tooltipSurface;
 
+    /** Opens the menu straight on the cases tab (used when a case screen closes). */
+    public DesignFragment initialTab(int tab) {
+        this.initialTab = tab;
+        return this;
+    }
+
     @Override
     public View onCreateView(LayoutInflater inflater, ViewGroup container, DataSet savedInstanceState) {
         this.ctx = requireContext();
+        this.activeTab = Math.max(0, Math.min(initialTab, TABS.length - 1));
         this.root = new FrameLayout(ctx);
         rebuild();
         return root;

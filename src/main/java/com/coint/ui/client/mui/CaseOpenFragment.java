@@ -23,7 +23,11 @@ import icyllis.modernui.widget.TextView;
 import net.minecraft.client.Minecraft;
 import net.minecraft.world.item.ItemStack;
 
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Locale;
+import java.util.Map;
 
 /** CS:GO-style case opening over a tesseract backdrop. */
 public final class CaseOpenFragment extends Fragment {
@@ -56,9 +60,14 @@ public final class CaseOpenFragment extends Fragment {
     private boolean started;
     private boolean resultShown;
     private boolean claimed;
-    private boolean requested;
+    private boolean spinClicked;
+    private boolean closed;
+    private boolean closing;
     private int lastTickCell = -1;
     private AbsoluteLayout resultButton;
+    private AbsoluteLayout showcaseView;
+    private AbsoluteLayout spinButton;
+    private TextView reelArrow;
 
     private final Runnable refresh = () -> {
         if (root != null) root.post(this::onCasesChanged);
@@ -80,10 +89,6 @@ public final class CaseOpenFragment extends Fragment {
     public void onStart() {
         super.onStart();
         ClientCases.addListener(refresh);
-        if (!requested && ClientCases.result() == null && ClientCases.error() == null) {
-            requested = true;
-            CaseNetwork.open(caseId);
-        }
         if (root != null) root.postDelayed(this::onCasesChanged, 250L);
     }
 
@@ -141,20 +146,29 @@ public final class CaseOpenFragment extends Fragment {
             }
         }
 
-        status = MuiUi.text(ctx, "Открываем...", 14F * s, MUTED, MuiUi.alumni());
+        status = MuiUi.text(ctx, "Изучи награды и запусти прокрут", 14F * s, MUTED, MuiUi.alumni());
         status.setGravity(Gravity.CENTER);
         panel.addView(status, at(400F, 24F, 350F, 226F));
 
         reelView = new CaseReelView(ctx);
         reelView.setBackground(MuiUi.solid(0x66071122, d(14)));
+        reelView.setVisibility(View.GONE);
         panel.addView(reelView, at(REEL_W, REEL_H, REEL_X, REEL_Y));
 
         List<ItemStack> reel = ClientCases.result() == null ? List.of()
                 : ClientCases.result().reel();
         fillReel(reel, def);
 
-        addText(panel, "▼", 18F, MuiUi.alumniBold(), CYAN,
+        reelArrow = addText(panel, "▼", 18F, MuiUi.alumniBold(), CYAN,
                 REEL_X + REEL_W / 2F - 20F, REEL_Y - 26F, 40F, 20F, Gravity.CENTER);
+        reelArrow.setVisibility(View.GONE);
+
+        showcaseView = buildShowcase(def);
+        panel.addView(showcaseView, at(1020F, 420F, 40F, 96F));
+
+        spinButton = button("ПРОКРУТИТЬ", 280F, 54F, 0xFF175CFF);
+        spinButton.setOnClickListener(v -> beginSpin());
+        panel.addView(spinButton, at(280F, 54F, 410F, 526F));
 
         AbsoluteLayout close = button("✕", 44F, 34F, 0xFF14233D);
         close.setOnClickListener(v -> closeToMenu());
@@ -169,7 +183,27 @@ public final class CaseOpenFragment extends Fragment {
         again.setOnClickListener(v -> closeToMenu());
         resultCard.addView(again, at(200F, 40F, 130F, 156F));
 
+        applySpinState();
         onCasesChanged();
+    }
+
+    /** Showcase (pre-spin) vs reel (spinning). */
+    private void applySpinState() {
+        boolean active = spinClicked || started || resultShown;
+        if (showcaseView != null) showcaseView.setVisibility(active ? View.GONE : View.VISIBLE);
+        if (spinButton != null) spinButton.setVisibility(active ? View.GONE : View.VISIBLE);
+        if (reelView != null) reelView.setVisibility(active ? View.VISIBLE : View.GONE);
+        if (reelArrow != null) reelArrow.setVisibility(active ? View.VISIBLE : View.GONE);
+    }
+
+    private void beginSpin() {
+        if (spinClicked || started || resultShown || root == null) return;
+        spinClicked = true;
+        UiSounds.click();
+        applySpinState();
+        status.setText("Открываем...");
+        status.setTextColor(MUTED);
+        CaseNetwork.open(caseId);
     }
 
     private void onCasesChanged() {
@@ -178,17 +212,28 @@ public final class CaseOpenFragment extends Fragment {
         if (error != null && !error.isBlank()) {
             status.setText(error);
             status.setTextColor(0xFFFF6B6B);
+            if (!started && !resultShown) {
+                spinClicked = false;
+                applySpinState();
+            }
+            return;
         }
         String claimedCase = ClientCases.claimedCase();
-        if (claimedCase != null && claimedCase.equals(caseId)) {
+        if (claimedCase != null && claimedCase.equals(caseId) && !claimed) {
             claimed = true;
             status.setText("Награда получена");
             status.setTextColor(0xFF2FE18A);
-            if (resultButton != null) {
-                ((TextView) resultButton.getChildAt(0)).setText("ЗАКРЫТЬ");
+            if (resultButton != null && resultButton.getChildCount() > 0
+                    && resultButton.getChildAt(0) instanceof TextView label) {
+                label.setText("ЗАКРЫТЬ");
             }
+            if (!closing) {
+                closing = true;
+                root.postDelayed(this::closeToMenu, 1600L);
+            }
+            return;
         }
-        if (started || resultShown) return;
+        if (!spinClicked || started || resultShown) return;
         ClientCases.Result result = ClientCases.result();
         if (result == null || !caseId.equals(result.caseId())) return;
         if (result.reel().isEmpty()) return;
@@ -198,6 +243,89 @@ public final class CaseOpenFragment extends Fragment {
         started = true;
         status.setText("Крутим...");
         if (root != null) root.postDelayed(this::startReel, 200L);
+    }
+
+    private AbsoluteLayout buildShowcase(CaseDefinition def) {
+        AbsoluteLayout wrap = new AbsoluteLayout(ctx);
+        if (def == null) return wrap;
+        addText(wrap, "СОДЕРЖИМОЕ КЕЙСА", 20F, MuiUi.alumniBold(), WHITE,
+                0F, 6F, 1020F, 28F, Gravity.START);
+        addText(wrap, "Шансы за один прокрут. Сначала смотри, потом крути.", 11F,
+                MuiUi.alumni(), MUTED, 0F, 34F, 1020F, 18F, Gravity.START);
+
+        int total = def.totalWeight();
+        Map<String, List<CaseDefinition.Reward>> groups = new LinkedHashMap<>();
+        groups.put("common", new ArrayList<>());
+        groups.put("rare", new ArrayList<>());
+        groups.put("legendary", new ArrayList<>());
+        for (CaseDefinition.Reward reward : def.pool) {
+            if (reward == null || reward.weight <= 0) continue;
+            groups.get(CaseCatalog.rewardRarity(reward, total)).add(reward);
+            ItemIcons.warm(CaseCatalog.stack(reward.item, 1));
+        }
+
+        String[] tiers = {"common", "rare", "legendary"};
+        float colW = 330F;
+        float gap = 15F;
+        int maxRows = 1;
+        for (String tier : tiers) maxRows = Math.max(maxRows, groups.get(tier).size());
+        float rowH = Math.min(46F, 250F / maxRows);
+        float colH = 40F + maxRows * rowH + 10F;
+
+        for (int i = 0; i < tiers.length; i++) {
+            String tier = tiers[i];
+            int color = CaseCatalog.rewardColor(tier);
+            List<CaseDefinition.Reward> rows = groups.get(tier);
+
+            AbsoluteLayout col = new AbsoluteLayout(ctx);
+            GradientDrawable bg = MuiUi.solid(0x66071122, d(12));
+            bg.setStroke(Math.max(1, d(1)), (0x55 << 24) | (color & 0xFFFFFF));
+            col.setBackground(bg);
+            wrap.addView(col, at(colW, colH, i * (colW + gap), 76F));
+
+            double sum = 0D;
+            for (CaseDefinition.Reward reward : rows) {
+                sum += 100D * reward.weight / Math.max(1, total);
+            }
+            addText(col, CaseCatalog.rewardLabel(tier), 13F, MuiUi.alumniBold(), color,
+                    12F, 10F, 200F, 20F, Gravity.START);
+            addText(col, chanceText(sum), 13F, MuiUi.alumniBold(), color,
+                    colW - 92F, 10F, 80F, 20F, Gravity.END);
+
+            for (int row = 0; row < rows.size(); row++) {
+                CaseDefinition.Reward reward = rows.get(row);
+                float ry = 38F + row * rowH;
+                float lineH = rowH - 4F;
+
+                AbsoluteLayout line = new AbsoluteLayout(ctx);
+                line.setBackground(MuiUi.solid(row % 2 == 0 ? 0x3310203C : 0x220A172B, d(8)));
+                col.addView(line, at(colW - 16F, lineH, 8F, ry));
+
+                ItemStack stack = CaseCatalog.stack(reward.item, 1);
+                ImageView icon = new ImageView(ctx);
+                icon.setScaleType(ImageView.ScaleType.FIT_CENTER);
+                ItemIcons.apply(icon, stack);
+                line.addView(icon, at(26F, 26F, 6F, (lineH - 26F) / 2F));
+
+                addText(line, stack.isEmpty() ? reward.item : stack.getHoverName().getString(),
+                        10.5F, MuiUi.alumniBold(), WHITE,
+                        38F, 3F, colW - 16F - 38F - 70F, 17F, Gravity.START);
+                String amount = reward.min == reward.max ? "\u00d7" + reward.min
+                        : "\u00d7" + Math.min(reward.min, reward.max) + "\u2013"
+                        + Math.max(reward.min, reward.max);
+                addText(line, amount, 9F, MuiUi.alumni(), MUTED,
+                        38F, 19F, colW - 16F - 38F - 70F, 14F, Gravity.START);
+                addText(line, chanceText(100D * reward.weight / Math.max(1, total)),
+                        12F, MuiUi.alumniBold(), color,
+                        colW - 16F - 62F, 0F, 54F, lineH, Gravity.END);
+            }
+        }
+        return wrap;
+    }
+
+    private static String chanceText(double pct) {
+        if (pct >= 10D) return Math.round(pct) + "%";
+        return String.format(Locale.ROOT, "%.1f%%", pct).replace('.', ',');
     }
 
     /** Fills the reel after the packet arrives, even if the screen was built before it. */
@@ -260,14 +388,8 @@ public final class CaseOpenFragment extends Fragment {
         addText(card, "Осталось кейсов: " + result.remaining(), 12F, MuiUi.alumni(), MUTED,
                 20F, 194F, 480F, 18F, Gravity.CENTER);
 
-        AbsoluteLayout again = button("ЗАБРАТЬ", 220F, 40F, 0xFF175CFF);
-        again.setOnClickListener(v -> {
-            if (claimed) {
-                closeToMenu();
-            } else {
-                CaseNetwork.claim(caseId);
-            }
-        });
+        AbsoluteLayout again = button("ЗАКРЫТЬ", 220F, 40F, 0xFF175CFF);
+        again.setOnClickListener(v -> closeToMenu());
         card.addView(again, at(220F, 40F, 150F, 226F));
         resultButton = again;
 
@@ -290,10 +412,12 @@ public final class CaseOpenFragment extends Fragment {
     }
 
     private void closeToMenu() {
+        if (closed) return;
+        closed = true;
         ClientCases.removeListener(refresh);
         // ModernUI clicks run on its UI thread; creating/replacing a Minecraft screen there
         // touches RenderSystem and crashes. Bounce back to the render thread first.
-        Minecraft.getInstance().execute(MuiDashboard::open);
+        Minecraft.getInstance().execute(MuiDashboard::openCases);
     }
 
     private AbsoluteLayout button(String label, float w, float h, int color) {
@@ -311,13 +435,14 @@ public final class CaseOpenFragment extends Fragment {
         return button;
     }
 
-    private void addText(AbsoluteLayout parent, String value, float fontPx,
-                         icyllis.modernui.text.Typeface face, int color,
-                         float x, float y, float w, float h, int gravity) {
+    private TextView addText(AbsoluteLayout parent, String value, float fontPx,
+                             icyllis.modernui.text.Typeface face, int color,
+                             float x, float y, float w, float h, int gravity) {
         TextView tv = MuiUi.text(ctx, value, fontPx * s, color, face);
         tv.setGravity(gravity | Gravity.CENTER_VERTICAL);
         if (w > 0) MuiUi.fitToWidth(tv, d(w));
         parent.addView(tv, at(w, h, x, y));
+        return tv;
     }
 
     private AbsoluteLayout.LayoutParams at(float w, float h, float x, float y) {

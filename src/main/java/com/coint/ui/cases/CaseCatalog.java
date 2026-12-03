@@ -122,6 +122,38 @@ public final class CaseCatalog {
         };
     }
 
+    /** Reward tier: explicit value wins, otherwise derived from the drop chance. */
+    public static String rewardRarity(CaseDefinition.Reward reward, int totalWeight) {
+        if (reward == null) return "common";
+        if (reward.rarity != null && !reward.rarity.isBlank()) {
+            String explicit = reward.rarity.trim().toLowerCase(Locale.ROOT);
+            if (explicit.equals("rare") || explicit.equals("legendary")) return explicit;
+            return "common";
+        }
+        double chance = totalWeight <= 0 ? 0D : 100D * reward.weight / totalWeight;
+        if (chance < 5D) return "legendary";
+        if (chance < 9D) return "rare";
+        return "common";
+    }
+
+    public static String rewardLabel(String rarity) {
+        if (rarity == null) return "ОБЫЧНЫЙ";
+        return switch (rarity.toLowerCase(Locale.ROOT)) {
+            case "rare" -> "РЕДКИЙ";
+            case "legendary" -> "ЛЕГЕНДАРНЫЙ";
+            default -> "ОБЫЧНЫЙ";
+        };
+    }
+
+    public static int rewardColor(String rarity) {
+        if (rarity == null) return 0xFF8FA4C8;
+        return switch (rarity.toLowerCase(Locale.ROOT)) {
+            case "rare" -> 0xFF62D7FF;
+            case "legendary" -> 0xFFFFD166;
+            default -> 0xFF8FA4C8;
+        };
+    }
+
     /** PNG name under textures/gui/cases for the case card art. */
     public static String artFile(CaseDefinition def) {
         if (def == null) return "basic";

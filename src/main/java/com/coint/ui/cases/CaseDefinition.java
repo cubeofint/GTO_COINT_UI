@@ -21,6 +21,8 @@ public final class CaseDefinition {
         public int min = 1;
         public int max = 1;
         public int weight = 1;
+        /** Optional explicit tier (common / rare / legendary); empty means derive from chance. */
+        public String rarity = "";
     }
 
     public int totalWeight() {
