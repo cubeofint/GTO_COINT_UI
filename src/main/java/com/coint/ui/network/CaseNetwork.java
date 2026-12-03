@@ -1,0 +1,210 @@
+package com.coint.ui.network;
+
+import com.coint.ui.CointUiMod;
+import com.coint.ui.cases.CaseCatalog;
+import com.coint.ui.cases.CaseInventory;
+import com.coint.ui.cases.CaseService;
+import com.coint.ui.client.ClientCases;
+import com.coint.ui.client.NotificationToast;
+import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.item.ItemStack;
+import net.minecraftforge.network.NetworkEvent;
+import net.minecraftforge.network.NetworkRegistry;
+import net.minecraftforge.network.PacketDistributor;
+import net.minecraftforge.network.simple.SimpleChannel;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.function.Supplier;
+
+/** Network channel for virtual cases: list sync, open request, result and errors. */
+public final class CaseNetwork {
+    private static final String PROTOCOL = "1";
+    private static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(
+            new ResourceLocation(CointUiMod.MOD_ID, "cases"),
+            () -> PROTOCOL, PROTOCOL::equals, PROTOCOL::equals);
+
+    private CaseNetwork() {
+    }
+
+    public static void register() {
+        CHANNEL.messageBuilder(CaseListPacket.class, 0)
+                .encoder(CaseListPacket::encode).decoder(CaseListPacket::decode)
+                .consumerMainThread(CaseListPacket::handle).add();
+        CHANNEL.messageBuilder(OpenCasePacket.class, 1)
+                .encoder(OpenCasePacket::encode).decoder(OpenCasePacket::decode)
+                .consumerMainThread(OpenCasePacket::handle).add();
+        CHANNEL.messageBuilder(CaseResultPacket.class, 2)
+                .encoder(CaseResultPacket::encode).decoder(CaseResultPacket::decode)
+                .consumerMainThread(CaseResultPacket::handle).add();
+        CHANNEL.messageBuilder(CaseErrorPacket.class, 3)
+                .encoder(CaseErrorPacket::encode).decoder(CaseErrorPacket::decode)
+                .consumerMainThread(CaseErrorPacket::handle).add();
+    }
+
+    public static void sync(ServerPlayer player) {
+        if (player == null) return;
+        List<Entry> entries = new ArrayList<>();
+        for (var def : CaseCatalog.all()) {
+            entries.add(new Entry(def.id, CaseInventory.count(player, def.id)));
+        }
+        CHANNEL.send(PacketDistributor.PLAYER.with(() -> player), new CaseListPacket(entries));
+    }
+
+    public static void result(ServerPlayer player, String caseId, ItemStack reward,
+                              int index, List<ItemStack> reel, int remaining) {
+        if (player == null) return;
+        CHANNEL.send(PacketDistributor.PLAYER.with(() -> player),
+                new CaseResultPacket(caseId, reward, index, reel, remaining));
+    }
+
+    public static void error(ServerPlayer player, String message) {
+        if (player == null) return;
+        CHANNEL.send(PacketDistributor.PLAYER.with(() -> player),
+                new CaseErrorPacket(message == null ? "Ошибка кейса." : message));
+    }
+
+    public static void open(String caseId) {
+        CHANNEL.sendToServer(new OpenCasePacket(caseId));
+    }
+
+    public record Entry(String id, int count) {
+    }
+
+    public static final class CaseListPacket {
+        private final List<Entry> entries;
+
+        public CaseListPacket(List<Entry> entries) {
+            this.entries = entries == null ? List.of() : List.copyOf(entries);
+        }
+
+        static void encode(CaseListPacket packet, FriendlyByteBuf buf) {
+            buf.writeVarInt(packet.entries.size());
+            for (Entry entry : packet.entries) {
+                buf.writeUtf(entry.id(), 64);
+                buf.writeVarInt(Math.max(0, entry.count()));
+            }
+        }
+
+        static CaseListPacket decode(FriendlyByteBuf buf) {
+            int size = Math.min(buf.readVarInt(), 256);
+            List<Entry> entries = new ArrayList<>(size);
+            for (int i = 0; i < size; i++) {
+                entries.add(new Entry(buf.readUtf(64), buf.readVarInt()));
+            }
+            return new CaseListPacket(entries);
+        }
+
+        static void handle(CaseListPacket packet, Supplier<NetworkEvent.Context> ctx) {
+            NetworkEvent.Context context = ctx.get();
+            context.enqueueWork(() -> {
+                List<ClientCases.Entry> entries = new ArrayList<>(packet.entries.size());
+                for (Entry entry : packet.entries) {
+                    entries.add(new ClientCases.Entry(entry.id(), entry.count()));
+                }
+                ClientCases.apply(entries);
+            });
+            context.setPacketHandled(true);
+        }
+    }
+
+    public static final class OpenCasePacket {
+        private final String caseId;
+
+        public OpenCasePacket(String caseId) {
+            this.caseId = caseId == null ? "" : caseId;
+        }
+
+        static void encode(OpenCasePacket packet, FriendlyByteBuf buf) {
+            buf.writeUtf(packet.caseId, 64);
+        }
+
+        static OpenCasePacket decode(FriendlyByteBuf buf) {
+            return new OpenCasePacket(buf.readUtf(64));
+        }
+
+        static void handle(OpenCasePacket packet, Supplier<NetworkEvent.Context> ctx) {
+            NetworkEvent.Context context = ctx.get();
+            context.enqueueWork(() -> {
+                ServerPlayer player = context.getSender();
+                if (player == null) return;
+                if (!com.coint.economy.trade.PacketGuard.allow(player, "case-open", 350L)) return;
+                CaseService.open(player, packet.caseId);
+            });
+            context.setPacketHandled(true);
+        }
+    }
+
+    public static final class CaseResultPacket {
+        private final String caseId;
+        private final ItemStack reward;
+        private final int index;
+        private final List<ItemStack> reel;
+        private final int remaining;
+
+        public CaseResultPacket(String caseId, ItemStack reward, int index,
+                                List<ItemStack> reel, int remaining) {
+            this.caseId = caseId == null ? "" : caseId;
+            this.reward = reward == null ? ItemStack.EMPTY : reward.copy();
+            this.index = Math.max(0, index);
+            this.reel = reel == null ? List.of() : List.copyOf(reel);
+            this.remaining = Math.max(0, remaining);
+        }
+
+        static void encode(CaseResultPacket packet, FriendlyByteBuf buf) {
+            buf.writeUtf(packet.caseId, 64);
+            buf.writeItem(packet.reward);
+            buf.writeVarInt(packet.index);
+            buf.writeVarInt(packet.reel.size());
+            for (ItemStack stack : packet.reel) buf.writeItem(stack);
+            buf.writeVarInt(packet.remaining);
+        }
+
+        static CaseResultPacket decode(FriendlyByteBuf buf) {
+            String caseId = buf.readUtf(64);
+            ItemStack reward = buf.readItem();
+            int index = buf.readVarInt();
+            int size = Math.min(buf.readVarInt(), 256);
+            List<ItemStack> reel = new ArrayList<>(size);
+            for (int i = 0; i < size; i++) reel.add(buf.readItem());
+            int remaining = buf.readVarInt();
+            return new CaseResultPacket(caseId, reward, index, reel, remaining);
+        }
+
+        static void handle(CaseResultPacket packet, Supplier<NetworkEvent.Context> ctx) {
+            NetworkEvent.Context context = ctx.get();
+            context.enqueueWork(() -> ClientCases.applyResult(new ClientCases.Result(
+                    packet.caseId, packet.reward, packet.index, packet.reel, packet.remaining)));
+            context.setPacketHandled(true);
+        }
+    }
+
+    public static final class CaseErrorPacket {
+        private final String message;
+
+        public CaseErrorPacket(String message) {
+            this.message = message == null ? "Ошибка кейса." : message;
+        }
+
+        static void encode(CaseErrorPacket packet, FriendlyByteBuf buf) {
+            buf.writeUtf(packet.message, 256);
+        }
+
+        static CaseErrorPacket decode(FriendlyByteBuf buf) {
+            return new CaseErrorPacket(buf.readUtf(256));
+        }
+
+        static void handle(CaseErrorPacket packet, Supplier<NetworkEvent.Context> ctx) {
+            NetworkEvent.Context context = ctx.get();
+            context.enqueueWork(() -> {
+                ClientCases.applyError(packet.message);
+                if (net.minecraft.client.Minecraft.getInstance().screen == null) {
+                    NotificationToast.show(packet.message);
+                }
+            });
+            context.setPacketHandled(true);
+        }
+    }
+}

@@ -51,6 +51,17 @@ public final class MuiDashboard {
         }
     }
 
+    /** Case opening screen (digital case, CS:GO style reel). */
+    public static boolean openCase(String caseId) {
+        try {
+            openScreen(new CaseOpenFragment(caseId));
+            return true;
+        } catch (Throwable t) {
+            com.coint.ui.CointUiMod.LOGGER.warn("[MUI] cannot open case: {}", t.toString());
+            return false;
+        }
+    }
+
     /** Engineer contracts window (server sends the quest state right before this call). */
     public static boolean openNpc(com.coint.ui.npc.NpcMenuData data) {
         try {

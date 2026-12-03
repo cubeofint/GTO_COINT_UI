@@ -1,0 +1,109 @@
+{
+  "version": 1,
+  "note": "Draft case pools for COINT UI (GTO 1.20.1). Item ids are taken from the live dev33 base price list, so they exist in the pack. Prices in quarks are owned by the website and are intentionally absent here.",
+  "cases": [
+    {
+      "id": "scrap",
+      "name": "Базовый кейс",
+      "grade": "common",
+      "icon": "gtceu:lv_electric_motor",
+      "rolls": 1,
+      "pool": [
+        { "item": "minecraft:copper_ingot", "min": 8, "max": 16, "weight": 30 },
+        { "item": "gtceu:tin_ingot", "min": 8, "max": 16, "weight": 30 },
+        { "item": "ad_astra:steel_ingot", "min": 4, "max": 8, "weight": 25 },
+        { "item": "gtceu:vacuum_tube", "min": 4, "max": 8, "weight": 18 },
+        { "item": "gtceu:basic_electronic_circuit", "min": 2, "max": 4, "weight": 12 },
+        { "item": "gtceu:lv_electric_motor", "min": 1, "max": 2, "weight": 10 },
+        { "item": "gtceu:lv_conveyor_module", "min": 1, "max": 2, "weight": 8 },
+        { "item": "gtceu:lv_robot_arm", "min": 1, "max": 2, "weight": 6 },
+        { "item": "gtceu:silver_ingot", "min": 4, "max": 8, "weight": 10 },
+        { "item": "gtceu:basic_integrated_circuit", "min": 1, "max": 2, "weight": 5 },
+        { "item": "minecraft:diamond", "min": 1, "max": 2, "weight": 3 }
+      ]
+    },
+    {
+      "id": "industrial",
+      "name": "Промышленный кейс",
+      "grade": "uncommon",
+      "icon": "gtceu:mv_electric_motor",
+      "rolls": 1,
+      "pool": [
+        { "item": "gtceu:aluminium_ingot", "min": 8, "max": 16, "weight": 25 },
+        { "item": "gtceu:mv_electric_motor", "min": 1, "max": 2, "weight": 15 },
+        { "item": "gtceu:mv_conveyor_module", "min": 1, "max": 2, "weight": 12 },
+        { "item": "gtceu:mv_robot_arm", "min": 1, "max": 2, "weight": 10 },
+        { "item": "gtceu:microchip_processor", "min": 2, "max": 4, "weight": 12 },
+        { "item": "gtceu:nand_chip", "min": 2, "max": 4, "weight": 10 },
+        { "item": "gtceu:advanced_integrated_circuit", "min": 1, "max": 2, "weight": 8 },
+        { "item": "gtceu:sterling_silver_ingot", "min": 4, "max": 8, "weight": 8 },
+        { "item": "gtceu:silver_plate", "min": 4, "max": 8, "weight": 8 },
+        { "item": "gtceu:titanium_ingot", "min": 2, "max": 4, "weight": 4 },
+        { "item": "minecraft:ender_pearl", "min": 2, "max": 4, "weight": 5 }
+      ]
+    },
+    {
+      "id": "advanced",
+      "name": "Продвинутый кейс",
+      "grade": "rare",
+      "icon": "gtceu:hv_electric_motor",
+      "rolls": 1,
+      "pool": [
+        { "item": "gtceu:titanium_ingot", "min": 4, "max": 8, "weight": 18 },
+        { "item": "gtceu:hv_electric_motor", "min": 1, "max": 2, "weight": 15 },
+        { "item": "gtceu:hv_conveyor_module", "min": 1, "max": 2, "weight": 12 },
+        { "item": "gtceu:hv_robot_arm", "min": 1, "max": 2, "weight": 10 },
+        { "item": "gtocore:universal_circuit_hv", "min": 1, "max": 2, "weight": 8 },
+        { "item": "gtceu:micro_processor_assembly", "min": 1, "max": 2, "weight": 8 },
+        { "item": "gtceu:microchip_processor", "min": 4, "max": 8, "weight": 8 },
+        { "item": "gtceu:polyphenylene_sulfide_ingot", "min": 4, "max": 8, "weight": 8 },
+        { "item": "gtceu:tungsten_ingot", "min": 2, "max": 4, "weight": 5 },
+        { "item": "gtceu:platinum_ingot", "min": 2, "max": 4, "weight": 5 },
+        { "item": "gtceu:polybenzimidazole_ingot", "min": 2, "max": 4, "weight": 3 },
+        { "item": "gtceu:iridium_dust", "min": 1, "max": 2, "weight": 2 }
+      ]
+    },
+    {
+      "id": "elite",
+      "name": "Элитный кейс",
+      "grade": "epic",
+      "icon": "gtceu:ev_electric_motor",
+      "rolls": 1,
+      "pool": [
+        { "item": "gtceu:platinum_ingot", "min": 4, "max": 8, "weight": 15 },
+        { "item": "gtceu:ev_electric_motor", "min": 1, "max": 2, "weight": 14 },
+        { "item": "gtceu:ev_conveyor_module", "min": 1, "max": 2, "weight": 11 },
+        { "item": "gtceu:ev_robot_arm", "min": 1, "max": 2, "weight": 9 },
+        { "item": "gtceu:iv_conveyor_module", "min": 1, "max": 2, "weight": 7 },
+        { "item": "gtceu:nano_processor", "min": 2, "max": 4, "weight": 9 },
+        { "item": "gtceu:nano_processor_computer", "min": 1, "max": 2, "weight": 4 },
+        { "item": "gtceu:tungsten_ingot", "min": 4, "max": 8, "weight": 9 },
+        { "item": "gtceu:iridium_ingot", "min": 2, "max": 4, "weight": 5 },
+        { "item": "gtceu:rhodium_dust", "min": 1, "max": 2, "weight": 3 },
+        { "item": "gtceu:polybenzimidazole_ingot", "min": 4, "max": 8, "weight": 6 },
+        { "item": "gtceu:europium_ingot", "min": 1, "max": 2, "weight": 2 }
+      ]
+    },
+    {
+      "id": "legendary",
+      "name": "Легендарный кейс",
+      "grade": "legendary",
+      "icon": "gtceu:luv_electric_motor",
+      "rolls": 1,
+      "pool": [
+        { "item": "gtceu:luv_electric_motor", "min": 1, "max": 2, "weight": 16 },
+        { "item": "gtceu:luv_conveyor_module", "min": 1, "max": 2, "weight": 11 },
+        { "item": "gtceu:ruridit_ingot", "min": 2, "max": 4, "weight": 12 },
+        { "item": "gtceu:europium_ingot", "min": 2, "max": 4, "weight": 9 },
+        { "item": "gtceu:iridium_ingot", "min": 4, "max": 8, "weight": 8 },
+        { "item": "gtceu:rhodium_dust", "min": 2, "max": 4, "weight": 6 },
+        { "item": "gtceu:samarium_dust", "min": 2, "max": 4, "weight": 6 },
+        { "item": "gtceu:polybenzimidazole_ingot", "min": 8, "max": 16, "weight": 7 },
+        { "item": "gtceu:nano_processor_computer", "min": 2, "max": 4, "weight": 6 },
+        { "item": "gtceu:micro_processor_mainframe", "min": 1, "max": 2, "weight": 4 },
+        { "item": "gtceu:graphene_ingot", "min": 2, "max": 4, "weight": 5 },
+        { "item": "minecraft:netherite_ingot", "min": 1, "max": 2, "weight": 4 }
+      ]
+    }
+  ]
+}

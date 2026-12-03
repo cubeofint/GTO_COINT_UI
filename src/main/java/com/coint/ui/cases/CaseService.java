@@ -1,0 +1,110 @@
+package com.coint.ui.cases;
+
+import com.coint.ui.CointUiMod;
+import com.coint.ui.network.CaseNetwork;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.item.ItemStack;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.concurrent.ThreadLocalRandom;
+
+/** Server-side case opening: weighted roll, inventory check, grant and reel generation. */
+public final class CaseService {
+    public static final int REEL_SIZE = 45;
+    public static final int RESULT_INDEX = 40;
+
+    private CaseService() {
+    }
+
+    public static void open(ServerPlayer player, String caseId) {
+        CaseDefinition def = CaseCatalog.byId(caseId);
+        if (def == null) {
+            CaseNetwork.error(player, "Кейс не найден.");
+            return;
+        }
+        int owned = CaseInventory.count(player, def.id);
+        if (owned <= 0) {
+            CaseNetwork.error(player, "У тебя нет кейсов «" + def.name + "».");
+            return;
+        }
+
+        ThreadLocalRandom random = ThreadLocalRandom.current();
+        CaseDefinition.Reward picked = def.pick(random);
+        if (picked == null) {
+            CaseNetwork.error(player, "У кейса пустой пул наград.");
+            return;
+        }
+        int amount = def.amountFor(picked, random);
+        ItemStack reward = CaseCatalog.stack(picked.item, amount);
+        if (reward.isEmpty()) {
+            CaseNetwork.error(player, "Награда недоступна в этой сборке.");
+            return;
+        }
+        if (!canFit(player, reward)) {
+            CaseNetwork.error(player, "Инвентарь полон — освободи место и попробуй снова.");
+            return;
+        }
+
+        if (!CaseInventory.consume(player, def.id)) {
+            CaseNetwork.error(player, "Кейс уже израсходован.");
+            return;
+        }
+
+        ItemStack granted = reward.copy();
+        if (!player.getInventory().add(granted)) {
+            // The fit check should make this unreachable, but never lose a reward.
+            player.drop(granted, false);
+        }
+
+        List<ItemStack> reel = buildReel(def, reward, random);
+        int remaining = CaseInventory.count(player, def.id);
+        CaseNetwork.result(player, def.id, reward, RESULT_INDEX, reel, remaining);
+        CaseNetwork.sync(player);
+
+        CointUiMod.LOGGER.info("[Cases] {} opened {} -> {} x{} (left {})",
+                player.getGameProfile().getName(), def.id, picked.item, amount, remaining);
+    }
+
+    /** True when the whole stack can be merged into an existing stack or an empty slot. */
+    public static boolean canFit(ServerPlayer player, ItemStack stack) {
+        if (stack.isEmpty()) return true;
+        int remaining = stack.getCount();
+        int max = Math.max(1, stack.getMaxStackSize());
+        var inventory = player.getInventory();
+        for (int i = 0; i < 36 && remaining > 0; i++) {
+            ItemStack slot = inventory.getItem(i);
+            if (slot.isEmpty()) {
+                remaining -= max;
+            } else if (ItemStack.isSameItemSameTags(slot, stack)) {
+                int space = Math.max(0, max - slot.getCount());
+                remaining -= Math.min(remaining, space);
+            }
+        }
+        if (remaining > 0) {
+            ItemStack offhand = inventory.getItem(40);
+            if (offhand.isEmpty()) {
+                remaining -= max;
+            } else if (ItemStack.isSameItemSameTags(offhand, stack)) {
+                remaining -= Math.min(remaining, Math.max(0, max - offhand.getCount()));
+            }
+        }
+        return remaining <= 0;
+    }
+
+    private static List<ItemStack> buildReel(CaseDefinition def, ItemStack result,
+                                             ThreadLocalRandom random) {
+        List<ItemStack> reel = new ArrayList<>(REEL_SIZE);
+        for (int i = 0; i < REEL_SIZE; i++) {
+            if (i == RESULT_INDEX) {
+                reel.add(result.copy());
+                continue;
+            }
+            CaseDefinition.Reward decoy = def.pick(random);
+            ItemStack stack = decoy == null ? ItemStack.EMPTY
+                    : CaseCatalog.stack(decoy.item, def.amountFor(decoy, random));
+            reel.add(stack.isEmpty() ? result.copy() : stack);
+        }
+        return reel;
+    }
+}

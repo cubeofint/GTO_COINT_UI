@@ -57,6 +57,7 @@ public final class CointCommand {
                         .then(notifyNode())
                         .then(trade())
                         .then(contracts())
+                        .then(com.coint.ui.command.CaseCommands.subtree())
                         .then(com.coint.ui.discord.WebhookCommand.subtree())
         );
         attach(root, "com.coint.economy.command.EconomyCommands", "cointSubtree");

@@ -1,0 +1,56 @@
+package com.coint.ui.cases;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Random;
+
+/**
+ * One virtual case. Pools are data-only: the case itself is never an item and cannot be traded
+ * or duplicated. Counts live in the player's NBT until the website API is connected.
+ */
+public final class CaseDefinition {
+    public String id = "";
+    public String name = "";
+    public String grade = "common";
+    public String icon = "";
+    public int rolls = 1;
+    public List<Reward> pool = new ArrayList<>();
+
+    public static final class Reward {
+        public String item = "";
+        public int min = 1;
+        public int max = 1;
+        public int weight = 1;
+    }
+
+    public int totalWeight() {
+        int total = 0;
+        for (Reward reward : pool) {
+            if (reward != null && reward.weight > 0) total += reward.weight;
+        }
+        return total;
+    }
+
+    public Reward pick(Random random) {
+        int total = totalWeight();
+        if (total <= 0) return null;
+        int roll = random.nextInt(total);
+        for (Reward reward : pool) {
+            if (reward == null || reward.weight <= 0) continue;
+            roll -= reward.weight;
+            if (roll < 0) return reward;
+        }
+        return pool.isEmpty() ? null : pool.get(pool.size() - 1);
+    }
+
+    public int amountFor(Reward reward, Random random) {
+        int min = Math.max(1, Math.min(reward.min, reward.max));
+        int max = Math.max(min, reward.max);
+        return min == max ? min : min + random.nextInt(max - min + 1);
+    }
+
+    public boolean usable() {
+        return id != null && !id.isBlank() && name != null && !name.isBlank()
+                && pool != null && !pool.isEmpty();
+    }
+}

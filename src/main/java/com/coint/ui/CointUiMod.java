@@ -16,6 +16,7 @@ public class CointUiMod {
         com.coint.ui.npc.NpcRegistry.ENTITIES.register(modBus);
         com.coint.ui.network.BpNetwork.register();
         com.coint.ui.network.NpcNetwork.register();
+        com.coint.ui.network.CaseNetwork.register();
         com.coint.economy.CointEconomyMod.init(modBus);
         com.coint.cosmetics.CosmeticMod.init(modBus);
         LOGGER.info("COINT loaded! Press N to open the HUD.");

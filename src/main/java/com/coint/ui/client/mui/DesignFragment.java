@@ -90,6 +90,7 @@ public final class DesignFragment extends Fragment {
             new TabSpec("coint_ui.tab.exchange", 708F, 101F, 17.6F, "ic_exchange"),
             new TabSpec("coint_ui.tab.wallet", 829F, 112F, 17.6F, "ic_wallet"),
             new TabSpec("coint_ui.tab.settings", 1017F, 112F, 17.6F, "ic_settings"),
+        new TabSpec("coint_ui.tab.cases", 1140F, 100F, 17.6F, "ic_archive"),
     };
 
     private final MuiModApi.OnWindowResizeListener resizeListener =
@@ -114,6 +115,8 @@ public final class DesignFragment extends Fragment {
     private float exchangeScale = -1F;
     private WalletTabView walletView;
     private float walletScale = -1F;
+    private CasesTabView casesView;
+    private float casesScale = -1F;
     private TextView profileCoins;
     private LinearLayout profileCoinsChip;
     /** Right edge of the gluon chip (design px); the chip grows to the left from here. */
@@ -228,6 +231,7 @@ public final class DesignFragment extends Fragment {
             case 4 -> exchangeView;
             case 5 -> walletView;
             case 6 -> settingsView;
+            case 7 -> casesView;
             default -> null;
         };
     }
@@ -661,6 +665,7 @@ public final class DesignFragment extends Fragment {
             case 4 -> 0xFF2FE18A;   // exchange
             case 5 -> 0xFF7A9BFF;   // wallet
             case 6 -> 0xFF8FA4C8;   // settings
+            case 7 -> 0xFF62D7FF;   // cases
             default -> 0xFF62D7FF;  // profile
         };
     }
@@ -834,6 +839,18 @@ public final class DesignFragment extends Fragment {
             }
             resetForTab(settingsView);
             panel.addView(settingsView, at(1086F, 490F, 30F, 165F));
+        }
+
+        if (activeTab == 7) {
+            if (casesView == null || Math.abs(casesScale - s) > 1e-4F) {
+                casesView = new CasesTabView(ctx, s);
+                casesScale = s;
+            }
+            if (casesView.getParent() instanceof ViewGroup oldParent) {
+                oldParent.removeView(casesView);
+            }
+            resetForTab(casesView);
+            panel.addView(casesView, at(1086F, 490F, 30F, 165F));
         }
 
         if (activeTab == 2) {
