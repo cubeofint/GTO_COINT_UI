@@ -72,8 +72,31 @@ public final class UiSounds {
         if (ClientPrefs.sound(ClientPrefs.Sound.QUESTS)) play(AWARD);
     }
 
+    /** Case screen opening impact. */
+    public static void caseOpen() {
+        if (ClientPrefs.sound(ClientPrefs.Sound.NOTICES)) {
+            play(PREM_ACTIVE, 0.85F, 0.65F);
+        }
+    }
+
+    private static long lastCaseTickAt;
+
+    /** One reel card crossing the marker; pitch rises as the reel slows. */
+    public static void caseTick(float pitch) {
+        if (!ClientPrefs.sound(ClientPrefs.Sound.CLICKS)) return;
+        long now = System.currentTimeMillis();
+        if (now - lastCaseTickAt < 45L) return;
+        lastCaseTickAt = now;
+        play(CLICK, Math.max(0.75F, Math.min(1.55F, pitch)), 0.55F);
+    }
+
     private static void play(ResourceLocation id) {
+        play(id, 1.0F, 1.0F);
+    }
+
+    private static void play(ResourceLocation id, float pitch, float volume) {
         Minecraft.getInstance().getSoundManager().play(
-                SimpleSoundInstance.forUI(SoundEvent.createVariableRangeEvent(id), 1.0F, 1.0F));
+                SimpleSoundInstance.forUI(SoundEvent.createVariableRangeEvent(id),
+                        pitch, volume));
     }
 }

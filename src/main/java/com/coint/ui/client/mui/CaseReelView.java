@@ -36,6 +36,7 @@ public final class CaseReelView extends View {
     private List<ItemStack> reel = List.of();
     private int resultIndex = 40;
     private float offset;
+    private int lastTick = -1;
     private ValueAnimator anim;
 
     public CaseReelView(Context context) {
@@ -70,12 +71,13 @@ public final class CaseReelView extends View {
         return reel.isEmpty();
     }
 
-    public void start(long duration, Runnable done) {
+    public void start(long duration, Runnable done, java.util.function.IntConsumer tick) {
         stop();
         if (reel.isEmpty()) {
             if (done != null) done.run();
             return;
         }
+        lastTick = -1;
         final float target = getWidth() / 2F - (resultIndex * STEP + CELL_W / 2F);
         offset = 0F;
         invalidate();
@@ -86,6 +88,11 @@ public final class CaseReelView extends View {
         valueAnimator.addUpdateListener(a -> {
             float p = (float) a.getAnimatedValue();
             offset = target * p;
+            int cell = (int) (resultIndex * p);
+            if (cell != lastTick) {
+                lastTick = cell;
+                if (tick != null) tick.accept(cell);
+            }
             invalidate();
         });
         valueAnimator.addListener(new AnimatorListener() {
@@ -134,7 +141,8 @@ public final class CaseReelView extends View {
             if (stack != null && !stack.isEmpty()) {
                 StaticLayout layout = countLayout("\u00d7" + stack.getCount());
                 if (layout != null) {
-                    float tx = x + (CELL_W - layout.getWidth()) / 2F;
+                    float tw = layout.getLineMax(0);
+                    float tx = x + (CELL_W - tw) / 2F;
                     float ty = y + CELL_H - 42F;
                     int textSave = c.save();
                     c.translate(tx, ty);
@@ -166,7 +174,7 @@ public final class CaseReelView extends View {
         if (cached != null) return cached;
         try {
             StaticLayout layout = StaticLayout.builder(text, 0, text.length(), textPaint,
-                    Math.round(CELL_W - 12F)).build();
+                    Math.round(CELL_W)).setMaxLines(1).build();
             textCache.put(text, layout);
             return layout;
         } catch (Throwable ignored) {

@@ -213,10 +213,12 @@ public final class CaseOpenFragment extends Fragment {
         com.coint.ui.CointUiMod.LOGGER.info("[Cases] reel start index={} cells={}",
                 result.index(), result.reel().size());
         status.setText("Крутим...");
+        UiSounds.caseOpen();
         reelView.start(3800L, () -> {
             com.coint.ui.CointUiMod.LOGGER.info("[Cases] reel end, showing result");
             showResult(result);
-        });
+        }, cell -> UiSounds.caseTick(0.8F + 1.1F * cell
+                / Math.max(1F, result.reel().size() - 1F)));
         root.postDelayed(() -> showResult(result), 4500L);
     }
 
@@ -251,7 +253,7 @@ public final class CaseOpenFragment extends Fragment {
         addText(card, result.reward().getHoverName().getString(), 18F, MuiUi.alumniBold(), WHITE,
                 120F, 40F, 310F, 26F, Gravity.START);
         addText(card, "×" + result.reward().getCount(), 24F, MuiUi.alumniBold(), color,
-                120F, 70F, 200F, 30F, Gravity.START);
+                120F, 70F, 310F, 30F, Gravity.CENTER);
         addText(card, "Осталось кейсов: " + result.remaining(), 12F, MuiUi.alumni(), MUTED,
                 24F, 112F, 400F, 20F, Gravity.START);
 
