@@ -250,7 +250,9 @@ public final class CaseOpenFragment extends Fragment {
         reelWaitAt = 0L;
         int index = Math.max(0, Math.min(result.index(), result.reel().size() - 1));
         float target = (REEL_W / 2F) - (index * CELL_W + CELL_W / 2F);
-        strip.setTranslationX(0F);
+        AbsoluteLayout.LayoutParams lp = (AbsoluteLayout.LayoutParams) strip.getLayoutParams();
+        lp.x = 0;
+        strip.setLayoutParams(lp);
         strip.invalidate();
         final long duration = 3800L;
         final float[] progress = {0F};
@@ -267,7 +269,10 @@ public final class CaseOpenFragment extends Fragment {
             progress[0] = Math.min(1F, progress[0] + dt / (float) duration);
             float t = progress[0];
             float p = 1F - (float) Math.pow(1F - t, 3D);
-            strip.setTranslationX(d(target * p));
+            AbsoluteLayout.LayoutParams current =
+                    (AbsoluteLayout.LayoutParams) strip.getLayoutParams();
+            current.x = d(target * p);
+            strip.setLayoutParams(current);
             strip.invalidate();
             root.invalidate();
             int cell = (int) (index * t);
