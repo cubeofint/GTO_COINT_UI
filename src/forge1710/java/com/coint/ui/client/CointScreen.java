@@ -3,13 +3,9 @@ package com.coint.ui.client;
 import static com.coint.ui.client.ClientProxy.msg;
 import static com.coint.ui.client.ClientProxy.view;
 
-import java.text.SimpleDateFormat;
 import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.Date;
 import java.util.LinkedHashMap;
 import java.util.List;
-import java.util.Locale;
 import java.util.Map;
 
 import net.minecraft.client.gui.Gui;
@@ -30,9 +26,6 @@ import com.coint.economy.economy.GluonMath;
 import com.coint.ui.client.radio.RadioPlayer;
 import com.coint.ui.client.radio.RadioStation;
 import com.coint.ui.client.radio.RadioStations;
-import com.coint.ui.data.Achievements;
-import com.coint.ui.data.BpReward;
-import com.coint.ui.data.Quests;
 import com.coint.ui.forge.LegacyItems;
 import com.coint.ui.network.CointNetwork;
 import com.coint.ui.npc.NpcKind;
@@ -66,7 +59,6 @@ public final class CointScreen extends GuiScreen {
     private String tab;
     private int page;
     private int choice;
-    private int variant;
     private int mx, my, originX, originY;
     private float scale;
     private boolean ownMarket;
@@ -108,8 +100,12 @@ public final class CointScreen extends GuiScreen {
 
     private void open(String next) {
         if (tab.equals(next)) return;
+        if (CointDashboard.supports(next)) {
+            ClientProxy.openScreen(mc, next);
+            return;
+        }
         tab = next;
-        page = choice = variant = 0;
+        page = choice = 0;
         ownMarket = false;
         first.setText("");
         second.setText("");
@@ -123,6 +119,9 @@ public final class CointScreen extends GuiScreen {
     @Override
     public void updateScreen() {
         for (GuiTextField field : fields()) field.updateCursorCounter();
+        if (tab.equals("trade") && seenOffer != null && !view("trade").hasKey("other")) {
+            ClientProxy.openScreen(mc, "trade");
+        }
     }
 
     @Override
@@ -162,22 +161,14 @@ public final class CointScreen extends GuiScreen {
             rect(X, 70, 915, 71, 0xFF3B5979);
 
             switch (tab) {
-                case "profile" -> profile();
-                case "pass" -> pass();
-                case "cases" -> cases();
-                case "quests" -> quests();
-                case "achievements" -> achievements();
                 case "trade" -> trade();
-                case "wallet" -> wallet();
                 case "market" -> market();
                 case "me" -> me();
-                case "cosmetics" -> cosmetics();
                 case "radio" -> radio();
-                case "settings" -> settings();
                 case "npc" -> npc();
                 case "prices" -> prices();
                 case "economy" -> economy();
-                default -> profile();
+                default -> {}
             }
             if (hoveredStack != null) renderToolTip(hoveredStack, Math.min(780, mx + 8), Math.min(482, my));
         } finally {
@@ -201,188 +192,6 @@ public final class CointScreen extends GuiScreen {
             case "market", "cosmetics", "radio", "npc", "economy", "prices", "me" -> msg("coint_gtnh." + id);
             default -> msg("coint_ui.tab." + id);
         };
-    }
-
-    private void profile() {
-        NBTTagCompound data = view("profile");
-        rect(X, 85, 909, 210, CARD);
-        String player = data.getString("name");
-        if (player.isEmpty() && mc.thePlayer != null) player = mc.thePlayer.getCommandSenderName();
-        title(player, X + 15, 103, CYAN);
-        text(msg("coint_gtnh.era", data.getString("tier")), X + 15, 134, WHITE);
-        text(msg("coint_gtnh.level", view("bp").getInteger("level")), X + 15, 152, GOLD);
-        long joined = data.getLong("joined");
-        if (joined != 0) text(
-            msg("coint_gtnh.joined", new SimpleDateFormat("yyyy-MM-dd").format(new Date(joined))),
-            X + 15,
-            178,
-            MUTED);
-        button(tabName("pass"), X, 230, 126, () -> open("pass"));
-        button(tabName("quests"), X + 137, 230, 126, () -> open("quests"));
-        button(tabName("wallet"), X + 274, 230, 126, () -> open("wallet"));
-    }
-
-    private void pass() {
-        NBTTagCompound bp = view("bp");
-        NBTTagList rewards = view("rewards").getTagList("entries", 10);
-        int max = Math.max(1, bp.getInteger("max"));
-        int level = Math.max(1, bp.getInteger("level"));
-        int pages = Math.max(1, (max + 4) / 5);
-        page = Math.max(0, Math.min(page, pages - 1));
-        int xp = bp.getInteger("xp");
-        int needed = Math.max(1, bp.getInteger("needed"));
-        text(
-            msg("coint_gtnh.level", level) + " / " + max + (bp.getBoolean("premium") ? "  ·  PREMIUM" : ""),
-            X,
-            86,
-            GOLD);
-        bar(X, 105, 360, 8, level == max ? 1f : xp / (float) needed, GOLD);
-        text(level == max ? msg("coint_gtnh.complete") : xp + " / " + needed + " XP", X + 375, 103, MUTED);
-        button(msg("coint_gtnh.claim_all"), 776, 89, 130, () -> send("claimAll", "", 0L));
-        text("FREE", X, 129, CYAN);
-        text("PREMIUM", X, 276, GOLD);
-        for (int i = 0; i < 5; i++) {
-            int tier = page * 5 + i + 1;
-            if (tier > max || tier > rewards.tagCount()) break;
-            NBTTagCompound row = rewards.getCompoundTagAt(tier - 1);
-            reward(tier, false, row.getCompoundTag("free"), bp, X + i * 139, 145);
-            reward(tier, true, row.getCompoundTag("premium"), bp, X + i * 139, 292);
-        }
-        pager(465, page, pages, d -> page += d);
-    }
-
-    private void reward(int tier, boolean premium, NBTTagCompound prize, NBTTagCompound bp, int x, int y) {
-        long gluons = prize.getLong("gluons");
-        ItemStack stack = LegacyItems.read(prize);
-        boolean claimed = has(bp.getIntArray(premium ? "premiumClaimed" : "free"), tier);
-        boolean ready = bp.getInteger("level") >= tier && (!premium || bp.getBoolean("premium"));
-        int accent = premium ? GOLD : CYAN;
-        rect(x, y, x + 129, y + 118, ready ? CARD : DARK);
-        rect(x, y, x + 129, y + 2, ready ? accent : 0xFF44617E);
-        text("#" + tier, x + 8, y + 9, accent);
-        if (stack != null) item(stack, x + 50, y + 29, 2f, true);
-        if (gluons > 0) money(gluons, x + 9, y + 49, GOLD);
-        if (stack == null && gluons == 0) return;
-        if (claimed) text(msg("coint_gtnh.claimed"), x + 10, y + 94, GREEN);
-        else if (ready)
-            button(msg("coint_gtnh.claim"), x + 8, y + 86, 113, () -> send("claim", "", 0L, tier, premium ? 1 : 0));
-        else text(msg("coint_gtnh.locked"), x + 10, y + 94, MUTED);
-    }
-
-    private void cases() {
-        NBTTagCompound data = view("cases");
-        NBTTagCompound pending = data.getCompoundTag("pending");
-        NBTTagCompound roll = view("caseRoll");
-        long elapsed = System.currentTimeMillis() - roll.getLong("received");
-        NBTTagList list = data.getTagList("entries", 10);
-        for (int i = 0; i < list.tagCount() && i < 12; i++) {
-            NBTTagCompound row = list.getCompoundTagAt(i);
-            int x = X + (i % 5) * 137;
-            int y = 90 + (i / 5) * 100;
-            rect(x, y, x + 128, y + 94, CARD);
-            String art = row.getString("art");
-            if (!art.isBlank())
-                texture("textures/gui/cases/" + art + (art.endsWith(".png") ? "" : ".png"), x + 48, y + 6, 32, 32);
-            text(shorten(row.getString("name"), 110), x + 9, y + 44, WHITE);
-            text("×" + row.getInteger("count"), x + 9, y + 60, CYAN);
-            if (!pending.hasKey("id") && row.getInteger("count") > 0) {
-                button(
-                    msg("coint_gtnh.open_case"),
-                    x + 41,
-                    y + 65,
-                    77,
-                    () -> send("caseOpen", row.getString("id"), 0L));
-            }
-        }
-        if (!pending.hasKey("id")) return;
-        NBTTagList reel = roll.getTagList("reel", 10);
-        if (reel.tagCount() > 0 && elapsed >= 0L && elapsed < 3_000L) {
-            double progress = elapsed / 3_000D;
-            int center = (int) ((1D - Math.pow(1D - progress, 3D)) * roll.getInteger("resultIndex"));
-            for (int i = -4; i <= 4; i++) {
-                int idx = Math.max(0, Math.min(reel.tagCount() - 1, center + i));
-                int x = X + (i + 4) * 70;
-                rect(x, 399, x + 62, 457, i == 0 ? 0xFF2D5A78 : DARK);
-                item(LegacyItems.read(reel.getCompoundTagAt(idx)), x + 17, 413, 1.75F, true);
-            }
-        } else {
-            ItemStack reward = LegacyItems.read(pending);
-            item(reward, X + 4, 420, 2f, true);
-            if (reward != null) text(
-                BpReward.item(reward)
-                    .display(),
-                X + 45,
-                431,
-                GOLD);
-            button(msg("coint_gtnh.claim"), X + 425, 423, 160, () -> send("caseClaim", "", 0L));
-        }
-    }
-
-    private void quests() {
-        NBTTagCompound quests = view("quests");
-        questGroup(quests.getTagList("daily", 10), msg("coint_gtnh.daily"), X);
-        questGroup(quests.getTagList("weekly", 10), msg("coint_gtnh.weekly"), X + 350);
-        button(msg("coint_gtnh.refresh"), X, 459, 103, this::refresh);
-    }
-
-    private void questGroup(NBTTagList list, String title, int x) {
-        text(title, x, 87, CYAN);
-        for (int i = 0; i < list.tagCount(); i++) {
-            NBTTagCompound row = list.getCompoundTagAt(i);
-            int y = 110 + i * 66;
-            rect(x, y, x + 334, y + 58, CARD);
-            text(questName(row.getString("metric")), x + 10, y + 11, WHITE);
-            int progress = row.getInteger("progress");
-            int target = Math.max(1, row.getInteger("target"));
-            text(progress + " / " + target, x + 11, y + 28, row.getBoolean("done") ? GREEN : MUTED);
-            bar(x + 10, y + 43, 309, 5, progress / (float) target, row.getBoolean("done") ? GREEN : CYAN);
-        }
-    }
-
-    private static String questName(String metric) {
-        String key = "coint_ui.quest.metric." + metric.toLowerCase(Locale.ROOT);
-        String translated = msg(key);
-        return translated.equals(key) ? Quests.metricName(metric) : translated;
-    }
-
-    private void achievements() {
-        NBTTagList list = view("achievements").getTagList("entries", 10);
-        table(list.tagCount(), 93, 26, 13, i -> {
-            NBTTagCompound row = list.getCompoundTagAt(i);
-            Achievements.Def def = Achievements.byId(row.getString("id"));
-            if (def == null) return;
-            int y = 93 + (i % 13) * 26;
-            text(
-                questName(
-                    def.metric()
-                        .name()),
-                X + 10,
-                y + 9,
-                WHITE);
-            text(msg("coint_gtnh.level", row.getInteger("tier")), X + 355, y + 9, GOLD);
-            text(Integer.toString(row.getInteger("value")), X + 547, y + 9, MUTED);
-        });
-    }
-
-    private void wallet() {
-        NBTTagCompound wallet = view("wallet");
-        field(first, X, 106, msg("coint_gtnh.player"));
-        field(second, X + 186, 106, msg("coint_gtnh.amount"));
-        button(msg("coint_gtnh.pay"), X + 345, 105, 112, () -> withMoney(second, n -> send("pay", first.getText(), n)));
-        NBTTagList list = wallet.getTagList("entries", 10);
-        table(list.tagCount(), 154, 25, 12, i -> {
-            NBTTagCompound row = list.getCompoundTagAt(i);
-            int y = 154 + (i % 12) * 25;
-            text(row.getString("type"), X + 10, y + 9, MUTED);
-            text(shorten(row.getString("counterparty"), 142), X + 115, y + 9, WHITE);
-            text(shorten(row.getString("reason"), 230), X + 279, y + 9, MUTED);
-            money(
-                row.getLong("amount"),
-                X + 557,
-                y + 9,
-                row.getString("direction")
-                    .equals("OUT") ? GOLD : GREEN);
-        });
     }
 
     private void trade() {
@@ -570,52 +379,6 @@ public final class CointScreen extends GuiScreen {
         });
     }
 
-    private void cosmetics() {
-        NBTTagList list = view("cosmetics").getTagList("entries", 10);
-        int pages = Math.max(1, (list.tagCount() + 8) / 9);
-        page = Math.max(0, Math.min(page, pages - 1));
-        for (int i = page * 9; i < list.tagCount() && i < page * 9 + 9; i++) {
-            int index = i;
-            NBTTagCompound row = list.getCompoundTagAt(i);
-            int y = 92 + (i % 9) * 38;
-            rect(X, y, X + 412, y + 34, choice == i ? 0xFF2C506B : CARD);
-            hits.add(new Hit(X, y, 412, 34, () -> {
-                choice = index;
-                variant = row.getInteger("variant");
-            }));
-            text(shorten(msg("item.coint_cosmetics." + row.getString("id")), 251), X + 10, y + 12, WHITE);
-            text(
-                row.getBoolean("equipped") ? msg("coint_gtnh.equipped") : row.getString("access"),
-                X + 293,
-                y + 12,
-                row.getBoolean("available") ? GOLD : MUTED);
-        }
-        if (choice < list.tagCount()) {
-            NBTTagCompound data = list.getCompoundTagAt(choice);
-            String id = data.getString("id");
-            rect(X + 431, 95, 903, 377, DARK);
-            CosmeticRenderer.preview(id, variant, X + 557, 237);
-            text(shorten(msg("item.coint_cosmetics." + id), 220), X + 445, 111, WHITE);
-            int variants = data.getInteger("variants");
-            if (variants > 1) button(
-                msg("coint_gtnh.palette") + " " + (variant + 1),
-                X + 449,
-                339,
-                188,
-                () -> variant = (variant + 1) % variants);
-            if (data.getBoolean("available")) {
-                button(msg("coint_gtnh.equip"), X + 437, 387, 116, () -> send("cosmetic", id, 0L, variant, 1));
-                if (data.getBoolean("equipped"))
-                    button(msg("coint_gtnh.unequip"), X + 567, 387, 116, () -> send("cosmetic", id, 0L, variant, 0));
-            }
-        }
-        pager(456, page, pages, d -> {
-            page += d;
-            choice = page * 9;
-            variant = 0;
-        });
-    }
-
     private void radio() {
         List<RadioStation> stations = RadioStations.all();
         if (stations.isEmpty()) return;
@@ -660,18 +423,6 @@ public final class CointScreen extends GuiScreen {
     private void volume(int offset) {
         ClientPrefs.volume(ClientPrefs.volume() + offset);
         RadioPlayer.setVolume(ClientPrefs.volume());
-    }
-
-    private void settings() {
-        setting("hud", ClientPrefs.hud(), 100);
-        setting("toasts", ClientPrefs.toasts(), 141);
-        setting("prices", ClientPrefs.prices(), 182);
-        setting("radio", ClientPrefs.radioOverlay(), 223);
-    }
-
-    private void setting(String key, boolean active, int y) {
-        text(msg("coint_gtnh.settings_" + key), X, y + 8, WHITE);
-        button(msg(active ? "coint_gtnh.on" : "coint_gtnh.off"), X + 265, y, 130, () -> ClientPrefs.toggle(key));
     }
 
     private void npc() {
@@ -872,11 +623,6 @@ public final class CointScreen extends GuiScreen {
         return fontRendererObj.trimStringToWidth(text, limit);
     }
 
-    private static boolean has(int[] values, int n) {
-        return Arrays.stream(values)
-            .anyMatch(value -> value == n);
-    }
-
     private static void send(String verb, String name, long value, int... args) {
         CointNetwork.action(verb, name, value, 0L, args);
     }
@@ -922,15 +668,13 @@ public final class CointScreen extends GuiScreen {
             return;
         }
         for (GuiTextField field : fields()) if (field.getVisible() && field.textboxKeyTyped(letter, key)) return;
-        if (tab.equals("pass") && (key == Keyboard.KEY_LEFT || key == Keyboard.KEY_RIGHT))
-            page += key == Keyboard.KEY_LEFT ? -1 : 1;
     }
 
     @Override
     public void handleMouseInput() {
         super.handleMouseInput();
         int wheel = Mouse.getEventDWheel();
-        if (wheel != 0 && List.of("pass", "achievements", "wallet", "radio", "cosmetics", "economy")
+        if (wheel != 0 && List.of("radio", "economy")
             .contains(tab)) {
             page += wheel > 0 ? -1 : 1;
         }

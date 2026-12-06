@@ -8,6 +8,7 @@ import net.minecraft.entity.player.EntityPlayerMP;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.nbt.NBTTagList;
 import net.minecraft.nbt.NBTTagString;
+import net.minecraft.stats.StatList;
 
 import com.coint.cosmetics.api.CosmeticOwnership;
 import com.coint.economy.pricecalc.GtnhPrices;
@@ -104,6 +105,7 @@ public final class ServerActions {
             case "cosmetic" -> {
                 if (args.length == 2) CosmeticOwnership.select(player, text, args[0], args[1] == 1);
             }
+            case "cosmeticReset" -> CosmeticOwnership.clearEquipment(player);
             case "npc", "npcReveal", "npcClaim" -> {
                 if (args.length == 0) return;
                 GtnhNpc npc = NpcQuests.find(player, args[0]);
@@ -155,6 +157,11 @@ public final class ServerActions {
         tag.setInteger("dimension", player.dimension);
         tag.setLong("joined", BpData.ensureFirstJoin(player));
         tag.setBoolean("admin", player.canCommandSenderUseCommand(2, "coint"));
+        var stats = player.func_147099_x();
+        tag.setInteger("kills", stats.writeStat(StatList.mobKillsStat) + stats.writeStat(StatList.playerKillsStat));
+        tag.setInteger("deaths", stats.writeStat(StatList.deathsStat));
+        tag.setInteger("playTicks", stats.writeStat(StatList.minutesPlayedStat));
         CointNetwork.send(player, "profile", tag);
+        BpNetwork.sendAchievements(player);
     }
 }

@@ -155,6 +155,7 @@ public final class BpNetwork {
     }
 
     public static void tradeResult(EntityPlayerMP player, String text, boolean success) {
+        if (!success) CointNetwork.send(player, "tradeSent", new NBTTagCompound());
         notice(player, text);
     }
 
@@ -165,6 +166,10 @@ public final class BpNetwork {
     }
 
     public static void tradeSent(EntityPlayerMP player, String to, int seconds) {
+        NBTTagCompound tag = new NBTTagCompound();
+        tag.setString("to", to);
+        tag.setInteger("seconds", seconds);
+        CointNetwork.send(player, "tradeSent", tag);
         notice(player, "Запрос отправлен: " + to + " (" + seconds + " сек.)");
     }
 

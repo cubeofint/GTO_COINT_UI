@@ -183,19 +183,27 @@ public final class CosmeticOwnership {
         broadcast(player);
     }
 
+    public static void clearEquipment(EntityPlayerMP player) {
+        PlayerData.persisted(player)
+            .removeTag(EQUIPPED);
+        send(player);
+        broadcast(player);
+    }
+
     public static void send(EntityPlayerMP player) {
         NBTTagCompound root = new NBTTagCompound();
         NBTTagList rows = new NBTTagList();
         NBTTagCompound equipped = PlayerData.section(player, EQUIPPED);
         for (Cosmetic cosmetic : CATALOG.values()) {
             NBTTagCompound entry = equipped.getCompoundTag(cosmetic.slot.name());
+            boolean selected = cosmetic.id.equals(entry.getString("id"));
             NBTTagCompound row = new NBTTagCompound();
             row.setString("id", cosmetic.id);
             row.setString("access", cosmetic.access.name());
             row.setString("slot", cosmetic.slot.name());
             row.setBoolean("available", canUse(player, cosmetic));
-            row.setBoolean("equipped", cosmetic.id.equals(entry.getString("id")));
-            row.setInteger("variant", entry.getInteger("variant"));
+            row.setBoolean("equipped", selected);
+            row.setInteger("variant", selected ? entry.getInteger("variant") : 0);
             row.setInteger("variants", cosmetic.textures.size());
             rows.appendTag(row);
         }

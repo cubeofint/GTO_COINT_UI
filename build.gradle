@@ -20,6 +20,9 @@ dependencies {
 // Keep the GTO sources in this checkout as a reference and compile only the
 // GTNH implementation and platform-independent classes listed here.
 def commonSources = [
+        'com/coint/cosmetics/api/CosmeticAnchor.java',
+        'com/coint/cosmetics/api/CosmeticCategory.java',
+        'com/coint/cosmetics/api/CosmeticPlacement.java',
         'com/coint/economy/api/WalletEntry.java',
         'com/coint/economy/economy/EconomySnapshot.java',
         'com/coint/economy/economy/GluonMath.java',

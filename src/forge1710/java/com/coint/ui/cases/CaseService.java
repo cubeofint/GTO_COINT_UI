@@ -19,6 +19,7 @@ public final class CaseService {
 
     public static final int REEL_SIZE = 45;
     public static final int RESULT_INDEX = 40;
+    public static final long SPIN_DURATION_MILLIS = 7_600L;
     private static final String PENDING = "coint_case_pending";
 
     private CaseService() {}
@@ -34,6 +35,19 @@ public final class CaseService {
             row.setString("art", CaseCatalog.artFile(def));
             row.setInteger("count", CaseInventory.count(player, def.id));
             row.setTag("item", LegacyItems.write(CaseCatalog.icon(def)));
+            NBTTagList showcase = new NBTTagList();
+            int totalWeight = def.totalWeight();
+            for (CaseDefinition.Reward reward : def.pool) {
+                if (reward == null || reward.weight <= 0 || showcase.tagCount() >= 24) continue;
+                ItemStack stack = CaseCatalog.stack(reward.item, Math.max(1, reward.min));
+                if (LegacyItems.empty(stack)) continue;
+                NBTTagCompound prize = LegacyItems.write(stack);
+                prize.setInteger("max", Math.max(reward.min, reward.max));
+                prize.setInteger("color", CaseCatalog.rewardColor(CaseCatalog.rewardRarity(reward, totalWeight)));
+                prize.setDouble("chance", totalWeight <= 0 ? 0D : 100D * reward.weight / totalWeight);
+                showcase.appendTag(prize);
+            }
+            row.setTag("showcase", showcase);
             list.appendTag(row);
         }
         tag.setTag("entries", list);
@@ -74,21 +88,26 @@ public final class CaseService {
         if (!CaseInventory.consume(player, id)) return;
         NBTTagCompound ticket = LegacyItems.write(result);
         ticket.setString("case", id);
-        ticket.setLong("ready", System.currentTimeMillis() + 3_000L);
+        ticket.setLong("ready", System.currentTimeMillis() + SPIN_DURATION_MILLIS);
         PlayerData.persisted(player)
             .setTag(PENDING, ticket);
 
         NBTTagCompound roll = (NBTTagCompound) ticket.copy();
         NBTTagList reel = new NBTTagList();
+        int totalWeight = pool.totalWeight();
+        int resultColor = CaseCatalog.rewardColor(CaseCatalog.rewardRarity(selected, totalWeight));
         for (int i = 0; i < REEL_SIZE; i++) {
-            CaseDefinition.Reward decoy = pool.pick(random);
-            ItemStack stack = i == RESULT_INDEX || decoy == null ? result
-                : CaseCatalog.stack(decoy.item, pool.amountFor(decoy, random));
-            reel.appendTag(LegacyItems.write(stack));
+            CaseDefinition.Reward decoy = i == RESULT_INDEX ? null : pool.pick(random);
+            ItemStack stack = decoy == null ? result : CaseCatalog.stack(decoy.item, pool.amountFor(decoy, random));
+            NBTTagCompound cell = LegacyItems.write(stack);
+            cell.setInteger(
+                "color",
+                decoy == null ? resultColor : CaseCatalog.rewardColor(CaseCatalog.rewardRarity(decoy, totalWeight)));
+            reel.appendTag(cell);
         }
         roll.setTag("reel", reel);
         roll.setInteger("resultIndex", RESULT_INDEX);
-        roll.setInteger("color", CaseCatalog.rewardColor(CaseCatalog.rewardRarity(selected, pool.totalWeight())));
+        roll.setInteger("color", resultColor);
         CointNetwork.send(player, "caseRoll", roll);
         send(player);
     }

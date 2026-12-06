@@ -5,7 +5,9 @@ import java.net.URI;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 
 import com.coint.ui.CointUiMod;
@@ -24,6 +26,12 @@ public final class ClientPrefs {
         boolean toasts = true;
         boolean prices = true;
         boolean radioOverlay = true;
+        Map<String, Boolean> interfaceOptions = new HashMap<>();
+        Map<String, Integer> cosmeticSpeeds = new HashMap<>();
+        int menuScale = 130;
+        int menuOpacity = 100;
+        String menuLanguage = "auto";
+        String menuFont = "Tektur";
         String radio = "lofi";
         int volume = 50;
         List<RadioCustomStation> stations = new ArrayList<>();
@@ -43,7 +51,11 @@ public final class ClientPrefs {
         try {
             if (Files.isRegularFile(file())) {
                 Settings loaded = GSON.fromJson(Files.readString(file()), Settings.class);
-                if (loaded != null && loaded.stations != null) settings = loaded;
+                if (loaded != null && loaded.stations != null) {
+                    if (loaded.interfaceOptions == null) loaded.interfaceOptions = new HashMap<>();
+                    if (loaded.cosmeticSpeeds == null) loaded.cosmeticSpeeds = new HashMap<>();
+                    settings = loaded;
+                }
             }
         } catch (IOException | RuntimeException e) {
             CointUiMod.LOGGER.warn("Cannot load COINT client preferences", e);
@@ -83,21 +95,89 @@ public final class ClientPrefs {
         return settings.radio;
     }
 
+    static int menuScale() {
+        return Math.max(85, Math.min(160, settings.menuScale));
+    }
+
+    static int menuOpacity() {
+        return Math.max(35, Math.min(100, settings.menuOpacity));
+    }
+
+    static void menuScale(int scale) {
+        settings.menuScale = Math.max(85, Math.min(160, scale));
+    }
+
+    static void menuOpacity(int opacity) {
+        settings.menuOpacity = Math.max(35, Math.min(100, opacity));
+    }
+
+    static void saveInterface() {
+        save();
+    }
+
+    static String menuLanguage() {
+        return settings.menuLanguage == null ? "auto" : settings.menuLanguage;
+    }
+
+    static void menuLanguage(String language) {
+        settings.menuLanguage = language;
+        save();
+    }
+
+    static String menuFont() {
+        return settings.menuFont == null ? "Tektur" : settings.menuFont;
+    }
+
+    static void menuFont(String font) {
+        settings.menuFont = font;
+        save();
+    }
+
+    static boolean option(String key) {
+        return switch (key) {
+            case "hud" -> settings.hud;
+            case "toasts" -> settings.toasts;
+            case "prices" -> settings.prices;
+            case "radio" -> settings.radioOverlay;
+            case "dnd", "hideCosmetics" -> settings.interfaceOptions.getOrDefault(key, false);
+            default -> settings.interfaceOptions.getOrDefault(key, true);
+        };
+    }
+
+    static void resetInterface() {
+        Settings fresh = new Settings();
+        fresh.stations = settings.stations;
+        fresh.radio = settings.radio;
+        settings = fresh;
+        save();
+    }
+
     public static void toggle(String option) {
         switch (option) {
             case "hud" -> settings.hud = !settings.hud;
             case "toasts" -> settings.toasts = !settings.toasts;
             case "prices" -> settings.prices = !settings.prices;
             case "radio" -> settings.radioOverlay = !settings.radioOverlay;
-            default -> {
-                return;
-            }
+            default -> settings.interfaceOptions.put(option, !option(option));
         }
         save();
     }
 
     public static void volume(int value) {
+        previewVolume(value);
+        save();
+    }
+
+    static void previewVolume(int value) {
         settings.volume = Math.max(0, Math.min(100, value));
+    }
+
+    static int cosmeticSpeed(String id) {
+        return Math.max(25, Math.min(200, settings.cosmeticSpeeds.getOrDefault(id, 100)));
+    }
+
+    static void cosmeticSpeed(String id, int value) {
+        settings.cosmeticSpeeds.put(id, Math.max(25, Math.min(200, value)));
         save();
     }
 
