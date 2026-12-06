@@ -1,0 +1,399 @@
+{
+  "version": 1,
+  "note": "GTNH defaults. Configure season balance in config/coint_ui/cases.json.",
+  "cases": [
+    {
+      "id": "scrap",
+      "name": "Базовый кейс",
+      "grade": "common",
+      "icon": "gtitem:Electric_Motor_LV",
+      "rolls": 1,
+      "pool": [
+        {
+          "item": "ore:ingotCopper",
+          "min": 8,
+          "max": 16,
+          "weight": 30
+        },
+        {
+          "item": "ore:ingotTin",
+          "min": 8,
+          "max": 16,
+          "weight": 30
+        },
+        {
+          "item": "ore:ingotSteel",
+          "min": 4,
+          "max": 8,
+          "weight": 25
+        },
+        {
+          "item": "gtitem:Circuit_Vacuum_Tube",
+          "min": 4,
+          "max": 8,
+          "weight": 18
+        },
+        {
+          "item": "gtitem:Circuit_Basic",
+          "min": 2,
+          "max": 4,
+          "weight": 12
+        },
+        {
+          "item": "gtitem:Electric_Motor_LV",
+          "min": 1,
+          "max": 2,
+          "weight": 10
+        },
+        {
+          "item": "gtitem:Conveyor_Module_LV",
+          "min": 1,
+          "max": 2,
+          "weight": 8
+        },
+        {
+          "item": "gtitem:Robot_Arm_LV",
+          "min": 1,
+          "max": 2,
+          "weight": 6
+        },
+        {
+          "item": "ore:ingotSilver",
+          "min": 4,
+          "max": 8,
+          "weight": 10
+        },
+        {
+          "item": "gtitem:Circuit_Basic",
+          "min": 1,
+          "max": 2,
+          "weight": 5
+        },
+        {
+          "item": "minecraft:diamond",
+          "min": 1,
+          "max": 2,
+          "weight": 3
+        }
+      ]
+    },
+    {
+      "id": "industrial",
+      "name": "Промышленный кейс",
+      "grade": "uncommon",
+      "icon": "gtitem:Electric_Motor_MV",
+      "rolls": 1,
+      "pool": [
+        {
+          "item": "ore:ingotAluminium",
+          "min": 8,
+          "max": 16,
+          "weight": 25
+        },
+        {
+          "item": "gtitem:Electric_Motor_MV",
+          "min": 1,
+          "max": 2,
+          "weight": 15
+        },
+        {
+          "item": "gtitem:Conveyor_Module_MV",
+          "min": 1,
+          "max": 2,
+          "weight": 12
+        },
+        {
+          "item": "gtitem:Robot_Arm_MV",
+          "min": 1,
+          "max": 2,
+          "weight": 10
+        },
+        {
+          "item": "gtitem:Circuit_Microprocessor",
+          "min": 2,
+          "max": 4,
+          "weight": 12
+        },
+        {
+          "item": "gtitem:Circuit_Chip_NAND",
+          "min": 2,
+          "max": 4,
+          "weight": 10
+        },
+        {
+          "item": "gtitem:Circuit_Good",
+          "min": 1,
+          "max": 2,
+          "weight": 8
+        },
+        {
+          "item": "ore:ingotSterlingSilver",
+          "min": 4,
+          "max": 8,
+          "weight": 8
+        },
+        {
+          "item": "ore:plateSilver",
+          "min": 4,
+          "max": 8,
+          "weight": 8
+        },
+        {
+          "item": "ore:ingotTitanium",
+          "min": 2,
+          "max": 4,
+          "weight": 4
+        },
+        {
+          "item": "minecraft:ender_pearl",
+          "min": 2,
+          "max": 4,
+          "weight": 5
+        }
+      ]
+    },
+    {
+      "id": "advanced",
+      "name": "Продвинутый кейс",
+      "grade": "rare",
+      "icon": "gtitem:Electric_Motor_HV",
+      "rolls": 1,
+      "pool": [
+        {
+          "item": "ore:ingotTitanium",
+          "min": 4,
+          "max": 8,
+          "weight": 18
+        },
+        {
+          "item": "gtitem:Electric_Motor_HV",
+          "min": 1,
+          "max": 2,
+          "weight": 15
+        },
+        {
+          "item": "gtitem:Conveyor_Module_HV",
+          "min": 1,
+          "max": 2,
+          "weight": 12
+        },
+        {
+          "item": "gtitem:Robot_Arm_HV",
+          "min": 1,
+          "max": 2,
+          "weight": 10
+        },
+        {
+          "item": "gtitem:Circuit_Advanced",
+          "min": 1,
+          "max": 2,
+          "weight": 8
+        },
+        {
+          "item": "gtitem:Circuit_Processor_Assembly",
+          "min": 1,
+          "max": 2,
+          "weight": 8
+        },
+        {
+          "item": "gtitem:Circuit_Microprocessor",
+          "min": 4,
+          "max": 8,
+          "weight": 8
+        },
+        {
+          "item": "ore:ingotPolyphenyleneSulfide",
+          "min": 4,
+          "max": 8,
+          "weight": 8
+        },
+        {
+          "item": "ore:ingotTungsten",
+          "min": 2,
+          "max": 4,
+          "weight": 5
+        },
+        {
+          "item": "ore:ingotPlatinum",
+          "min": 2,
+          "max": 4,
+          "weight": 5
+        },
+        {
+          "item": "ore:ingotPolybenzimidazole",
+          "min": 2,
+          "max": 4,
+          "weight": 3
+        },
+        {
+          "item": "ore:dustIridium",
+          "min": 1,
+          "max": 2,
+          "weight": 2
+        }
+      ]
+    },
+    {
+      "id": "elite",
+      "name": "Элитный кейс",
+      "grade": "epic",
+      "icon": "gtitem:Electric_Motor_EV",
+      "rolls": 1,
+      "pool": [
+        {
+          "item": "ore:ingotPlatinum",
+          "min": 4,
+          "max": 8,
+          "weight": 15
+        },
+        {
+          "item": "gtitem:Electric_Motor_EV",
+          "min": 1,
+          "max": 2,
+          "weight": 14
+        },
+        {
+          "item": "gtitem:Conveyor_Module_EV",
+          "min": 1,
+          "max": 2,
+          "weight": 11
+        },
+        {
+          "item": "gtitem:Robot_Arm_EV",
+          "min": 1,
+          "max": 2,
+          "weight": 9
+        },
+        {
+          "item": "gtitem:Conveyor_Module_IV",
+          "min": 1,
+          "max": 2,
+          "weight": 7
+        },
+        {
+          "item": "gtitem:Circuit_Nanoprocessor",
+          "min": 2,
+          "max": 4,
+          "weight": 9
+        },
+        {
+          "item": "gtitem:Circuit_Nanocomputer",
+          "min": 1,
+          "max": 2,
+          "weight": 4
+        },
+        {
+          "item": "ore:ingotTungsten",
+          "min": 4,
+          "max": 8,
+          "weight": 9
+        },
+        {
+          "item": "ore:ingotIridium",
+          "min": 2,
+          "max": 4,
+          "weight": 5
+        },
+        {
+          "item": "ore:dustRhodium",
+          "min": 1,
+          "max": 2,
+          "weight": 3
+        },
+        {
+          "item": "ore:ingotPolybenzimidazole",
+          "min": 4,
+          "max": 8,
+          "weight": 6
+        },
+        {
+          "item": "ore:ingotEuropium",
+          "min": 1,
+          "max": 2,
+          "weight": 2
+        }
+      ]
+    },
+    {
+      "id": "legendary",
+      "name": "Легендарный кейс",
+      "grade": "legendary",
+      "icon": "gtitem:Electric_Motor_LuV",
+      "rolls": 1,
+      "pool": [
+        {
+          "item": "gtitem:Electric_Motor_LuV",
+          "min": 1,
+          "max": 2,
+          "weight": 16
+        },
+        {
+          "item": "gtitem:Conveyor_Module_LuV",
+          "min": 1,
+          "max": 2,
+          "weight": 11
+        },
+        {
+          "item": "ore:ingotRuridit",
+          "min": 2,
+          "max": 4,
+          "weight": 12
+        },
+        {
+          "item": "ore:ingotEuropium",
+          "min": 2,
+          "max": 4,
+          "weight": 9
+        },
+        {
+          "item": "ore:ingotIridium",
+          "min": 4,
+          "max": 8,
+          "weight": 8
+        },
+        {
+          "item": "ore:dustRhodium",
+          "min": 2,
+          "max": 4,
+          "weight": 6
+        },
+        {
+          "item": "ore:dustSamarium",
+          "min": 2,
+          "max": 4,
+          "weight": 6
+        },
+        {
+          "item": "ore:ingotPolybenzimidazole",
+          "min": 8,
+          "max": 16,
+          "weight": 7
+        },
+        {
+          "item": "gtitem:Circuit_Nanocomputer",
+          "min": 2,
+          "max": 4,
+          "weight": 6
+        },
+        {
+          "item": "gtitem:Circuit_Computer",
+          "min": 1,
+          "max": 2,
+          "weight": 4
+        },
+        {
+          "item": "ore:ingotGraphene",
+          "min": 2,
+          "max": 4,
+          "weight": 5
+        },
+        {
+          "item": "minecraft:nether_star",
+          "min": 1,
+          "max": 2,
+          "weight": 4
+        }
+      ]
+    }
+  ]
+}

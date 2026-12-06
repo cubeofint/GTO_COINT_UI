@@ -1,0 +1,10 @@
+[
+  {
+    "modid": "coint_ui",
+    "name": "COINT",
+    "description": "COINT menu, battle pass and economy for GregTech New Horizons",
+    "version": "${modVersion}",
+    "mcversion": "1.7.10",
+    "authorList": ["COINT TEAM"]
+  }
+]

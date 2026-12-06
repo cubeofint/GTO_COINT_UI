@@ -1,0 +1,243 @@
+package com.coint.ui.data;
+
+import java.util.ArrayList;
+import java.util.List;
+
+import net.minecraft.entity.player.EntityPlayer;
+import net.minecraft.entity.player.EntityPlayerMP;
+import net.minecraft.nbt.NBTTagCompound;
+import net.minecraft.nbt.NBTTagList;
+import net.minecraft.nbt.NBTTagString;
+import net.minecraft.util.DamageSource;
+
+import com.coint.ui.forge.PlayerData;
+
+/**
+ * Permanent achievements.
+ *
+ * <p>
+ * There are two kinds: the classic three-tier lifetime counters ({@link Category#PATH}) and
+ * one-off trials ({@link Category#TRIALS}) that unlock exactly once. Counters and the award list
+ * live in {@code coint_ach}; the per-chunk death map is kept next to them for the "grave" trial.
+ * </p>
+ */
+public final class Achievements {
+
+    public enum Category {
+        PATH,
+        TRIALS,
+        SHAME
+    }
+
+    public record Def(String id, Category category, Quests.Metric metric, int bronze, int silver, int gold,
+        int platinum, int legend, int oneShotXp, boolean oneShot, boolean hidden) {
+
+        /** Classic five-tier achievement: bronze, silver, gold, platinum, legend. */
+        public Def(String id, Quests.Metric metric, int bronze, int silver, int gold, int platinum, int legend) {
+            this(id, Category.PATH, metric, bronze, silver, gold, platinum, legend, 0, false, false);
+        }
+
+        /** One-off trial with a single threshold and one XP reward. */
+        public Def(String id, Category category, Quests.Metric metric, int target, int xp) {
+            this(id, category, metric, target, target, target, 0, 0, xp, true, false);
+        }
+
+        /** Hidden achievement: not listed until the player earns at least its first tier. */
+        public Def(String id, Category category, Quests.Metric metric, int bronze, int silver, int gold, int platinum,
+            int legend, boolean hidden) {
+            this(id, category, metric, bronze, silver, gold, platinum, legend, 0, false, hidden);
+        }
+
+        /** Hidden one-off trial. */
+        public Def(String id, Category category, Quests.Metric metric, int target, int xp, boolean hidden) {
+            this(id, category, metric, target, target, target, 0, 0, xp, true, hidden);
+        }
+    }
+
+    public record Entry(String id, int value, int tier) {}
+
+    public static final int[] XP = { 500, 2000, 5000, 15000, 45000 };
+    // bronze, silver, gold, platinum, legend
+
+    private static final String KEY = "coint_ach";
+
+    public static final List<Def> ALL = List.of(
+        // ---- path: lifetime counters, five tiers ----
+        new Def("a_blocks", Quests.Metric.BLOCKS, 1000, 25000, 250000, 1000000, 10000000),
+        new Def("a_ores", Quests.Metric.ORES, 100, 2500, 25000, 250000, 2500000),
+        new Def("a_depth", Quests.Metric.DEPTH, 7200, 72000, 360000, 1800000, 7200000),
+        new Def("a_run", Quests.Metric.RUN, 10000, 100000, 1000000, 10000000, 100000000),
+        new Def("a_kills", Quests.Metric.KILLS, 100, 2500, 25000, 250000, 2500000),
+        new Def("a_hostile", Quests.Metric.HOSTILE, 50, 1000, 10000, 100000, 1000000),
+        new Def("a_boss", Quests.Metric.BOSS, 1, 25, 250, 2500, 25000),
+        new Def("a_craft", Quests.Metric.CRAFT, 100, 5000, 50000, 500000, 5000000),
+        new Def("a_ingots", Quests.Metric.INGOTS, 64, 2000, 20000, 200000, 2000000),
+        new Def("a_fish", Quests.Metric.FISH, 10, 500, 5000, 50000, 500000),
+        new Def("a_chests", Quests.Metric.CHESTS, 25, 500, 5000, 50000, 500000),
+        new Def("a_food", Quests.Metric.FOOD, 64, 1000, 10000, 100000, 1000000),
+
+        new Def("a_potions", Quests.Metric.POTIONS, 100, 1000, 10000, 100000, 1000000),
+        new Def("a_tame", Quests.Metric.TAME, 10, 100, 1000, 10000, 100000),
+        new Def("a_trade", Quests.Metric.TRADE, 100, 1000, 10000, 100000, 1000000),
+        new Def("a_repair", Quests.Metric.REPAIR, 100, 1000, 10000, 100000, 1000000),
+        new Def("a_mounted", Quests.Metric.MOUNTED, 10000, 100000, 1000000, 10000000, 100000000),
+        new Def("a_nether", Quests.Metric.NETHER_TIME, 36000, 360000, 3600000, 36000000, 360000000),
+        new Def("a_diamond", Quests.Metric.DIAMOND, 100, 1000, 10000, 100000, 1000000),
+        new Def("a_gt_ores", Quests.Metric.GT_ORES, 1000, 10000, 100000, 1000000, 10000000),
+        new Def("a_machines", Quests.Metric.MACHINES, 10, 100, 1000, 10000, 100000),
+        new Def("a_plates", Quests.Metric.PLATES, 1000, 10000, 100000, 1000000, 10000000),
+        new Def("a_wood", Quests.Metric.WOOD, 10000, 100000, 1000000, 10000000, 100000000),
+        new Def("a_placed", Quests.Metric.PLACED, 10000, 100000, 1000000, 10000000, 100000000),
+        new Def("a_contracts", Quests.Metric.CONTRACTS, 25, 50, 100, 250, 500),
+
+        // ---- trials: one-off lifetime goals ----
+        new Def("t_methuselah", Category.TRIALS, Quests.Metric.PLAY_TIME, 18_000_000, 15000),
+        new Def("t_deaths", Category.TRIALS, Quests.Metric.DEATHS, 10_000, 10000),
+        new Def("t_iron_ass", Category.TRIALS, Quests.Metric.NO_DEATH_TIME, 360_000, 25000),
+        new Def("t_icarus", Category.TRIALS, Quests.Metric.DEATH_FALL, 1_000, 10000),
+        new Def("t_drowned", Category.TRIALS, Quests.Metric.DEATH_DROWN, 100, 10000),
+        new Def("t_lava", Category.TRIALS, Quests.Metric.DEATH_LAVA, 100, 10000),
+        new Def("t_graduate", Category.TRIALS, Quests.Metric.GRADUATED, 1, 50000));
+
+    private Achievements() {}
+
+    private static NBTTagCompound root(EntityPlayer player) {
+        NBTTagCompound all = PlayerData.persisted(player);
+        if (!all.hasKey(KEY, 10)) all.setTag(KEY, new NBTTagCompound());
+        return all.getCompoundTag(KEY);
+    }
+
+    private static void save(EntityPlayer player, NBTTagCompound tag) {
+        PlayerData.persisted(player)
+            .setTag(KEY, tag);
+    }
+
+    /** Adds lifetime progress and pays out every newly reached tier. */
+    public static void add(EntityPlayerMP player, Quests.Metric metric, int amount) {
+        if (amount <= 0) return;
+        NBTTagCompound t = root(player);
+        NBTTagCompound values = t.getCompoundTag("v");
+        values.setInteger(metric.name(), values.getInteger(metric.name()) + amount);
+        t.setTag("v", values);
+        check(player, t, values, metric);
+    }
+
+    /** Sets a counter (used to reset the death streak). */
+    public static void set(EntityPlayerMP player, Quests.Metric metric, int value) {
+        NBTTagCompound t = root(player);
+        NBTTagCompound values = t.getCompoundTag("v");
+        values.setInteger(metric.name(), value);
+        t.setTag("v", values);
+        check(player, t, values, metric);
+    }
+
+    /** Raises a counter only (per-chunk death record). */
+    public static void setMax(EntityPlayerMP player, Quests.Metric metric, int value) {
+        NBTTagCompound t = root(player);
+        if (value <= t.getCompoundTag("v")
+            .getInteger(metric.name())) return;
+        set(player, metric, value);
+    }
+
+    private static void check(EntityPlayerMP player, NBTTagCompound t, NBTTagCompound values, Quests.Metric metric) {
+        int current = values.getInteger(metric.name());
+        NBTTagList done = t.getTagList("d", 8);
+        boolean changed = false;
+
+        for (Def def : ALL) {
+            if (def.metric() != metric) continue;
+            int reached = tierFor(def, current);
+            for (int tier = 1; tier <= reached; tier++) {
+                String flag = def.id() + ":" + tier;
+                if (contains(done, flag)) continue;
+                done.appendTag(new NBTTagString(flag));
+                int xp = def.oneShot() ? def.oneShotXp() : XP[tier - 1];
+                if (xp > 0) BpData.addXp(player, xp);
+                com.coint.ui.network.BpNetwork.achievement(player, def.id(), tier);
+                changed = true;
+            }
+        }
+        t.setTag("d", done);
+        save(player, t);
+        if (changed) com.coint.ui.network.BpNetwork.sync(player);
+    }
+
+    /** Called once a second: playtime and the "no death" streak. */
+    public static void tick(EntityPlayerMP player) {
+        if (player.capabilities.isCreativeMode || !player.isEntityAlive()) return;
+        add(player, Quests.Metric.PLAY_TIME, 1);
+        add(player, Quests.Metric.NO_DEATH_TIME, 1);
+    }
+
+    /** Death bookkeeping: streak reset, cause counters and the favourite-chunk record. */
+    public static void death(EntityPlayerMP player, DamageSource source) {
+        set(player, Quests.Metric.NO_DEATH_TIME, 0);
+        add(player, Quests.Metric.DEATHS, 1);
+
+        String cause = source == null ? "" : source.getDamageType();
+        if (cause.contains("fall")) add(player, Quests.Metric.DEATH_FALL, 1);
+        if (cause.contains("drown")) add(player, Quests.Metric.DEATH_DROWN, 1);
+        if (cause.contains("lava")) add(player, Quests.Metric.DEATH_LAVA, 1);
+    }
+
+    /** Final GTO craft: the creative laser hatch. */
+    public static void graduated(EntityPlayerMP player) {
+        set(player, Quests.Metric.GRADUATED, 1);
+    }
+
+    private static boolean contains(NBTTagList list, String value) {
+        for (int i = 0; i < list.tagCount(); i++) {
+            if (list.getStringTagAt(i)
+                .equals(value)) return true;
+        }
+        return false;
+    }
+
+    public static int tierFor(Def def, int value) {
+        if (def.oneShot()) return value >= def.bronze() ? 1 : 0;
+        if (value >= def.legend()) return 5;
+        if (value >= def.platinum()) return 4;
+        if (value >= def.gold()) return 3;
+        if (value >= def.silver()) return 2;
+        if (value >= def.bronze()) return 1;
+        return 0;
+    }
+
+    /** Current lifetime counters + achieved tiers for the menu. */
+    public static List<Entry> snapshot(EntityPlayerMP player) {
+        NBTTagCompound t = root(player);
+        NBTTagCompound values = t.getCompoundTag("v");
+        NBTTagList done = t.getTagList("d", 8);
+        List<Entry> out = new ArrayList<>(ALL.size());
+        for (Def def : ALL) {
+            int value = values.getInteger(
+                def.metric()
+                    .name());
+            int tier = 0;
+            int maxTier = def.oneShot() ? 1 : 5;
+            for (int i = maxTier; i >= 1; i--) {
+                if (contains(done, def.id() + ":" + i)) {
+                    tier = i;
+                    break;
+                }
+            }
+            out.add(new Entry(def.id(), value, tier));
+        }
+        return out;
+    }
+
+    /** Admin: wipes every counter and every awarded tier (no XP refund). */
+    public static void reset(EntityPlayerMP player) {
+        NBTTagCompound t = root(player);
+        t.setTag("v", new NBTTagCompound());
+        t.setTag("d", new NBTTagList());
+        t.removeTag("chunks");
+        save(player, t);
+    }
+
+    public static Def byId(String id) {
+        for (Def def : ALL) if (def.id()
+            .equals(id)) return def;
+        return null;
+    }
+}
