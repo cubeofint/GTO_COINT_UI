@@ -25,7 +25,7 @@ public final class StargateGizmo {
         public float offsetY = 0.0F;
         public float offsetZ = 0.0F;
         public float yaw = 270.0F;
-        public float pitch = 180.0F;
+        public float pitch = 0.0F;
         /** Model-space Y of the ring top, in 1/16 block units. */
         public float ringTopUnits = 109.0F;
     }
