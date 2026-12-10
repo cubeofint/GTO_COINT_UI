@@ -20,7 +20,7 @@ import java.util.function.Supplier;
 
 /** Forge network channel for battle-pass sync and reward claiming. */
 public final class BpNetwork {
-    private static final String PROTOCOL = "10";  // client-side structure hiding
+    private static final String PROTOCOL = "11";  // client-side structure hiding (state-carrying)
     public static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(
             new ResourceLocation(CointUiMod.MOD_ID, "main"),
             () -> PROTOCOL, PROTOCOL::equals, PROTOCOL::equals);
@@ -247,42 +247,63 @@ public final class BpNetwork {
                         .get(player.getServer()).entries()));
     }
 
-    /** S2C: hide these positions on the client only (the server keeps the blocks). */
+    /** S2C: hide or reveal the given positions on the client; the server blocks never change. */
     public static final class HideBlocksPacket {
+        private final boolean hide;
         private final List<net.minecraft.core.BlockPos> positions;
+        private final List<net.minecraft.world.level.block.state.BlockState> states;
 
-        public HideBlocksPacket(List<net.minecraft.core.BlockPos> positions) {
+        /** Server-side constructor: captures the real states that the client must restore later. */
+        public HideBlocksPacket(boolean hide, List<net.minecraft.core.BlockPos> positions,
+                                net.minecraft.world.level.Level level) {
+            this.hide = hide;
             this.positions = positions == null ? List.of() : List.copyOf(positions);
+            List<net.minecraft.world.level.block.state.BlockState> captured =
+                    new ArrayList<>(this.positions.size());
+            for (net.minecraft.core.BlockPos pos : this.positions) {
+                captured.add(level == null
+                        ? net.minecraft.world.level.block.Blocks.AIR.defaultBlockState()
+                        : level.getBlockState(pos));
+            }
+            this.states = captured;
+        }
+
+        private HideBlocksPacket(boolean hide, List<net.minecraft.core.BlockPos> positions,
+                                 List<net.minecraft.world.level.block.state.BlockState> states) {
+            this.hide = hide;
+            this.positions = positions;
+            this.states = states;
         }
 
         static void encode(HideBlocksPacket m, FriendlyByteBuf buf) {
+            buf.writeBoolean(m.hide);
             buf.writeVarInt(m.positions.size());
-            for (net.minecraft.core.BlockPos pos : m.positions) {
-                buf.writeBlockPos(pos);
+            for (int i = 0; i < m.positions.size(); i++) {
+                buf.writeBlockPos(m.positions.get(i));
+                buf.writeVarInt(net.minecraft.world.level.block.Block.getId(m.states.get(i)));
             }
         }
 
         static HideBlocksPacket decode(FriendlyByteBuf buf) {
+            boolean hide = buf.readBoolean();
             int count = buf.readVarInt();
-            List<net.minecraft.core.BlockPos> list = new ArrayList<>(Math.max(0, count));
+            List<net.minecraft.core.BlockPos> positions = new ArrayList<>(Math.max(0, count));
+            List<net.minecraft.world.level.block.state.BlockState> states =
+                    new ArrayList<>(Math.max(0, count));
             for (int i = 0; i < count && i < 4096; i++) {
-                list.add(buf.readBlockPos());
+                positions.add(buf.readBlockPos());
+                states.add(net.minecraft.world.level.block.Block.stateById(buf.readVarInt()));
             }
-            return new HideBlocksPacket(list);
+            return new HideBlocksPacket(hide, positions, states);
         }
 
         static void handle(HideBlocksPacket m, Supplier<NetworkEvent.Context> ctx) {
             if (!clientbound(ctx.get())) return;
             ctx.get().enqueueWork(() -> {
-                net.minecraft.client.multiplayer.ClientLevel level =
-                        net.minecraft.client.Minecraft.getInstance().level;
-                if (level == null) return;
-                for (net.minecraft.core.BlockPos pos : m.positions) {
-                    if (!level.getBlockState(pos).isAir()) {
-                        // Invisible *solid* stand-in: the gate stays collidable and clickable.
-                        level.setBlock(pos, com.coint.blocks.stargate.StargateRegistry.SHELL.get()
-                                .defaultBlockState(), 2);
-                    }
+                if (m.hide) {
+                    com.coint.blocks.stargate.client.StargateClientHiding.hide(m.positions, m.states);
+                } else {
+                    com.coint.blocks.stargate.client.StargateClientHiding.show(m.positions, m.states);
                 }
             });
             ctx.get().setPacketHandled(true);
@@ -291,8 +312,19 @@ public final class BpNetwork {
 
     public static void sendHideBlocks(net.minecraft.server.level.ServerLevel level,
                                       List<net.minecraft.core.BlockPos> positions) {
+        sendStructureVisibility(level, true, positions);
+    }
+
+    public static void sendShowBlocks(net.minecraft.server.level.ServerLevel level,
+                                      List<net.minecraft.core.BlockPos> positions) {
+        sendStructureVisibility(level, false, positions);
+    }
+
+    private static void sendStructureVisibility(net.minecraft.server.level.ServerLevel level,
+                                                boolean hide,
+                                                List<net.minecraft.core.BlockPos> positions) {
         if (level == null || positions.isEmpty()) return;
-        HideBlocksPacket packet = new HideBlocksPacket(positions);
+        HideBlocksPacket packet = new HideBlocksPacket(hide, positions, level);
         for (ServerPlayer player : level.players()) {
             CHANNEL.send(PacketDistributor.PLAYER.with(() -> player), packet);
         }

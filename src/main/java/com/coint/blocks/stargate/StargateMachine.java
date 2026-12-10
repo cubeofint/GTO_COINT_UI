@@ -44,7 +44,7 @@ public class StargateMachine extends WorkableElectricMultiblockMachine {
     @Override
     public void onStructureInvalid() {
         StargateRegistration.debug("GT machine invalid at " + getPos());
-        resendStructure();
+        showForClients();
         super.onStructureInvalid();
     }
 
@@ -65,13 +65,10 @@ public class StargateMachine extends WorkableElectricMultiblockMachine {
         }
     }
 
-    /** Forces block updates so clients show the real structure again. */
-    private void resendStructure() {
+    /** Sends the real states so clients reveal the structure again (no vanilla update race). */
+    private void showForClients() {
         if (getLevel() instanceof net.minecraft.server.level.ServerLevel serverLevel) {
-            for (BlockPos pos : structureCells()) {
-                net.minecraft.world.level.block.state.BlockState state = serverLevel.getBlockState(pos);
-                serverLevel.sendBlockUpdated(pos, state, state, 3);
-            }
+            com.coint.ui.network.BpNetwork.sendShowBlocks(serverLevel, structureCells());
         }
     }
 
