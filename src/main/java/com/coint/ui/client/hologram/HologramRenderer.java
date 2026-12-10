@@ -5,7 +5,6 @@ import com.coint.ui.hologram.Holograms;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.LevelRenderer;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.client.renderer.texture.TextureAtlas;
@@ -19,6 +18,7 @@ import net.minecraftforge.client.model.data.ModelData;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 
+import java.lang.reflect.Field;
 import java.lang.reflect.Method;
 
 /** Draws the God Forge neutron-star model at saved hologram positions. */
@@ -32,6 +32,13 @@ public final class HologramRenderer {
     private static boolean failed;
     private static Method clientUtil;
 
+    /** Render tick of the frame we already drew in; guards against double level passes. */
+    private static int drawnTick = Integer.MIN_VALUE;
+    private static boolean loggedDuplicate;
+    private static boolean loggedFirst;
+    private static Field shadowActive;
+    private static boolean shadowResolved;
+
     private HologramRenderer() {}
 
     @SubscribeEvent
@@ -39,6 +46,22 @@ public final class HologramRenderer {
         if (event.getStage() != RenderLevelStageEvent.Stage.AFTER_TRANSLUCENT_BLOCKS) return;
         Minecraft mc = Minecraft.getInstance();
         if (mc.level == null || ClientHolograms.entries().isEmpty()) return;
+        // Oculus/Iris shadow pass walks the level a second time with a different
+        // model-view; drawing there leaves a second, camera-relative copy of the star.
+        if (shadowPassActive()) return;
+        if (event.getCamera() != mc.gameRenderer.getMainCamera()) return;
+
+        int tick = event.getRenderTick();
+        if (tick == drawnTick) {
+            if (!loggedDuplicate) {
+                loggedDuplicate = true;
+                CointUiMod.LOGGER.warn("[Hologram] second level render in one frame, skipped. Stack:\n{}",
+                        stack());
+            }
+            return;
+        }
+        drawnTick = tick;
+
         BakedModel baked = model();
         if (baked == null) return;
 
@@ -47,6 +70,12 @@ public final class HologramRenderer {
         PoseStack pose = event.getPoseStack();
         RenderType type = RenderType.entitySolid(TEXTURE);
         float time = (System.currentTimeMillis() % 360000L) / 1000F;
+        if (!loggedFirst) {
+            loggedFirst = true;
+            CointUiMod.LOGGER.info("[Hologram] first draw: entries={} cam={} proj33={}",
+                    ClientHolograms.entries().size(), camera,
+                    event.getProjectionMatrix().m33());
+        }
 
         for (Holograms.Entry entry : ClientHolograms.entries()) {
             if (!entry.dimension().equals(dimension)) continue;
@@ -68,6 +97,34 @@ public final class HologramRenderer {
             pose.popPose();
         }
         mc.renderBuffers().bufferSource().endBatch(type);
+    }
+
+    /** True while Oculus/Iris renders the shadow map (no shader mod -> always false). */
+    private static boolean shadowPassActive() {
+        if (!shadowResolved) {
+            shadowResolved = true;
+            try {
+                shadowActive = Class.forName("net.irisshaders.iris.shadows.ShadowRenderer")
+                        .getField("ACTIVE");
+            } catch (Throwable ignored) {
+                // no shader mod installed
+            }
+        }
+        if (shadowActive == null) return false;
+        try {
+            return shadowActive.getBoolean(null);
+        } catch (Throwable ignored) {
+            return false;
+        }
+    }
+
+    private static String stack() {
+        StackTraceElement[] frames = Thread.currentThread().getStackTrace();
+        StringBuilder out = new StringBuilder();
+        for (int i = 0; i < frames.length && i < 20; i++) {
+            out.append("    at ").append(frames[i]).append('\n');
+        }
+        return out.toString();
     }
 
     private static BakedModel model() {
