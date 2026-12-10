@@ -1,8 +1,8 @@
 package com.coint.blocks.stargate;
 
-import com.coint.ui.CointUiMod;
 import com.coint.blocks.core.CointBlocksMod;
 import com.coint.blocks.core.ModBlocks;
+import com.coint.ui.CointUiMod;
 import com.gregtechceu.gtceu.api.data.RotationState;
 import com.gregtechceu.gtceu.api.machine.MultiblockMachineDefinition;
 import com.gregtechceu.gtceu.api.pattern.FactoryBlockPattern;
@@ -12,13 +12,14 @@ import com.gregtechceu.gtceu.api.registry.registrate.GTRegistrate;
 import com.gregtechceu.gtceu.common.data.GTRecipeTypes;
 import net.minecraft.core.Direction;
 import net.minecraftforge.eventbus.api.IEventBus;
+import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
 
 /**
  * Registers the Stargate multiblock under the {@code coint_blocks} namespace.
  *
- * <p>GTCEu machine definitions have to be created while the machine registry is still open, so the
- * registration runs from {@code GTOMachines#init} (mixin hook) and has a late fallback in
- * {@link StargateSetup}.</p>
+ * <p>GTCEu builds its machine registry during its own construction, so the definition is created
+ * from {@link StargateAddon#registerMachiness()} (queued by {@code GTCommonProxyAddonMixin} right
+ * before {@code GTMachines.init()}). The registrate listeners are attached lazily for that call.</p>
  */
 public final class StargateRegistration {
     public static final GTRegistrate REGISTRATE = GTRegistrate.create(CointBlocksMod.MOD_ID);
@@ -27,15 +28,22 @@ public final class StargateRegistration {
 
     private StargateRegistration() {}
 
-    public static synchronized void registerEventListeners(IEventBus modBus) {
+    /** Safe to call from any phase: attaches the registrate to the mod bus exactly once. */
+    private static synchronized void ensureBus() {
         if (listenersRegistered) return;
         listenersRegistered = true;
-        REGISTRATE.registerEventListeners(modBus);
+        IEventBus bus = FMLJavaModLoadingContext.get().getModEventBus();
+        REGISTRATE.registerEventListeners(bus);
         CointUiMod.LOGGER.info("[Stargate] registrate listeners attached");
+    }
+
+    public static void registerEventListeners(IEventBus modBus) {
+        ensureBus();
     }
 
     public static synchronized void register() {
         if (gate != null) return;
+        ensureBus();
         CointUiMod.LOGGER.info("[Stargate] building multiblock definition");
         gate = REGISTRATE.multiblock("stargate", StargateMachine::new)
                 .langValue("Stargate")
