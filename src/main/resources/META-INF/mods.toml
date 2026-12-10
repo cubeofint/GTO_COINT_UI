@@ -57,10 +57,10 @@ logoFile="coint_ui_logo.png"
     ordering="AFTER"
     side="BOTH"
 
-# GregTech: the Stargate multiblock joins GTCEu's machine registry, which is built (and frozen)
-# inside GTCEu's own construction, so this mod must be constructed before it.
+# Load before GTOCore so the Stargate machine can join its machine list while the
+# GTCEu machine registry is still open (same ordering the Boss Simulation Chamber uses).
 [[dependencies.coint_ui]]
-    modId="gtceu"
+    modId="gtocore"
     mandatory=false
     versionRange="[0,)"
     ordering="BEFORE"
