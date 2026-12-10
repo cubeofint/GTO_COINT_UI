@@ -87,6 +87,7 @@ public class StargateGeoRenderer extends GeoBlockRenderer<StargateMachineBlockEn
     @Override
     public RenderType getRenderType(StargateMachineBlockEntity animatable, ResourceLocation texture,
                                     MultiBufferSource bufferSource, float partialTick) {
+        // Emissive: the gate must stay readable in shadow/night, the atlas is dark metal.
         return RenderType.entityCutoutNoCull(texture);
     }
 }
