@@ -7,10 +7,6 @@ import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
-import net.minecraft.core.Direction;
-import net.minecraft.resources.ResourceLocation;
-import net.minecraft.world.level.block.HorizontalDirectionalBlock;
-import net.minecraft.world.level.block.state.BlockState;
 import software.bernie.geckolib.cache.object.BakedGeoModel;
 import software.bernie.geckolib.renderer.GeoBlockRenderer;
 
@@ -36,11 +32,10 @@ public class StargateGeoRenderer extends GeoBlockRenderer<StargateMachineBlockEn
                           float red, float green, float blue, float alpha) {
         if (!isReRender) {
             StargateGizmo.Data gizmo = StargateGizmo.get();
-            BlockState state = animatable.getBlockState();
-            Direction facing = com.coint.blocks.stargate.StargateMachine.facingOf(state);
             poseStack.translate(gizmo.offsetX, gizmo.offsetY, gizmo.offsetZ);
             poseStack.translate(0.5D, 0.5D, 0.5D);
-            poseStack.mulPose(Axis.YP.rotationDegrees(-facing.toYRot() + gizmo.yaw));
+            // Facing is applied by GeoBlockRenderer itself; this is only a constant model correction.
+            poseStack.mulPose(Axis.YP.rotationDegrees(gizmo.yaw));
             poseStack.mulPose(Axis.XP.rotationDegrees(gizmo.pitch));
             poseStack.scale(gizmo.scale, gizmo.scale, gizmo.scale);
             poseStack.translate(0.0D, -gizmo.ringTopUnits / 16.0D, 0.0D);
