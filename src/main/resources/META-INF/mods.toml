@@ -11,6 +11,30 @@ authors="COINT_TEAM"
 description="COINT: HUD, battle pass, quests, wallet, economy, trading terminal, cosmetics and NPC contracts."
 logoFile="coint_ui_logo.png"
 
+# Second logical mod in this jar: the decoration/stargate content lives in the coint_blocks
+# namespace, and this entry gives Jade/EMI/tooltips a readable name for it.
+[[mods]]
+modId="coint_blocks"
+version="${mod_version}"
+displayName="COINT: Blocks"
+authors="COINT_TEAM"
+description="COINT decoration, props and the Stargate multiblock."
+logoFile="coint_ui_logo.png"
+
+[[dependencies.coint_blocks]]
+    modId="forge"
+    mandatory=true
+    versionRange="[47,)"
+    ordering="NONE"
+    side="BOTH"
+
+[[dependencies.coint_blocks]]
+    modId="minecraft"
+    mandatory=true
+    versionRange="[1.20.1]"
+    ordering="NONE"
+    side="BOTH"
+
 [[dependencies.coint_ui]]
     modId="forge"
     mandatory=true
