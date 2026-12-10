@@ -35,6 +35,18 @@ public final class StargateRegistry {
             () -> BlockEntityType.Builder.of(StargateControllerBlockEntity::new, CONTROLLER.get())
                     .build(null));
 
+    /** Invisible collision shell that replaces the structure while the gate is assembled. */
+    public static final RegistryObject<Block> SHELL = BLOCKS.register("stargate_shell",
+            () -> new StargateShellBlock(BlockBehaviour.Properties.copy(Blocks.IRON_BLOCK)
+                    .strength(2F, 6F)
+                    .noOcclusion()
+                    .noLootTable()));
+
+    public static final RegistryObject<BlockEntityType<?>> SHELL_BE = BLOCK_ENTITIES.register(
+            "stargate_shell",
+            () -> BlockEntityType.Builder.of(StargateShellBlockEntity::new, SHELL.get())
+                    .build(null));
+
     private static boolean registered;
 
     private StargateRegistry() {}

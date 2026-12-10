@@ -208,7 +208,10 @@ public class StargateControllerBlockEntity extends BlockEntity {
             BlockState state = level.getBlockState(pos);
             if (state.isAir()) continue;
             dissolved.put(pos, state);
-            level.setBlock(pos, Blocks.AIR.defaultBlockState(), 2);
+            level.setBlock(pos, StargateRegistry.SHELL.get().defaultBlockState(), 2);
+            if (level.getBlockEntity(pos) instanceof StargateShellBlockEntity shell) {
+                shell.setController(worldPosition);
+            }
         }
         level.setBlock(worldPosition,
                 getBlockState().setValue(StargateControllerBlock.FORMED, true), 3);
@@ -219,7 +222,8 @@ public class StargateControllerBlockEntity extends BlockEntity {
     /** Restores every dissolved block that has not been replaced by the player. */
     public void restore(Level level) {
         for (Map.Entry<BlockPos, BlockState> entry : dissolved.entrySet()) {
-            if (level.getBlockState(entry.getKey()).isAir()) {
+            BlockState current = level.getBlockState(entry.getKey());
+            if (current.isAir() || current.is(StargateRegistry.SHELL.get())) {
                 level.setBlock(entry.getKey(), entry.getValue(), 2);
             }
         }
