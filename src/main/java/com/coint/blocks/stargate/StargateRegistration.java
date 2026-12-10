@@ -36,6 +36,142 @@ public final class StargateRegistration {
     private static MultiblockMachineDefinition gate;
     private static boolean listenersRegistered;
 
+    /** Preview shape: exactly what GTOCore's export tool produced. */
+    public static final String[][] PREVIEW_PATTERN = {
+            {
+                    "    DDD    ",
+                    "           ",
+                    "           ",
+                    "           ",
+                    "           ",
+                    "           ",
+                    "           ",
+                    "           ",
+                    "           ",
+                    "           ",
+            },
+            {
+                    "AAA DDD AAA",
+                    "           ",
+                    "           ",
+                    "           ",
+                    "           ",
+                    "           ",
+                    "           ",
+                    "           ",
+                    "           ",
+                    "           ",
+            },
+            {
+                    "AAA DDD AAA",
+                    " A       A ",
+                    " A       A ",
+                    "           ",
+                    "           ",
+                    "           ",
+                    "           ",
+                    "           ",
+                    "           ",
+                    "           ",
+            },
+            {
+                    "AAA D D AAA",
+                    "    DDD    ",
+                    " A       A ",
+                    " A       A ",
+                    "           ",
+                    "           ",
+                    "           ",
+                    "           ",
+                    "           ",
+                    "           ",
+            },
+            {
+                    "           ",
+                    "    DDD    ",
+                    "           ",
+                    " A       A ",
+                    " A       A ",
+                    "           ",
+                    "           ",
+                    "           ",
+                    "           ",
+                    "           ",
+            },
+            {
+                    "AA  BBB  AA",
+                    "AA B   B AA",
+                    "AAB     BAA",
+                    "AAB     BAA",
+                    "AAB     BAA",
+                    "AA B   B AA",
+                    "AA  BCB  AA",
+                    "AAA     AAA",
+                    "AA A   A AA",
+                    "AAAA   AAAA",
+            },
+            {
+                    "AA       AA",
+                    "AA       AA",
+                    "AA       AA",
+                    "AA       AA",
+                    "AA       AA",
+                    "AA       AA",
+                    "AA       AA",
+                    "AAA     AAA",
+                    "AA A   A AA",
+                    "AAAA   AAAA",
+            },
+            {
+                    "           ",
+                    "           ",
+                    "           ",
+                    " A       A ",
+                    " A       A ",
+                    "           ",
+                    "           ",
+                    "           ",
+                    "           ",
+                    "           ",
+            },
+            {
+                    "AAA     AAA",
+                    "           ",
+                    " A       A ",
+                    " A       A ",
+                    "           ",
+                    "           ",
+                    "           ",
+                    "           ",
+                    "           ",
+                    "           ",
+            },
+            {
+                    "AAA     AAA",
+                    " A       A ",
+                    " A       A ",
+                    "           ",
+                    "           ",
+                    "           ",
+                    "           ",
+                    "           ",
+                    "           ",
+                    "           ",
+            },
+            {
+                    "AAA     AAA",
+                    "           ",
+                    "           ",
+                    "           ",
+                    "           ",
+                    "           ",
+                    "           ",
+                    "           ",
+                    "           ",
+                    "           ",
+            },
+    };
+
     public static final String[][] GATE_PATTERN = {
             {
                     "           ",
@@ -227,7 +363,7 @@ public final class StargateRegistration {
                     })
                     .shapeInfo(definition -> {
                         var builder = MultiblockShapeInfo.builder();
-                        for (String[] aisle : GATE_PATTERN) {
+                        for (String[] aisle : PREVIEW_PATTERN) {
                             builder.aisle(aisle);
                         }
                         return builder
