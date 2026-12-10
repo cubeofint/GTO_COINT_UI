@@ -1,4 +1,4 @@
-package com.coint.ui.stargate;
+package com.coint.blocks.stargate;
 
 import com.gregtechceu.gtceu.api.machine.MachineDefinition;
 import com.gregtechceu.gtceu.api.machine.MetaMachine;
@@ -15,8 +15,8 @@ import java.util.List;
 public class StargateRenderer extends WorkableCasingMachineRenderer {
 
     public StargateRenderer() {
-        super(new ResourceLocation("coint_ui", "block/stargate/controller_base"),
-                new ResourceLocation("coint_ui", "block/machines/stargate_controller"), false);
+        super(new ResourceLocation("coint_blocks", "block/stargate/controller_base"),
+                new ResourceLocation("coint_blocks", "block/machines/stargate_controller"), false);
     }
 
     @Override

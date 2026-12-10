@@ -1,4 +1,4 @@
-package com.coint.ui.stargate;
+package com.coint.blocks.stargate;
 
 import com.gregtechceu.gtceu.api.machine.MetaMachine;
 import com.gregtechceu.gtceu.api.machine.feature.multiblock.IMultiController;

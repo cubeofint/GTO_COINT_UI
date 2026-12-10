@@ -1,5 +1,6 @@
-package com.coint.ui.stargate;
+package com.coint.blocks.stargate;
 
+import com.coint.blocks.core.ModBlocks;
 import com.gregtechceu.gtceu.api.blockentity.MetaMachineBlockEntity;
 import com.gregtechceu.gtceu.api.machine.multiblock.WorkableElectricMultiblockMachine;
 import it.unimi.dsi.fastutil.longs.LongIterator;
@@ -39,7 +40,7 @@ public class StargateMachine extends WorkableElectricMultiblockMachine {
         while (iterator.hasNext()) {
             BlockPos pos = BlockPos.of(iterator.nextLong());
             BlockState state = level.getBlockState(pos);
-            if (state.is(StargateBlocks.CASING.get())
+            if (state.is(ModBlocks.STARGATE_CASING.get())
                     && state.hasProperty(StargateCasingBlock.FORMED)
                     && state.getValue(StargateCasingBlock.FORMED) != formed) {
                 level.setBlock(pos, state.setValue(StargateCasingBlock.FORMED, formed), 2);

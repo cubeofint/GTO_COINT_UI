@@ -1,6 +1,6 @@
 package com.coint.ui.mixin;
 
-import com.coint.ui.stargate.StargateRegistration;
+import com.coint.blocks.stargate.StargateRegistration;
 import net.minecraftforge.common.MinecraftForge;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
@@ -18,10 +18,11 @@ public class GtoMachinesInit {
 
     @Inject(method = "init", at = @At("TAIL"), remap = false)
     private static void coint$registerStargate(CallbackInfo ci) {
+        com.coint.ui.CointUiMod.LOGGER.info("[Stargate] GTOMachines.init hook fired");
         try {
-            StargateRegistration.registerDuringGtoInit();
+            StargateRegistration.register();
         } catch (Throwable t) {
-            com.coint.ui.CointUiMod.LOGGER.warn("[Stargate] registration failed: {}", t.toString());
+            com.coint.ui.CointUiMod.LOGGER.error("[Stargate] registration failed: {}", t.toString(), t);
         }
     }
 }

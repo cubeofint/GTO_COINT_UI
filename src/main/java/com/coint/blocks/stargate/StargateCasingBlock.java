@@ -1,4 +1,4 @@
-package com.coint.ui.stargate;
+package com.coint.blocks.stargate;
 
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.RenderShape;

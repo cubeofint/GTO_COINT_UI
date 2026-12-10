@@ -31,6 +31,13 @@ public final class ModBlocks {
 
     private ModBlocks() {}
 
+    /** Stargate ring casing: invisible once the multiblock is assembled. */
+    public static final RegistryObject<Block> STARGATE_CASING = register("stargate_casing",
+            () -> new com.coint.blocks.stargate.StargateCasingBlock(props()
+                    .mapColor(MapColor.COLOR_BLACK)
+                    .strength(5F, 6F)
+                    .noOcclusion()));
+
     public static final RegistryObject<Block> CHRISTMAS_TREE = register("christmas_tree",
             () -> new ChristmasTreeBlock(props()
                     .mapColor(MapColor.PLANT)

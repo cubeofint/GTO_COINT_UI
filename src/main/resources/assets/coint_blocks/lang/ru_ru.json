@@ -17,5 +17,9 @@
   "block.coint_blocks.candle": "Праздничная свеча",
   "block.coint_blocks.candy_stick": "Леденец-трость",
   "block.coint_blocks.bell": "Золотой колокольчик",
-  "block.coint_blocks.stocking": "Новогодний носок"
+  "block.coint_blocks.stocking": "Новогодний носок",
+  "block.coint_blocks.stargate": "Звёздные врата",
+  "block.coint_blocks.stargate_casing": "Кейсинг звёздных врат",
+  "item.coint_blocks.stargate": "Звёздные врата",
+  "item.coint_blocks.stargate_casing": "Кейсинг звёздных врат"
 }

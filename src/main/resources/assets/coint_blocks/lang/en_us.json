@@ -17,5 +17,9 @@
   "block.coint_blocks.candle": "Festive Candle",
   "block.coint_blocks.candy_stick": "Candy Cane",
   "block.coint_blocks.bell": "Golden Bell",
-  "block.coint_blocks.stocking": "Christmas Stocking"
+  "block.coint_blocks.stocking": "Christmas Stocking",
+  "block.coint_blocks.stargate": "Stargate",
+  "block.coint_blocks.stargate_casing": "Stargate Ring Casing",
+  "item.coint_blocks.stargate": "Stargate",
+  "item.coint_blocks.stargate_casing": "Stargate Ring Casing"
 }

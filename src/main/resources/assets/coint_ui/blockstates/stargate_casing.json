@@ -1,6 +1,0 @@
-{
-  "variants": {
-    "formed=false": { "model": "coint_ui:block/stargate_casing" },
-    "formed=true": { "model": "coint_ui:block/stargate_casing" }
-  }
-}

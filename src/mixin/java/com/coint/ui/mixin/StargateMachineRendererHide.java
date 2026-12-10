@@ -1,6 +1,6 @@
 package com.coint.ui.mixin;
 
-import com.coint.ui.stargate.StargateRenderHooks;
+import com.coint.blocks.stargate.StargateRenderHooks;
 import com.gregtechceu.gtceu.api.machine.MachineDefinition;
 import com.gregtechceu.gtceu.api.machine.MetaMachine;
 import com.gregtechceu.gtceu.client.renderer.machine.MachineRenderer;

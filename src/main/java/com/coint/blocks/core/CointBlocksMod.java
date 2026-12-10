@@ -33,6 +33,10 @@ public final class CointBlocksMod {
                                 : ModBlocks.ITEM_ORDER) {
                             output.accept(item.get());
                         }
+                        var gate = com.coint.blocks.stargate.StargateRegistration.gate();
+                        if (gate != null) {
+                            output.accept(gate.asItem());
+                        }
                     })
                     .build());
 

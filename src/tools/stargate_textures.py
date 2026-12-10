@@ -1,10 +1,10 @@
-"""Generates the Stargate controller/casing textures (16x16 pixel art, no external assets)."""
+﻿"""Generates the Stargate controller/casing textures (16x16 pixel art, no external assets)."""
 import os
 
 from PIL import Image, ImageDraw
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-TEX = os.path.join(ROOT, "src", "main", "resources", "assets", "coint_ui", "textures", "block")
+TEX = os.path.join(ROOT, "src", "main", "resources", "assets", "coint_blocks", "textures", "block")
 
 DARK = (12, 16, 22, 255)
 PLATE = (24, 31, 42, 255)
@@ -67,13 +67,13 @@ def overlay_front():
     # chevrons
     for x, y in ((7, 0), (7, 15), (0, 7), (15, 7), (2, 2), (13, 2), (2, 13), (13, 13)):
         d.point((x, y), fill=GOLD)
-    img.save(os.path.join(TEX, "block", "machines", "stargate_controller", "overlay_front.png"))
+    img.save(os.path.join(TEX, "machines", "stargate_controller", "overlay_front.png"))
     print("overlay_front")
 
 
 if __name__ == "__main__":
     os.makedirs(os.path.join(TEX, "stargate"), exist_ok=True)
-    os.makedirs(os.path.join(TEX, "block", "machines", "stargate_controller"), exist_ok=True)
+    os.makedirs(os.path.join(TEX, "machines", "stargate_controller"), exist_ok=True)
     casing()
     controller_base()
     overlay_front()
