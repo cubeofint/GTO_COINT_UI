@@ -23,8 +23,9 @@ public final class StargateCommand {
                             StargateGizmo.Data d = StargateGizmo.get();
                             d.scale = 0.95F;
                             d.offsetX = d.offsetY = d.offsetZ = 0F;
-                            d.yaw = d.pitch = 0F;
-                            d.ringTopUnits = 164F;
+                            d.yaw = 270F;
+                            d.pitch = 0F;
+                            d.ringTopUnits = 109F;
                             StargateGizmo.save();
                             return feedback(ctx, "gizmo: сброшено");
                         }))
