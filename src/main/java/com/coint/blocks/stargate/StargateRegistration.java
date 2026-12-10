@@ -221,19 +221,20 @@ public final class StargateRegistration {
                                         new ResourceLocation("gtocore", "space_elevator_support"))))
                                 .build();
                     })
-                    .shapeInfo(definition -> MultiblockShapeInfo.builder()
-                            // Small preview shape: the ring only (the full frame is built by the
-                            // terminal but GTOCore's preview chokes on very large shapes).
-                            .aisle("  CCC  ")
-                            .aisle(" C   C ")
-                            .aisle("C     C")
-                            .aisle("C     C")
-                            .aisle("C     C")
-                            .aisle(" C   C ")
-                            .aisle("  CKC  ")
-                            .where('C', ModBlocks.STARGATE_CASING)
-                            .where('K', definition.get(), Direction.SOUTH)
-                            .build(definition))
+                    .shapeInfo(definition -> {
+                        var builder = MultiblockShapeInfo.builder();
+                        for (String[] aisle : GATE_PATTERN) {
+                            builder.aisle(aisle);
+                        }
+                        return builder
+                                .where('A', () -> ForgeRegistries.BLOCKS.getValue(
+                                        new ResourceLocation("gtocore", "photonium_frame")))
+                                .where('B', ModBlocks.STARGATE_CASING)
+                                .where('C', () -> ForgeRegistries.BLOCKS.getValue(
+                                        new ResourceLocation("gtocore", "space_elevator_support")))
+                                .where('K', definition.get(), Direction.SOUTH)
+                                .build(definition);
+                    })
                     .renderer(StargateRenderer::new)
                     .register();
             debug("machine registered");
