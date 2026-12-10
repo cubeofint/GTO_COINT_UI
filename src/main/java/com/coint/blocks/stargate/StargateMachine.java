@@ -66,12 +66,18 @@ public class StargateMachine extends WorkableElectricMultiblockMachine {
     }
 
     public void restore() {
+        restore(null);
+    }
+
+    /** Restores every block except {@code skip} (the shell the player just broke). */
+    public void restore(BlockPos skip) {
         Level level = getLevel();
         if (level == null || level.isClientSide) {
             dissolved.clear();
             return;
         }
         for (Map.Entry<BlockPos, BlockState> entry : dissolved.entrySet()) {
+            if (skip != null && entry.getKey().equals(skip)) continue;
             BlockState current = level.getBlockState(entry.getKey());
             if (current.isAir() || current.is(StargateRegistry.SHELL.get())) {
                 level.setBlock(entry.getKey(), entry.getValue(), 2);

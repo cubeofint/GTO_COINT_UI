@@ -19,9 +19,14 @@ public class StargateShellBlockEntity extends BlockEntity {
         setChanged();
     }
 
+    /** Restores the gate, leaving this shell's cell empty so the structure stays broken. */
     public void restoreOwner(Level level) {
         if (controller == null) return;
-        if (level.getBlockEntity(controller) instanceof StargateControllerBlockEntity gate) {
+        BlockEntity be = level.getBlockEntity(controller);
+        if (be instanceof StargateMachineBlockEntity machine
+                && machine.metaMachine instanceof StargateMachine gate) {
+            gate.restore(worldPosition);
+        } else if (be instanceof StargateControllerBlockEntity gate) {
             gate.restore(level);
         }
     }
