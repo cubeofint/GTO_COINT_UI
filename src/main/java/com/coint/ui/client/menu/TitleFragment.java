@@ -8,6 +8,7 @@ import com.coint.ui.client.mui.MuiUi;
 import icyllis.modernui.animation.ValueAnimator;
 import icyllis.modernui.core.Context;
 import icyllis.modernui.fragment.Fragment;
+import icyllis.modernui.graphics.drawable.GradientDrawable;
 import icyllis.modernui.graphics.drawable.ImageDrawable;
 import icyllis.modernui.text.Typeface;
 import icyllis.modernui.util.DataSet;
@@ -192,6 +193,16 @@ public final class TitleFragment extends Fragment {
     /* ------------------------------------------------------------------ chrome */
 
     private void buildTopBar(AbsoluteLayout canvas) {
+        if (com.coint.ui.client.Edition.expert()) {
+            TextView expert = MuiUi.textFixed(ctx, "GTO EXPERT", 12F * s, 0xFFFFD166,
+                    tekturBold());
+            expert.setGravity(Gravity.CENTER);
+            GradientDrawable bg = MuiUi.solid(0x1AFFD166, d(9));
+            bg.setStroke(Math.max(1, d(1)), 0xFFFFD166);
+            expert.setBackground(bg);
+            at(canvas, expert, 1250F, 32F, 220F, 24F);
+        }
+
         TextView pack = MuiUi.textFixed(ctx, "GREG TECH ODYSSEY", 14F * s, MUTED, MuiUi.alumniBold());
         pack.setGravity(Gravity.END | Gravity.CENTER_VERTICAL);
         at(canvas, pack, 1500F, 34F, 380F, 20F);
@@ -306,11 +317,19 @@ public final class TitleFragment extends Fragment {
         MenuButton play = new MenuButton(ctx, s, L10n.tr("coint_ui.menu.play"), true, false,
                 com.coint.ui.client.mui.VectorIcon.PLAY, true,
                 () -> CointServerStatus.connect(false, self()));
+        if (!CointServerStatus.primaryAvailable()) {
+            play.setAlpha(0.45F);
+            play.setClickable(false);
+        }
         atFrame(card, play, 20F, 20F, 650F, 80F);
 
         MenuButton mirror = new MenuButton(ctx, s, L10n.tr("coint_ui.menu.mirror"), false, false,
                 com.coint.ui.client.mui.VectorIcon.SWAP, false,
                 () -> CointServerStatus.connect(true, self()));
+        if (!CointServerStatus.mirrorAvailable()) {
+            mirror.setAlpha(0.45F);
+            mirror.setClickable(false);
+        }
         atFrame(card, mirror, 20F, 112F, 650F, 58F);
 
         MenuButton single = new MenuButton(ctx, s, L10n.tr("coint_ui.menu.singleplayer"),

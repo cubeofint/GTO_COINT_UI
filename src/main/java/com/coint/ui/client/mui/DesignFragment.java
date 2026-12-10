@@ -795,6 +795,16 @@ public final class DesignFragment extends Fragment {
                 d(126), d(28), d(223), d(23));
         addTextFixed(panel, "CUBE OF INTEREST", 21F, MuiUi.brandLight(), WHITE,
                 d(127), d(46), d(223), d(29));
+        if (com.coint.ui.client.Edition.expert()) {
+            TextView badge = MuiUi.textFixed(ctx, "EXPERT", 13F * s, 0xFFFFD166,
+                    MuiUi.alumniBold());
+            badge.setGravity(Gravity.CENTER);
+            GradientDrawable bg = MuiUi.solid(0x1AFFD166, d(8));
+            bg.setStroke(Math.max(1, d(1)), 0xFFFFD166);
+            badge.setBackground(bg);
+            panel.addView(badge, new AbsoluteLayout.LayoutParams(
+                    d(86), d(24), d(360), d(31)));
+        }
         bellButton = buildBell();
         panel.addView(bellButton, new AbsoluteLayout.LayoutParams(d(46), d(46),
                 d(PANEL_W - 70F), d(22)));

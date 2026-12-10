@@ -21,8 +21,12 @@ group = mod_group_id
 // produce a jar without the vanilla/EMI skin, e.g. for other Minecraft ports.
 def themeEnabled = !project.hasProperty('noTheme')
 
+// GTO edition: normal (default) or expert. Only the badge/resource changes; code is shared.
+def edition = (findProperty('edition') ?: 'normal').toString().toLowerCase()
+def expertEdition = edition == 'expert'
+
 base {
-    archivesName = mod_id
+    archivesName = mod_id + (expertEdition ? '-expert' : '')
 }
 
 // Local tool for turning obfuscated stack traces back into readable ones.
@@ -91,8 +95,14 @@ sourceSets {
 processResources {
     // Same fix as COINT_Cosmetics: bump the version in the jar even when only the version changes.
     inputs.property 'mod_version', mod_version
+    inputs.property 'edition', edition
     filesMatching('META-INF/mods.toml') {
         expand(project.properties)
+    }
+    doLast {
+        def marker = file("$buildDir/resources/main/assets/coint_ui/edition.txt")
+        marker.parentFile.mkdirs()
+        marker.text = edition
     }
 }
 

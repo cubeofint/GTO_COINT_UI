@@ -27,11 +27,36 @@ import java.util.List;
  * parse JSON. It runs on its own thread and never blocks the client.</p>
  */
 public final class CointServerStatus {
-    public static final String PRIMARY_IP = "65.108.201.138:25573";
-    public static final String MIRROR_IP = "mawlee.org:25572";
+    /** Addresses come from CointCoreGTO; COINT UI stores no IPs itself. */
+    public static String primaryAddress() {
+        String normal = com.coint.ui.client.CointCoreBridge.normal();
+        if (com.coint.ui.client.Edition.expert()) {
+            String expert = com.coint.ui.client.CointCoreBridge.expert();
+            if (!expert.isBlank()) return expert;
+        }
+        return normal;
+    }
 
-    private static final ServerData PRIMARY = new ServerData("COINT GTO", PRIMARY_IP, false);
-    private static final ServerData MIRROR = new ServerData("COINT GTO · ZERKALO", MIRROR_IP, false);
+    public static String mirrorAddress() {
+        return com.coint.ui.client.CointCoreBridge.mirror();
+    }
+
+    public static boolean primaryAvailable() {
+        return !primaryAddress().isBlank();
+    }
+
+    public static boolean mirrorAvailable() {
+        return !mirrorAddress().isBlank();
+    }
+
+    private static ServerData primaryData() {
+        return new ServerData("COINT GTO", primaryAddress(), false);
+    }
+
+    private static ServerData mirrorData() {
+        return new ServerData("COINT GTO · ZERKALO", mirrorAddress(), false);
+    }
+
 
     private static volatile int online = -1;
     private static volatile int max = -1;
@@ -48,6 +73,14 @@ public final class CointServerStatus {
     public static void tick() {
         Minecraft mc = Minecraft.getInstance();
         if (mc.level != null) return;
+        String address = primaryAddress();
+        if (address.isBlank()) {
+            known = false;
+            attempted = false;
+            online = -1;
+            max = -1;
+            return;
+        }
         long now = System.currentTimeMillis();
         if (inFlight || now < nextPing) return;
         nextPing = now + 30_000L;
@@ -60,7 +93,7 @@ public final class CointServerStatus {
 
     private static void pingPrimary() {
         try {
-            String host = PRIMARY_IP;
+            String host = primaryAddress();
             int port = 25565;
             int colon = host.lastIndexOf(':');
             if (colon > 0) {
@@ -191,7 +224,9 @@ public final class CointServerStatus {
     }
 
     public static void connect(boolean mirror, Screen parent) {
-        ServerData data = mirror ? MIRROR : PRIMARY;
+        String addressText = mirror ? mirrorAddress() : primaryAddress();
+        if (addressText.isBlank()) return;
+        ServerData data = mirror ? mirrorData() : primaryData();
         ServerAddress address = ServerAddress.parseString(data.ip);
         Minecraft mc = Minecraft.getInstance();
         mc.execute(() -> ConnectScreen.startConnecting(parent, mc, address, data, false));
