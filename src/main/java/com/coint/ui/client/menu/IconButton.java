@@ -26,11 +26,19 @@ public final class IconButton extends FrameLayout {
     private final float s;
 
     public IconButton(Context ctx, float scale, String iconName, boolean danger, Runnable action) {
+        this(ctx, scale, iconName, danger, null, action);
+    }
+
+    public IconButton(Context ctx, float scale, String iconName, boolean danger,
+                      CharSequence tooltip, Runnable action) {
         super(ctx);
         this.s = scale;
         this.danger = danger;
         setClickable(true);
         setFocusable(true);
+        if (tooltip != null && tooltip.length() > 0) {
+            setTooltipText(tooltip);
+        }
 
         background = danger
                 ? MuiUi.gradient(0xF2491220, 0xF422060D, 12F * scale)

@@ -244,20 +244,25 @@ public final class PauseFragment extends Fragment {
 
         updateRewards();
 
-        // Social row: the same four SVG-derived tiles as the main menu, split into equal quarters.
+        // Social row: the same five SVG-derived tiles as the main menu, split into equal fifths.
         float gap = 12F;
-        float tileW = (inner - gap * 3F) / 4F;
-        IconButton site = new IconButton(ctx, s, "icon_site.png", false,
+        float tileW = (inner - gap * 4F) / 5F;
+        String quitTip = singleplayer ? "Сохранить и выйти" : "Отключиться";
+        IconButton site = new IconButton(ctx, s, "icon_site.png", false, "Сайт",
                 () -> openExternal(ClientPrefs.link("site")));
         atFrame(card, site, 24F, socialY, tileW, socialH);
-        IconButton discord = new IconButton(ctx, s, "icon_discord.png", false,
+        IconButton discord = new IconButton(ctx, s, "icon_discord.png", false, "Discord",
                 () -> openExternal(ClientPrefs.link("discord")));
-        atFrame(card, discord, 24F + tileW + gap, socialY, tileW, socialH);
-        IconButton support = new IconButton(ctx, s, "icon_support.png", false,
+        atFrame(card, discord, 24F + (tileW + gap), socialY, tileW, socialH);
+        IconButton telegram = new IconButton(ctx, s, "icon_telegram.png", false,
+                "Наш чат в Telegram", () -> openExternal(ClientPrefs.link("telegram")));
+        atFrame(card, telegram, 24F + (tileW + gap) * 2F, socialY, tileW, socialH);
+        IconButton support = new IconButton(ctx, s, "icon_support.png", false, "Поддержка",
                 () -> openExternal(ClientPrefs.link("support")));
-        atFrame(card, support, 24F + (tileW + gap) * 2F, socialY, tileW, socialH);
-        IconButton quit = new IconButton(ctx, s, "icon_exit.png", true, this::saveAndQuit);
-        atFrame(card, quit, 24F + (tileW + gap) * 3F, socialY, tileW, socialH);
+        atFrame(card, support, 24F + (tileW + gap) * 3F, socialY, tileW, socialH);
+        IconButton quit = new IconButton(ctx, s, "icon_exit.png", true, quitTip,
+                this::saveAndQuit);
+        atFrame(card, quit, 24F + (tileW + gap) * 4F, socialY, tileW, socialH);
 
     }
 

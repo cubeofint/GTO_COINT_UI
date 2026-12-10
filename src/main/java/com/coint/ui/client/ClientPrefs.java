@@ -21,6 +21,7 @@ public final class ClientPrefs {
     private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
     private static final String DISCORD_URL = "https://discord.com/invite/coint";
     private static final String DISCORD_LEGACY = "https://discord.gg/n3DJ9rczfX";
+    private static final String TELEGRAM_URL = "https://t.me/+PmhenfYm-nVlZDZi";
     private static Data data = new Data();
     private static boolean loaded;
 
@@ -73,6 +74,7 @@ public final class ClientPrefs {
         String forum = "https://cubeofinterest.ru/forum";
         String guides = "https://cubeofinterest.ru/forum/gro-guides";
         String discord = DISCORD_URL;
+        String telegram = TELEGRAM_URL;
         String support = "https://cubeofinterest.ru/support";
         /** Config schema: 2 = new-pack defaults (Tektur, 125% UI scale). */
         int prefsVersion = 2;
@@ -556,6 +558,7 @@ public final class ClientPrefs {
             case "forum" -> fallback(data.forum, "https://cubeofinterest.ru/forum");
             case "guides" -> fallback(data.guides, "https://cubeofinterest.ru/forum/gro-guides");
             case "discord" -> fallback(data.discord, DISCORD_URL);
+            case "telegram" -> fallback(data.telegram, TELEGRAM_URL);
             case "support" -> fallback(data.support,
                     "https://cubeofinterest.ru/support");
             default -> "";
