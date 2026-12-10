@@ -13,9 +13,13 @@ public final class StargateClientSetup {
 
     private StargateClientSetup() {}
 
+    /** 3D gate model is disabled: only the real Minecraft blocks are shown. */
+    private static final boolean RENDER_MODEL = false;
+
     @SuppressWarnings({"unchecked", "rawtypes"})
     @SubscribeEvent
     public static void registerRenderers(EntityRenderersEvent.RegisterRenderers event) {
+        if (!RENDER_MODEL) return;
         var definition = StargateRegistration.gate();
         if (definition == null) return;
         BlockEntityType<?> type = definition.getBlockEntityType();
