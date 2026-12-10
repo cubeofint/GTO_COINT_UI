@@ -240,7 +240,7 @@ public final class StargateRegistration {
                     "AA  BCB  AA",
                     "AA B   B AA",
                     "AAB     BAA",
-                    "AAB  H  BAA",
+                    "AAB     BAA",
                     "AAB     BAA",
                     "AA B   B AA",
                     "AA  BBB  AA",
@@ -356,8 +356,6 @@ public final class StargateRegistration {
                                 .where('C', Predicates.controller(definition))
                                 .where('D', Predicates.blocks(ForgeRegistries.BLOCKS.getValue(
                                         new ResourceLocation("gtocore", "space_elevator_support"))))
-                                .where('H', Predicates.blocks(ModBlocks.STARGATE_CASING.get())
-                                        .or(Predicates.abilities(PartAbility.INPUT_ENERGY)))
                                 .where(' ', Predicates.any())
                                 .build();
                     })
@@ -373,7 +371,6 @@ public final class StargateRegistration {
                                 .where('C', definition, Direction.SOUTH)
                                 .where('D', () -> ForgeRegistries.BLOCKS.getValue(
                                         new ResourceLocation("gtocore", "space_elevator_support")))
-                                .where('H', ModBlocks.STARGATE_CASING)
                                 .build(definition);
                     })
                     .renderer(StargateRenderer::new)

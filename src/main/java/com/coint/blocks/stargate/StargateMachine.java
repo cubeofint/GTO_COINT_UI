@@ -36,11 +36,13 @@ public class StargateMachine extends WorkableElectricMultiblockMachine {
     public void onStructureFormed() {
         super.onStructureFormed();
         StargateRegistration.debug("GT machine formed at " + getPos());
+        dissolve();
     }
 
     @Override
     public void onStructureInvalid() {
         StargateRegistration.debug("GT machine invalid at " + getPos());
+        restore();
         super.onStructureInvalid();
     }
 
