@@ -221,21 +221,7 @@ public final class StargateRegistration {
                                         new ResourceLocation("gtocore", "space_elevator_support"))))
                                 .build();
                     })
-                    .shapeInfo(definition -> {
-                        var builder = MultiblockShapeInfo.builder();
-                        for (String[] aisle : GATE_PATTERN) {
-                            builder.aisle(aisle);
-                        }
-                        return builder
-                                .where('A', () -> ForgeRegistries.BLOCKS.getValue(
-                                        new ResourceLocation("gtocore", "photonium_frame")))
-                                .where('B', ModBlocks.STARGATE_CASING)
-                                .where('H', ModBlocks.STARGATE_CASING)
-                                .where('C', () -> ForgeRegistries.BLOCKS.getValue(
-                                        new ResourceLocation("gtocore", "space_elevator_support")))
-                                .where('K', definition, Direction.SOUTH)
-                                .build(definition);
-                    })
+                    // shapeInfo temporarily disabled: GTO preview chokes on large shapes
                     .renderer(StargateRenderer::new)
                     .register();
             debug("machine registered");
