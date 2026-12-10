@@ -60,6 +60,18 @@ public class StargateGeoRenderer extends GeoBlockRenderer<StargateMachineBlockEn
     }
 
     @Override
+    public void actuallyRender(PoseStack poseStack, StargateMachineBlockEntity animatable,
+                               BakedGeoModel model, RenderType renderType,
+                               MultiBufferSource bufferSource, VertexConsumer buffer,
+                               boolean isReRender, float partialTick, int packedLight,
+                               int packedOverlay, float red, float green, float blue, float alpha) {
+        // Never draw the gate model inside GTOCore's preview dummy world (EMI page).
+        if (isPreviewWorld(animatable)) return;
+        super.actuallyRender(poseStack, animatable, model, renderType, bufferSource, buffer,
+                isReRender, partialTick, packedLight, packedOverlay, red, green, blue, alpha);
+    }
+
+    @Override
     public void renderRecursively(PoseStack poseStack, StargateMachineBlockEntity animatable,
                                   software.bernie.geckolib.cache.object.GeoBone bone,
                                   RenderType renderType, MultiBufferSource bufferSource,
