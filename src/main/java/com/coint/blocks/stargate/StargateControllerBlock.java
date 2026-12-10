@@ -88,8 +88,9 @@ public class StargateControllerBlock extends HorizontalDirectionalBlock implemen
 
     @Override
     public void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean moved) {
-        if (!state.is(newState.getBlock()) && !level.isClientSide && state.getValue(FORMED)) {
-            StargateControllerBlockEntity.applyRing(level, pos, state.getValue(FACING), false, false);
+        if (!state.is(newState.getBlock()) && !level.isClientSide
+                && level.getBlockEntity(pos) instanceof StargateControllerBlockEntity gate) {
+            gate.restore(level);
         }
         super.onRemove(state, level, pos, newState, moved);
     }

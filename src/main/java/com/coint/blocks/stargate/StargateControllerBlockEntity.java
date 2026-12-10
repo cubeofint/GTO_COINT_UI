@@ -1,15 +1,170 @@
 package com.coint.blocks.stargate;
 
-import com.coint.blocks.core.ModBlocks;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.NbtUtils;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraftforge.registries.ForgeRegistries;
 
-/** Server-side structure checker for the Stargate ring. */
+import java.util.LinkedHashMap;
+import java.util.Map;
+
+/**
+ * Server-side structure checker for the Stargate.
+ *
+ * <p>When the whole frame matches, every block of it is dissolved (removed and remembered) so the
+ * gate model can take the space; breaking the controller restores everything exactly as it was.</p>
+ */
 public class StargateControllerBlockEntity extends BlockEntity {
     private static final int CHECK_INTERVAL = 20;
+
+    /** Structure cells relative to the controller: right, up, forward, block id. */
+    public static final Object[][] STRUCTURE = {
+            {-5, -6, -1, "gtocore:space_elevator_support"},
+            {-5, -6, 0, "gtocore:space_elevator_support"},
+            {-5, -6, 1, "gtocore:space_elevator_support"},
+            {-4, -6, -4, "gtocore:photonium_frame"},
+            {-4, -6, -3, "gtocore:photonium_frame"},
+            {-4, -6, -1, "gtocore:space_elevator_support"},
+            {-4, -6, 0, "gtocore:space_elevator_support"},
+            {-4, -6, 1, "gtocore:space_elevator_support"},
+            {-4, -6, 3, "gtocore:photonium_frame"},
+            {-4, -6, 4, "gtocore:photonium_frame"},
+            {-3, -6, -4, "gtocore:photonium_frame"},
+            {-3, -6, -3, "gtocore:photonium_frame"},
+            {-3, -6, 3, "gtocore:photonium_frame"},
+            {-3, -6, 4, "gtocore:photonium_frame"},
+            {-3, -5, -4, "gtocore:photonium_frame"},
+            {-3, -5, -1, "gtocore:space_elevator_support"},
+            {-3, -5, 0, "gtocore:space_elevator_support"},
+            {-3, -5, 1, "gtocore:space_elevator_support"},
+            {-3, -5, 4, "gtocore:photonium_frame"},
+            {-3, -4, -4, "gtocore:photonium_frame"},
+            {-3, -4, 4, "gtocore:photonium_frame"},
+            {-2, -6, -4, "gtocore:photonium_frame"},
+            {-2, -6, -3, "gtocore:photonium_frame"},
+            {-2, -6, -1, "gtocore:space_elevator_support"},
+            {-2, -6, 1, "gtocore:space_elevator_support"},
+            {-2, -6, 3, "gtocore:photonium_frame"},
+            {-2, -6, 4, "gtocore:photonium_frame"},
+            {-2, -5, -1, "gtocore:space_elevator_support"},
+            {-2, -5, 0, "gtocore:space_elevator_support"},
+            {-2, -5, 1, "gtocore:space_elevator_support"},
+            {-2, -4, -4, "gtocore:photonium_frame"},
+            {-2, -4, 4, "gtocore:photonium_frame"},
+            {-2, -3, -4, "gtocore:photonium_frame"},
+            {-2, -3, 4, "gtocore:photonium_frame"},
+            {-1, -5, -1, "gtocore:space_elevator_support"},
+            {-1, -5, 0, "gtocore:space_elevator_support"},
+            {-1, -5, 1, "gtocore:space_elevator_support"},
+            {-1, -3, -4, "gtocore:photonium_frame"},
+            {-1, -3, 4, "gtocore:photonium_frame"},
+            {-1, -2, -4, "gtocore:photonium_frame"},
+            {-1, -2, 4, "gtocore:photonium_frame"},
+            {0, -6, -4, "gtocore:photonium_frame"},
+            {0, -6, -1, "coint_blocks:stargate_casing"},
+            {0, -6, 1, "coint_blocks:stargate_casing"},
+            {0, -6, 4, "gtocore:photonium_frame"},
+            {0, -5, -4, "gtocore:photonium_frame"},
+            {0, -5, -2, "coint_blocks:stargate_casing"},
+            {0, -5, 2, "coint_blocks:stargate_casing"},
+            {0, -5, 4, "gtocore:photonium_frame"},
+            {0, -4, -4, "gtocore:photonium_frame"},
+            {0, -4, -3, "coint_blocks:stargate_casing"},
+            {0, -4, 3, "coint_blocks:stargate_casing"},
+            {0, -4, 4, "gtocore:photonium_frame"},
+            {0, -3, -4, "gtocore:photonium_frame"},
+            {0, -3, -3, "coint_blocks:stargate_casing"},
+            {0, -3, 3, "coint_blocks:stargate_casing"},
+            {0, -3, 4, "gtocore:photonium_frame"},
+            {0, -2, -4, "gtocore:photonium_frame"},
+            {0, -2, -3, "coint_blocks:stargate_casing"},
+            {0, -2, 3, "coint_blocks:stargate_casing"},
+            {0, -2, 4, "gtocore:photonium_frame"},
+            {0, -1, -4, "gtocore:photonium_frame"},
+            {0, -1, -2, "coint_blocks:stargate_casing"},
+            {0, -1, 2, "coint_blocks:stargate_casing"},
+            {0, -1, 4, "gtocore:photonium_frame"},
+            {0, 0, -4, "gtocore:photonium_frame"},
+            {0, 0, -1, "coint_blocks:stargate_casing"},
+            {0, 0, 1, "coint_blocks:stargate_casing"},
+            {0, 0, 4, "gtocore:photonium_frame"},
+            {0, 1, -4, "gtocore:photonium_frame"},
+            {0, 1, -3, "gtocore:photonium_frame"},
+            {0, 1, 3, "gtocore:photonium_frame"},
+            {0, 1, 4, "gtocore:photonium_frame"},
+            {0, 2, -4, "gtocore:photonium_frame"},
+            {0, 2, -2, "gtocore:photonium_frame"},
+            {0, 2, 2, "gtocore:photonium_frame"},
+            {0, 2, 4, "gtocore:photonium_frame"},
+            {0, 3, -4, "gtocore:photonium_frame"},
+            {0, 3, -3, "gtocore:photonium_frame"},
+            {0, 3, -2, "gtocore:photonium_frame"},
+            {0, 3, 2, "gtocore:photonium_frame"},
+            {0, 3, 3, "gtocore:photonium_frame"},
+            {0, 3, 4, "gtocore:photonium_frame"},
+            {1, -6, -4, "gtocore:photonium_frame"},
+            {1, -6, 4, "gtocore:photonium_frame"},
+            {1, -5, -4, "gtocore:photonium_frame"},
+            {1, -5, 4, "gtocore:photonium_frame"},
+            {1, -4, -4, "gtocore:photonium_frame"},
+            {1, -4, 4, "gtocore:photonium_frame"},
+            {1, -3, -4, "gtocore:photonium_frame"},
+            {1, -3, 4, "gtocore:photonium_frame"},
+            {1, -2, -4, "gtocore:photonium_frame"},
+            {1, -2, 4, "gtocore:photonium_frame"},
+            {1, -1, -4, "gtocore:photonium_frame"},
+            {1, -1, 4, "gtocore:photonium_frame"},
+            {1, 0, -4, "gtocore:photonium_frame"},
+            {1, 0, 4, "gtocore:photonium_frame"},
+            {1, 1, -4, "gtocore:photonium_frame"},
+            {1, 1, -3, "gtocore:photonium_frame"},
+            {1, 1, 3, "gtocore:photonium_frame"},
+            {1, 1, 4, "gtocore:photonium_frame"},
+            {1, 2, -4, "gtocore:photonium_frame"},
+            {1, 2, -2, "gtocore:photonium_frame"},
+            {1, 2, 2, "gtocore:photonium_frame"},
+            {1, 2, 4, "gtocore:photonium_frame"},
+            {1, 3, -4, "gtocore:photonium_frame"},
+            {1, 3, -3, "gtocore:photonium_frame"},
+            {1, 3, -2, "gtocore:photonium_frame"},
+            {1, 3, 2, "gtocore:photonium_frame"},
+            {1, 3, 3, "gtocore:photonium_frame"},
+            {1, 3, 4, "gtocore:photonium_frame"},
+            {2, -3, -4, "gtocore:photonium_frame"},
+            {2, -3, 4, "gtocore:photonium_frame"},
+            {2, -2, -4, "gtocore:photonium_frame"},
+            {2, -2, 4, "gtocore:photonium_frame"},
+            {3, -6, -4, "gtocore:photonium_frame"},
+            {3, -6, -3, "gtocore:photonium_frame"},
+            {3, -6, 3, "gtocore:photonium_frame"},
+            {3, -6, 4, "gtocore:photonium_frame"},
+            {3, -4, -4, "gtocore:photonium_frame"},
+            {3, -4, 4, "gtocore:photonium_frame"},
+            {3, -3, -4, "gtocore:photonium_frame"},
+            {3, -3, 4, "gtocore:photonium_frame"},
+            {4, -6, -4, "gtocore:photonium_frame"},
+            {4, -6, -3, "gtocore:photonium_frame"},
+            {4, -6, 3, "gtocore:photonium_frame"},
+            {4, -6, 4, "gtocore:photonium_frame"},
+            {4, -5, -4, "gtocore:photonium_frame"},
+            {4, -5, 4, "gtocore:photonium_frame"},
+            {4, -4, -4, "gtocore:photonium_frame"},
+            {4, -4, 4, "gtocore:photonium_frame"},
+            {5, -6, -4, "gtocore:photonium_frame"},
+            {5, -6, -3, "gtocore:photonium_frame"},
+            {5, -6, 3, "gtocore:photonium_frame"},
+            {5, -6, 4, "gtocore:photonium_frame"},
+    };
+
+    private final Map<BlockPos, BlockState> dissolved = new LinkedHashMap<>();
 
     public StargateControllerBlockEntity(BlockPos pos, BlockState state) {
         super(StargateRegistry.CONTROLLER_BE.get(), pos, state);
@@ -22,39 +177,88 @@ public class StargateControllerBlockEntity extends BlockEntity {
 
         BlockState state = gate.getBlockState();
         if (!(state.getBlock() instanceof StargateControllerBlock)) return;
-        boolean complete = StargateControllerBlock.ringComplete(level, gate.worldPosition,
-                state.getValue(StargateControllerBlock.FACING));
-        if (complete != state.getValue(StargateControllerBlock.FORMED)) {
-            applyRing(level, gate.worldPosition,
-                    state.getValue(StargateControllerBlock.FACING), complete, true);
+        if (state.getValue(StargateControllerBlock.FORMED)) return;
+        if (gate.matches(level)) {
+            gate.dissolve(level);
         }
     }
 
-    /**
-     * Flips {@code formed} on the controller and on every casing of the ring.
-     *
-     * @param touchController false while the controller block itself is being removed
-     */
-    public static void applyRing(Level level, BlockPos controller, Direction facing,
-                                 boolean formed, boolean touchController) {
-        for (int row = 0; row < StargateControllerBlock.RING.length; row++) {
-            for (int col = 0; col < StargateControllerBlock.RING[row].length(); col++) {
-                if (StargateControllerBlock.RING[row].charAt(col) != 'C') continue;
-                BlockPos cell = controller.relative(facing, col - StargateControllerBlock.CONTROLLER_COL)
-                        .above(row - StargateControllerBlock.CONTROLLER_ROW);
-                BlockState casing = level.getBlockState(cell);
-                if (casing.is(ModBlocks.STARGATE_CASING.get())
-                        && casing.getValue(StargateCasingBlock.FORMED) != formed) {
-                    level.setBlock(cell, casing.setValue(StargateCasingBlock.FORMED, formed), 3);
-                }
+    private boolean matches(Level level) {
+        Direction facing = getBlockState().getValue(StargateControllerBlock.FACING);
+        for (Object[] entry : STRUCTURE) {
+            BlockPos pos = cell(facing, (Integer) entry[0], (Integer) entry[1], (Integer) entry[2]);
+            Block block = ForgeRegistries.BLOCKS.getValue(new ResourceLocation((String) entry[3]));
+            if (block == null || !level.getBlockState(pos).is(block)) {
+                StargateRegistration.debug("missing " + entry[3] + " at "
+                        + pos.getX() + "," + pos.getY() + "," + pos.getZ());
+                return false;
             }
         }
-        if (touchController) {
-            BlockState state = level.getBlockState(controller);
-            if (state.getBlock() instanceof StargateControllerBlock
-                    && state.getValue(StargateControllerBlock.FORMED) != formed) {
-                level.setBlock(controller, state.setValue(StargateControllerBlock.FORMED, formed), 3);
+        return true;
+    }
+
+    private BlockPos cell(Direction facing, int right, int up, int forward) {
+        return worldPosition.relative(facing.getClockWise(), right).above(up).relative(facing, forward);
+    }
+
+    private void dissolve(Level level) {
+        Direction facing = getBlockState().getValue(StargateControllerBlock.FACING);
+        for (Object[] entry : STRUCTURE) {
+            BlockPos pos = cell(facing, (Integer) entry[0], (Integer) entry[1], (Integer) entry[2]);
+            BlockState state = level.getBlockState(pos);
+            if (state.isAir()) continue;
+            dissolved.put(pos, state);
+            level.setBlock(pos, Blocks.AIR.defaultBlockState(), 2);
+        }
+        level.setBlock(worldPosition,
+                getBlockState().setValue(StargateControllerBlock.FORMED, true), 3);
+        StargateRegistration.debug("structure dissolved, blocks=" + dissolved.size());
+        setChanged();
+    }
+
+    /** Restores every dissolved block that has not been replaced by the player. */
+    public void restore(Level level) {
+        for (Map.Entry<BlockPos, BlockState> entry : dissolved.entrySet()) {
+            if (level.getBlockState(entry.getKey()).isAir()) {
+                level.setBlock(entry.getKey(), entry.getValue(), 2);
             }
+        }
+        dissolved.clear();
+        BlockState state = level.getBlockState(worldPosition);
+        if (state.getBlock() instanceof StargateControllerBlock
+                && state.getValue(StargateControllerBlock.FORMED)) {
+            level.setBlock(worldPosition, state.setValue(StargateControllerBlock.FORMED, false), 3);
+        }
+        StargateRegistration.debug("structure restored");
+        setChanged();
+    }
+
+    @Override
+    protected void saveAdditional(CompoundTag tag) {
+        super.saveAdditional(tag);
+        ListTag list = new ListTag();
+        for (Map.Entry<BlockPos, BlockState> entry : dissolved.entrySet()) {
+            CompoundTag row = new CompoundTag();
+            row.putLong("pos", entry.getKey().asLong());
+            row.put("state", NbtUtils.writeBlockState(entry.getValue()));
+            list.add(row);
+        }
+        tag.put("dissolved", list);
+    }
+
+    @Override
+    public void load(CompoundTag tag) {
+        super.load(tag);
+        dissolved.clear();
+        ListTag list = tag.getList("dissolved", 10);
+        for (int i = 0; i < list.size(); i++) {
+            CompoundTag row = list.getCompound(i);
+            BlockPos pos = BlockPos.of(row.getLong("pos"));
+            if (level == null) continue;
+            BlockState state = NbtUtils.readBlockState(
+                    level.holderLookup(net.minecraft.core.registries.Registries.BLOCK),
+                    row.getCompound("state"));
+            dissolved.put(pos, state);
         }
     }
 }
