@@ -22,6 +22,14 @@ public class CointUiMod {
         com.coint.cosmetics.CosmeticMod.init(modBus);
         com.coint.blocks.core.CointBlocksMod.init(modBus);
         com.coint.blocks.stargate.StargateRegistration.registerEventListeners(modBus);
+        // Supported GTCEu path: the addon registers machines during GT's own init phase.
+        try {
+            com.gregtechceu.gtceu.api.addon.AddonFinder.add(
+                    com.coint.blocks.stargate.StargateAddon.INSTANCE);
+            LOGGER.info("[Stargate] GT addon queued");
+        } catch (Throwable t) {
+            LOGGER.warn("[Stargate] cannot queue GT addon: {}", t.toString());
+        }
         LOGGER.info("COINT loaded! Press N to open the HUD.");
     }
 }
