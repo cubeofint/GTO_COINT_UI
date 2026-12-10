@@ -21,6 +21,7 @@ public final class StargateSetup {
     public static void onCommonSetup(FMLCommonSetupEvent event) {
         event.enqueueWork(() -> {
             if (StargateRegistration.gate() != null) return;
+            StargateRegistration.debug("common setup fallback");
             try {
                 StargateRegistration.register();
             } catch (Throwable t) {
