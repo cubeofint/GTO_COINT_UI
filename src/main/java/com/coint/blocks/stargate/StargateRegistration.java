@@ -38,68 +38,8 @@ public final class StargateRegistration {
 
     public static final String[][] GATE_PATTERN = {
             {
-                    " AAA AA AAA",
-                    "     AA    ",
-                    "     AA    ",
-                    "     AA    ",
-                    "     AA    ",
-                    "     AA    ",
-                    "     AA    ",
-                    "     AA    ",
-                    "     AA    ",
-                    "     AA    ",
-            },
-            {
-                    " AAA AA AAA",
-                    "  A  AA  A ",
-                    "  AA AA AA ",
-                    "   AAAAAA  ",
-                    "    AAAA   ",
-                    "     AA    ",
-                    "     AA    ",
-                    "     AA    ",
-                    "     AA    ",
-                    "     AA    ",
-            },
-            {
-                    " AAA    AAA",
+                    "    CCC    ",
                     "           ",
-                    "     B     ",
-                    "     B     ",
-                    "     B     ",
-                    "           ",
-                    "           ",
-                    "     AA    ",
-                    "           ",
-                    "     AA    ",
-            },
-            {
-                    "           ",
-                    "     B     ",
-                    "           ",
-                    "           ",
-                    "           ",
-                    "     B     ",
-                    "           ",
-                    "           ",
-                    "     AA    ",
-                    "     AA    ",
-            },
-            {
-                    "CCCC B     ",
-                    "   CC      ",
-                    "           ",
-                    "           ",
-                    "           ",
-                    "           ",
-                    "     B     ",
-                    "           ",
-                    "           ",
-                    "           ",
-            },
-            {
-                    "CCC  B     ",
-                    "   CC      ",
                     "           ",
                     "           ",
                     "           ",
@@ -110,64 +50,124 @@ public final class StargateRegistration {
                     "           ",
             },
             {
-                    "CCCC B     ",
-                    "   CC      ",
+                    "AAA CCC AAA",
                     "           ",
                     "           ",
                     "           ",
                     "           ",
-                    "     B     ",
+                    "           ",
+                    "           ",
+                    "           ",
+                    "           ",
+                    "           ",
+            },
+            {
+                    "AAA CCC AAA",
+                    " A       A ",
+                    " A       A ",
+                    "           ",
+                    "           ",
+                    "           ",
+                    "           ",
+                    "           ",
+                    "           ",
+                    "           ",
+            },
+            {
+                    "AAA C C AAA",
+                    "    CCC    ",
+                    " A       A ",
+                    " A       A ",
+                    "           ",
+                    "           ",
+                    "           ",
                     "           ",
                     "           ",
                     "           ",
             },
             {
                     "           ",
-                    "     B     ",
+                    "    CCC    ",
+                    "           ",
+                    " A       A ",
+                    " A       A ",
                     "           ",
                     "           ",
                     "           ",
-                    "     B     ",
                     "           ",
                     "           ",
-                    "     AA    ",
-                    "     AA    ",
             },
             {
-                    " AAA    AAA",
-                    "           ",
-                    "     B     ",
-                    "     B     ",
-                    "     B     ",
-                    "           ",
-                    "           ",
-                    "     AA    ",
-                    "           ",
-                    "     AA    ",
+                    "AA  BBB  AA",
+                    "AA B   B AA",
+                    "AAB     BAA",
+                    "AAB     BAA",
+                    "AAB     BAA",
+                    "AA B   B AA",
+                    "AA  B B  AA",
+                    "AAA     AAA",
+                    "AA A   A AA",
+                    "AAAA   AAAA",
             },
             {
-                    " AAA AA AAA",
-                    "  A  AA  A ",
-                    "  AA AA AA ",
-                    "   AAAAAA  ",
-                    "    AAAA   ",
-                    "     AA    ",
-                    "     AA    ",
-                    "     AA    ",
-                    "     AA    ",
-                    "     AA    ",
+                    "AA       AA",
+                    "AA       AA",
+                    "AA       AA",
+                    "AA       AA",
+                    "AA       AA",
+                    "AA       AA",
+                    "AA       AA",
+                    "AAA     AAA",
+                    "AA A   A AA",
+                    "AAAA   AAAA",
             },
             {
-                    " AAA AA AAA",
-                    "     AA    ",
-                    "     AA    ",
-                    "     AA    ",
-                    "     AA    ",
-                    "     AA    ",
-                    "     AA    ",
-                    "     AA    ",
-                    "     AA    ",
-                    "     AA    ",
+                    "           ",
+                    "           ",
+                    "           ",
+                    " A       A ",
+                    " A       A ",
+                    "           ",
+                    "           ",
+                    "           ",
+                    "           ",
+                    "           ",
+            },
+            {
+                    "AAA     AAA",
+                    "           ",
+                    " A       A ",
+                    " A       A ",
+                    "           ",
+                    "           ",
+                    "           ",
+                    "           ",
+                    "           ",
+                    "           ",
+            },
+            {
+                    "AAA     AAA",
+                    " A       A ",
+                    " A       A ",
+                    "           ",
+                    "           ",
+                    "           ",
+                    "           ",
+                    "           ",
+                    "           ",
+                    "           ",
+            },
+            {
+                    "AAA     AAA",
+                    "           ",
+                    "           ",
+                    "           ",
+                    "           ",
+                    "           ",
+                    "           ",
+                    "           ",
+                    "           ",
+                    "           ",
             },
     };
 
@@ -207,7 +207,7 @@ public final class StargateRegistration {
                     // Ring plane contains the controller facing: width along FRONT, depth along LEFT.
                     .pattern(definition -> {
                         FactoryBlockPattern pattern = FactoryBlockPattern.start(
-                                RelativeDirection.LEFT, RelativeDirection.UP, RelativeDirection.FRONT);
+                                RelativeDirection.FRONT, RelativeDirection.UP, RelativeDirection.LEFT);
                         for (String[] aisle : GATE_PATTERN) {
                             pattern.aisle(aisle);
                         }
@@ -221,20 +221,19 @@ public final class StargateRegistration {
                                         new ResourceLocation("gtocore", "space_elevator_support"))))
                                 .build();
                     })
-                    .shapeInfo(definition -> {
-                        var builder = MultiblockShapeInfo.builder();
-                        for (String[] aisle : GATE_PATTERN) {
-                            builder.aisle(aisle);
-                        }
-                        return builder
-                                .where('A', () -> ForgeRegistries.BLOCKS.getValue(
-                                        new ResourceLocation("gtocore", "photonium_frame")))
-                                .where('B', ModBlocks.STARGATE_CASING)
-                                .where('C', () -> ForgeRegistries.BLOCKS.getValue(
-                                        new ResourceLocation("gtocore", "space_elevator_support")))
-                                .where('K', definition.get(), Direction.SOUTH)
-                                .build(definition);
-                    })
+                    .shapeInfo(definition -> MultiblockShapeInfo.builder()
+                            // Small preview shape: the ring only (the full frame is built by the
+                            // terminal but GTOCore's preview chokes on very large shapes).
+                            .aisle("  CCC  ")
+                            .aisle(" C   C ")
+                            .aisle("C     C")
+                            .aisle("C     C")
+                            .aisle("C     C")
+                            .aisle(" C   C ")
+                            .aisle("  CKC  ")
+                            .where('C', ModBlocks.STARGATE_CASING)
+                            .where('K', definition.get(), Direction.SOUTH)
+                            .build(definition))
                     .renderer(StargateRenderer::new)
                     .register();
             debug("machine registered");
