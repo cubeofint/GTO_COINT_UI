@@ -21,7 +21,7 @@ public final class StargateCommand {
                         .then(Commands.literal("show").executes(StargateCommand::show))
                         .then(Commands.literal("reset").executes(ctx -> {
                             StargateGizmo.Data d = StargateGizmo.get();
-                            d.scale = 0.72F;
+                            d.scale = 0.95F;
                             d.offsetX = d.offsetY = d.offsetZ = 0F;
                             d.yaw = d.pitch = 0F;
                             d.ringTopUnits = 164F;

@@ -20,7 +20,7 @@ public final class StargateGizmo {
     private static boolean loaded;
 
     public static final class Data {
-        public float scale = 0.72F;
+        public float scale = 0.95F;
         public float offsetX = 0.0F;
         public float offsetY = 0.0F;
         public float offsetZ = 0.0F;
