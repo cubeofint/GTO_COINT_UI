@@ -205,8 +205,10 @@ public final class StargateRegistration {
                     .recipeType(GTRecipeTypes.DUMMY_RECIPES)
                     .appearanceBlock(ModBlocks.STARGATE_CASING)
                     // Ring plane contains the controller facing: width along FRONT, depth along LEFT.
+                    // GTO expects the definition inside the pattern (preview locates the
+                    // controller through it) plus an explicit 'any' for spaces.
                     .pattern(definition -> {
-                        FactoryBlockPattern pattern = FactoryBlockPattern.start();
+                        FactoryBlockPattern pattern = FactoryBlockPattern.start(definition);
                         for (String[] aisle : GATE_PATTERN) {
                             pattern.aisle(aisle);
                         }
@@ -219,9 +221,24 @@ public final class StargateRegistration {
                                         .or(Predicates.abilities(PartAbility.INPUT_ENERGY)))
                                 .where('C', Predicates.blocks(ForgeRegistries.BLOCKS.getValue(
                                         new ResourceLocation("gtocore", "space_elevator_support"))))
+                                .where(' ', Predicates.any())
                                 .build();
                     })
-                    // shapeInfo temporarily disabled: GTO preview chokes on large shapes
+                    .shapeInfo(definition -> {
+                        var builder = MultiblockShapeInfo.builder();
+                        for (String[] aisle : GATE_PATTERN) {
+                            builder.aisle(aisle);
+                        }
+                        return builder
+                                .where('A', () -> ForgeRegistries.BLOCKS.getValue(
+                                        new ResourceLocation("gtocore", "photonium_frame")))
+                                .where('B', ModBlocks.STARGATE_CASING)
+                                .where('H', ModBlocks.STARGATE_CASING)
+                                .where('C', () -> ForgeRegistries.BLOCKS.getValue(
+                                        new ResourceLocation("gtocore", "space_elevator_support")))
+                                .where('K', definition, Direction.SOUTH)
+                                .build(definition);
+                    })
                     .renderer(StargateRenderer::new)
                     .register();
             debug("machine registered");
