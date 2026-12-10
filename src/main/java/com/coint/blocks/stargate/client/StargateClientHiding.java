@@ -29,6 +29,9 @@ public final class StargateClientHiding {
     public static void hide(List<BlockPos> positions, List<BlockState> states) {
         ClientLevel level = level();
         if (level == null) return;
+        // A hide packet can arrive before the first client tick of this level: do not let the
+        // level-change check in tick() wipe it.
+        trackedLevel = level;
         for (int i = 0; i < positions.size(); i++) {
             BlockPos pos = positions.get(i);
             BlockState real = i < states.size() ? states.get(i) : level.getBlockState(pos);
