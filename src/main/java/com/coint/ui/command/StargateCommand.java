@@ -25,7 +25,7 @@ public final class StargateCommand {
                             d.offsetX = 0.5F;
                             d.offsetY = 0F;
                             d.offsetZ = 0.5F;
-                            d.yaw = 90F;
+                            d.yaw = 270F;
                             d.pitch = 0F;
                             d.ringTopUnits = 109F;
                             StargateGizmo.save();
