@@ -13,8 +13,8 @@ public final class StargateClientSetup {
 
     private StargateClientSetup() {}
 
-    /** 3D gate model is disabled: only the real Minecraft blocks are shown. */
-    private static final boolean RENDER_MODEL = false;
+    /** 3D gate model in the world; the EMI (dummy world) preview never draws it. */
+    private static final boolean RENDER_MODEL = true;
 
     @SuppressWarnings({"unchecked", "rawtypes"})
     @SubscribeEvent

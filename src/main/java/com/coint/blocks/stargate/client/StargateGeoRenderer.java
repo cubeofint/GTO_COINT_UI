@@ -27,6 +27,10 @@ public class StargateGeoRenderer extends GeoBlockRenderer<StargateMachineBlockEn
         super(new StargateModel());
     }
 
+    private static boolean isPreviewWorld(StargateMachineBlockEntity animatable) {
+        return animatable.getLevel() instanceof com.lowdragmc.lowdraglib.utils.TrackedDummyWorld;
+    }
+
     @Override
     public void preRender(PoseStack poseStack, StargateMachineBlockEntity animatable,
                           BakedGeoModel model, MultiBufferSource bufferSource, VertexConsumer buffer,
@@ -63,7 +67,7 @@ public class StargateGeoRenderer extends GeoBlockRenderer<StargateMachineBlockEn
                                   int packedLight, int packedOverlay, float red, float green,
                                   float blue, float alpha) {
         // Nothing is drawn until the multiblock is actually formed.
-        if (!animatable.isGateFormed()) return;
+        if (isPreviewWorld(animatable) || !animatable.isGateFormed()) return;
         super.renderRecursively(poseStack, animatable, bone, renderType, bufferSource, buffer,
                 isReRender, partialTick, packedLight, packedOverlay, red, green, blue, alpha);
     }
