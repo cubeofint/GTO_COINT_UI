@@ -13,7 +13,9 @@ import net.minecraft.core.Direction;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 
+import java.util.ArrayList;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 
 /**
@@ -36,14 +38,43 @@ public class StargateMachine extends WorkableElectricMultiblockMachine {
     public void onStructureFormed() {
         super.onStructureFormed();
         StargateRegistration.debug("GT machine formed at " + getPos());
-        dissolve();
+        hideForClients();
     }
 
     @Override
     public void onStructureInvalid() {
         StargateRegistration.debug("GT machine invalid at " + getPos());
-        restore();
+        resendStructure();
         super.onStructureInvalid();
+    }
+
+    /** Positions of the whole structure relative to this controller. */
+    public List<BlockPos> structureCells() {
+        Direction facing = getBlockState().hasProperty(HorizontalDirectionalBlock.FACING)
+                ? getBlockState().getValue(HorizontalDirectionalBlock.FACING)
+                : Direction.NORTH;
+        List<BlockPos> cells = new ArrayList<>();
+        for (Object[] entry : StargateControllerBlockEntity.STRUCTURE) {
+            cells.add(cell(facing, (Integer) entry[0], (Integer) entry[1], (Integer) entry[2]));
+        }
+        return cells;
+    }
+
+    /** Client-only hiding: the blocks stay on the server, clients just stop rendering them. */
+    private void hideForClients() {
+        if (getLevel() instanceof net.minecraft.server.level.ServerLevel serverLevel) {
+            com.coint.ui.network.BpNetwork.sendHideBlocks(serverLevel, structureCells());
+        }
+    }
+
+    /** Forces block updates so clients show the real structure again. */
+    private void resendStructure() {
+        if (getLevel() instanceof net.minecraft.server.level.ServerLevel serverLevel) {
+            for (BlockPos pos : structureCells()) {
+                net.minecraft.world.level.block.state.BlockState state = serverLevel.getBlockState(pos);
+                serverLevel.sendBlockUpdated(pos, state, state, 3);
+            }
+        }
     }
 
     private void dissolve() {

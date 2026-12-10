@@ -20,7 +20,7 @@ import java.util.function.Supplier;
 
 /** Forge network channel for battle-pass sync and reward claiming. */
 public final class BpNetwork {
-    private static final String PROTOCOL = "9";   // decorative holograms
+    private static final String PROTOCOL = "10";  // client-side structure hiding
     public static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(
             new ResourceLocation(CointUiMod.MOD_ID, "main"),
             () -> PROTOCOL, PROTOCOL::equals, PROTOCOL::equals);
@@ -148,6 +148,9 @@ public final class BpNetwork {
         CHANNEL.messageBuilder(HologramsPacket.class, 40)
                 .encoder(HologramsPacket::encode).decoder(HologramsPacket::decode)
                 .consumerMainThread(HologramsPacket::handle).add();
+        CHANNEL.messageBuilder(HideBlocksPacket.class, 41)
+                .encoder(HideBlocksPacket::encode).decoder(HideBlocksPacket::decode)
+                .consumerMainThread(HideBlocksPacket::handle).add();
         CHANNEL.messageBuilder(PlayerCardPacket.class, 36)
                 .encoder(PlayerCardPacket::encode).decoder(PlayerCardPacket::decode)
                 .consumerMainThread(PlayerCardPacket::handle).add();
@@ -242,6 +245,55 @@ public final class BpNetwork {
         CHANNEL.send(PacketDistributor.PLAYER.with(() -> player),
                 new HologramsPacket(com.coint.ui.hologram.Holograms
                         .get(player.getServer()).entries()));
+    }
+
+    /** S2C: hide these positions on the client only (the server keeps the blocks). */
+    public static final class HideBlocksPacket {
+        private final List<net.minecraft.core.BlockPos> positions;
+
+        public HideBlocksPacket(List<net.minecraft.core.BlockPos> positions) {
+            this.positions = positions == null ? List.of() : List.copyOf(positions);
+        }
+
+        static void encode(HideBlocksPacket m, FriendlyByteBuf buf) {
+            buf.writeVarInt(m.positions.size());
+            for (net.minecraft.core.BlockPos pos : m.positions) {
+                buf.writeBlockPos(pos);
+            }
+        }
+
+        static HideBlocksPacket decode(FriendlyByteBuf buf) {
+            int count = buf.readVarInt();
+            List<net.minecraft.core.BlockPos> list = new ArrayList<>(Math.max(0, count));
+            for (int i = 0; i < count && i < 4096; i++) {
+                list.add(buf.readBlockPos());
+            }
+            return new HideBlocksPacket(list);
+        }
+
+        static void handle(HideBlocksPacket m, Supplier<NetworkEvent.Context> ctx) {
+            if (!clientbound(ctx.get())) return;
+            ctx.get().enqueueWork(() -> {
+                net.minecraft.client.multiplayer.ClientLevel level =
+                        net.minecraft.client.Minecraft.getInstance().level;
+                if (level == null) return;
+                for (net.minecraft.core.BlockPos pos : m.positions) {
+                    if (!level.getBlockState(pos).isAir()) {
+                        level.setBlock(pos, net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), 2);
+                    }
+                }
+            });
+            ctx.get().setPacketHandled(true);
+        }
+    }
+
+    public static void sendHideBlocks(net.minecraft.server.level.ServerLevel level,
+                                      List<net.minecraft.core.BlockPos> positions) {
+        if (level == null || positions.isEmpty()) return;
+        HideBlocksPacket packet = new HideBlocksPacket(positions);
+        for (ServerPlayer player : level.players()) {
+            CHANNEL.send(PacketDistributor.PLAYER.with(() -> player), packet);
+        }
     }
 
     public static final class PlayerCardPacket {
