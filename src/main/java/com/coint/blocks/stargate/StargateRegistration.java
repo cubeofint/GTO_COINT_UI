@@ -215,10 +215,10 @@ public final class StargateRegistration {
                                 .where('K', Predicates.controller(definition))
                                 .where('A', Predicates.blocks(ForgeRegistries.BLOCKS.getValue(
                                         new ResourceLocation("gtocore", "photonium_frame"))))
-                                .where('B', Predicates.blocks(ForgeRegistries.BLOCKS.getValue(
-                                        new ResourceLocation("gtocore", "space_elevator_support"))))
-                                .where('C', Predicates.blocks(ModBlocks.STARGATE_CASING.get())
+                                .where('B', Predicates.blocks(ModBlocks.STARGATE_CASING.get())
                                         .or(Predicates.abilities(PartAbility.INPUT_ENERGY)))
+                                .where('C', Predicates.blocks(ForgeRegistries.BLOCKS.getValue(
+                                        new ResourceLocation("gtocore", "space_elevator_support"))))
                                 .build();
                     })
                     .shapeInfo(definition -> {
@@ -229,9 +229,9 @@ public final class StargateRegistration {
                         return builder
                                 .where('A', () -> ForgeRegistries.BLOCKS.getValue(
                                         new ResourceLocation("gtocore", "photonium_frame")))
-                                .where('B', () -> ForgeRegistries.BLOCKS.getValue(
+                                .where('B', ModBlocks.STARGATE_CASING)
+                                .where('C', () -> ForgeRegistries.BLOCKS.getValue(
                                         new ResourceLocation("gtocore", "space_elevator_support")))
-                                .where('C', ModBlocks.STARGATE_CASING)
                                 .where('K', definition.get(), Direction.SOUTH)
                                 .build(definition);
                     })
