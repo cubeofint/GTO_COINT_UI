@@ -40,9 +40,12 @@ public final class CointBlocksMod {
     private CointBlocksMod() {}
 
     public static void init(IEventBus modBus) {
-        if (!ENABLED) return;
+        if (!ENABLED || initialized) return;
+        initialized = true;
         ModBlocks.BLOCKS.register(modBus);
         ModBlocks.ITEMS.register(modBus);
         TABS.register(modBus);
     }
+
+    private static boolean initialized;
 }

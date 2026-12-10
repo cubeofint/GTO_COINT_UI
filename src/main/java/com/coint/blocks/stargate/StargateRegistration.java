@@ -51,6 +51,9 @@ public final class StargateRegistration {
     public static synchronized void register() {
         if (gate != null) return;
         ensureBus();
+        // The coremod call may run before the mod constructor; make sure the decoration
+        // registry is attached so the casing block exists for the pattern.
+        com.coint.blocks.core.CointBlocksMod.init(FMLJavaModLoadingContext.get().getModEventBus());
         debug("register start");
         CointUiMod.LOGGER.info("[Stargate] building multiblock definition");
         gate = REGISTRATE.multiblock("stargate_controller",
