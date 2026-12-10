@@ -53,7 +53,11 @@ public final class StargateRegistration {
         ensureBus();
         debug("register start");
         CointUiMod.LOGGER.info("[Stargate] building multiblock definition");
-        gate = REGISTRATE.multiblock("stargate", StargateMachine::new)
+        gate = REGISTRATE.multiblock("stargate",
+                        StargateMachine::new,
+                        com.gregtechceu.gtceu.api.block.MetaMachineBlock::new,
+                        com.gregtechceu.gtceu.api.item.MetaMachineItem::new,
+                        com.gregtechceu.gtceu.api.blockentity.MetaMachineBlockEntity::createBlockEntity)
                 .langValue("Stargate")
                 .rotationState(RotationState.NON_Y_AXIS)
                 .recipeType(GTRecipeTypes.DUMMY_RECIPES)

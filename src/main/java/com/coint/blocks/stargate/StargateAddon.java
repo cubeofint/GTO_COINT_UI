@@ -28,6 +28,7 @@ public final class StargateAddon implements IGTAddon {
 
     @Override
     public void registerMachiness() {
+        StargateRegistration.debug("addon.registerMachiness()");
         StargateRegistration.register();
     }
 }

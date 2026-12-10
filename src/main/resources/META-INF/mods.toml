@@ -56,3 +56,12 @@ logoFile="coint_ui_logo.png"
     versionRange="[4.0,)"
     ordering="AFTER"
     side="BOTH"
+
+# GregTech: the Stargate multiblock joins GTCEu's machine registry, which is built (and frozen)
+# inside GTCEu's own construction, so this mod must be constructed before it.
+[[dependencies.coint_ui]]
+    modId="gtceu"
+    mandatory=false
+    versionRange="[0,)"
+    ordering="BEFORE"
+    side="BOTH"
