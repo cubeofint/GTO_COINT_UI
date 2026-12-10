@@ -21,8 +21,6 @@ import software.bernie.geckolib.renderer.GeoBlockRenderer;
  * ring-top height), stored in {@code config/coint_ui/stargate_model.json}.</p>
  */
 public class StargateGeoRenderer extends GeoBlockRenderer<StargateMachineBlockEntity> {
-    private static Direction lastLogged;
-
     public StargateGeoRenderer() {
         super(new StargateModel());
     }
@@ -40,12 +38,6 @@ public class StargateGeoRenderer extends GeoBlockRenderer<StargateMachineBlockEn
             StargateGizmo.Data gizmo = StargateGizmo.get();
             BlockState state = animatable.getBlockState();
             Direction facing = com.coint.blocks.stargate.StargateMachine.facingOf(state);
-
-            if (facing != lastLogged) {
-                lastLogged = facing;
-                com.coint.blocks.stargate.StargateRegistration.debug(
-                        "render facing=" + facing + " state=" + state);
-            }
             poseStack.translate(gizmo.offsetX, gizmo.offsetY, gizmo.offsetZ);
             poseStack.translate(0.5D, 0.5D, 0.5D);
             poseStack.mulPose(Axis.YP.rotationDegrees(-facing.toYRot() + gizmo.yaw));
