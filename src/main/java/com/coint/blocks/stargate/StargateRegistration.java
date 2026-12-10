@@ -13,6 +13,8 @@ import com.gregtechceu.gtceu.api.pattern.util.RelativeDirection;
 import com.gregtechceu.gtceu.api.registry.registrate.GTRegistrate;
 import com.gregtechceu.gtceu.common.data.GTRecipeTypes;
 import net.minecraft.core.Direction;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraftforge.registries.ForgeRegistries;
 import net.minecraftforge.eventbus.api.IEventBus;
 import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
 import net.minecraftforge.fml.loading.FMLPaths;
@@ -34,15 +36,115 @@ public final class StargateRegistration {
     private static MultiblockMachineDefinition gate;
     private static boolean listenersRegistered;
 
-    /** Ring layout of the real build: 7 wide along the controller's facing, 7 tall, 1 deep. */
-    public static final String[] GATE_PATTERN = {
-            "  CCC  ",   // bottom
-            " C   C ",
-            "C     C",
-            "C     C",
-            "C     C",
-            " C   C ",
-            "  CKC  ",   // top: controller in the centre
+    public static final String[][] GATE_PATTERN = {
+            {
+                    "AAA AA AAA ",
+                    " A  AA  A  ",
+                    " AA AA AA  ",
+                    "  AAAAAA   ",
+                    "   AAAA    ",
+                    "    AA     ",
+                    "    AA     ",
+                    "    AA     ",
+                    "    AA     ",
+                    "    AA     ",
+            },
+            {
+                    "AAA    AAA ",
+                    "           ",
+                    "     C     ",
+                    "     C     ",
+                    "     C     ",
+                    "           ",
+                    "           ",
+                    "    AA     ",
+                    "           ",
+                    "    AA     ",
+            },
+            {
+                    "           ",
+                    "     C     ",
+                    "           ",
+                    "           ",
+                    "           ",
+                    "     C     ",
+                    "           ",
+                    "           ",
+                    "    AA     ",
+                    "    AA     ",
+            },
+            {
+                    "     C B BB",
+                    "      BBB  ",
+                    "           ",
+                    "           ",
+                    "           ",
+                    "           ",
+                    "     C     ",
+                    "           ",
+                    "           ",
+                    "           ",
+            },
+            {
+                    "     C   BB",
+                    "      BBB  ",
+                    "           ",
+                    "           ",
+                    "           ",
+                    "           ",
+                    "     K     ",
+                    "           ",
+                    "           ",
+                    "           ",
+            },
+            {
+                    "     C B BB",
+                    "      BBB  ",
+                    "           ",
+                    "           ",
+                    "           ",
+                    "           ",
+                    "     C     ",
+                    "           ",
+                    "           ",
+                    "           ",
+            },
+            {
+                    "           ",
+                    "     C     ",
+                    "           ",
+                    "           ",
+                    "           ",
+                    "     C     ",
+                    "           ",
+                    "           ",
+                    "    AA     ",
+                    "    AA     ",
+            },
+            {
+                    "AAA    AAA ",
+                    "           ",
+                    "     C     ",
+                    "     C     ",
+                    "     C     ",
+                    "           ",
+                    "           ",
+                    "    AA     ",
+                    "           ",
+                    "    AA     ",
+            },
+            {
+                    "AAA AA AAA ",
+                    " A  AA  A  ",
+                    " AA AA AA  ",
+                    "  AAAAAA   ",
+                    "   AAAA    ",
+                    "    AA     ",
+                    "    AA     ",
+                    "    AA     ",
+                    "    AA     ",
+                    "    AA     ",
+            },
     };
 
     private StargateRegistration() {}
@@ -79,19 +181,36 @@ public final class StargateRegistration {
                     .recipeType(GTRecipeTypes.DUMMY_RECIPES)
                     .appearanceBlock(ModBlocks.STARGATE_CASING)
                     // Ring plane contains the controller facing: width along FRONT, depth along LEFT.
-                    .pattern(definition -> FactoryBlockPattern.start(
-                                    RelativeDirection.FRONT, RelativeDirection.UP, RelativeDirection.LEFT)
-                            .aisle(GATE_PATTERN)
-                            .where('K', Predicates.controller(definition))
-                            // Any ring cell may hold an energy hatch instead of the hull.
-                            .where('C', Predicates.blocks(ModBlocks.STARGATE_CASING.get())
-                                    .or(Predicates.abilities(PartAbility.INPUT_ENERGY)))
-                            .build())
-                    .shapeInfo(definition -> MultiblockShapeInfo.builder()
-                            .aisle(GATE_PATTERN)
-                            .where('C', ModBlocks.STARGATE_CASING)
-                            .where('K', definition.get(), Direction.SOUTH)
-                            .build(definition))
+                    .pattern(definition -> {
+                        FactoryBlockPattern pattern = FactoryBlockPattern.start(
+                                RelativeDirection.LEFT, RelativeDirection.UP, RelativeDirection.FRONT);
+                        for (String[] aisle : GATE_PATTERN) {
+                            pattern.aisle(aisle);
+                        }
+                        return pattern
+                                .where('K', Predicates.controller(definition))
+                                .where('A', Predicates.blocks(ForgeRegistries.BLOCKS.getValue(
+                                        new ResourceLocation("gtocore", "photonium_frame"))))
+                                .where('B', Predicates.blocks(ForgeRegistries.BLOCKS.getValue(
+                                        new ResourceLocation("gtocore", "space_elevator_support"))))
+                                .where('C', Predicates.blocks(ModBlocks.STARGATE_CASING.get())
+                                        .or(Predicates.abilities(PartAbility.INPUT_ENERGY)))
+                                .build();
+                    })
+                    .shapeInfo(definition -> {
+                        var builder = MultiblockShapeInfo.builder();
+                        for (String[] aisle : GATE_PATTERN) {
+                            builder.aisle(aisle);
+                        }
+                        return builder
+                                .where('A', () -> ForgeRegistries.BLOCKS.getValue(
+                                        new ResourceLocation("gtocore", "photonium_frame")))
+                                .where('B', () -> ForgeRegistries.BLOCKS.getValue(
+                                        new ResourceLocation("gtocore", "space_elevator_support")))
+                                .where('C', ModBlocks.STARGATE_CASING)
+                                .where('K', definition.get(), Direction.SOUTH)
+                                .build(definition);
+                    })
                     .renderer(StargateRenderer::new)
                     .register();
             debug("machine registered");
