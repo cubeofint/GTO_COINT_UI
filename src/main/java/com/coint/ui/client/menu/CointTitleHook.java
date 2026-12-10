@@ -17,8 +17,14 @@ import net.minecraftforge.fml.ModList;
 public final class CointTitleHook {
     private static boolean warned;
     private static boolean logged;
+    private static volatile Screen currentTitle;
 
     private CointTitleHook() {}
+
+    /** The COINT title screen instance while it is open, or {@code null}. */
+    public static Screen currentTitle() {
+        return currentTitle;
+    }
 
     /** Callback for sub-screens (world list): ESC returns to the parent screen. */
     public static icyllis.modernui.mc.ScreenCallback subScreenCallback() {
@@ -93,6 +99,7 @@ public final class CointTitleHook {
             Screen screen = icyllis.modernui.mc.MuiModApi.get()
                     .createScreen(new TitleFragment(), CALLBACK, parent);
             if (screen != null) {
+                currentTitle = screen;
                 event.setNewScreen(screen);
             }
         }
