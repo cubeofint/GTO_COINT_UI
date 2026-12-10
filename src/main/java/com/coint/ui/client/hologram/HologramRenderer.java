@@ -32,8 +32,9 @@ public final class HologramRenderer {
     private static boolean failed;
     private static Method clientUtil;
 
-    /** Render tick of the frame we already drew in; guards against double level passes. */
-    private static int drawnTick = Integer.MIN_VALUE;
+    /** Nanotime of the last draw; guards against double level passes within one frame. */
+    private static long lastDrawNanos;
+    private static final long FRAME_GUARD_NANOS = 1_000_000L; // 1 ms, i.e. up to 1000 fps
     private static boolean loggedDuplicate;
     private static boolean loggedFirst;
     private static Field shadowActive;
@@ -51,8 +52,8 @@ public final class HologramRenderer {
         if (shadowPassActive()) return;
         if (event.getCamera() != mc.gameRenderer.getMainCamera()) return;
 
-        int tick = event.getRenderTick();
-        if (tick == drawnTick) {
+        long now = System.nanoTime();
+        if (now - lastDrawNanos < FRAME_GUARD_NANOS) {
             if (!loggedDuplicate) {
                 loggedDuplicate = true;
                 CointUiMod.LOGGER.warn("[Hologram] second level render in one frame, skipped. Stack:\n{}",
@@ -60,7 +61,7 @@ public final class HologramRenderer {
             }
             return;
         }
-        drawnTick = tick;
+        lastDrawNanos = now;
 
         BakedModel baked = model();
         if (baked == null) return;
