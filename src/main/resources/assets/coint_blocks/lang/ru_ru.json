@@ -23,5 +23,7 @@
   "item.coint_blocks.stargate": "Звёздные врата",
   "item.coint_blocks.stargate_casing": "Корпус звёздных врат",
   "block.coint_blocks.stargate_controller": "Звёздные врата (GT)",
-  "item.coint_blocks.stargate_controller": "Звёздные врата (GT)"
+  "item.coint_blocks.stargate_controller": "Звёздные врата (GT)",
+  "block.coint_blocks.stargate_shell": "Каркас звёздных врат",
+  "item.coint_blocks.stargate_shell": "Каркас звёздных врат"
 }

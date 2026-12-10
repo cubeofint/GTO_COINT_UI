@@ -23,5 +23,7 @@
   "item.coint_blocks.stargate": "Stargate",
   "item.coint_blocks.stargate_casing": "Stargate Ring Hull",
   "block.coint_blocks.stargate_controller": "Stargate (GT)",
-  "item.coint_blocks.stargate_controller": "Stargate (GT)"
+  "item.coint_blocks.stargate_controller": "Stargate (GT)",
+  "block.coint_blocks.stargate_shell": "Stargate Frame",
+  "item.coint_blocks.stargate_shell": "Stargate Frame"
 }
