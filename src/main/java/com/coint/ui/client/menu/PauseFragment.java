@@ -105,8 +105,7 @@ public final class PauseFragment extends Fragment {
         float row2Y = 152F;
         float lanY = 212F;
         float modsY = singleplayer ? 270F : 212F;
-        float quitY = modsY + 58F;
-        float rewardsY = quitY + 64F;
+        float rewardsY = modsY + 64F;
         float rewardsH = 112F;
         float socialY = rewardsY + rewardsH + 12F;
         float socialH = 62F;
@@ -161,12 +160,6 @@ public final class PauseFragment extends Fragment {
         MenuButton battlePass = new MenuButton(ctx, s, L10n.tr("coint_ui.pause.battlepass"), false, false,
                 com.coint.ui.client.mui.VectorIcon.CROWN, false, MuiDashboard::openBattlePass);
         atFrame(card, battlePass, 276F, modsY, 240F, 50F);
-
-        String quitLabel = singleplayer ? L10n.tr("coint_ui.pause.save_quit")
-                : L10n.tr("coint_ui.pause.disconnect");
-        MenuButton quit = new MenuButton(ctx, s, quitLabel, false, true,
-                com.coint.ui.client.mui.VectorIcon.EXIT, false, this::saveAndQuit);
-        atFrame(card, quit, 24F, quitY, inner, 50F);
 
         // Online-time rewards: 15 G per hour, one Scrap case per 3 h of daily play.
         AbsoluteLayout rewards = new AbsoluteLayout(ctx);
@@ -251,9 +244,9 @@ public final class PauseFragment extends Fragment {
 
         updateRewards();
 
-        // Social row: the same three SVG-derived tiles as the main menu, split into equal thirds.
+        // Social row: the same four SVG-derived tiles as the main menu, split into equal quarters.
         float gap = 12F;
-        float tileW = (inner - gap * 2F) / 3F;
+        float tileW = (inner - gap * 3F) / 4F;
         IconButton site = new IconButton(ctx, s, "icon_site.png", false,
                 () -> openExternal(ClientPrefs.link("site")));
         atFrame(card, site, 24F, socialY, tileW, socialH);
@@ -263,6 +256,8 @@ public final class PauseFragment extends Fragment {
         IconButton support = new IconButton(ctx, s, "icon_support.png", false,
                 () -> openExternal(ClientPrefs.link("support")));
         atFrame(card, support, 24F + (tileW + gap) * 2F, socialY, tileW, socialH);
+        IconButton quit = new IconButton(ctx, s, "icon_exit.png", true, this::saveAndQuit);
+        atFrame(card, quit, 24F + (tileW + gap) * 3F, socialY, tileW, socialH);
 
     }
 
