@@ -655,5 +655,9 @@
   "coint_ui.pause.hint": "ESC — ПРОДОЛЖИТЬ",
   "coint_ui.pause.disconnect": "ОТКЛЮЧИТЬСЯ",
   "coint_ui.server.status_online": "СЕРВЕР ОНЛАЙН",
-  "coint_ui.server.status_offline": "СЕРВЕР НЕДОСТУПЕН"
+  "coint_ui.server.status_offline": "СЕРВЕР НЕДОСТУПЕН",
+  "block.coint_ui.stargate": "Звёздные врата",
+  "block.coint_ui.stargate_casing": "Кейсинг звёздных врат",
+  "item.coint_ui.stargate": "Звёздные врата",
+  "item.coint_ui.stargate_casing": "Кейсинг звёздных врат"
 }

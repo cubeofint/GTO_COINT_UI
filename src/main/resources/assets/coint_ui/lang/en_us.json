@@ -655,5 +655,9 @@
   "coint_ui.pause.hint": "ESC — RESUME",
   "coint_ui.pause.disconnect": "DISCONNECT",
   "coint_ui.server.status_online": "SERVER ONLINE",
-  "coint_ui.server.status_offline": "SERVER OFFLINE"
+  "coint_ui.server.status_offline": "SERVER OFFLINE",
+  "block.coint_ui.stargate": "Stargate",
+  "block.coint_ui.stargate_casing": "Stargate Ring Casing",
+  "item.coint_ui.stargate": "Stargate",
+  "item.coint_ui.stargate_casing": "Stargate Ring Casing"
 }

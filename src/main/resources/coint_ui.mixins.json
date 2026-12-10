@@ -3,10 +3,15 @@
   "minVersion": "0.8",
   "package": "com.coint.ui.mixin",
   "compatibilityLevel": "JAVA_17",
+  "mixins": [
+    "GtoMachinesInit"
+  ],
   "client": [
     "EmiScreenManagerNullGuard",
     "LoadingOverlayHook",
-    "LoadingOverlaySwap"
+    "LoadingOverlaySwap",
+    "StargateMachineRendererHide",
+    "StargateOverlayRendererHide"
   ],
   "injectors": {
     "defaultRequire": 0

@@ -21,6 +21,8 @@ public class CointUiMod {
         com.coint.economy.CointEconomyMod.init(modBus);
         com.coint.cosmetics.CosmeticMod.init(modBus);
         com.coint.blocks.core.CointBlocksMod.init(modBus);
+        com.coint.ui.stargate.StargateBlocks.register(modBus);
+        com.coint.ui.stargate.StargateRegistration.registerEventListeners(modBus);
         LOGGER.info("COINT loaded! Press N to open the HUD.");
     }
 }

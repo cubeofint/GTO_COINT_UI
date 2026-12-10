@@ -127,6 +127,10 @@ dependencies {
     // Economy: EMI item search + AE2 ME network integration.
     compileOnly files('libs/emi-1.1.24-crazer.jar')
     compileOnly files('libs/appliedenergistics2-0.5.6-nested.jar')
+    // GregTech content: GTCEu + GTOLib are shipped nested inside GTOCore at runtime.
+    compileOnly files('libs/gtceu-1.20.1-forge-1.20.1-26.7.3.jar')
+    compileOnly files('libs/gtolib-forge-1.20.1-26.7.4.jar')
+    compileOnly files('libs/ldlib-forge-1.20.1-1.0.52.a.jar')
     // Cosmetics: GeckoLib models/animations.
     implementation fg.deobf('software.bernie.geckolib:geckolib-forge-1.20.1:4.8.4')
 
@@ -350,7 +354,7 @@ tasks.register('exportToGto') {
         instances.each { folder ->
             def cointMods = file(folder)
             if (!cointMods.exists()) {
-                logger.lifecycle("COINT mods folder not found: ${cointMods} вЂ” skipping export.")
+                logger.lifecycle("COINT mods folder not found: ${cointMods} РІР‚вЂќ skipping export.")
                 return
             }
             cointMods.listFiles()?.findAll { it.name.startsWith('coint_') }?.each { it.delete() }
