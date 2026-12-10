@@ -55,6 +55,17 @@ public final class IconButton extends FrameLayout {
         FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(
                 Math.round(36F * scale), Math.round(36F * scale), Gravity.CENTER);
         addView(icon, lp);
+        // Tiles are not all the same size (square in the title screen, wider in the pause card):
+        // keep the glyph at ~52% of the shorter side so it fills the tile consistently.
+        addOnLayoutChangeListener((v, l, t, r, b, ol, ot, or, ob) -> {
+            int side = Math.round(Math.min(r - l, b - t) * 0.52F);
+            if (side <= 0) return;
+            FrameLayout.LayoutParams params = (FrameLayout.LayoutParams) icon.getLayoutParams();
+            if (params.width == side && params.height == side) return;
+            params.width = side;
+            params.height = side;
+            icon.setLayoutParams(params);
+        });
 
         setOnHoverListener((v, event) -> {
             boolean in = event.getActionMasked() != MotionEvent.ACTION_HOVER_EXIT;

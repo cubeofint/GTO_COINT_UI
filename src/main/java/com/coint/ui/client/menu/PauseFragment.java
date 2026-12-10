@@ -107,8 +107,11 @@ public final class PauseFragment extends Fragment {
         float modsY = singleplayer ? 270F : 212F;
         float rewardsY = modsY + 64F;
         float rewardsH = 112F;
+        // Five square social tiles (1:1) that span the card's inner width.
+        float socialGap = 12F;
+        float socialTile = (inner - socialGap * 4F) / 5F;
         float socialY = rewardsY + rewardsH + 12F;
-        float socialH = 62F;
+        float socialH = socialTile;
         float h = socialY + socialH + 22F;
         float x = (DW - w) / 2F;
         float y = (DH - h) / 2F;
@@ -244,9 +247,9 @@ public final class PauseFragment extends Fragment {
 
         updateRewards();
 
-        // Social row: the same five SVG-derived tiles as the main menu, split into equal fifths.
-        float gap = 12F;
-        float tileW = (inner - gap * 4F) / 5F;
+        // Social row: the same five SVG-derived tiles as the main menu, square and full width.
+        float gap = socialGap;
+        float tileW = socialTile;
         String quitTip = singleplayer ? "Сохранить и выйти" : "Отключиться";
         IconButton site = new IconButton(ctx, s, "icon_site.png", false, "Сайт",
                 () -> openExternal(ClientPrefs.link("site")));

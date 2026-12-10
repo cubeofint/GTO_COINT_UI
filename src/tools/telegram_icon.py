@@ -43,18 +43,23 @@ def render_svglib() -> Image.Image:
 def main():
     img = render_svglib()
     print("raw", img.size)
-    # Trim to the glyph, keep a little padding, then fit into the 128 grid like the siblings.
-    bbox = img.split()[3].getbbox()
-    glyph = img.crop(bbox)
+    # renderPM leaves an opaque black plate behind the white path: rebuild the icon from
+    # luminance so only the glyph survives, with clean straight alpha.
+    rgb = img.convert("RGB")
+    mask = rgb.convert("L").point(lambda v: 255 if v > 40 else 0)
+    glyph = Image.new("RGBA", img.size, (255, 255, 255, 0))
+    glyph.putalpha(mask)
+    bbox = mask.getbbox()
+    glyph = glyph.crop(bbox)
     side = max(glyph.size)
     square = Image.new("RGBA", (side, side), (0, 0, 0, 0))
     square.paste(glyph, ((side - glyph.width) // 2, (side - glyph.height) // 2))
-    target = 104  # other icons fill ~104 of 128 px
+    target = 112  # slightly larger than the sibling icons so the plane reads well
     scaled = square.resize((target, target), Image.LANCZOS)
     out = Image.new("RGBA", (128, 128), (0, 0, 0, 0))
     out.paste(scaled, ((128 - target) // 2, (128 - target) // 2))
     out.save(OUT)
-    print("saved", OUT, out.size)
+    print("saved", OUT, out.size, out.split()[3].getextrema())
 
 
 if __name__ == "__main__":
