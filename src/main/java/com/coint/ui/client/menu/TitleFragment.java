@@ -343,20 +343,20 @@ public final class TitleFragment extends Fragment {
                 () -> openLater(() -> new OptionsScreen(self(), Minecraft.getInstance().options)));
         atFrame(card, settings, 350F, 182F, 320F, 56F);
 
-        // Square SVG buttons: site / discord / telegram / support / quit.
+        // Square SVG buttons: site / discord / telegram / support / quit (the quit tile is wider).
         atFrame(card, new IconButton(ctx, s, "icon_site.png", false, "Сайт",
-                () -> openExternal(ClientPrefs.link("site"))), 153.5F, 250F, 67F, 67F);
+                () -> openExternal(ClientPrefs.link("site"))), 139F, 250F, 67F, 67F);
         atFrame(card, new IconButton(ctx, s, "icon_discord.png", false, "Discord",
-                () -> openExternal(ClientPrefs.link("discord"))), 232.5F, 250F, 67F, 67F);
+                () -> openExternal(ClientPrefs.link("discord"))), 218F, 250F, 67F, 67F);
         atFrame(card, new IconButton(ctx, s, "icon_telegram.png", false, "Наш чат в Telegram",
-                () -> openExternal(ClientPrefs.link("telegram"))), 311.5F, 250F, 67F, 67F);
+                () -> openExternal(ClientPrefs.link("telegram"))), 297F, 250F, 67F, 67F);
         atFrame(card, new IconButton(ctx, s, "icon_support.png", false, "Поддержка",
-                () -> openExternal(ClientPrefs.link("support"))), 390.5F, 250F, 67F, 67F);
+                () -> openExternal(ClientPrefs.link("support"))), 376F, 250F, 67F, 67F);
         atFrame(card, new IconButton(ctx, s, "icon_exit.png", true, "Закрыть игру",
                 () -> {
                     Minecraft minecraft = Minecraft.getInstance();
                     minecraft.execute(minecraft::stop);
-                }), 469.5F, 250F, 67F, 67F);
+                }), 455F, 250F, 96F, 67F);
 
 
 

@@ -107,11 +107,14 @@ public final class PauseFragment extends Fragment {
         float modsY = singleplayer ? 270F : 212F;
         float rewardsY = modsY + 64F;
         float rewardsH = 112F;
-        // Five square social tiles (1:1) that span the card's inner width.
+        // Social row: four compact squares plus a slightly wider quit tile, centred on the card.
         float socialGap = 12F;
-        float socialTile = (inner - socialGap * 4F) / 5F;
+        float socialSide = 70F;
+        float socialQuitW = 112F;
+        float socialBlockW = socialSide * 4F + socialQuitW + socialGap * 4F;
+        float socialX = (w - socialBlockW) / 2F;
         float socialY = rewardsY + rewardsH + 12F;
-        float socialH = socialTile;
+        float socialH = socialSide;
         float h = socialY + socialH + 22F;
         float x = (DW - w) / 2F;
         float y = (DH - h) / 2F;
@@ -247,25 +250,24 @@ public final class PauseFragment extends Fragment {
 
         updateRewards();
 
-        // Social row: the same five SVG-derived tiles as the main menu, square and full width.
-        float gap = socialGap;
-        float tileW = socialTile;
+        // Social row: four compact square tiles plus a wider quit tile (main-menu icons).
         String quitTip = singleplayer ? "Сохранить и выйти" : "Отключиться";
+        float step = socialSide + socialGap;
         IconButton site = new IconButton(ctx, s, "icon_site.png", false, "Сайт",
                 () -> openExternal(ClientPrefs.link("site")));
-        atFrame(card, site, 24F, socialY, tileW, socialH);
+        atFrame(card, site, socialX, socialY, socialSide, socialH);
         IconButton discord = new IconButton(ctx, s, "icon_discord.png", false, "Discord",
                 () -> openExternal(ClientPrefs.link("discord")));
-        atFrame(card, discord, 24F + (tileW + gap), socialY, tileW, socialH);
+        atFrame(card, discord, socialX + step, socialY, socialSide, socialH);
         IconButton telegram = new IconButton(ctx, s, "icon_telegram.png", false,
                 "Наш чат в Telegram", () -> openExternal(ClientPrefs.link("telegram")));
-        atFrame(card, telegram, 24F + (tileW + gap) * 2F, socialY, tileW, socialH);
+        atFrame(card, telegram, socialX + step * 2F, socialY, socialSide, socialH);
         IconButton support = new IconButton(ctx, s, "icon_support.png", false, "Поддержка",
                 () -> openExternal(ClientPrefs.link("support")));
-        atFrame(card, support, 24F + (tileW + gap) * 3F, socialY, tileW, socialH);
+        atFrame(card, support, socialX + step * 3F, socialY, socialSide, socialH);
         IconButton quit = new IconButton(ctx, s, "icon_exit.png", true, quitTip,
                 this::saveAndQuit);
-        atFrame(card, quit, 24F + (tileW + gap) * 4F, socialY, tileW, socialH);
+        atFrame(card, quit, socialX + step * 4F, socialY, socialQuitW, socialH);
 
     }
 

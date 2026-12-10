@@ -54,7 +54,7 @@ def main():
     side = max(glyph.size)
     square = Image.new("RGBA", (side, side), (0, 0, 0, 0))
     square.paste(glyph, ((side - glyph.width) // 2, (side - glyph.height) // 2))
-    target = 112  # slightly larger than the sibling icons so the plane reads well
+    target = 100  # matched to the sibling icons
     scaled = square.resize((target, target), Image.LANCZOS)
     out = Image.new("RGBA", (128, 128), (0, 0, 0, 0))
     out.paste(scaled, ((128 - target) // 2, (128 - target) // 2))
