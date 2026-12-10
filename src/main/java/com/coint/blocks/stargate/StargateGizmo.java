@@ -21,9 +21,9 @@ public final class StargateGizmo {
 
     public static final class Data {
         public float scale = 0.95F;
-        public float offsetX = 0.0F;
+        public float offsetX = 0.5F;
         public float offsetY = 0.0F;
-        public float offsetZ = 0.0F;
+        public float offsetZ = 0.5F;
         public float yaw = 90.0F;
         public float pitch = 0.0F;
         /** Model-space Y of the ring top, in 1/16 block units. */

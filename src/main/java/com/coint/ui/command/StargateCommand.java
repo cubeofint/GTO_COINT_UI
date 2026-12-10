@@ -22,7 +22,9 @@ public final class StargateCommand {
                         .then(Commands.literal("reset").executes(ctx -> {
                             StargateGizmo.Data d = StargateGizmo.get();
                             d.scale = 0.95F;
-                            d.offsetX = d.offsetY = d.offsetZ = 0F;
+                            d.offsetX = 0.5F;
+                            d.offsetY = 0F;
+                            d.offsetZ = 0.5F;
                             d.yaw = 90F;
                             d.pitch = 0F;
                             d.ringTopUnits = 109F;
