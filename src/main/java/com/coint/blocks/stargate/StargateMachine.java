@@ -34,6 +34,13 @@ public class StargateMachine extends WorkableElectricMultiblockMachine {
         super(holder, args);
     }
 
+    /** Adds the animation test page to the standard GT machine UI. */
+    @Override
+    public void attachSideTabs(com.gregtechceu.gtceu.api.gui.fancy.TabsWidget tabs) {
+        super.attachSideTabs(tabs);
+        tabs.attachSubTab(new com.coint.blocks.stargate.client.StargateAnimationTab(this));
+    }
+
     @Override
     public void onStructureFormed() {
         super.onStructureFormed();

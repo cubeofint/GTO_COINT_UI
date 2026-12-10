@@ -23,7 +23,8 @@ public class StargateMachineBlockEntity extends MetaMachineBlockEntity implement
     private static final RawAnimation IDLE = RawAnimation.begin()
             .thenLoop("animation.stargate.idle");
     private static final RawAnimation ACTIVATE = RawAnimation.begin()
-            .thenPlay("animation.stargate.activate");
+            .thenPlay("animation.stargate.activate")
+            .thenLoop("animation.stargate.idle");
 
     private final AnimatableInstanceCache cache = GeckoLibUtil.createInstanceCache(this);
     private AnimationController<StargateMachineBlockEntity> controller;

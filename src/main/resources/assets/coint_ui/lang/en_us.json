@@ -659,5 +659,9 @@
   "block.coint_ui.stargate": "Stargate",
   "block.coint_ui.stargate_casing": "Stargate Ring Casing",
   "item.coint_ui.stargate": "Stargate",
-  "item.coint_ui.stargate_casing": "Stargate Ring Casing"
+  "item.coint_ui.stargate_casing": "Stargate Ring Casing",
+  "coint_ui.stargate.animation_tab": "Gate animation",
+  "coint_ui.stargate.animation_play": "Play",
+  "coint_ui.stargate.animation_stop": "Stop",
+  "coint_ui.stargate.animation_hint": "Test the gate activation animation."
 }

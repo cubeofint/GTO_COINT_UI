@@ -659,5 +659,9 @@
   "block.coint_ui.stargate": "Звёздные врата",
   "block.coint_ui.stargate_casing": "Кейсинг звёздных врат",
   "item.coint_ui.stargate": "Звёздные врата",
-  "item.coint_ui.stargate_casing": "Кейсинг звёздных врат"
+  "item.coint_ui.stargate_casing": "Кейсинг звёздных врат",
+  "coint_ui.stargate.animation_tab": "Анимация врат",
+  "coint_ui.stargate.animation_play": "Играть",
+  "coint_ui.stargate.animation_stop": "Стоп",
+  "coint_ui.stargate.animation_hint": "Тест анимации активации врат."
 }
