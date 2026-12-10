@@ -32,9 +32,11 @@ public final class IconButton extends FrameLayout {
         setClickable(true);
         setFocusable(true);
 
-        background = MuiUi.gradient(0xF20A1424, 0xF4060A12, 12F * scale);
+        background = danger
+                ? MuiUi.gradient(0xF2491220, 0xF422060D, 12F * scale)
+                : MuiUi.gradient(0xF20A1424, 0xF4060A12, 12F * scale);
         background.setStroke(Math.max(1, Math.round(1F * scale)),
-                danger ? 0xFF3A1E2A : 0xFF1C3A6C);
+                danger ? 0xFFA32B49 : 0xFF1C3A6C);
         setBackground(background);
 
         ImageDrawable drawable = load("/assets/coint_ui/textures/gui/menu/icons/" + iconName);
@@ -50,7 +52,7 @@ public final class IconButton extends FrameLayout {
             boolean in = event.getActionMasked() != MotionEvent.ACTION_HOVER_EXIT;
             background.setStroke(Math.max(1, Math.round(1.3F * scale)),
                     in ? (danger ? 0xFFFF5A6E : 0xFF3E8DFF)
-                       : (danger ? 0xFF3A1E2A : 0xFF1C3A6C));
+                       : (danger ? 0xFFA32B49 : 0xFF1C3A6C));
             icon.setAlpha(in ? 1F : 0.9F);
             icon.setScaleX(in ? 1.08F : 1F);
             icon.setScaleY(in ? 1.08F : 1F);
