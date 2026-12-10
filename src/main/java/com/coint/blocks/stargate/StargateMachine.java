@@ -50,9 +50,7 @@ public class StargateMachine extends WorkableElectricMultiblockMachine {
 
     /** Positions of the whole structure relative to this controller. */
     public List<BlockPos> structureCells() {
-        Direction facing = getBlockState().hasProperty(HorizontalDirectionalBlock.FACING)
-                ? getBlockState().getValue(HorizontalDirectionalBlock.FACING)
-                : Direction.NORTH;
+        Direction facing = facingOf(getBlockState());
         List<BlockPos> cells = new ArrayList<>();
         for (Object[] entry : StargateControllerBlockEntity.STRUCTURE) {
             cells.add(cell(facing, (Integer) entry[0], (Integer) entry[1], (Integer) entry[2]));
@@ -102,6 +100,20 @@ public class StargateMachine extends WorkableElectricMultiblockMachine {
         StargateRegistration.debug("GT machine dissolved blocks=" + dissolved.size()
                 + " facing=" + facing + " controller=" + getPos());
         if (getHolder() != null) getHolder().setChanged();
+    }
+
+
+    /** Reads the horizontal facing by property name: GTCEu uses its own property instance. */
+    public static net.minecraft.core.Direction facingOf(net.minecraft.world.level.block.state.BlockState state) {
+        for (net.minecraft.world.level.block.state.properties.Property<?> property : state.getProperties()) {
+            if ("facing".equals(property.getName())) {
+                Object value = state.getValue(property);
+                if (value instanceof net.minecraft.core.Direction direction) {
+                    return direction;
+                }
+            }
+        }
+        return net.minecraft.core.Direction.NORTH;
     }
 
     private BlockPos cell(Direction facing, int right, int up, int forward) {

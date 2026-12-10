@@ -39,9 +39,7 @@ public class StargateGeoRenderer extends GeoBlockRenderer<StargateMachineBlockEn
         if (!isReRender) {
             StargateGizmo.Data gizmo = StargateGizmo.get();
             BlockState state = animatable.getBlockState();
-            Direction facing = state.hasProperty(HorizontalDirectionalBlock.FACING)
-                    ? state.getValue(HorizontalDirectionalBlock.FACING)
-                    : Direction.NORTH;
+            Direction facing = com.coint.blocks.stargate.StargateMachine.facingOf(state);
 
             if (facing != lastLogged) {
                 lastLogged = facing;
