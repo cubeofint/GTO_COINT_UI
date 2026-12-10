@@ -4,16 +4,16 @@
   "package": "com.coint.ui.mixin",
   "compatibilityLevel": "JAVA_17",
   "mixins": [
-    "GtoMachinesInit",
-    "GTCommonProxyAddonMixin",
-    "GTMachinesInitStargate"
+    
+    
+    
   ],
   "client": [
     "EmiScreenManagerNullGuard",
     "LoadingOverlayHook",
     "LoadingOverlaySwap",
-    "StargateMachineRendererHide",
-    "StargateOverlayRendererHide"
+    
+    
   ],
   "injectors": {
     "defaultRequire": 0

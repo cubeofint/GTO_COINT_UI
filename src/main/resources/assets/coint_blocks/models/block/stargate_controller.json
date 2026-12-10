@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:block/cube_all",
+  "textures": {
+    "all": "coint_blocks:block/stargate/controller_base"
+  }
+}
