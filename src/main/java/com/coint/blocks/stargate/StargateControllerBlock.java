@@ -96,11 +96,10 @@ public class StargateControllerBlock extends HorizontalDirectionalBlock implemen
 
     /** True when every 'C' cell of the ring currently holds the Stargate casing. */
     public static boolean ringComplete(Level level, BlockPos controller, Direction facing) {
-        Direction right = facing.getClockWise();
         for (int row = 0; row < RING.length; row++) {
             for (int col = 0; col < RING[row].length(); col++) {
                 if (RING[row].charAt(col) != 'C') continue;
-                BlockPos cell = controller.relative(right, col - CONTROLLER_COL)
+                BlockPos cell = controller.relative(facing, col - CONTROLLER_COL)
                         .above(row - CONTROLLER_ROW);
                 if (!level.getBlockState(cell).is(ModBlocks.STARGATE_CASING.get())) {
                     StargateRegistration.debug("ring mismatch row=" + row + " col=" + col

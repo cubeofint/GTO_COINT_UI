@@ -37,11 +37,10 @@ public class StargateControllerBlockEntity extends BlockEntity {
      */
     public static void applyRing(Level level, BlockPos controller, Direction facing,
                                  boolean formed, boolean touchController) {
-        Direction right = facing.getClockWise();
         for (int row = 0; row < StargateControllerBlock.RING.length; row++) {
             for (int col = 0; col < StargateControllerBlock.RING[row].length(); col++) {
                 if (StargateControllerBlock.RING[row].charAt(col) != 'C') continue;
-                BlockPos cell = controller.relative(right, col - StargateControllerBlock.CONTROLLER_COL)
+                BlockPos cell = controller.relative(facing, col - StargateControllerBlock.CONTROLLER_COL)
                         .above(row - StargateControllerBlock.CONTROLLER_ROW);
                 BlockState casing = level.getBlockState(cell);
                 if (casing.is(ModBlocks.STARGATE_CASING.get())

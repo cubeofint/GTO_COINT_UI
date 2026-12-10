@@ -22,6 +22,9 @@ public class CointUiMod {
         com.coint.cosmetics.CosmeticMod.init(modBus);
         com.coint.blocks.core.CointBlocksMod.init(modBus);
         com.coint.blocks.stargate.StargateRegistry.init(modBus);
+        // Attach the GT registrate during construction so machine blocks get their normal ids;
+        // the definition itself is built from the coremod hook inside GTOMachines#init.
+        com.coint.blocks.stargate.StargateRegistration.registerEventListeners(modBus);
         LOGGER.info("COINT loaded! Press N to open the HUD.");
     }
 }
