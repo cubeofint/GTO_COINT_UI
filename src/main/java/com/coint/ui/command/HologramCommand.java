@@ -16,7 +16,6 @@ import net.minecraft.world.phys.Vec3;
 
 /** {@code /coint hologram moon|remove} — decorative God Forge neutron star. */
 public final class HologramCommand {
-    private static final double PLACE_DISTANCE = 6.0D;
     private static final double REMOVE_RADIUS = 64.0D;
 
     private HologramCommand() {}
@@ -25,8 +24,8 @@ public final class HologramCommand {
         return Commands.literal("hologram")
                 .requires(src -> src.hasPermission(2))
                 .then(Commands.literal("moon")
-                        .executes(ctx -> moon(ctx, 0.6F))
-                        .then(Commands.argument("scale", FloatArgumentType.floatArg(0.05F, 20F))
+                        .executes(ctx -> moon(ctx, 0.15F))
+                        .then(Commands.argument("scale", FloatArgumentType.floatArg(0.02F, 20F))
                                 .executes(ctx -> moon(ctx,
                                         FloatArgumentType.getFloat(ctx, "scale")))))
                 .then(Commands.literal("remove").executes(HologramCommand::remove));
@@ -36,11 +35,9 @@ public final class HologramCommand {
             throws CommandSyntaxException {
         ServerPlayer player = ctx.getSource().getPlayerOrException();
         ServerLevel level = player.serverLevel();
-        Vec3 eye = player.getEyePosition();
-        Vec3 look = player.getLookAngle();
-        Vec3 pos = eye.add(look.scale(PLACE_DISTANCE));
-        float yaw = player.getYRot();
-        Holograms.add(player.getServer(), level, pos, scale, yaw);
+        // Anchor at the player's centre, not in front of the camera: the hologram is a world object.
+        Vec3 pos = player.getBoundingBox().getCenter();
+        Holograms.add(player.getServer(), level, pos, scale, 0F);
         BpNetwork.broadcastHolograms(player.getServer());
         ctx.getSource().sendSuccess(() -> Component.literal(
                         "Голограмма Кузницы Богов: " + fmt(pos) + " · масштаб " + scale)
