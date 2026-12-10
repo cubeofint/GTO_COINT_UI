@@ -3,12 +3,13 @@ package com.coint.blocks.stargate;
 import com.coint.ui.CointUiMod;
 import com.gregtechceu.gtceu.api.blockentity.MetaMachineBlockEntity;
 import com.gregtechceu.gtceu.api.machine.multiblock.WorkableElectricMultiblockMachine;
-import it.unimi.dsi.fastutil.longs.LongIterator;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.NbtUtils;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.HorizontalDirectionalBlock;
+import net.minecraft.core.Direction;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 
@@ -45,13 +46,17 @@ public class StargateMachine extends WorkableElectricMultiblockMachine {
 
     private void dissolve() {
         Level level = getLevel();
-        if (level == null || level.isClientSide || getMultiblockState() == null) return;
+        if (level == null || level.isClientSide) return;
         if (!dissolved.isEmpty()) return;
 
-        LongIterator iterator = getMultiblockState().cache.iterator();
-        while (iterator.hasNext()) {
-            BlockPos pos = BlockPos.of(iterator.nextLong());
-            if (pos.equals(getPos())) continue;
+        Direction facing = getBlockState().hasProperty(HorizontalDirectionalBlock.FACING)
+                ? getBlockState().getValue(HorizontalDirectionalBlock.FACING)
+                : Direction.NORTH;
+
+        // Use the exported layout instead of GT's cache: the cache is not always populated when
+        // the machine reports the structure as formed.
+        for (Object[] entry : StargateControllerBlockEntity.STRUCTURE) {
+            BlockPos pos = cell(facing, (Integer) entry[0], (Integer) entry[1], (Integer) entry[2]);
             BlockState state = level.getBlockState(pos);
             if (state.isAir() || state.is(StargateRegistry.SHELL.get())) continue;
             dissolved.put(pos, state);
@@ -63,6 +68,10 @@ public class StargateMachine extends WorkableElectricMultiblockMachine {
         }
         StargateRegistration.debug("GT machine dissolved blocks=" + dissolved.size());
         if (getHolder() != null) getHolder().setChanged();
+    }
+
+    private BlockPos cell(Direction facing, int right, int up, int forward) {
+        return getPos().relative(facing.getClockWise(), right).above(up).relative(facing, forward);
     }
 
     public void restore() {
