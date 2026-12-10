@@ -107,14 +107,14 @@ public final class PauseFragment extends Fragment {
         float modsY = singleplayer ? 270F : 212F;
         float rewardsY = modsY + 64F;
         float rewardsH = 112F;
-        // Social row: four compact squares plus a slightly wider quit tile, centred on the card.
+        // Social row: four tiles plus a wider quit tile, aligned to the rewards block edges
+        // (full inner width 492 = 4*80 + 124 + 4*12).
         float socialGap = 12F;
-        float socialSide = 70F;
-        float socialQuitW = 112F;
-        float socialBlockW = socialSide * 4F + socialQuitW + socialGap * 4F;
-        float socialX = (w - socialBlockW) / 2F;
+        float socialSide = 80F;
+        float socialQuitW = 124F;
+        float socialX = 24F;
         float socialY = rewardsY + rewardsH + 12F;
-        float socialH = socialSide;
+        float socialH = 72F;
         float h = socialY + socialH + 22F;
         float x = (DW - w) / 2F;
         float y = (DH - h) / 2F;
