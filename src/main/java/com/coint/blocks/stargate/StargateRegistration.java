@@ -38,7 +38,7 @@ public final class StargateRegistration {
 
     public static final String[][] GATE_PATTERN = {
             {
-                    "AAA     AAA",
+                    "    DDD    ",
                     "           ",
                     "           ",
                     "           ",
@@ -50,7 +50,19 @@ public final class StargateRegistration {
                     "           ",
             },
             {
-                    "AAA     AAA",
+                    "AAA DDD AAA",
+                    "           ",
+                    "           ",
+                    "           ",
+                    "           ",
+                    "           ",
+                    "           ",
+                    "           ",
+                    "           ",
+                    "           ",
+            },
+            {
+                    "AAA DDD AAA",
                     " A       A ",
                     " A       A ",
                     "           ",
@@ -62,8 +74,8 @@ public final class StargateRegistration {
                     "           ",
             },
             {
-                    "AAA     AAA",
-                    "           ",
+                    "AAA D D AAA",
+                    "    DDD    ",
                     " A       A ",
                     " A       A ",
                     "           ",
@@ -75,7 +87,7 @@ public final class StargateRegistration {
             },
             {
                     "           ",
-                    "           ",
+                    "    DDD    ",
                     "           ",
                     " A       A ",
                     " A       A ",
@@ -84,18 +96,6 @@ public final class StargateRegistration {
                     "           ",
                     "           ",
                     "           ",
-            },
-            {
-                    "AA       AA",
-                    "AA       AA",
-                    "AA       AA",
-                    "AA       AA",
-                    "AA       AA",
-                    "AA       AA",
-                    "AA       AA",
-                    "AAA     AAA",
-                    "AA A   A AA",
-                    "AAAA   AAAA",
             },
             {
                     "AA  BBB  AA",
@@ -104,14 +104,26 @@ public final class StargateRegistration {
                     "AAB  H  BAA",
                     "AAB     BAA",
                     "AA B   B AA",
-                    "AA  B B  AA",
+                    "AA  BCB  AA",
+                    "AAA     AAA",
+                    "AA A   A AA",
+                    "AAAA   AAAA",
+            },
+            {
+                    "AA       AA",
+                    "AA       AA",
+                    "AA       AA",
+                    "AA       AA",
+                    "AA       AA",
+                    "AA       AA",
+                    "AA       AA",
                     "AAA     AAA",
                     "AA A   A AA",
                     "AAAA   AAAA",
             },
             {
                     "           ",
-                    "    CCC    ",
+                    "           ",
                     "           ",
                     " A       A ",
                     " A       A ",
@@ -122,8 +134,8 @@ public final class StargateRegistration {
                     "           ",
             },
             {
-                    "AAA C C AAA",
-                    "    CCC    ",
+                    "AAA     AAA",
+                    "           ",
                     " A       A ",
                     " A       A ",
                     "           ",
@@ -134,7 +146,7 @@ public final class StargateRegistration {
                     "           ",
             },
             {
-                    "AAA CCC AAA",
+                    "AAA     AAA",
                     " A       A ",
                     " A       A ",
                     "           ",
@@ -146,19 +158,7 @@ public final class StargateRegistration {
                     "           ",
             },
             {
-                    "AAA CCC AAA",
-                    "           ",
-                    "           ",
-                    "           ",
-                    "           ",
-                    "           ",
-                    "           ",
-                    "           ",
-                    "           ",
-                    "           ",
-            },
-            {
-                    "    CCC    ",
+                    "AAA     AAA",
                     "           ",
                     "           ",
                     "           ",
@@ -207,20 +207,21 @@ public final class StargateRegistration {
                     // Ring plane contains the controller facing: width along FRONT, depth along LEFT.
                     // GTO expects the definition inside the pattern (preview locates the
                     // controller through it) plus an explicit 'any' for spaces.
+                    // Pattern exported by GTOCore's Debug Structure Writer (its own axes/order).
                     .pattern(definition -> {
                         FactoryBlockPattern pattern = FactoryBlockPattern.start(definition);
                         for (String[] aisle : GATE_PATTERN) {
                             pattern.aisle(aisle);
                         }
                         return pattern
-                                .where('K', Predicates.controller(definition))
                                 .where('A', Predicates.blocks(ForgeRegistries.BLOCKS.getValue(
                                         new ResourceLocation("gtocore", "photonium_frame"))))
                                 .where('B', Predicates.blocks(ModBlocks.STARGATE_CASING.get()))
+                                .where('C', Predicates.controller(definition))
+                                .where('D', Predicates.blocks(ForgeRegistries.BLOCKS.getValue(
+                                        new ResourceLocation("gtocore", "space_elevator_support"))))
                                 .where('H', Predicates.blocks(ModBlocks.STARGATE_CASING.get())
                                         .or(Predicates.abilities(PartAbility.INPUT_ENERGY)))
-                                .where('C', Predicates.blocks(ForgeRegistries.BLOCKS.getValue(
-                                        new ResourceLocation("gtocore", "space_elevator_support"))))
                                 .where(' ', Predicates.any())
                                 .build();
                     })
@@ -233,10 +234,10 @@ public final class StargateRegistration {
                                 .where('A', () -> ForgeRegistries.BLOCKS.getValue(
                                         new ResourceLocation("gtocore", "photonium_frame")))
                                 .where('B', ModBlocks.STARGATE_CASING)
-                                .where('H', ModBlocks.STARGATE_CASING)
-                                .where('C', () -> ForgeRegistries.BLOCKS.getValue(
+                                .where('C', definition, Direction.SOUTH)
+                                .where('D', () -> ForgeRegistries.BLOCKS.getValue(
                                         new ResourceLocation("gtocore", "space_elevator_support")))
-                                .where('K', definition, Direction.SOUTH)
+                                .where('H', ModBlocks.STARGATE_CASING)
                                 .build(definition);
                     })
                     .renderer(StargateRenderer::new)
