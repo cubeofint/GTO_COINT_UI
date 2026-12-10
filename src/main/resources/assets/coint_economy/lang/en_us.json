@@ -1,0 +1,18 @@
+{
+  "coint_economy.currency.name": "Gluons",
+  "coint_economy.currency.name_short": "glu",
+  "coint_economy.command.balance": "Your balance: %s gluons",
+  "coint_economy.command.balance_other": "%s's balance: %s gluons",
+  "coint_economy.dashboard.title": "COINT ECONOMY",
+  "coint_economy.dashboard.subtitle": "ADMIN DASHBOARD",
+  "key.categories.coint_economy": "COINT Economy",
+  "key.coint_economy.calculate_price": "Calculate price",
+  "key.coint_economy.set_min_price": "Set minimum price",
+  "block.coint_economy.exchanger": "Trading Terminal",
+  "itemGroup.coint_economy": "COINT Economy",
+  "gui.coint_economy.exchanger.tier": "Tier: %s",
+  "gui.coint_economy.exchanger.no_tier": "unrestricted",
+  "coint_economy.sale.title": "COINT · sale",
+  "coint_economy.sale.sold": "Lot sold: %s × %s for",
+  "coint_economy.sale.buyer": "Buyer: %s"
+}

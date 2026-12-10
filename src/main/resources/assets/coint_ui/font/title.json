@@ -1,0 +1,9 @@
+{
+  "providers": [
+    {
+      "type": "ttf",
+      "file": "coint_ui:font/PaluiSPDemo-Bold.ttf",
+      "oversample": 4
+    }
+  ]
+}

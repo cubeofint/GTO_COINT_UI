@@ -1,0 +1,21 @@
+{
+  "required": false,
+  "minVersion": "0.8",
+  "package": "com.coint.theme.mixin",
+  "compatibilityLevel": "JAVA_17",
+  "client": [
+    "AbstractButtonSkin",
+    "AbstractSliderSkin",
+    "AbstractWidgetAccessor",
+    "CheckboxSkin",
+    "ContainerLabelSkin",
+    "ContainerTextureSkin",
+    "EditBoxSkin",
+    "HotbarSkin",
+    "ScreenBackgroundSkin",
+    "TooltipSkin"
+  ],
+  "injectors": {
+    "defaultRequire": 0
+  }
+}

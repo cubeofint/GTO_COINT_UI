@@ -1,0 +1,6 @@
+{
+  "disable": true,
+  "filters": [
+    "/^coint_cosmetics:/"
+  ]
+}

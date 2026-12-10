@@ -1,0 +1,21 @@
+{
+  "itemGroup.coint_blocks": "COINT · Декор",
+  "block.coint_blocks.christmas_tree": "Новогодняя ёлка",
+  "block.coint_blocks.gift_red": "Подарок (красный)",
+  "block.coint_blocks.gift_green": "Подарок (зелёный)",
+  "block.coint_blocks.wreath": "Праздничный венок",
+  "block.coint_blocks.gift_wrap_red": "Подарочная упаковка (красная)",
+  "block.coint_blocks.gift_wrap_green": "Подарочная упаковка (зелёная)",
+  "block.coint_blocks.gift_wrap_gold": "Подарочная упаковка (золотая)",
+  "block.coint_blocks.candy_cane": "Карамельная трость",
+  "block.coint_blocks.gingerbread": "Пряничная плитка",
+  "block.coint_blocks.knit_sweater": "Вязаный свитер",
+  "block.coint_blocks.festive_lights": "Праздничная гирлянда",
+  "block.coint_blocks.frosted_ice": "Морозное стекло",
+  "block.coint_blocks.snowman": "Снеговик",
+  "block.coint_blocks.snow_globe": "Снежный шар",
+  "block.coint_blocks.candle": "Праздничная свеча",
+  "block.coint_blocks.candy_stick": "Леденец-трость",
+  "block.coint_blocks.bell": "Золотой колокольчик",
+  "block.coint_blocks.stocking": "Новогодний носок"
+}

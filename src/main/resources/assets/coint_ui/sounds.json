@@ -1,0 +1,52 @@
+{
+  "lvlup": {
+    "sounds": [
+      {
+        "name": "coint_ui:lvlup",
+        "category": "ui",
+        "volume": 1.0,
+        "pitch": 1.0
+      }
+    ]
+  },
+  "premactive": {
+    "sounds": [
+      {
+        "name": "coint_ui:premactive",
+        "category": "ui",
+        "volume": 1.0,
+        "pitch": 1.0
+      }
+    ]
+  },
+  "click": {
+    "sounds": [
+      {
+        "name": "coint_ui:click",
+        "category": "ui",
+        "volume": 1.0,
+        "pitch": 1.0
+      }
+    ]
+  },
+  "award_xp": {
+    "sounds": [
+      {
+        "name": "coint_ui:award_xp",
+        "category": "ui",
+        "volume": 1.0,
+        "pitch": 1.0
+      }
+    ]
+  },
+  "award_achievement": {
+    "sounds": [
+      {
+        "name": "coint_ui:award_achievement",
+        "category": "ui",
+        "volume": 1.0,
+        "pitch": 1.0
+      }
+    ]
+  }
+}

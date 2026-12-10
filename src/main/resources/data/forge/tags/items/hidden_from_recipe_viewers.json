@@ -1,0 +1,22 @@
+{
+  "replace": false,
+  "values": [
+    "coint_cosmetics:medal_trainee",
+    "coint_cosmetics:medal_admin",
+    "coint_cosmetics:medal_moderator",
+    "coint_cosmetics:medal_helper",
+    "coint_cosmetics:medal_curator",
+    "coint_cosmetics:medal_glmod",
+    "coint_cosmetics:snow_aura",
+    "coint_cosmetics:winter_wings",
+    "coint_cosmetics:winter_wings_krasnoe_i_beloe",
+    "coint_cosmetics:winter_wings_black_and_teal",
+    "coint_cosmetics:coint_visor",
+    "coint_cosmetics:coint_thermovisor",
+    "coint_cosmetics:winter_fox",
+    "coint_cosmetics:white_winter_scarf",
+    "coint_cosmetics:chris_antlers",
+    "coint_cosmetics:robot_valera",
+    "coint_cosmetics:wrench_legs"
+  ]
+}

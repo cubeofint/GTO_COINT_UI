@@ -1,0 +1,21 @@
+.gradle/
+.idea/
+build/
+run/
+run-data/
+out/
+*.iml
+*.ipr
+*.iws
+.DS_Store
+*.log
+backups/
+logs/
+docs/
+source/
+*.class
+icyllis/
+
+# Internal notes / handoffs / instructions are never published.
+*.md
+!/README.md

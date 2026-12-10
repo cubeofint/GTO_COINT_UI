@@ -1,0 +1,58 @@
+modLoader="javafml"
+loaderVersion="[47,)"
+license="All Rights Reserved"
+issueTrackerURL="https://github.com/"
+
+[[mods]]
+modId="coint_ui"
+version="${mod_version}"
+displayName="COINT"
+authors="COINT_TEAM"
+description="COINT: HUD, battle pass, quests, wallet, economy, trading terminal, cosmetics and NPC contracts."
+logoFile="coint_ui_logo.png"
+
+[[dependencies.coint_ui]]
+    modId="forge"
+    mandatory=true
+    versionRange="[47,)"
+    ordering="NONE"
+    side="BOTH"
+
+[[dependencies.coint_ui]]
+    modId="minecraft"
+    mandatory=true
+    versionRange="[1.20.1]"
+    ordering="NONE"
+    side="BOTH"
+
+# ModernUI provides the rounded-corner shaders / TTF text; optional fallback to flat fills.
+[[dependencies.coint_ui]]
+    modId="modernui"
+    mandatory=false
+    versionRange="[3.12,)"
+    ordering="AFTER"
+    side="CLIENT"
+
+# Economy: ME network integration for the trading terminal.
+[[dependencies.coint_ui]]
+    modId="ae2"
+    mandatory=true
+    versionRange="[15,)"
+    ordering="AFTER"
+    side="BOTH"
+
+# Economy: EMI item search (optional).
+[[dependencies.coint_ui]]
+    modId="emi"
+    mandatory=false
+    versionRange="[1.1,)"
+    ordering="AFTER"
+    side="CLIENT"
+
+# Cosmetics: GeckoLib models and animations.
+[[dependencies.coint_ui]]
+    modId="geckolib"
+    mandatory=true
+    versionRange="[4.0,)"
+    ordering="AFTER"
+    side="BOTH"

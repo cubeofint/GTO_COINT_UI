@@ -1,0 +1,356 @@
+buildscript {
+    repositories {
+        mavenCentral()
+    }
+    dependencies {
+        // Release-only obfuscation. Sources and the plain jar stay untouched.
+        classpath 'com.guardsquare:proguard-gradle:7.10.0'
+    }
+}
+
+plugins {
+    id 'eclipse'
+    id 'maven-publish'
+    id 'net.minecraftforge.gradle' version '[6.0,6.2)'
+}
+
+version = mod_version
+group = mod_group_id
+
+// Optional theme bundle (com/coint/theme + coint_theme.mixins.json). Build with -PnoTheme to
+// produce a jar without the vanilla/EMI skin, e.g. for other Minecraft ports.
+def themeEnabled = !project.hasProperty('noTheme')
+
+base {
+    archivesName = mod_id
+}
+
+// Local tool for turning obfuscated stack traces back into readable ones.
+configurations {
+    retraceTool
+}
+
+// The launcher and the hosting server both run on Java 21 (class 65), so target 21 instead of 25:
+// otherwise the jar fails with UnsupportedClassVersionError. The Java 25 toolchain still compiles it.
+java.toolchain.languageVersion = JavaLanguageVersion.of(25)
+
+println "Java: ${System.getProperty 'java.version'}, JVM: ${System.getProperty 'java.vm.version'} (${System.getProperty 'java.vendor'}), Arch: ${System.getProperty 'os.arch'}"
+
+minecraft {
+    mappings channel: 'official', version: '1.20.1'
+
+    runs {
+        configureEach {
+            workingDirectory project.file('run')
+
+            property 'forge.logging.markers', 'REGISTRIES'
+            property 'forge.logging.console.level', 'debug'
+
+            mods {
+                "${mod_id}" {
+                    source sourceSets.main
+                }
+            }
+        }
+
+        client {
+            property 'forge.enabledGameTestNamespaces', mod_id
+        }
+
+        server {
+            property 'forge.enabledGameTestNamespaces', mod_id
+            args '--nogui'
+        }
+
+        gameTestServer {
+            property 'forge.enabledGameTestNamespaces', mod_id
+        }
+
+        data {
+            workingDirectory project.file('run-data')
+            args '--mod', mod_id, '--all', '--output', file('src/generated/resources/'), '--existing', file('src/main/resources/')
+        }
+    }
+}
+
+sourceSets.main.resources { srcDir 'src/generated/resources' }
+
+/*
+ * The mixin class is compiled at Java 17 on purpose: Mixin 0.8.5's bundled ASM cannot read
+ * Java 25 class files. Everything else targets 25 like the rest of the pack.
+ */
+sourceSets {
+    mixin {
+        java.srcDir 'src/mixin/java'
+        // The radio cursor mixin references RadioKeys from the main source set.
+        // The vanilla-widget skin mixins call VanillaSkin from main, so main output is needed too.
+        compileClasspath = sourceSets.main.compileClasspath + sourceSets.main.output
+    }
+}
+
+processResources {
+    // Same fix as COINT_Cosmetics: bump the version in the jar even when only the version changes.
+    inputs.property 'mod_version', mod_version
+    filesMatching('META-INF/mods.toml') {
+        expand(project.properties)
+    }
+}
+
+repositories {
+    // Same repositories as COINT_Cosmetics: artifacts are resolved from the shared
+    // GRADLE_USER_HOME cache, so nothing is downloaded twice.
+    maven {
+        name = 'BlameJared'
+        url = 'https://maven.blamejared.com/'
+    }
+    maven {
+        name = 'GeckoLib'
+        url = 'https://dl.cloudsmith.io/public/geckolib3/geckolib/maven/'
+    }
+}
+
+dependencies {
+    minecraft "net.minecraftforge:forge:${minecraft_version}-${forge_version}"
+    // ModernUI is already shipped by GregTech Odyssey. compileOnly keeps it out of our jar;
+    // the dashboard falls back to the flat renderer when the mod is absent.
+    compileOnly files('libs/ModernUI-Forge-1.20.1-3.12.0.1-universal.jar')
+    // Economy: EMI item search + AE2 ME network integration.
+    compileOnly files('libs/emi-1.1.24-crazer.jar')
+    compileOnly files('libs/appliedenergistics2-0.5.6-nested.jar')
+    // Cosmetics: GeckoLib models/animations.
+    implementation fg.deobf('software.bernie.geckolib:geckolib-forge-1.20.1:4.8.4')
+
+    // Radio: LavaPlayer's ADTS reader + native fdk-aac decoder (decoder only, not the player).
+    implementation files('libs/lavaplayer-2.2.3.jar', 'libs/lava-common-2.2.3.jar')
+
+    // Only used by the `retrace` task, never shipped inside the mod.
+    retraceTool 'com.guardsquare:proguard-retrace:7.10.0'
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+    options.release = 21
+}
+
+tasks.named('compileMixinJava', JavaCompile) {
+    options.release = 17
+}
+
+jar {
+    manifest {
+        attributes([
+            "Specification-Title"     : mod_id,
+            "Specification-Vendor"    : mod_authors,
+            "Specification-Version"   : "1",
+            "Implementation-Title"    : project.name,
+            "Implementation-Version"  : project.jar.archiveVersion,
+            "Implementation-Vendor"   : mod_authors,
+            "Implementation-Timestamp": new Date().format("yyyy-MM-dd'T'HH:mm:ssZ"),
+            // Null-guard for GTOLib's EMI isDisabled overwrite (see EmiScreenManagerNullGuard).
+            "MixinConfigs"            : themeEnabled
+                    ? "coint_ui.mixins.json,coint_theme.mixins.json"
+                    : "coint_ui.mixins.json"
+        ])
+    }
+    if (!themeEnabled) {
+        exclude 'com/coint/theme/**'
+        exclude 'coint_theme.mixins.json'
+        exclude 'assets/coint_theme/**'
+    }
+    // mixin classes come from their own (Java 17) source set
+    from sourceSets.mixin.output
+    // Radio: LavaPlayer ADTS reader/decoder classes (player itself is unused).
+    from(zipTree('libs/lavaplayer-2.2.3.jar')) {
+        exclude 'META-INF/**'
+    }
+    from(zipTree('libs/lava-common-2.2.3.jar')) {
+        exclude 'META-INF/**'
+    }
+    // Native fdk-aac connector for Windows and Linux x64 only.
+    from(zipTree('libs/lavaplayer-natives-2.2.3.jar')) {
+        include 'natives/win-x86-64/**'
+        include 'natives/linux-x86-64/**'
+    }
+}
+
+// Snapshot the source tree into backups/ so any version can be restored without rewriting.
+tasks.register('backupSources') {
+    group = 'mod'
+    description = 'Zip the current sources into backups/src-<version>_<timestamp>.zip'
+    doLast {
+        def dir = file('backups')
+        dir.mkdirs()
+        def out = new File(dir, "src-${mod_version}_${new Date().format('yyyyMMdd_HHmm')}.zip")
+        ant.zip(destfile: out) {
+            fileset(dir: projectDir) {
+                include(name: 'src/**')
+                include(name: 'gradle.properties')
+                include(name: 'build.gradle')
+                include(name: 'settings.gradle')
+                include(name: 'README.md')
+                include(name: 'HANDOFF.md')
+                include(name: 'editor/**')
+            }
+        }
+        logger.lifecycle("Backup -> ${out}")
+    }
+}
+
+// ------------------------------------------------------------------ release build
+// The jar above is the readable development artifact: `runClient`, `runServer` and
+// stack traces use it. Everything that goes into the modpack is additionally run
+// through ProGuard (see proguard-rules.pro) so the shipped bytecode is obfuscated.
+def proguardClasses = layout.buildDirectory.file('proguard/classes.jar')
+def releaseJarFile = layout.buildDirectory.file("release/${mod_id}-${version}.jar")
+
+tasks.register('obfuscateJar', proguard.gradle.ProGuardTask) {
+    group = 'mod'
+    description = 'Rename/obfuscate the built jar into build/proguard/classes.jar.'
+    // reobfJar rewrites build/libs/*.jar in place from official to SRG names;
+    // obfuscating before that step would produce a jar the game cannot load.
+    dependsOn tasks.named('reobfJar')
+
+    // Java 25 toolchain: ProGuard must see java.lang.* to compute StackMapTable
+    // frames for kept classes (without them the JVM throws VerifyError).
+    def javaHome = javaToolchains.launcherFor {
+        languageVersion = JavaLanguageVersion.of(25)
+    }.get().metadata.installationPath.asFile
+
+    // The input jar is already reobfuscated to SRG names (m_xxxxx_), so the library
+    // Minecraft/Forge jar must be SRG too. With the official-mapped jar ProGuard does
+    // not recognise overrides like createBlockStateDefinition and renames them,
+    // silently breaking block state registration at runtime.
+    def fgCache = new File(gradle.gradleUserHomeDir, 'caches/forge_gradle')
+    def srgForge = fileTree(new File(fgCache, 'minecraft_user_repo/net/minecraftforge/forge')) {
+        include "**/forge-${minecraft_version}-${forge_version}-srg.jar"
+    }
+
+    injars tasks.named('jar').flatMap { it.archiveFile }
+    outjars proguardClasses
+    configuration file('proguard-rules.pro')
+
+    // The Minecraft/Forge/GeckoLib annotations must be resolvable, otherwise the
+    // @SubscribeEvent keep rule silently stops matching and event handlers break.
+    libraryjars(configurations.compileClasspath.filter { f ->
+        !(f.name ==~ /forge-.*_mapped_official_.*\.jar/) && f.name != 'client-extra.jar'
+    })
+    libraryjars srgForge
+    libraryjars fileTree(new File(javaHome, 'jmods')) { include '*.jmod' }
+
+    doFirst {
+        file('build/proguard').mkdirs()
+    }
+}
+
+tasks.register('releaseJar') {
+    group = 'mod'
+    description = 'Merge obfuscated classes with the original manifest, mixins and assets.'
+    dependsOn tasks.named('obfuscateJar')
+
+    def plainJar = tasks.named('jar').flatMap { it.archiveFile }
+    inputs.file(plainJar)
+    inputs.file(proguardClasses)
+    outputs.file(releaseJarFile)
+
+    doLast {
+        def plain = new java.util.zip.ZipFile(plainJar.get().asFile)
+        def obf = new java.util.zip.ZipFile(proguardClasses.get().asFile)
+        def target = releaseJarFile.get().asFile
+        target.parentFile.mkdirs()
+
+        def written = new LinkedHashSet<String>()
+        new java.util.zip.ZipOutputStream(
+                new java.io.BufferedOutputStream(new java.io.FileOutputStream(target))).withCloseable { zos ->
+            def copy = { java.util.zip.ZipFile src, java.util.zip.ZipEntry entry ->
+                if (!written.add(entry.name)) return
+                def out = new java.util.zip.ZipEntry(entry.name)
+                out.time = entry.time
+                zos.putNextEntry(out)
+                src.getInputStream(entry).withCloseable { input -> zos << input }
+                zos.closeEntry()
+            }
+            // Manifest first: Forge reads FMLModType / MixinConfigs from it.
+            def manifest = plain.getEntry('META-INF/MANIFEST.MF')
+            if (manifest != null) copy(plain, manifest)
+            // Renamed bytecode from ProGuard.
+            obf.entries().each { entry ->
+                if (!entry.directory && entry.name.endsWith('.class')) copy(obf, entry)
+            }
+            // Everything else (mods.toml, mixin json + refmap, assets, data) verbatim.
+            plain.entries().each { entry ->
+                if (!entry.directory && !entry.name.endsWith('.class')) copy(plain, entry)
+            }
+        }
+        plain.close()
+        obf.close()
+        logger.lifecycle("Release jar -> ${target} (${Math.round(target.length() / 1024)} KiB)")
+
+        // The mapping is the only way to read a release stack trace. Keep one copy per
+        // version outside build/ (gitignored) because `clean` wipes build/proguard.
+        def mapping = file('build/proguard/mapping.txt')
+        if (mapping.exists()) {
+            def archive = file("backups/mapping/${mod_id}-${version}.txt")
+            archive.parentFile.mkdirs()
+            archive.bytes = mapping.bytes
+            logger.lifecycle("Mapping -> ${archive}")
+        }
+    }
+}
+
+// Deobfuscate a crash report from the release jar:
+//   gradlew retrace -Plog=path\to\crash.txt
+//   gradlew retrace -Plog=... -Pmap=backups\mapping\coint_ui-2.1.1.txt
+tasks.register('retrace', JavaExec) {
+    group = 'mod'
+    description = 'Turn an obfuscated stack trace back into class/method names.'
+    classpath = configurations.retraceTool
+    mainClass = 'proguard.retrace.ReTrace'
+    doFirst {
+        def logPath = project.findProperty('log')
+        if (logPath == null) {
+            throw new GradleException('Pass the log: gradlew retrace -Plog=path\\to\\crash.txt')
+        }
+        def logFile = file(logPath)
+        def mapFile = project.findProperty('map') != null
+                ? file(project.property('map'))
+                : file("backups/mapping/${mod_id}-${version}.txt")
+        if (!logFile.exists()) throw new GradleException("Log not found: ${logFile}")
+        if (!mapFile.exists()) throw new GradleException("Mapping not found: ${mapFile} (pass -Pmap=...)")
+        args = [mapFile.absolutePath, logFile.absolutePath]
+    }
+}
+
+// Copy the freshly built jar into the GTO modpack, removing older versions of this mod.
+// Obfuscation is disabled for now (test builds): the plain jar is deployed.
+// Run `releaseJar` manually when an obfuscated build is needed again.
+tasks.register('exportToGto') {
+    group = 'mod'
+    description = 'Build and copy the versioned jar into the GTO PrismLauncher instance mods folder.'
+    dependsOn tasks.named('build')
+    doLast {
+        // Never hardcode the developer's Windows profile: APPDATA is expanded at build time,
+        // and -PprismRoot=... can override it for a custom launcher location.
+        def prismRoot = project.findProperty('prismRoot')
+                ?: "${System.getenv('APPDATA') ?: System.getProperty('user.home')}/PrismLauncher"
+        def instances = [
+                "${prismRoot}/instances/GregTech.Odyssey-0.6.0-dev33/minecraft/mods",
+                "${prismRoot}/instances/GregTech.Odyssey-0.6.0-dev33TEST/minecraft/mods"
+        ]
+        def jarFile = tasks.named('jar').get().archiveFile.get().asFile
+        instances.each { folder ->
+            def cointMods = file(folder)
+            if (!cointMods.exists()) {
+                logger.lifecycle("COINT mods folder not found: ${cointMods} вЂ” skipping export.")
+                return
+            }
+            cointMods.listFiles()?.findAll { it.name.startsWith('coint_') }?.each { it.delete() }
+            def dest = new File(cointMods, jarFile.name)
+            copy {
+                from jarFile
+                into cointMods
+            }
+            logger.lifecycle("Exported ${jarFile.name} (version ${project.version}) -> ${dest}")
+        }
+    }
+}
+

@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "coint_blocks:block/wreath"
+    },
+    "facing=east": {
+      "model": "coint_blocks:block/wreath",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "coint_blocks:block/wreath",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "coint_blocks:block/wreath",
+      "y": 270
+    }
+  }
+}

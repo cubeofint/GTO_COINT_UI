@@ -1,0 +1,116 @@
+{
+	"format_version": "1.8.0",
+	"animations": {
+		"quadcopter_idle": {
+			"loop": true,
+			"animation_length": 1,
+			"override_previous_animation": true,
+			"bones": {
+				"Fan1": {
+					"rotation": {
+						"0.0": {
+							"vector": [1, 1, 1],
+							"easing": "linear"
+						},
+						"0.125": {
+							"vector": [10.00785, -28.60589, -34.40637],
+							"easing": "linear"
+						},
+						"0.25": {
+							"vector": [43.60997, -43.99157, -88.03445],
+							"easing": "linear"
+						},
+						"0.375": {
+							"vector": [78.65118, -30.22941, -142.9349],
+							"easing": "linear"
+						},
+						"0.5": {
+							"vector": [89, -1, -179],
+							"easing": "linear"
+						},
+						"0.625": {
+							"vector": [79.99215, 28.60589, -214.40637],
+							"easing": "linear"
+						},
+						"0.75": {
+							"vector": [46.39003, 43.99157, -268.03445],
+							"easing": "linear"
+						},
+						"0.875": {
+							"vector": [11.34882, 30.22941, -322.9349],
+							"easing": "linear"
+						},
+						"1.0": {
+							"vector": [1, 1, -359],
+							"easing": "linear"
+						}
+					}
+				},
+				"Fan2": {
+					"rotation": {
+						"0.0": {
+							"vector": [1, 1, 1],
+							"easing": "linear"
+						},
+						"0.125": {
+							"vector": [10.15399, -30.03297, -33.20988],
+							"easing": "linear"
+						},
+						"0.25": {
+							"vector": [46.04742, -46.49081, -87.94639],
+							"easing": "linear"
+						},
+						"0.375": {
+							"vector": [83.52482, -31.68034, -144.11239],
+							"easing": "linear"
+						},
+						"0.5": {
+							"vector": [94, -1, -179],
+							"easing": "linear"
+						},
+						"0.625": {
+							"vector": [84.84601, 30.03297, -213.20988],
+							"easing": "linear"
+						},
+						"0.75": {
+							"vector": [48.95258, 46.49081, -267.94639],
+							"easing": "linear"
+						},
+						"0.875": {
+							"vector": [11.47518, 31.68034, -324.11239],
+							"easing": "linear"
+						},
+						"1.0": {
+							"vector": [1, 1, -359],
+							"easing": "linear"
+						}
+					}
+				},
+				"Fan3": {
+					"rotation": {
+						"0.0": {
+							"vector": [0, 0, 1],
+							"easing": "linear"
+						},
+						"1.0": {
+							"vector": [0, 0, -359],
+							"easing": "linear"
+						}
+					}
+				},
+				"Fan4": {
+					"rotation": {
+						"0.0": {
+							"vector": [0, 0, 1],
+							"easing": "linear"
+						},
+						"1.0": {
+							"vector": [0, 0, -359],
+							"easing": "linear"
+						}
+					}
+				}
+			}
+		}
+	}
+}

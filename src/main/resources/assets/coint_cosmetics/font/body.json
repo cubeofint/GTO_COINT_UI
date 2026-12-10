@@ -1,0 +1,9 @@
+{
+  "providers": [
+    {
+      "type": "ttf",
+      "file": "coint_cosmetics:font/Inter-Regular.ttf",
+      "oversample": 2
+    }
+  ]
+}
