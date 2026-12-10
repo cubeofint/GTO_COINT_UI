@@ -63,12 +63,28 @@ public final class Holograms extends SavedData {
 
     public static Entry add(MinecraftServer server, ServerLevel level, Vec3 pos, float scale, float yaw) {
         Holograms data = get(server);
+        String dimension = level.dimension().location().toString();
+        // Re-running the command at the same spot replaces the old hologram instead of stacking.
+        data.entries.removeIf(entry -> entry.dimension().equals(dimension)
+                && Math.abs(entry.x() - pos.x) < 1.0D
+                && Math.abs(entry.y() - pos.y) < 1.0D
+                && Math.abs(entry.z() - pos.z) < 1.0D);
         if (data.entries.size() >= MAX) data.entries.remove(0);
-        Entry entry = new Entry(level.dimension().location().toString(),
+        Entry entry = new Entry(dimension,
                 pos.x, pos.y, pos.z, Math.max(0.05F, Math.min(20F, scale)), yaw);
         data.entries.add(entry);
         data.setDirty();
         return entry;
+    }
+
+    /** Removes every hologram in one dimension (the command's "remove all"). */
+    public static int removeAll(MinecraftServer server, ServerLevel level) {
+        Holograms data = get(server);
+        String dimension = level.dimension().location().toString();
+        int before = data.entries.size();
+        data.entries.removeIf(entry -> entry.dimension().equals(dimension));
+        data.setDirty();
+        return before - data.entries.size();
     }
 
     public static Entry removeNearest(MinecraftServer server, ServerLevel level, Vec3 pos, double radius) {

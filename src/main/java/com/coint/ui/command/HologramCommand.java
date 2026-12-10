@@ -28,7 +28,9 @@ public final class HologramCommand {
                         .then(Commands.argument("scale", FloatArgumentType.floatArg(0.02F, 20F))
                                 .executes(ctx -> moon(ctx,
                                         FloatArgumentType.getFloat(ctx, "scale")))))
-                .then(Commands.literal("remove").executes(HologramCommand::remove));
+                .then(Commands.literal("remove")
+                        .executes(HologramCommand::remove)
+                        .then(Commands.literal("all").executes(HologramCommand::removeAll)));
     }
 
     private static int moon(CommandContext<CommandSourceStack> ctx, float scale)
@@ -59,6 +61,23 @@ public final class HologramCommand {
         ctx.getSource().sendSuccess(() -> Component.literal(
                         "Голограмма удалена: " + String.format(java.util.Locale.ROOT,
                                 "%.1f %.1f %.1f", removed.x(), removed.y(), removed.z()))
+                .withStyle(ChatFormatting.YELLOW), true);
+        return 1;
+    }
+
+    private static int removeAll(CommandContext<CommandSourceStack> ctx)
+            throws CommandSyntaxException {
+        ServerPlayer player = ctx.getSource().getPlayerOrException();
+        int removed = Holograms.removeAll(player.getServer(), player.serverLevel());
+        if (removed <= 0) {
+            ctx.getSource().sendFailure(Component.literal(
+                    "В этом измерении нет голограмм."));
+            return 0;
+        }
+        BpNetwork.broadcastHolograms(player.getServer());
+        int count = removed;
+        ctx.getSource().sendSuccess(() -> Component.literal(
+                        "Удалено голограмм: " + count)
                 .withStyle(ChatFormatting.YELLOW), true);
         return 1;
     }
