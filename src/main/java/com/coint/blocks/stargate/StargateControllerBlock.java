@@ -103,6 +103,10 @@ public class StargateControllerBlock extends HorizontalDirectionalBlock implemen
                 BlockPos cell = controller.relative(right, col - CONTROLLER_COL)
                         .above(row - CONTROLLER_ROW);
                 if (!level.getBlockState(cell).is(ModBlocks.STARGATE_CASING.get())) {
+                    StargateRegistration.debug("ring mismatch row=" + row + " col=" + col
+                            + " at " + cell.getX() + "," + cell.getY() + "," + cell.getZ()
+                            + " got " + net.minecraftforge.registries.ForgeRegistries.BLOCKS
+                            .getKey(level.getBlockState(cell).getBlock()));
                     return false;
                 }
             }
