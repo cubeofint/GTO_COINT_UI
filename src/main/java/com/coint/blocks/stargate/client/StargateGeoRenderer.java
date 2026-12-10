@@ -67,8 +67,10 @@ public class StargateGeoRenderer extends GeoBlockRenderer<StargateMachineBlockEn
                                int packedOverlay, float red, float green, float blue, float alpha) {
         // Never draw the gate model inside GTOCore's preview dummy world (EMI page).
         if (isPreviewWorld(animatable)) return;
+        // Without shaders the BER can be called with a zero lightmap, turning the dark gate
+        // texture pitch black. Draw it full-bright; shaders keep their own lighting anyway.
         super.actuallyRender(poseStack, animatable, model, renderType, bufferSource, buffer,
-                isReRender, partialTick, packedLight, packedOverlay, red, green, blue, alpha);
+                isReRender, partialTick, 0xF000F0, packedOverlay, red, green, blue, alpha);
     }
 
     @Override

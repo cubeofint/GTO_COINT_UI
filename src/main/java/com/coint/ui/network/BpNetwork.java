@@ -279,7 +279,9 @@ public final class BpNetwork {
                 if (level == null) return;
                 for (net.minecraft.core.BlockPos pos : m.positions) {
                     if (!level.getBlockState(pos).isAir()) {
-                        level.setBlock(pos, net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), 2);
+                        // Invisible *solid* stand-in: the gate stays collidable and clickable.
+                        level.setBlock(pos, com.coint.blocks.stargate.StargateRegistry.SHELL.get()
+                                .defaultBlockState(), 2);
                     }
                 }
             });
