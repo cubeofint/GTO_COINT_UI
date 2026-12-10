@@ -13,6 +13,13 @@ import com.gregtechceu.gtceu.common.data.GTRecipeTypes;
 import net.minecraft.core.Direction;
 import net.minecraftforge.eventbus.api.IEventBus;
 import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
+import net.minecraftforge.fml.loading.FMLPaths;
+
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.StandardOpenOption;
+import java.time.LocalDateTime;
 
 /**
  * Registers the Stargate multiblock under the {@code coint_blocks} namespace.
@@ -44,6 +51,7 @@ public final class StargateRegistration {
     public static synchronized void register() {
         if (gate != null) return;
         ensureBus();
+        debug("register start");
         CointUiMod.LOGGER.info("[Stargate] building multiblock definition");
         gate = REGISTRATE.multiblock("stargate", StargateMachine::new)
                 .langValue("Stargate")
@@ -76,6 +84,21 @@ public final class StargateRegistration {
                 .renderer(StargateRenderer::new)
                 .register();
         CointUiMod.LOGGER.info("[Stargate] machine registered");
+        debug("machine registered");
+    }
+
+    /** Appends a line to {@code config/coint_ui/stargate_debug.txt}; survives log filtering. */
+    public static void debug(String message) {
+        try {
+            Path dir = FMLPaths.CONFIGDIR.get().resolve("coint_ui");
+            Files.createDirectories(dir);
+            Files.writeString(dir.resolve("stargate_debug.txt"),
+                    LocalDateTime.now() + "  " + message + System.lineSeparator(),
+                    StandardCharsets.UTF_8,
+                    StandardOpenOption.CREATE, StandardOpenOption.APPEND);
+        } catch (Throwable ignored) {
+            // diagnostics must never break startup
+        }
     }
 
     public static MultiblockMachineDefinition gate() {
