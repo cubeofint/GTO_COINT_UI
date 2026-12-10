@@ -53,7 +53,7 @@ public final class StargateRegistration {
         ensureBus();
         debug("register start");
         CointUiMod.LOGGER.info("[Stargate] building multiblock definition");
-        gate = REGISTRATE.multiblock("stargate",
+        gate = REGISTRATE.multiblock("stargate_controller",
                         StargateMachine::new,
                         com.gregtechceu.gtceu.api.block.MetaMachineBlock::new,
                         com.gregtechceu.gtceu.api.item.MetaMachineItem::new,
