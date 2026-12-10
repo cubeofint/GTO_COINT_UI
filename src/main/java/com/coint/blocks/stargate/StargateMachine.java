@@ -66,7 +66,8 @@ public class StargateMachine extends WorkableElectricMultiblockMachine {
                 shell.setController(getPos());
             }
         }
-        StargateRegistration.debug("GT machine dissolved blocks=" + dissolved.size());
+        StargateRegistration.debug("GT machine dissolved blocks=" + dissolved.size()
+                + " facing=" + facing + " controller=" + getPos());
         if (getHolder() != null) getHolder().setChanged();
     }
 

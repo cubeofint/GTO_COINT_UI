@@ -20,6 +20,8 @@ import software.bernie.geckolib.util.GeckoLibUtil;
  * the gate is activated for a jump.</p>
  */
 public class StargateMachineBlockEntity extends MetaMachineBlockEntity implements GeoAnimatable {
+    private static final RawAnimation IDLE = RawAnimation.begin()
+            .thenLoop("animation.stargate.idle");
     private static final RawAnimation ACTIVATE = RawAnimation.begin()
             .thenPlay("animation.stargate.activate");
 
@@ -43,18 +45,12 @@ public class StargateMachineBlockEntity extends MetaMachineBlockEntity implement
     /** Starts the dial animation; called when a jump is triggered (planet menu). */
     public void playActivation() {
         activated = true;
-        if (controller != null) {
-            controller.setAnimationSpeed(1.0D);
-            controller.forceAnimationReset();
-        }
+        if (controller != null) controller.forceAnimationReset();
     }
 
     public void stopActivation() {
         activated = false;
-        if (controller != null) {
-            controller.setAnimationSpeed(0.0D);
-            controller.forceAnimationReset();
-        }
+        if (controller != null) controller.forceAnimationReset();
     }
 
     @Override
@@ -65,9 +61,8 @@ public class StargateMachineBlockEntity extends MetaMachineBlockEntity implement
 
     private PlayState gateState(AnimationState<StargateMachineBlockEntity> state) {
         if (!isGateFormed()) return PlayState.STOP;
-        // Always evaluate the animation so the model sits on its first keyframe when idle.
-        state.getController().setAnimationSpeed(activated ? 1.0D : 0.0D);
-        return state.setAndContinue(ACTIVATE);
+        // Idle holds the assembled pose (first keyframe of the activation clip).
+        return state.setAndContinue(activated ? ACTIVATE : IDLE);
     }
 
     @Override
