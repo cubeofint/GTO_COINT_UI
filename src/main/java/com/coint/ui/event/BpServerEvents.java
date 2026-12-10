@@ -44,6 +44,7 @@ public final class BpServerEvents {
             BpNetwork.sendStats(sp);
             BpNetwork.sendAchievements(sp);
             BpNetwork.sendReputation(sp);
+            BpNetwork.sendHolograms(sp);
             com.coint.ui.network.PollNetwork.sendList(sp);
             if (sp.getServer() != null) {
                 BpNetwork.sendOnline(sp, com.coint.ui.data.TradeRequests.onlineNames(sp.getServer()));

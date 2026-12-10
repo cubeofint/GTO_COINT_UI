@@ -14,11 +14,13 @@ import net.minecraftforge.network.NetworkRegistry;
 import net.minecraftforge.network.PacketDistributor;
 import net.minecraftforge.network.simple.SimpleChannel;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.function.Supplier;
 
 /** Forge network channel for battle-pass sync and reward claiming. */
 public final class BpNetwork {
-    private static final String PROTOCOL = "8";   // daily case is claimed from the pause menu
+    private static final String PROTOCOL = "9";   // decorative holograms
     public static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(
             new ResourceLocation(CointUiMod.MOD_ID, "main"),
             () -> PROTOCOL, PROTOCOL::equals, PROTOCOL::equals);
@@ -143,6 +145,9 @@ public final class BpNetwork {
         CHANNEL.messageBuilder(PlayRewardsClaimPacket.class, 39)
                 .encoder(PlayRewardsClaimPacket::encode).decoder(PlayRewardsClaimPacket::decode)
                 .consumerMainThread(PlayRewardsClaimPacket::handle).add();
+        CHANNEL.messageBuilder(HologramsPacket.class, 40)
+                .encoder(HologramsPacket::encode).decoder(HologramsPacket::decode)
+                .consumerMainThread(HologramsPacket::handle).add();
         CHANNEL.messageBuilder(PlayerCardPacket.class, 36)
                 .encoder(PlayerCardPacket::encode).decoder(PlayerCardPacket::decode)
                 .consumerMainThread(PlayerCardPacket::handle).add();
@@ -184,6 +189,59 @@ public final class BpNetwork {
             }
             ctx.get().setPacketHandled(true);
         }
+    }
+
+    /** S2C: all decorative holograms (positions are camera-relative on the client). */
+    public static final class HologramsPacket {
+        private final List<com.coint.ui.hologram.Holograms.Entry> entries;
+
+        public HologramsPacket(List<com.coint.ui.hologram.Holograms.Entry> entries) {
+            this.entries = entries == null ? List.of() : List.copyOf(entries);
+        }
+
+        static void encode(HologramsPacket m, FriendlyByteBuf buf) {
+            buf.writeVarInt(m.entries.size());
+            for (com.coint.ui.hologram.Holograms.Entry entry : m.entries) {
+                buf.writeUtf(entry.dimension(), 96);
+                buf.writeDouble(entry.x());
+                buf.writeDouble(entry.y());
+                buf.writeDouble(entry.z());
+                buf.writeFloat(entry.scale());
+                buf.writeFloat(entry.yaw());
+            }
+        }
+
+        static HologramsPacket decode(FriendlyByteBuf buf) {
+            int count = buf.readVarInt();
+            List<com.coint.ui.hologram.Holograms.Entry> list = new ArrayList<>(Math.max(0, count));
+            for (int i = 0; i < count && i < 128; i++) {
+                list.add(new com.coint.ui.hologram.Holograms.Entry(
+                        buf.readUtf(96), buf.readDouble(), buf.readDouble(), buf.readDouble(),
+                        buf.readFloat(), buf.readFloat()));
+            }
+            return new HologramsPacket(list);
+        }
+
+        static void handle(HologramsPacket m, Supplier<NetworkEvent.Context> ctx) {
+            if (!clientbound(ctx.get())) return;
+            net.minecraftforge.fml.DistExecutor.unsafeRunWhenOn(
+                    net.minecraftforge.api.distmarker.Dist.CLIENT,
+                    () -> () -> com.coint.ui.client.hologram.ClientHolograms.apply(m.entries));
+            ctx.get().setPacketHandled(true);
+        }
+    }
+
+    public static void broadcastHolograms(net.minecraft.server.MinecraftServer server) {
+        if (server == null) return;
+        CHANNEL.send(PacketDistributor.ALL.noArg(),
+                new HologramsPacket(com.coint.ui.hologram.Holograms.get(server).entries()));
+    }
+
+    public static void sendHolograms(ServerPlayer player) {
+        if (player == null || player.getServer() == null) return;
+        CHANNEL.send(PacketDistributor.PLAYER.with(() -> player),
+                new HologramsPacket(com.coint.ui.hologram.Holograms
+                        .get(player.getServer()).entries()));
     }
 
     public static final class PlayerCardPacket {
