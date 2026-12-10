@@ -232,7 +232,7 @@ public final class StargateRegistration {
                                 .where('B', ModBlocks.STARGATE_CASING)
                                 .where('C', () -> ForgeRegistries.BLOCKS.getValue(
                                         new ResourceLocation("gtocore", "space_elevator_support")))
-                                .where('K', definition.get(), Direction.SOUTH)
+                                .where('K', definition, Direction.SOUTH)
                                 .build(definition);
                     })
                     .renderer(StargateRenderer::new)
