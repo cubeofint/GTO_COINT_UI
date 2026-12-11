@@ -12,7 +12,7 @@ import net.minecraftforge.registries.DeferredRegister;
 import net.minecraftforge.registries.ForgeRegistries;
 import net.minecraftforge.registries.RegistryObject;
 
-/** Block / item / block-entity registry for the Stargate controller. */
+/** Block / item / block-entity registry shared by the Stargate multiblock. */
 public final class StargateRegistry {
     public static final DeferredRegister<Block> BLOCKS =
             DeferredRegister.create(ForgeRegistries.BLOCKS, CointRecipesMod.MOD_ID);
@@ -20,20 +20,6 @@ public final class StargateRegistry {
             DeferredRegister.create(ForgeRegistries.ITEMS, CointRecipesMod.MOD_ID);
     public static final DeferredRegister<BlockEntityType<?>> BLOCK_ENTITIES =
             DeferredRegister.create(ForgeRegistries.BLOCK_ENTITY_TYPES, CointRecipesMod.MOD_ID);
-
-    public static final RegistryObject<Block> CONTROLLER = BLOCKS.register("stargate",
-            () -> new StargateControllerBlock(BlockBehaviour.Properties.copy(Blocks.IRON_BLOCK)
-                    .strength(5F, 6F)
-                    .noOcclusion()
-                    .isViewBlocking((state, level, pos) -> false)));
-
-    public static final RegistryObject<Item> CONTROLLER_ITEM = ITEMS.register("stargate",
-            () -> new BlockItem(CONTROLLER.get(), new Item.Properties()));
-
-    public static final RegistryObject<BlockEntityType<?>> CONTROLLER_BE = BLOCK_ENTITIES.register(
-            "stargate",
-            () -> BlockEntityType.Builder.of(StargateControllerBlockEntity::new, CONTROLLER.get())
-                    .build(null));
 
     /** Ring casing: the visible hull of the Stargate multiblock. */
     public static final RegistryObject<Block> CASING = BLOCKS.register("stargate_casing",

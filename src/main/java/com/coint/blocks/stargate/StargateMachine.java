@@ -59,7 +59,7 @@ public class StargateMachine extends WorkableElectricMultiblockMachine {
     public List<BlockPos> structureCells() {
         Direction facing = facingOf(getBlockState());
         List<BlockPos> cells = new ArrayList<>();
-        for (Object[] entry : StargateControllerBlockEntity.STRUCTURE) {
+        for (Object[] entry : StargateStructure.CELLS) {
             cells.add(cell(facing, (Integer) entry[0], (Integer) entry[1], (Integer) entry[2]));
         }
         return cells;
@@ -90,7 +90,7 @@ public class StargateMachine extends WorkableElectricMultiblockMachine {
 
         // Use the exported layout instead of GT's cache: the cache is not always populated when
         // the machine reports the structure as formed.
-        for (Object[] entry : StargateControllerBlockEntity.STRUCTURE) {
+        for (Object[] entry : StargateStructure.CELLS) {
             BlockPos pos = cell(facing, (Integer) entry[0], (Integer) entry[1], (Integer) entry[2]);
             BlockState state = level.getBlockState(pos);
             if (state.isAir() || state.is(StargateRegistry.SHELL.get())) continue;

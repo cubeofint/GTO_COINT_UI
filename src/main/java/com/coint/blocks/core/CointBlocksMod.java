@@ -27,7 +27,7 @@ public final class CointBlocksMod {
     public static final RegistryObject<CreativeModeTab> TAB = TABS.register("decor", () ->
             CreativeModeTab.builder()
                     .title(Component.translatable("itemGroup." + MOD_ID))
-                    .icon(() -> new ItemStack(ModBlocks.CHRISTMAS_TREE.get()))
+                    .icon(() -> new ItemStack(ModBlocks.SNOW_GLOBE.get()))
                     .displayItems((params, output) -> {
                         for (RegistryObject<net.minecraft.world.item.Item> item
                                 : ModBlocks.ITEM_ORDER) {

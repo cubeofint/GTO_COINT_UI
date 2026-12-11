@@ -38,7 +38,6 @@ public final class CointRecipesMod {
                         if (chamber != null) output.accept(chamber.asItem());
                         var foundry = CointRecipeMachines.stargateFoundry();
                         if (foundry != null) output.accept(foundry.asItem());
-                        output.accept(com.coint.blocks.stargate.StargateRegistry.CONTROLLER_ITEM.get());
                         output.accept(com.coint.blocks.stargate.StargateRegistry.CASING_ITEM.get());
                         var gate = com.coint.blocks.stargate.StargateRegistration.gate();
                         if (gate != null) {

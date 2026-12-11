@@ -26,8 +26,6 @@ public class StargateShellBlockEntity extends BlockEntity {
         if (be instanceof StargateMachineBlockEntity machine
                 && machine.metaMachine instanceof StargateMachine gate) {
             gate.restore(worldPosition);
-        } else if (be instanceof StargateControllerBlockEntity gate) {
-            gate.restore(level);
         }
     }
 
