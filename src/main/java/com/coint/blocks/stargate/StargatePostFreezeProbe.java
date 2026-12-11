@@ -25,6 +25,24 @@ public final class StargatePostFreezeProbe {
             } catch (Throwable t) {
                 StargateRegistration.debug("post-freeze preview failed: " + t);
             }
+            try {
+                var modFile = net.minecraftforge.fml.ModList.get().getModFileById("coint_ui").getFile();
+                StargateRegistration.debug("resource probe="
+                        + modFile.findResource("data", "coint_ui", "recipes", "photonic_workbench.json"));
+            } catch (Throwable t) {
+                StargateRegistration.debug("resource probe failed: " + t);
+            }
+            try {
+                var server = net.minecraftforge.server.ServerLifecycleHooks.getCurrentServer();
+                if (server != null) {
+                    var manager = server.getRecipeManager();
+                    StargateRegistration.debug("server recipes all=" + manager.getRecipes().size()
+                            + " cointUi=" + manager.getRecipes().stream()
+                            .filter(r -> "coint_ui".equals(r.getId().getNamespace())).count());
+                }
+            } catch (Throwable t) {
+                StargateRegistration.debug("server recipe probe failed: " + t);
+            }
         });
     }
 }
