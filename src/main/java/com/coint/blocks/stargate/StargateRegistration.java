@@ -23,6 +23,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardOpenOption;
 import java.time.LocalDateTime;
+import java.util.List;
 
 /**
  * Registers the GT Stargate multiblock under the {@code coint_recipes} namespace.
@@ -358,33 +359,34 @@ public final class StargateRegistration {
                                 .where(' ', Predicates.any())
                                 .build();
                     })
-                    .shapeInfo(definition -> {
-                        var builder = MultiblockShapeInfo.builder();
-                        for (String[] aisle : PREVIEW_PATTERN) {
-                            builder.aisle(aisle);
-                        }
-                        return builder
-                                .where('A', () -> ForgeRegistries.BLOCKS.getValue(
-                                        new ResourceLocation("gtocore", "photonium_frame")))
-                                .where('B', StargateRegistry.CASING)
-                                .where('C', definition, Direction.SOUTH)
-                                .where('D', () -> ForgeRegistries.BLOCKS.getValue(
-                                        new ResourceLocation("gtocore", "space_elevator_support")))
-                                .build(definition);
-                    })
                     .renderer(StargateRenderer::new)
                     .register();
             debug("machine registered");
             debug("renderXEI=" + gate.isRenderXEIPreview());
-            try {
-                debug("matching shapes=" + gate.getMatchingShapes().size());
-            } catch (Throwable t) {
-                debug("matching shapes failed: " + t);
-            }
+            // Build the preview lazily: this method runs during GTCEu construction,
+            // before the DeferredRegister entries exist. Resolving the casing block
+            // here would fail and poison the preview supplier.
+            gate.setShapes(() -> List.of(buildPreview(gate)));
+            debug("deferred shapes installed");
         } catch (Throwable t) {
             debug("machine registration failed: " + t);
             throw t;
         }
+    }
+
+    private static MultiblockShapeInfo buildPreview(MultiblockMachineDefinition definition) {
+        var builder = MultiblockShapeInfo.builder();
+        for (String[] aisle : PREVIEW_PATTERN) {
+            builder.aisle(aisle);
+        }
+        return builder
+                .where('A', () -> ForgeRegistries.BLOCKS.getValue(
+                        new ResourceLocation("gtocore", "photonium_frame")))
+                .where('B', StargateRegistry.CASING)
+                .where('C', definition, Direction.SOUTH)
+                .where('D', () -> ForgeRegistries.BLOCKS.getValue(
+                        new ResourceLocation("gtocore", "space_elevator_support")))
+                .build(definition);
     }
 
     public static MultiblockMachineDefinition gate() {

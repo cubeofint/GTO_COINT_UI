@@ -45,10 +45,14 @@ public final class CointRecipeTypes {
     public static synchronized void registerEarly() {
         if (registered) return;
         registered = true;
-        PHOTONIC_WEAVING = register(PHOTONIC_WEAVING_ID);
-        SPACETIME_COMPRESSION = register(SPACETIME_COMPRESSION_ID);
-        STARGATE_ASSEMBLY = register(STARGATE_ASSEMBLY_ID);
-        CointUiMod.LOGGER.info("[COINT] registered recipe types: photonic_weaving, spacetime_compression, stargate_assembly");
+        try {
+            PHOTONIC_WEAVING = register(PHOTONIC_WEAVING_ID);
+            SPACETIME_COMPRESSION = register(SPACETIME_COMPRESSION_ID);
+            STARGATE_ASSEMBLY = register(STARGATE_ASSEMBLY_ID);
+            CointUiMod.LOGGER.info("[COINT] registered recipe types: photonic_weaving, spacetime_compression, stargate_assembly");
+        } catch (Throwable t) {
+            CointUiMod.LOGGER.error("[COINT] failed to register custom recipe types", t);
+        }
     }
 
     /** Called from COINT mod construction; the registries are already frozen here. */

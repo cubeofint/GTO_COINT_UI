@@ -1,4 +1,4 @@
-package com.coint.blocks.crafting.client;
+package com.coint.ui.client.emi;
 
 import com.coint.blocks.crafting.CraftingRegistry;
 import com.coint.blocks.crafting.SynthesisShapedRecipe;
@@ -18,8 +18,6 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.CraftingRecipe;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.ShapedRecipe;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -31,9 +29,12 @@ import java.util.List;
  * know by default. Each table size gets its own category and workstation, so
  * the 9x9 casing, 11x11 controller and 13x13 key show up on the right bench.</p>
  */
-@OnlyIn(Dist.CLIENT)
 @EmiEntrypoint
 public final class WorkbenchEmiPlugin implements EmiPlugin {
+    static {
+        com.coint.ui.CointUiMod.LOGGER.info("[COINT] WorkbenchEmiPlugin loaded");
+    }
+
     private static final ResourceLocation PHOTONIC_ID =
             new ResourceLocation(CraftingRegistry.MOD_ID, "photonic_workbench");
     private static final ResourceLocation SPACETIME_ID =
@@ -204,3 +205,4 @@ public final class WorkbenchEmiPlugin implements EmiPlugin {
         private record Slot(EmiIngredient ingredient, int x, int y) {}
     }
 }
+
