@@ -1,0 +1,84 @@
+{
+  "type": "forge:conditional",
+  "recipes": [
+    {
+      "conditions": [
+        {
+          "type": "forge:item_exists",
+          "item": "coint_recipes:stargate_key"
+        },
+        {
+          "type": "forge:item_exists",
+          "item": "coint_recipes:dialing_core"
+        },
+        {
+          "type": "forge:item_exists",
+          "item": "coint_recipes:wormhole_stabilizer"
+        },
+        {
+          "type": "forge:item_exists",
+          "item": "coint_recipes:zero_point_initiator"
+        },
+        {
+          "type": "forge:item_exists",
+          "item": "coint_recipes:gate_address_matrix"
+        }
+      ],
+      "recipe": {
+        "type": "coint_blocks:extreme_shaped",
+        "min_size": 13,
+        "pattern": [
+          "             ",
+          " AAAAAAAAAAA ",
+          " ABBBBBBBBBA ",
+          " ABCCCCCCCBA ",
+          " ABCDEEEDCBA ",
+          " ABCDFGFDCBA ",
+          " ABCGHIJDCBA ",
+          " ABCDFGFDCBA ",
+          " ABCDEEEDCBA ",
+          " ABCCCCCCCBA ",
+          " ABBBBBBBBBA ",
+          " AAAAAAAAAAA ",
+          "             "
+        ],
+        "key": {
+          "A": {
+            "item": "gtocore:chaos_shard"
+          },
+          "B": {
+            "item": "gtocore:infinity_catalyst"
+          },
+          "C": {
+            "item": "gtocore:eternity_catalyst"
+          },
+          "D": {
+            "item": "gtocore:spacetime_catalyst"
+          },
+          "E": {
+            "item": "coint_recipes:gate_address_matrix"
+          },
+          "F": {
+            "tag": "gtceu:circuits/max"
+          },
+          "G": {
+            "item": "coint_recipes:dialing_core"
+          },
+          "H": {
+            "item": "coint_recipes:wormhole_stabilizer"
+          },
+          "I": {
+            "item": "coint_recipes:zero_point_initiator"
+          },
+          "J": {
+            "item": "gtocore:microwormhole_generator"
+          }
+        },
+        "result": {
+          "item": "coint_recipes:stargate_key",
+          "count": 1
+        }
+      }
+    }
+  ]
+}

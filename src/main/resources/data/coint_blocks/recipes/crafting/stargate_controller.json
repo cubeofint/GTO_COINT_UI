@@ -1,0 +1,69 @@
+{
+  "type": "forge:conditional",
+  "recipes": [
+    {
+      "conditions": [
+        {
+          "type": "forge:item_exists",
+          "item": "coint_recipes:stargate_controller"
+        },
+        {
+          "type": "forge:item_exists",
+          "item": "coint_recipes:stargate_casing"
+        },
+        {
+          "type": "forge:item_exists",
+          "item": "coint_recipes:chevron_actuator"
+        },
+        {
+          "type": "forge:item_exists",
+          "item": "coint_recipes:gate_address_matrix"
+        }
+      ],
+      "recipe": {
+        "type": "coint_blocks:extreme_shaped",
+        "min_size": 11,
+        "pattern": [
+          "           ",
+          " AAAAAAAAA ",
+          " ABBBBBBBA ",
+          " ABCCCCCBA ",
+          " ABCDDDCBA ",
+          " ABCDEDCBA ",
+          " ABCDFDCBA ",
+          " ABCDGDCBA ",
+          " ABCCCCCBA ",
+          " ABBBBBBBA ",
+          " AAAAAAAAA "
+        ],
+        "key": {
+          "A": {
+            "item": "coint_recipes:stargate_casing"
+          },
+          "B": {
+            "item": "coint_recipes:chevron_actuator"
+          },
+          "C": {
+            "item": "gtocore:max_sensor"
+          },
+          "D": {
+            "item": "gtocore:max_emitter"
+          },
+          "E": {
+            "item": "gtocore:max_field_generator"
+          },
+          "F": {
+            "item": "coint_recipes:gate_address_matrix"
+          },
+          "G": {
+            "tag": "gtceu:circuits/max"
+          }
+        },
+        "result": {
+          "item": "coint_recipes:stargate_controller",
+          "count": 1
+        }
+      }
+    }
+  ]
+}

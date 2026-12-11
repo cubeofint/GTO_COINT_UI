@@ -1,0 +1,50 @@
+{
+  "type": "forge:conditional",
+  "recipes": [
+    {
+      "conditions": [
+        {
+          "type": "forge:item_exists",
+          "item": "coint_recipes:stargate_casing"
+        },
+        {
+          "type": "forge:item_exists",
+          "item": "coint_recipes:chevron_actuator"
+        }
+      ],
+      "recipe": {
+        "type": "coint_blocks:extreme_shaped",
+        "min_size": 9,
+        "pattern": [
+          "         ",
+          " AAAAAAA ",
+          " ABBBBBA ",
+          " ABCCCBA ",
+          " ABCDCBA ",
+          " ABCCCBA ",
+          " ABBBBBA ",
+          " AAAAAAA ",
+          "         "
+        ],
+        "key": {
+          "A": {
+            "item": "gtocore:photonium_frame"
+          },
+          "B": {
+            "item": "gtocore:photonium_plate"
+          },
+          "C": {
+            "item": "gtocore:infinity_plate"
+          },
+          "D": {
+            "item": "coint_recipes:chevron_actuator"
+          }
+        },
+        "result": {
+          "item": "coint_recipes:stargate_casing",
+          "count": 8
+        }
+      }
+    }
+  ]
+}

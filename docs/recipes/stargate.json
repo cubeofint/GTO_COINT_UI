@@ -1,0 +1,56 @@
+{
+  "recipes": [
+    {
+      "enabled": true,
+      "type": "gtceu:assembler",
+      "id": "coint_recipes:stargate_foundry_casing",
+      "duration": 600,
+      "eut": 2147483647,
+      "item_inputs": [
+        { "item": "gtocore:photonium_frame", "count": 2 },
+        { "item": "gtocore:photonium_plate", "count": 4 },
+        { "item": "gtocore:infinity_plate", "count": 2 },
+        { "item": "gtocore:eternity_plate", "count": 2 },
+        { "item": "gtocore:spacetime_plate", "count": 1 },
+        { "item": "gtocore:chaos_infinity_alloy_plate", "count": 1 },
+        { "item": "gtocore:space_elevator_support", "count": 2 },
+        { "item": "coint_recipes:chevron_actuator", "count": 1 },
+        { "tag": "gtceu:circuits/max", "count": 2 }
+      ],
+      "item_outputs": [
+        { "item": "coint_recipes:stargate_foundry_casing", "count": 6 }
+      ],
+      "fluid_inputs": [
+        { "fluid": "gtocore:spacetime", "amount": 2000 }
+      ]
+    },
+    {
+      "enabled": true,
+      "type": "gtceu:assembly_line",
+      "id": "coint_recipes:stargate_foundry_controller",
+      "duration": 72000,
+      "eut": 2147483647,
+      "item_inputs": [
+        { "item": "coint_recipes:stargate_foundry_casing", "count": 16 },
+        { "item": "coint_recipes:stargate_key", "count": 1, "not_consumable": true },
+        { "item": "coint_recipes:chevron_actuator", "count": 8 },
+        { "item": "gtocore:annihilation_constrainer", "count": 4 },
+        { "item": "gtocore:graviton_field_constraint_casing", "count": 4 },
+        { "item": "gtocore:max_field_generator", "count": 16 },
+        { "item": "gtocore:max_emitter", "count": 16 },
+        { "item": "gtocore:max_sensor", "count": 16 },
+        { "tag": "gtceu:circuits/max", "count": 16 },
+        { "item": "gtocore:space_elevator_support", "count": 8 },
+        { "item": "gtocore:microwormhole_generator", "count": 2 },
+        { "item": "gtocore:photonium_frame", "count": 16 }
+      ],
+      "item_outputs": [
+        { "item": "coint_recipes:stargate_foundry", "count": 1 }
+      ],
+      "fluid_inputs": [
+        { "fluid": "gtocore:spacetime", "amount": 32000 },
+        { "fluid": "gtocore:chaos", "amount": 16000 }
+      ]
+    }
+  ]
+}

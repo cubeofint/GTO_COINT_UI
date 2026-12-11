@@ -10,19 +10,17 @@
       ],
       "recipe": {
         "type": "coint_blocks:extreme_shaped",
-        "min_size": 11,
+        "min_size": 9,
         "pattern": [
-          "           ",
-          " AAAAAAAAA ",
-          " ABBBBBBBA ",
-          " ABCCCCCBA ",
-          " ABCDDDCBA ",
-          " ABCDEDCBA ",
-          " ABCDDDCBA ",
-          " ABCCCCCBA ",
-          " ABBBBBBBA ",
-          " AAAAAAAAA ",
-          "           "
+          " AAAAAAA ",
+          " ABBBBBA ",
+          " ABCCCBA ",
+          " ABCDCBA ",
+          " ABCECBA ",
+          " ABCDCBA ",
+          " ABCCCBA ",
+          " ABBBBBA ",
+          " AAAAAAA "
         ],
         "key": {
           "A": {
