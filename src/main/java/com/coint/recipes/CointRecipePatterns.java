@@ -12,6 +12,10 @@ package com.coint.recipes;
  * from the front back. Finally the whole array is rotated 90 degrees left
  * around the controller so the structure faces the controller front. The
  * Chamber A controller is recessed 1 block into the casing.</p>
+ *
+ * <p>Controller anchors after all transforms: Loom (8,0,4), Chamber (9,0,5),
+ * Foundry (14,0,7). Do not rotate the whole structure around the world origin;
+ * the pivot is always the controller.</p>
  */
 public final class CointRecipePatterns {
     private CointRecipePatterns() {}
