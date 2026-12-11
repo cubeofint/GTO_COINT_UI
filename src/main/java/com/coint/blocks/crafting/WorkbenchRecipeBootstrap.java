@@ -36,8 +36,6 @@ public final class WorkbenchRecipeBootstrap {
             "recipes/crafting/flux_getter_cartridge.json",
             "recipes/crafting/grain_refiner_catalyst.json",
             "recipes/crafting/handshake_protocol_wafer.json",
-            "recipes/crafting/max_field_generator.json",
-            "recipes/crafting/microwormhole_generator.json",
             "recipes/crafting/naked_singularity_seed.json",
             "recipes/crafting/negative_index_metamaterial.json",
             "recipes/crafting/override_key.json",
