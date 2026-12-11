@@ -286,7 +286,7 @@ def wall(case: dict, w: int, h: int) -> Image.Image:
 
 def write(case: dict) -> None:
     key = case["machine"]
-    casing_dir = TEX / "block" / case["casing"]
+    casing_dir = TEX / case["casing"]
     casing_dir.mkdir(parents=True, exist_ok=True)
     tile(case, {}).save(casing_dir / "all.png")
     atlas(case).save(casing_dir / "all_ctm.png")
@@ -295,7 +295,7 @@ def write(case: dict) -> None:
                    indent=2) + "\n",
         encoding="utf-8")
 
-    ov_dir = TEX / "block" / "machines" / key
+    ov_dir = TEX / "machines" / key
     ov_dir.mkdir(parents=True, exist_ok=True)
     overlay(case, False, False).save(ov_dir / "overlay_front.png")
     overlay(case, False, True).save(ov_dir / "overlay_front_emissive.png")
