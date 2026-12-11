@@ -1,0 +1,168 @@
+// Photonic Loom - FactoryBlockPattern data
+// Machine: coint_recipes:photonic_loom, 9 x 9 x 9, controller at the
+// front-bottom-centre (x=4, y=0, z=0), machine front = +Z, body into -Z.
+//
+// Order (as GT reads it):
+//   aisles  = front (z=0, the controller slice) -> back (z=8)
+//   strings = bottom (y=0) -> top (y=8)
+//   chars   = x=0..8, left -> right seen from the machine front
+// Every aisle has exactly 9 strings of exactly 9 chars.
+// The layout is X-symmetric, so GT's terminal mirror cannot break it.
+//
+// Legend:
+//   A = gtocore:photonium_frame
+//   B = coint_recipes:photonic_loom_casing
+//   C = gtceu:fusion_coil              fallback: gtceu:superconducting_coil
+//   G = gtceu:fusion_glass             fallback: gtceu:tempered_glass
+//   K = controller (coint_recipes:photonic_loom)
+//   E = energy hatch       casing.or(INPUT_ENERGY).setMaxGlobalLimited(3)
+//   M = maintenance hatch  casing.or(MAINTENANCE)
+//   F = fluid input hatch  casing.or(IMPORT_FLUIDS)
+//   I = item input bus     casing.or(IMPORT_ITEMS)
+//   O = item output bus    casing.or(EXPORT_ITEMS)
+//   ' ' = air              Predicates.any()
+//
+// Counts: A=92 B=185 C=30 G=78 E=2 M=1 F=1 I=1 O=1 K=1, solid 392 of 729.
+
+public static final String[][] PHOTONIC_LOOM_PATTERN = {
+        { // aisle z=0
+                "AAAAKAAAA",
+                "ABBBBBBBA",
+                "AGGGGGGGA",
+                "AGGGGGGGA",
+                "AGGGGGGGA",
+                "ABBBBBBBA",
+                "AGGGAGGGA",
+                "AGGGAGGGA",
+                "AAAAAAAAA"
+        },
+        { // aisle z=1
+                "ABBBBBBBA",
+                "B       B",
+                "B       B",
+                "B       B",
+                "B       B",
+                "B       B",
+                "G       G",
+                "G       G",
+                "ABBBBBBBA"
+        },
+        { // aisle z=2
+                "ABBBBBBBA",
+                "B       B",
+                "B       B",
+                "B       B",
+                "B       B",
+                "B       B",
+                "G       G",
+                "G       G",
+                "ABBBBBBBA"
+        },
+        { // aisle z=3
+                "ABBBBBBBA",
+                "B       B",
+                "C       C",
+                "C       C",
+                "C       C",
+                "C       C",
+                "G       G",
+                "G       G",
+                "ABBGGGBBA"
+        },
+        { // aisle z=4
+                "ABBBBBBBA",
+                "B       B",
+                "C   C   C",
+                "C   C   C",
+                "C   C   C",
+                "C   C   C",
+                "A   C   A",
+                "A   C   A",
+                "ABBGGGBBA"
+        },
+        { // aisle z=5
+                "ABBBBBBBA",
+                "B       B",
+                "C       C",
+                "C       C",
+                "C       C",
+                "C       C",
+                "G       G",
+                "G       G",
+                "ABBGGGBBA"
+        },
+        { // aisle z=6
+                "ABBBBBBBA",
+                "B       B",
+                "B       B",
+                "B       B",
+                "B       B",
+                "B       B",
+                "G       G",
+                "G       G",
+                "ABBBBBBBA"
+        },
+        { // aisle z=7
+                "ABBBBBBBA",
+                "B       B",
+                "B       B",
+                "B       B",
+                "B       B",
+                "B       B",
+                "G       G",
+                "G       G",
+                "ABBBBBBBA"
+        },
+        { // aisle z=8
+                "ABBBBBBBA",
+                "ABEBMBEBA",
+                "ABFBBBIBA",
+                "ABBBBBBBA",
+                "ABBBBBBBA",
+                "ABBBBBOBA",
+                "AGGGAGGGA",
+                "AGGGAGGGA",
+                "AAAAAAAAA"
+        },
+};
+
+// Wiring:
+//
+//   .pattern(definition -> {
+//       FactoryBlockPattern pattern = FactoryBlockPattern.start(definition);
+//       for (String[] aisle : PHOTONIC_LOOM_PATTERN) pattern.aisle(aisle);
+//       return pattern
+//               .where('A', Predicates.blocks(photoniumFrame))
+//               .where('B', Predicates.blocks(ModBlocks.PHOTONIC_LOOM_CASING.get()))
+//               .where('C', Predicates.blocks(fusionCoil)
+//                       .or(Predicates.blocks(superconductingCoil)))
+//               .where('G', Predicates.blocks(fusionGlass)
+//                       .or(Predicates.blocks(temperedGlass)))
+//               .where('K', Predicates.controller(definition))
+//               .where('E', Predicates.blocks(casing)
+//                       .or(Predicates.abilities(PartAbility.INPUT_ENERGY))
+//                       .setMaxGlobalLimited(3))
+//               .where('M', Predicates.blocks(casing)
+//                       .or(Predicates.abilities(PartAbility.MAINTENANCE)))
+//               .where('F', Predicates.blocks(casing)
+//                       .or(Predicates.abilities(PartAbility.IMPORT_FLUIDS)))
+//               .where('I', Predicates.blocks(casing)
+//                       .or(Predicates.abilities(PartAbility.IMPORT_ITEMS)))
+//               .where('O', Predicates.blocks(casing)
+//                       .or(Predicates.abilities(PartAbility.EXPORT_ITEMS)))
+//               .where(' ', Predicates.any())
+//               .build();
+//   })
+//
+// TODO(verify in EMI) before wiring:
+//   gtocore:photonium_plate, gtocore:infinity_plate, gtocore:eternity_plate,
+//   gtocore:spacetime_plate, gtocore:max_field_generator, gtocore:max_emitter,
+//   gtocore:max_sensor, gtocore:annihilation_constrainer,
+//   gtocore:graviton_field_constraint_casing, gtceu:radon
+//   (known good: gtocore:photonium_frame, gtocore:space_elevator_support,
+//    gtceu:fusion_coil, gtceu:fusion_glass, gtceu:superconducting_coil,
+//    gtceu:tempered_glass)
+//
+// After the first build compare with /coint structure export:
+// if the machine is upside down, reverse only the order of strings inside
+// every aisle; if it is a mirror, reverse only the order of aisles.

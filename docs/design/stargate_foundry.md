@@ -346,7 +346,7 @@ Same 15×11×15 footprint; same controller position and overlay.
 
 ### 2.7. Java pattern (`FactoryBlockPattern` order)
 
-`docs/design/pattern_java.txt` contains the same array. Order:
+`docs/design/pattern_java_stargate_foundry.txt` contains the same array. Order:
 
 - **aisles = LEFT** — X `-7…+7`, 15 aisles, left to right;
 - **strings = UP** — Y `10…0`, 11 strings, top first;
@@ -817,7 +817,7 @@ Previews:
 - `docs/design/previews/stargate_foundry/overlay_emissive_frames.png`
 
 Pattern:
-- `docs/design/pattern_java.txt` — code-ready `String[][]` (LEFT / UP / BACK).
+- `docs/design/pattern_java_stargate_foundry.txt` — code-ready `String[][]` (LEFT / UP / BACK).
 
 ---
 
@@ -854,7 +854,7 @@ Pattern:
    add `noOcclusion()` on the controller block and keep the base model solid.
 5. **Pattern choice.** Rich (262 F / 188 G / 53 B) is the final machine; the
    simple variant is a fallback only.
-6. **Pattern export.** `pattern_java.txt` is in `FactoryBlockPattern` order
+6. **Pattern export.** `pattern_java_stargate_foundry.txt` is in `FactoryBlockPattern` order
    (LEFT / UP / BACK). Verify with `/coint structure export`; mirror = reverse
    only the aisle order.
 7. **Roof glass and rain.** The roof is infinity glass; if the pack’s glass is
@@ -877,7 +877,7 @@ Pattern:
 
 - [x] 15×11×15 footprint, controller front bottom centre.
 - [x] Layer-by-layer pattern with legend and counts.
-- [x] `pattern_java.txt` in FactoryBlockPattern order (15-char rows).
+- [x] `pattern_java_stargate_foundry.txt` in FactoryBlockPattern order (15-char rows).
 - [x] Energy/maintenance on the back, not the front.
 - [x] Casing ID, textures, model, block properties.
 - [x] Casing side variants (centered V, diamond, conduit); diamond shipped.

@@ -1,0 +1,9 @@
+{
+  "parent": "minecraft:block/cube_bottom_top",
+  "textures": {
+    "top": "coint_recipes:block/photonic_loom_casing/top",
+    "bottom": "coint_recipes:block/photonic_loom_casing/bottom",
+    "side": "coint_recipes:block/photonic_loom_casing/side",
+    "particle": "coint_recipes:block/photonic_loom_casing/side"
+  }
+}
