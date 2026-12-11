@@ -111,5 +111,8 @@
   "item.coint_recipes.piezo_stepper_drive": "Piezo Stepper Drive",
   "item.coint_recipes.piezo_stepper_drive.desc": "Piezo micro-actuator with atomic-scale positioning.",
   "item.coint_recipes.superfluid_heat_sink": "Superfluid Heat Sink",
-  "item.coint_recipes.superfluid_heat_sink.desc": "Passive superfluid radiator. Heat dissolves instead of leaving."
+  "item.coint_recipes.superfluid_heat_sink.desc": "Passive superfluid radiator. Heat dissolves instead of leaving.",
+  "coint_recipes.photonic_weaving": "Photonic Weaving",
+  "coint_recipes.spacetime_compression": "Spacetime Compression",
+  "coint_recipes.stargate_assembly": "Stargate Assembly"
 }

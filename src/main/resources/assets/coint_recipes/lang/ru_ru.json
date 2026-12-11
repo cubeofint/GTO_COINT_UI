@@ -111,5 +111,8 @@
   "item.coint_recipes.piezo_stepper_drive": "Пьезошаговый привод",
   "item.coint_recipes.piezo_stepper_drive.desc": "Пьезопривод с микропозиционированием до атома.",
   "item.coint_recipes.superfluid_heat_sink": "Сверхтекучий теплоотвод",
-  "item.coint_recipes.superfluid_heat_sink.desc": "Пассивный радиатор: тепло не уходит, а растворяется."
+  "item.coint_recipes.superfluid_heat_sink.desc": "Пассивный радиатор: тепло не уходит, а растворяется.",
+  "coint_recipes.photonic_weaving": "Фотонное плетение",
+  "coint_recipes.spacetime_compression": "Сжатие пространства-времени",
+  "coint_recipes.stargate_assembly": "Сборка звёздных врат"
 }

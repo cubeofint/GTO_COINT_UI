@@ -309,6 +309,40 @@ add(f"{NS}:reactor_liner_segment",
 
 
 # ---------------------------------------------------------------------------
+# Station routing: each family gets its own GT recipe type / EMI category.
+# ---------------------------------------------------------------------------
+LOOM_IDS = {
+    "photonic_lattice", "spacetime_weave", "null_phase_conduit",
+    "quantum_foam_capacitor", "event_horizon_membrane", "chevron_actuator",
+    "photon_soliton", "entangled_photon_pair", "topological_anomaly_shard",
+    "chevron_plasma_lens", "address_crystal", "glyph_sigil",
+    "cryo_superconductor_bus", "nano_assembler_swarm",
+}
+CHAMBER_IDS = {
+    "gate_address_matrix", "dialing_core", "wormhole_stabilizer",
+    "zero_point_initiator", "casimir_vacuum_cell", "graviton_polarizer",
+    "dark_matter_clathrate", "horizon_field_emitter", "tidal_damper",
+    "subspace_nav_beacon", "plasma_arc_channel", "containment_field_emitter",
+}
+FOUNDRY_IDS = {
+    "stargate_frame_segment", "dark_energy_condensate",
+    "antimatter_plasma_torus", "cosmic_string_filament",
+    "naquadah_chevron_bank", "gate_interface_port", "null_creep_alloy",
+    "reactor_liner_segment",
+}
+
+for _recipe in GT_RECIPES:
+    _key = _recipe["id"].split(":", 1)[1]
+    if _key in LOOM_IDS:
+        _recipe["type"] = "coint_recipes:photonic_weaving"
+    elif _key in CHAMBER_IDS:
+        _recipe["type"] = "coint_recipes:spacetime_compression"
+    elif _key in FOUNDRY_IDS:
+        _recipe["type"] = "coint_recipes:stargate_assembly"
+    else:
+        raise SystemExit(f"unrouted GT recipe: {_key}")
+
+# ---------------------------------------------------------------------------
 # Workbench recipes: 12 expansion resources + 3 finals
 # ---------------------------------------------------------------------------
 

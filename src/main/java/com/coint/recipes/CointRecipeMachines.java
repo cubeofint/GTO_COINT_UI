@@ -48,7 +48,7 @@ public final class CointRecipeMachines {
                         CointRecipeMachineBlockEntity::create)
                 .langValue("Photonic Loom")
                 .rotationState(RotationState.NON_Y_AXIS)
-                .recipeType(GTRecipeTypes.ASSEMBLER_RECIPES)
+                .recipeType(CointRecipeTypes.PHOTONIC_WEAVING)
                 .appearanceBlock(CointRecipeBlocks.PHOTONIC_LOOM_CASING)
                 .pattern(CointRecipeMachines::photonicLoomPattern)
                 .renderer(() -> new CointRecipeRenderer(
@@ -64,7 +64,7 @@ public final class CointRecipeMachines {
                         CointRecipeMachineBlockEntity::create)
                 .langValue("Spacetime Compression Chamber")
                 .rotationState(RotationState.NON_Y_AXIS)
-                .recipeType(GTRecipeTypes.ASSEMBLER_RECIPES)
+                .recipeType(CointRecipeTypes.SPACETIME_COMPRESSION)
                 .appearanceBlock(CointRecipeBlocks.SPACETIME_COMPRESSION_CASING)
                 .pattern(CointRecipeMachines::spacetimeCompressionPattern)
                 .renderer(() -> new CointRecipeRenderer(
@@ -80,7 +80,7 @@ public final class CointRecipeMachines {
                         CointRecipeMachineBlockEntity::create)
                 .langValue("Stargate Foundry")
                 .rotationState(RotationState.NON_Y_AXIS)
-                .recipeType(GTRecipeTypes.ASSEMBLER_RECIPES)
+                .recipeType(CointRecipeTypes.STARGATE_ASSEMBLY)
                 .appearanceBlock(CointRecipeBlocks.STARGATE_FOUNDRY_CASING)
                 .pattern(CointRecipeMachines::stargateFoundryPattern)
                 .renderer(() -> new CointRecipeRenderer(
@@ -95,12 +95,12 @@ public final class CointRecipeMachines {
         for (String[] aisle : CointRecipePatterns.PHOTONIC_LOOM) pattern.aisle(aisle);
 
         Block casing = CointRecipeBlocks.PHOTONIC_LOOM_CASING.get();
-        Block photonium = block("gtocore", "photonium_frame");
+        Block graviton = block("gtocore", "graviton_field_constraint_casing");
         Block coil = block("gtceu", "fusion_coil");
         Block glass = block("gtceu", "fusion_glass");
 
         return pattern
-                .where('A', Predicates.blocks(photonium))
+                .where('A', Predicates.blocks(graviton))
                 .where('B', Predicates.blocks(casing))
                 .where('C', Predicates.blocks(coil))
                 .where('G', Predicates.blocks(glass))
@@ -119,13 +119,13 @@ public final class CointRecipeMachines {
         for (String[] aisle : CointRecipePatterns.SPACETIME_COMPRESSION) pattern.aisle(aisle);
 
         Block casing = CointRecipeBlocks.SPACETIME_COMPRESSION_CASING.get();
-        Block photonium = block("gtocore", "photonium_frame");
+        Block graviton = block("gtocore", "graviton_field_constraint_casing");
         Block glass = block("gtocore", "chaos_infinity_glass");
-        Block coil = block("gtocore", "infinity_coil_block");
+        Block coil = block("gtocore", "eternity_coil_block");
 
         return pattern
                 .where('#', Predicates.blocks(casing))
-                .where('F', Predicates.blocks(photonium))
+                .where('F', Predicates.blocks(graviton))
                 .where('C', Predicates.controller(definition))
                 .where('G', Predicates.blocks(glass))
                 .where('K', Predicates.blocks(coil))

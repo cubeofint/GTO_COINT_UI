@@ -20,5 +20,8 @@
   "block.coint_blocks.continuum_workbench": "Continuum Workbench (13×13)",
   "item.coint_blocks.continuum_workbench": "Continuum Workbench (13×13)",
   "container.coint_blocks.continuum_workbench": "Continuum Workbench",
-  "emi.category.coint_blocks.synthesis_crafting": "Extreme Crafting"
+  "emi.category.coint_blocks.synthesis_crafting": "Extreme Crafting",
+  "emi.category.coint_blocks.photonic_workbench": "Photonic Workbench (9x9)",
+  "emi.category.coint_blocks.spacetime_workbench": "Spacetime Workbench (11x11)",
+  "emi.category.coint_blocks.continuum_workbench": "Continuum Workbench (13x13)"
 }

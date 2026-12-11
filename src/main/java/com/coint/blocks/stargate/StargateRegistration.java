@@ -375,6 +375,12 @@ public final class StargateRegistration {
                     .renderer(StargateRenderer::new)
                     .register();
             debug("machine registered");
+            debug("renderXEI=" + gate.isRenderXEIPreview());
+            try {
+                debug("matching shapes=" + gate.getMatchingShapes().size());
+            } catch (Throwable t) {
+                debug("matching shapes failed: " + t);
+            }
         } catch (Throwable t) {
             debug("machine registration failed: " + t);
             throw t;

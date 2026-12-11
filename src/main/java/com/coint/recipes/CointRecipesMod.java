@@ -53,6 +53,7 @@ public final class CointRecipesMod {
     public static void init(IEventBus modBus) {
         if (initialized) return;
         initialized = true;
+        CointRecipeTypes.init();
         CointRecipeItems.ITEMS.register(modBus);
         CointRecipeBlocks.init(modBus);
         CointRecipeMachines.registerEventListeners(modBus);

@@ -2,7 +2,7 @@
   "recipes": [
     {
       "enabled": true,
-      "type": "gtceu:assembler",
+      "type": "coint_recipes:photonic_weaving",
       "id": "coint_recipes:photonic_lattice",
       "duration": 1200,
       "eut": 2147483647,
@@ -39,7 +39,7 @@
     },
     {
       "enabled": true,
-      "type": "gtceu:assembler",
+      "type": "coint_recipes:photonic_weaving",
       "id": "coint_recipes:spacetime_weave",
       "duration": 1200,
       "eut": 2147483647,
@@ -72,7 +72,7 @@
     },
     {
       "enabled": true,
-      "type": "gtceu:assembler",
+      "type": "coint_recipes:photonic_weaving",
       "id": "coint_recipes:null_phase_conduit",
       "duration": 1200,
       "eut": 2147483647,
@@ -109,7 +109,7 @@
     },
     {
       "enabled": true,
-      "type": "gtceu:assembler",
+      "type": "coint_recipes:photonic_weaving",
       "id": "coint_recipes:quantum_foam_capacitor",
       "duration": 1200,
       "eut": 2147483647,
@@ -146,7 +146,7 @@
     },
     {
       "enabled": true,
-      "type": "gtceu:assembler",
+      "type": "coint_recipes:photonic_weaving",
       "id": "coint_recipes:event_horizon_membrane",
       "duration": 1200,
       "eut": 2147483647,
@@ -179,7 +179,7 @@
     },
     {
       "enabled": true,
-      "type": "gtceu:assembler",
+      "type": "coint_recipes:photonic_weaving",
       "id": "coint_recipes:chevron_actuator",
       "duration": 1200,
       "eut": 2147483647,
@@ -216,7 +216,7 @@
     },
     {
       "enabled": true,
-      "type": "gtceu:assembler",
+      "type": "coint_recipes:spacetime_compression",
       "id": "coint_recipes:gate_address_matrix",
       "duration": 2400,
       "eut": 2147483647,
@@ -253,7 +253,7 @@
     },
     {
       "enabled": true,
-      "type": "gtceu:assembler",
+      "type": "coint_recipes:spacetime_compression",
       "id": "coint_recipes:dialing_core",
       "duration": 2400,
       "eut": 2147483647,
@@ -288,7 +288,7 @@
     },
     {
       "enabled": true,
-      "type": "gtceu:assembler",
+      "type": "coint_recipes:spacetime_compression",
       "id": "coint_recipes:wormhole_stabilizer",
       "duration": 3600,
       "eut": 2147483647,
@@ -325,7 +325,7 @@
     },
     {
       "enabled": true,
-      "type": "gtceu:assembler",
+      "type": "coint_recipes:spacetime_compression",
       "id": "coint_recipes:zero_point_initiator",
       "duration": 3600,
       "eut": 2147483647,
@@ -362,7 +362,7 @@
     },
     {
       "enabled": true,
-      "type": "gtceu:assembler",
+      "type": "coint_recipes:stargate_assembly",
       "id": "coint_recipes:stargate_frame_segment",
       "duration": 3600,
       "eut": 2147483647,
@@ -407,7 +407,7 @@
     },
     {
       "enabled": true,
-      "type": "gtceu:assembler",
+      "type": "coint_recipes:photonic_weaving",
       "id": "coint_recipes:photon_soliton",
       "duration": 1200,
       "eut": 2147483647,
@@ -444,7 +444,7 @@
     },
     {
       "enabled": true,
-      "type": "gtceu:assembler",
+      "type": "coint_recipes:photonic_weaving",
       "id": "coint_recipes:entangled_photon_pair",
       "duration": 1800,
       "eut": 2147483647,
@@ -481,7 +481,7 @@
     },
     {
       "enabled": true,
-      "type": "gtceu:assembler",
+      "type": "coint_recipes:photonic_weaving",
       "id": "coint_recipes:topological_anomaly_shard",
       "duration": 1800,
       "eut": 2147483647,
@@ -518,7 +518,7 @@
     },
     {
       "enabled": true,
-      "type": "gtceu:assembler",
+      "type": "coint_recipes:photonic_weaving",
       "id": "coint_recipes:chevron_plasma_lens",
       "duration": 900,
       "eut": 2147483647,
@@ -555,7 +555,7 @@
     },
     {
       "enabled": true,
-      "type": "gtceu:assembler",
+      "type": "coint_recipes:photonic_weaving",
       "id": "coint_recipes:address_crystal",
       "duration": 1200,
       "eut": 2147483647,
@@ -588,7 +588,7 @@
     },
     {
       "enabled": true,
-      "type": "gtceu:assembler",
+      "type": "coint_recipes:photonic_weaving",
       "id": "coint_recipes:glyph_sigil",
       "duration": 600,
       "eut": 2147483647,
@@ -621,7 +621,7 @@
     },
     {
       "enabled": true,
-      "type": "gtceu:assembler",
+      "type": "coint_recipes:photonic_weaving",
       "id": "coint_recipes:cryo_superconductor_bus",
       "duration": 1200,
       "eut": 2147483647,
@@ -658,7 +658,7 @@
     },
     {
       "enabled": true,
-      "type": "gtceu:assembler",
+      "type": "coint_recipes:photonic_weaving",
       "id": "coint_recipes:nano_assembler_swarm",
       "duration": 1200,
       "eut": 2147483647,
@@ -699,7 +699,7 @@
     },
     {
       "enabled": true,
-      "type": "gtceu:assembler",
+      "type": "coint_recipes:spacetime_compression",
       "id": "coint_recipes:casimir_vacuum_cell",
       "duration": 2400,
       "eut": 2147483647,
@@ -736,7 +736,7 @@
     },
     {
       "enabled": true,
-      "type": "gtceu:assembler",
+      "type": "coint_recipes:spacetime_compression",
       "id": "coint_recipes:graviton_polarizer",
       "duration": 3600,
       "eut": 2147483647,
@@ -777,7 +777,7 @@
     },
     {
       "enabled": true,
-      "type": "gtceu:assembler",
+      "type": "coint_recipes:spacetime_compression",
       "id": "coint_recipes:dark_matter_clathrate",
       "duration": 3600,
       "eut": 2147483647,
@@ -814,7 +814,7 @@
     },
     {
       "enabled": true,
-      "type": "gtceu:assembler",
+      "type": "coint_recipes:spacetime_compression",
       "id": "coint_recipes:horizon_field_emitter",
       "duration": 2400,
       "eut": 2147483647,
@@ -855,7 +855,7 @@
     },
     {
       "enabled": true,
-      "type": "gtceu:assembler",
+      "type": "coint_recipes:spacetime_compression",
       "id": "coint_recipes:tidal_damper",
       "duration": 2400,
       "eut": 2147483647,
@@ -892,7 +892,7 @@
     },
     {
       "enabled": true,
-      "type": "gtceu:assembler",
+      "type": "coint_recipes:spacetime_compression",
       "id": "coint_recipes:subspace_nav_beacon",
       "duration": 2400,
       "eut": 2147483647,
@@ -933,7 +933,7 @@
     },
     {
       "enabled": true,
-      "type": "gtceu:assembler",
+      "type": "coint_recipes:spacetime_compression",
       "id": "coint_recipes:plasma_arc_channel",
       "duration": 2400,
       "eut": 2147483647,
@@ -974,7 +974,7 @@
     },
     {
       "enabled": true,
-      "type": "gtceu:assembler",
+      "type": "coint_recipes:spacetime_compression",
       "id": "coint_recipes:containment_field_emitter",
       "duration": 2400,
       "eut": 2147483647,
@@ -1019,7 +1019,7 @@
     },
     {
       "enabled": true,
-      "type": "gtceu:assembler",
+      "type": "coint_recipes:stargate_assembly",
       "id": "coint_recipes:dark_energy_condensate",
       "duration": 6000,
       "eut": 2147483647,
@@ -1060,7 +1060,7 @@
     },
     {
       "enabled": true,
-      "type": "gtceu:assembler",
+      "type": "coint_recipes:stargate_assembly",
       "id": "coint_recipes:antimatter_plasma_torus",
       "duration": 6000,
       "eut": 2147483647,
@@ -1097,7 +1097,7 @@
     },
     {
       "enabled": true,
-      "type": "gtceu:assembler",
+      "type": "coint_recipes:stargate_assembly",
       "id": "coint_recipes:cosmic_string_filament",
       "duration": 6000,
       "eut": 2147483647,
@@ -1134,7 +1134,7 @@
     },
     {
       "enabled": true,
-      "type": "gtceu:assembler",
+      "type": "coint_recipes:stargate_assembly",
       "id": "coint_recipes:naquadah_chevron_bank",
       "duration": 3600,
       "eut": 2147483647,
@@ -1179,7 +1179,7 @@
     },
     {
       "enabled": true,
-      "type": "gtceu:assembler",
+      "type": "coint_recipes:stargate_assembly",
       "id": "coint_recipes:gate_interface_port",
       "duration": 1800,
       "eut": 2147483647,
@@ -1220,7 +1220,7 @@
     },
     {
       "enabled": true,
-      "type": "gtceu:assembler",
+      "type": "coint_recipes:stargate_assembly",
       "id": "coint_recipes:null_creep_alloy",
       "duration": 3600,
       "eut": 2147483647,
@@ -1265,7 +1265,7 @@
     },
     {
       "enabled": true,
-      "type": "gtceu:assembler",
+      "type": "coint_recipes:stargate_assembly",
       "id": "coint_recipes:reactor_liner_segment",
       "duration": 3600,
       "eut": 2147483647,

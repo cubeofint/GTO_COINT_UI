@@ -20,5 +20,8 @@
   "block.coint_blocks.continuum_workbench": "Континуум-верстак (13×13)",
   "item.coint_blocks.continuum_workbench": "Континуум-верстак (13×13)",
   "container.coint_blocks.continuum_workbench": "Континуум-верстак",
-  "emi.category.coint_blocks.synthesis_crafting": "Экстремальный крафт"
+  "emi.category.coint_blocks.synthesis_crafting": "Экстремальный крафт",
+  "emi.category.coint_blocks.photonic_workbench": "Фотонный верстак (9x9)",
+  "emi.category.coint_blocks.spacetime_workbench": "Верстак пространства-времени (11x11)",
+  "emi.category.coint_blocks.continuum_workbench": "Континуум-верстак (13x13)"
 }
