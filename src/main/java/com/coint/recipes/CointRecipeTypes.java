@@ -1,5 +1,6 @@
 package com.coint.recipes;
 
+import com.coint.ui.CointUiMod;
 import com.gregtechceu.gtceu.api.gui.GuiTextures;
 import com.gregtechceu.gtceu.api.recipe.GTRecipeType;
 import com.gregtechceu.gtceu.api.recipe.handler.IO;
@@ -18,6 +19,10 @@ import java.util.function.Supplier;
  * <p>Each type gets its own default {@link com.gregtechceu.gtceu.api.recipe.category.GTRecipeCategory},
  * so EMI shows three separate categories instead of dumping everything into the
  * vanilla assembler page.</p>
+ *
+ * <p>GTCEu freezes its recipe-type registry at the end of {@code GTRecipeTypes.init()},
+ * and unfreezing later throws. The types are therefore registered from a mixin at the
+ * head of that method; icons are attached later, during COINT mod construction.</p>
  */
 public final class CointRecipeTypes {
     public static final ResourceLocation PHOTONIC_WEAVING_ID =
@@ -31,43 +36,51 @@ public final class CointRecipeTypes {
     public static GTRecipeType SPACETIME_COMPRESSION;
     public static GTRecipeType STARGATE_ASSEMBLY;
 
-    private static boolean initialized;
+    private static boolean registered;
+    private static boolean iconsAttached;
 
     private CointRecipeTypes() {}
 
-    public static synchronized void init() {
-        if (initialized) return;
-        initialized = true;
-
-        // Force GTRecipeTypes' static init before inspecting the registries:
-        // it freezes RECIPE_TYPES/RECIPE_CATEGORIES at the end.
-        String group = GTRecipeTypes.MULTIBLOCK;
-        boolean typesFrozen = GTRegistries.RECIPE_TYPES.isFrozen();
-        boolean categoriesFrozen = GTRegistries.RECIPE_CATEGORIES.isFrozen();
-        if (typesFrozen) GTRegistries.RECIPE_TYPES.unfreeze();
-        if (categoriesFrozen) GTRegistries.RECIPE_CATEGORIES.unfreeze();
-        try {
-            PHOTONIC_WEAVING = register(PHOTONIC_WEAVING_ID,
-                    () -> new ItemStack(CointRecipeBlocks.PHOTONIC_LOOM_CASING_ITEM.get()));
-            SPACETIME_COMPRESSION = register(SPACETIME_COMPRESSION_ID,
-                    () -> new ItemStack(CointRecipeBlocks.SPACETIME_COMPRESSION_CASING_ITEM.get()));
-            STARGATE_ASSEMBLY = register(STARGATE_ASSEMBLY_ID,
-                    () -> new ItemStack(CointRecipeBlocks.STARGATE_FOUNDRY_CASING_ITEM.get()));
-        } finally {
-            if (typesFrozen) GTRegistries.RECIPE_TYPES.freeze();
-            if (categoriesFrozen) GTRegistries.RECIPE_CATEGORIES.freeze();
-        }
+    /** Called from {@code GTRecipeTypes.init()} before GTCEu freezes its registries. */
+    public static synchronized void registerEarly() {
+        if (registered) return;
+        registered = true;
+        PHOTONIC_WEAVING = register(PHOTONIC_WEAVING_ID);
+        SPACETIME_COMPRESSION = register(SPACETIME_COMPRESSION_ID);
+        STARGATE_ASSEMBLY = register(STARGATE_ASSEMBLY_ID);
+        CointUiMod.LOGGER.info("[COINT] registered recipe types: photonic_weaving, spacetime_compression, stargate_assembly");
     }
 
-    private static GTRecipeType register(ResourceLocation id, Supplier<ItemStack> icon) {
+    /** Called from COINT mod construction; the registries are already frozen here. */
+    public static synchronized void init() {
+        if (!registered) {
+            // Should not happen: the GTRecipeTypes mixin registers before this.
+            // Do not try to unfreeze - GTCEu forbids it in this phase.
+            CointUiMod.LOGGER.error("[COINT] recipe types were not registered before GTCEu froze the registry");
+            return;
+        }
+        attachIcons();
+    }
+
+    public static synchronized void attachIcons() {
+        if (iconsAttached || PHOTONIC_WEAVING == null) return;
+        iconsAttached = true;
+        PHOTONIC_WEAVING.setIconSupplier(
+                () -> new ItemStack(CointRecipeBlocks.PHOTONIC_LOOM_CASING_ITEM.get()));
+        SPACETIME_COMPRESSION.setIconSupplier(
+                () -> new ItemStack(CointRecipeBlocks.SPACETIME_COMPRESSION_CASING_ITEM.get()));
+        STARGATE_ASSEMBLY.setIconSupplier(
+                () -> new ItemStack(CointRecipeBlocks.STARGATE_FOUNDRY_CASING_ITEM.get()));
+    }
+
+    private static GTRecipeType register(ResourceLocation id) {
         GTRecipeType type = new GTRecipeType(id, GTRecipeTypes.MULTIBLOCK)
                 .setMaxIOSize(9, 1, 2, 0)
                 .setEUIO(IO.IN)
                 .setSlotOverlay(false, false, GuiTextures.SLOT)
                 .setProgressBar(GuiTextures.PROGRESS_BAR_ASSEMBLER,
                         ProgressTexture.FillDirection.LEFT_TO_RIGHT)
-                .setSound(GTSoundEntries.ASSEMBLER)
-                .setIconSupplier(icon);
+                .setSound(GTSoundEntries.ASSEMBLER);
         GTRegistries.RECIPE_TYPES.register(id, type);
         return type;
     }

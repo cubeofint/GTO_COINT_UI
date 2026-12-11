@@ -48,7 +48,7 @@ public final class CointRecipeMachines {
                         CointRecipeMachineBlockEntity::create)
                 .langValue("Photonic Loom")
                 .rotationState(RotationState.NON_Y_AXIS)
-                .recipeType(CointRecipeTypes.PHOTONIC_WEAVING)
+                .recipeType(CointRecipeTypes.PHOTONIC_WEAVING != null ? CointRecipeTypes.PHOTONIC_WEAVING : GTRecipeTypes.ASSEMBLER_RECIPES)
                 .appearanceBlock(CointRecipeBlocks.PHOTONIC_LOOM_CASING)
                 .pattern(CointRecipeMachines::photonicLoomPattern)
                 .renderer(() -> new CointRecipeRenderer(
@@ -64,7 +64,7 @@ public final class CointRecipeMachines {
                         CointRecipeMachineBlockEntity::create)
                 .langValue("Spacetime Compression Chamber")
                 .rotationState(RotationState.NON_Y_AXIS)
-                .recipeType(CointRecipeTypes.SPACETIME_COMPRESSION)
+                .recipeType(CointRecipeTypes.SPACETIME_COMPRESSION != null ? CointRecipeTypes.SPACETIME_COMPRESSION : GTRecipeTypes.ASSEMBLER_RECIPES)
                 .appearanceBlock(CointRecipeBlocks.SPACETIME_COMPRESSION_CASING)
                 .pattern(CointRecipeMachines::spacetimeCompressionPattern)
                 .renderer(() -> new CointRecipeRenderer(
@@ -80,7 +80,7 @@ public final class CointRecipeMachines {
                         CointRecipeMachineBlockEntity::create)
                 .langValue("Stargate Foundry")
                 .rotationState(RotationState.NON_Y_AXIS)
-                .recipeType(CointRecipeTypes.STARGATE_ASSEMBLY)
+                .recipeType(CointRecipeTypes.STARGATE_ASSEMBLY != null ? CointRecipeTypes.STARGATE_ASSEMBLY : GTRecipeTypes.ASSEMBLER_RECIPES)
                 .appearanceBlock(CointRecipeBlocks.STARGATE_FOUNDRY_CASING)
                 .pattern(CointRecipeMachines::stargateFoundryPattern)
                 .renderer(() -> new CointRecipeRenderer(
