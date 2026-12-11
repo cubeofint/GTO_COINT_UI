@@ -370,6 +370,7 @@ public final class StargateRegistration {
             debug("deferred shapes installed");
             try {
                 debug("in machines=" + (com.gregtechceu.gtceu.api.registry.GTRegistries.MACHINES.get(gate.getId()) == gate)
+                        + " inValues=" + com.gregtechceu.gtceu.api.registry.GTRegistries.MACHINES.values().contains(gate)
                         + " machines=" + com.gregtechceu.gtceu.api.registry.GTRegistries.MACHINES.keys().size());
             } catch (Throwable t) {
                 debug("machine registry probe failed: " + t);

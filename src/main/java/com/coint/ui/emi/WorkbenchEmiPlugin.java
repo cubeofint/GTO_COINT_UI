@@ -61,9 +61,17 @@ public final class WorkbenchEmiPlugin implements EmiPlugin {
         var manager = registry.getRecipeManager();
         var type = CraftingRegistry.craftingType();
         var recipes = manager.getAllRecipesFor(type);
+        long named = manager.getRecipes().stream()
+                .filter(r -> "coint_blocks".equals(r.getId().getNamespace())).count();
+        int serverCount = -1;
+        var server = net.minecraft.client.Minecraft.getInstance().getSingleplayerServer();
+        if (server != null) {
+            serverCount = server.getRecipeManager().getAllRecipesFor(type).size();
+        }
         com.coint.ui.CointUiMod.LOGGER.info(
-                "[COINT] workbench recipes type={} count={} allRecipes={}",
-                type, recipes.size(), manager.getRecipes().size());
+                "[COINT] workbench recipes type={} id={} count={} serverCount={} cointBlocks={} allRecipes={}",
+                type, CraftingRegistry.EXTREME_CRAFTING.getId(), recipes.size(),
+                serverCount, named, manager.getRecipes().size());
         for (CraftingRecipe recipe : recipes) {
             int min = minSize(recipe);
             EmiRecipeCategory category = switch (min) {
