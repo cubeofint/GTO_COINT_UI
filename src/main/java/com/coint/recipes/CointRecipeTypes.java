@@ -78,7 +78,11 @@ public final class CointRecipeTypes {
     }
 
     private static GTRecipeType register(ResourceLocation id) {
-        GTRecipeType type = new GTRecipeType(id, GTRecipeTypes.MULTIBLOCK)
+        // GTOCore's recipe pipeline casts every registered type to
+        // com.gtolib.api.recipe.RecipeType. Use that subclass directly; it also
+        // provides the builder(String, Object...) method the CointCore JSON
+        // loader looks for.
+        GTRecipeType type = new com.gtolib.api.recipe.RecipeType(id, GTRecipeTypes.MULTIBLOCK)
                 .setMaxIOSize(9, 1, 2, 0)
                 .setEUIO(IO.IN)
                 .setSlotOverlay(false, false, GuiTextures.SLOT)
