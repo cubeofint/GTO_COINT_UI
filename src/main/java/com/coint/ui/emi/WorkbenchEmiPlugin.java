@@ -177,8 +177,8 @@ public final class WorkbenchEmiPlugin implements EmiPlugin {
             }
 
             this.inputs = cells;
-            this.displayW = 30 + grid * 18 + 28 + 18;
-            this.displayH = 22 + grid * 18 + 6;
+            this.displayW = grid * 18 + 56;
+            this.displayH = 16 + grid * 18;
         }
 
         @Override
@@ -215,17 +215,17 @@ public final class WorkbenchEmiPlugin implements EmiPlugin {
         public void addWidgets(WidgetHolder widgets) {
             int grid = minSize;
             widgets.addText(Component.literal(grid + "x" + grid), 0, 0, 0xFFFFFF, false);
-            int x0 = 2;
-            int y0 = 14;
+            int x0 = 0;
+            int y0 = 12;
             for (int i = 0; i < inputs.size(); i++) {
                 widgets.addSlot(inputs.get(i), x0 + (i % grid) * 18, y0 + (i / grid) * 18)
                         .recipeContext(this);
             }
-            int arrowX = x0 + grid * 18 + 6;
-            int arrowY = y0 + (grid * 18) / 2 - 8;
+            int arrowX = x0 + grid * 18 + 3;
+            int arrowY = y0 + (grid * 18) / 2 - 9;
             // Static vanilla-style arrow (addFillingArrow animates, crafting pages do not).
             widgets.addTexture(dev.emi.emi.api.render.EmiTexture.EMPTY_ARROW, arrowX, arrowY);
-            widgets.addSlot(output, arrowX + 26, arrowY + 1)
+            widgets.addSlot(output, arrowX + 25, arrowY + 1)
                     .recipeContext(this)
                     .large(true);
         }

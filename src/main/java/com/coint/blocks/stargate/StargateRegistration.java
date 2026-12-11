@@ -363,10 +363,10 @@ public final class StargateRegistration {
                     .register();
             debug("machine registered");
             debug("renderXEI=" + gate.isRenderXEIPreview());
-            // No explicit shape list: GT generates the preview from the block
-            // pattern, exactly like the Loom / Chamber / Foundry definitions.
-            // (An explicit MultiblockShapeInfo produced a blank page before.)
-            try {
+            // Explicit preview exported from the real structure: the pattern-driven
+            // auto preview leaves the controller block invisible.
+            gate.setShapes(() -> List.of(buildPreview(gate)));
+            debug("shapes installed");            try {
                 debug("in machines=" + (com.gregtechceu.gtceu.api.registry.GTRegistries.MACHINES.get(gate.getId()) == gate)
                         + " inValues=" + com.gregtechceu.gtceu.api.registry.GTRegistries.MACHINES.values().contains(gate)
                         + " machines=" + com.gregtechceu.gtceu.api.registry.GTRegistries.MACHINES.keys().size());
