@@ -363,16 +363,9 @@ public final class StargateRegistration {
                     .register();
             debug("machine registered");
             debug("renderXEI=" + gate.isRenderXEIPreview());
-            // Build the preview lazily: this method runs during GTCEu construction,
-            // before the DeferredRegister entries exist. Resolving the casing block
-            // here would fail and poison the preview supplier.
-            gate.setShapes(() -> {
-                debug("shapes supplier invoked");
-                List<MultiblockShapeInfo> shapes = List.of(buildPreview(gate));
-                debug("shapes supplier returned " + shapes.size());
-                return shapes;
-            });
-            debug("deferred shapes installed");
+            // No explicit shape list: GT generates the preview from the block
+            // pattern, exactly like the Loom / Chamber / Foundry definitions.
+            // (An explicit MultiblockShapeInfo produced a blank page before.)
             try {
                 debug("in machines=" + (com.gregtechceu.gtceu.api.registry.GTRegistries.MACHINES.get(gate.getId()) == gate)
                         + " inValues=" + com.gregtechceu.gtceu.api.registry.GTRegistries.MACHINES.values().contains(gate)
