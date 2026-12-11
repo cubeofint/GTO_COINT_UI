@@ -1,0 +1,261 @@
+package com.coint.recipes;
+
+import com.google.gson.JsonArray;
+import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
+import com.gregtechceu.gtceu.api.recipe.GTRecipeBuilder;
+import com.gregtechceu.gtceu.api.recipe.GTRecipeType;
+import com.gregtechceu.gtceu.api.registry.GTRegistries;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.tags.TagKey;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.material.Fluid;
+import net.minecraftforge.fluids.FluidStack;
+import net.minecraftforge.fml.ModList;
+import net.minecraftforge.fml.common.Mod;
+import net.minecraftforge.fml.event.lifecycle.FMLCommonSetupEvent;
+import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.fml.loading.FMLPaths;
+import net.minecraftforge.registries.ForgeRegistries;
+
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+
+/**
+ * Runtime GT recipe loader for the COINT multiblocks.
+ *
+ * <p>Sources (config wins over jar):</p>
+ * <ul>
+ *     <li>{@code config/coint_ui/multiblock_recipes/**.json}</li>
+ *     <li>jar: {@code coint_recipes/gt_recipes/*.json}</li>
+ * </ul>
+ *
+ * <p>Each file is either a single recipe object or {@code {"recipes":[...]}}.
+ * Recipes are rebuilt on {@link #reload()}; previously added ids are removed from
+ * GT's recipe database first, so the editor can iterate without restarting.</p>
+ */
+@Mod.EventBusSubscriber(modid = "coint_ui", bus = Mod.EventBusSubscriber.Bus.MOD)
+public final class CointMultiblockRecipes {
+    private static final List<ResourceLocation> LOADED = new ArrayList<>();
+    private static final List<String> ERRORS = new ArrayList<>();
+    private static final String[] JAR_FILES = {"expansion.json", "stargate.json"};
+
+    private CointMultiblockRecipes() {}
+
+    public static Path configDir() {
+        return FMLPaths.CONFIGDIR.get().resolve("coint_ui").resolve("multiblock_recipes");
+    }
+
+    public static List<String> errors() {
+        return List.copyOf(ERRORS);
+    }
+
+    public static List<ResourceLocation> loadedIds() {
+        return List.copyOf(LOADED);
+    }
+
+    /** Raw recipe JSONs after merging jar + config overrides, keyed by recipe id. */
+    public static synchronized Map<ResourceLocation, JsonObject> entries() {
+        Map<ResourceLocation, JsonObject> merged = new LinkedHashMap<>();
+        for (String file : JAR_FILES) {
+            try {
+                JsonObject root = readJar(file);
+                if (root != null) collect(root, merged);
+            } catch (Throwable t) {
+                ERRORS.add("jar " + file + ": " + t.getMessage());
+            }
+        }
+        Path dir = configDir();
+        if (Files.isDirectory(dir)) {
+            try (var stream = Files.walk(dir)) {
+                for (Path path : stream.sorted().toList()) {
+                    if (!Files.isRegularFile(path)) continue;
+                    String relative = dir.relativize(path).toString().replace('\\', '/');
+                    if (!relative.endsWith(".json")) continue;
+                    try {
+                        JsonObject root = JsonParser.parseString(
+                                Files.readString(path, StandardCharsets.UTF_8)).getAsJsonObject();
+                        collect(root, merged);
+                    } catch (Throwable t) {
+                        ERRORS.add(relative + ": " + t.getMessage());
+                    }
+                }
+            } catch (Throwable t) {
+                ERRORS.add("config: " + t.getMessage());
+            }
+        }
+        return merged;
+    }
+
+    @SubscribeEvent
+    public static void onCommonSetup(FMLCommonSetupEvent event) {
+        event.enqueueWork(CointMultiblockRecipes::reload);
+    }
+
+    /** Rebuilds every recipe from the current JSON sources. */
+    public static synchronized int reload() {
+        ERRORS.clear();
+        for (ResourceLocation id : LOADED) {
+            try {
+                com.gtolib.api.recipe.RecipeBuilder.remove(id);
+            } catch (Throwable ignored) {
+                // recipe was never registered
+            }
+        }
+        LOADED.clear();
+
+        int added = 0;
+        for (Map.Entry<ResourceLocation, JsonObject> entry : entries().entrySet()) {
+            try {
+                if (register(entry.getKey(), entry.getValue())) added++;
+            } catch (Throwable t) {
+                ERRORS.add(entry.getKey() + ": " + t.getMessage());
+            }
+        }
+        com.coint.ui.CointUiMod.LOGGER.info(
+                "[COINT] multiblock recipes loaded: {} ({} error(s))", added, ERRORS.size());
+        for (String error : ERRORS) {
+            com.coint.ui.CointUiMod.LOGGER.warn("[COINT] recipe error: {}", error);
+        }
+        return added;
+    }
+
+    private static boolean register(ResourceLocation id, JsonObject json) {
+        if (json.has("enabled") && !json.get("enabled").getAsBoolean()) return false;
+        String typeName = json.get("type").getAsString();
+        GTRecipeType type = type(typeName);
+        if (type == null) throw new IllegalArgumentException("unknown recipe type " + typeName);
+
+        GTRecipeBuilder builder = type.recipeBuilder(id);
+        builder.duration(json.has("duration") ? json.get("duration").getAsInt() : 100);
+        builder.EUt(json.has("eut") ? json.get("eut").getAsLong() : 0L);
+
+        for (JsonObject input : objects(json, "item_inputs")) {
+            int count = input.has("count") ? input.get("count").getAsInt() : 1;
+            if (input.has("tag")) {
+                TagKey<Item> tag = TagKey.create(Registries.ITEM,
+                        new ResourceLocation(input.get("tag").getAsString()));
+                if (input.has("not_consumable") && input.get("not_consumable").getAsBoolean()) {
+                    throw new IllegalArgumentException("not_consumable tags are not supported");
+                }
+                builder.inputItems(tag, count);
+            } else if (input.has("item")) {
+                ItemStack stack = item(input.get("item").getAsString(), count);
+                if (input.has("not_consumable") && input.get("not_consumable").getAsBoolean()) {
+                    builder.notConsumable(stack);
+                } else {
+                    builder.inputItems(stack);
+                }
+            }
+        }
+
+        for (JsonObject output : objects(json, "item_outputs")) {
+            int count = output.has("count") ? output.get("count").getAsInt() : 1;
+            ItemStack stack = item(output.get("item").getAsString(), count);
+            if (output.has("chance")) {
+                builder.chancedOutput(stack, count, output.get("chance").getAsInt());
+            } else {
+                builder.outputItems(stack);
+            }
+        }
+
+        for (JsonObject input : objects(json, "fluid_inputs")) {
+            int amount = input.has("amount") ? input.get("amount").getAsInt() : 1000;
+            builder.inputFluids(fluid(input.get("fluid").getAsString(), amount));
+        }
+
+        for (JsonObject output : objects(json, "fluid_outputs")) {
+            int amount = output.has("amount") ? output.get("amount").getAsInt() : 1000;
+            builder.outputFluids(fluid(output.get("fluid").getAsString(), amount));
+        }
+
+        builder.save();
+        LOADED.add(id);
+        return true;
+    }
+
+    private static GTRecipeType type(String name) {
+        ResourceLocation id = new ResourceLocation(name);
+        if (id.getNamespace().equals("coint_recipes")) {
+            switch (id.getPath()) {
+                case "photonic_weaving":
+                    return CointRecipeTypes.PHOTONIC_WEAVING;
+                case "spacetime_compression":
+                    return CointRecipeTypes.SPACETIME_COMPRESSION;
+                case "stargate_assembly":
+                    return CointRecipeTypes.STARGATE_ASSEMBLY;
+                default:
+                    break;
+            }
+        }
+        return GTRegistries.RECIPE_TYPES.get(id);
+    }
+
+    private static ItemStack item(String id, int count) {
+        Item item = ForgeRegistries.ITEMS.getValue(new ResourceLocation(id));
+        if (item == null) throw new IllegalArgumentException("unknown item " + id);
+        return new ItemStack(item, count);
+    }
+
+    private static FluidStack fluid(String id, int amount) {
+        Fluid fluid = ForgeRegistries.FLUIDS.getValue(new ResourceLocation(id));
+        if (fluid == null) throw new IllegalArgumentException("unknown fluid " + id);
+        return new FluidStack(fluid, amount);
+    }
+
+    private static List<JsonObject> objects(JsonObject json, String key) {
+        List<JsonObject> list = new ArrayList<>();
+        if (!json.has(key)) return list;
+        JsonArray array = json.getAsJsonArray(key);
+        for (JsonElement element : array) {
+            if (element.isJsonObject()) list.add(element.getAsJsonObject());
+        }
+        return list;
+    }
+
+    private static void collect(JsonObject root, Map<ResourceLocation, JsonObject> out) {
+        if (root.has("recipes")) {
+            for (JsonElement element : root.getAsJsonArray("recipes")) {
+                if (!element.isJsonObject()) continue;
+                JsonObject recipe = element.getAsJsonObject();
+                if (!recipe.has("id")) continue;
+                out.put(new ResourceLocation(recipe.get("id").getAsString()), recipe);
+            }
+        } else if (root.has("id")) {
+            out.put(new ResourceLocation(root.get("id").getAsString()), root);
+        }
+    }
+
+    private static JsonObject readJar(String file) throws Exception {
+        var modFile = ModList.get().getModFileById("coint_ui").getFile();
+        Path path = modFile.findResource("coint_recipes", "gt_recipes", file);
+        if (path == null) return null;
+        return JsonParser.parseString(Files.readString(path, StandardCharsets.UTF_8)).getAsJsonObject();
+    }
+
+    /** Serializes the editor state into the on-disk single-recipe format. */
+    public static void write(ResourceLocation id, JsonObject recipe) throws Exception {
+        JsonObject copy = recipe.deepCopy();
+        copy.addProperty("id", id.toString());
+        Path dir = configDir();
+        Files.createDirectories(dir);
+        Path target = dir.resolve(id.getPath().replace('/', java.io.File.separatorChar) + ".json");
+        if (target.getParent() != null) Files.createDirectories(target.getParent());
+        Files.writeString(target, new com.google.gson.GsonBuilder()
+                .setPrettyPrinting().create().toJson(copy), StandardCharsets.UTF_8);
+    }
+
+    public static void delete(ResourceLocation id) throws Exception {
+        Path dir = configDir();
+        if (!Files.isDirectory(dir)) return;
+        Files.deleteIfExists(dir.resolve(id.getPath().replace('/', java.io.File.separatorChar) + ".json"));
+    }
+}

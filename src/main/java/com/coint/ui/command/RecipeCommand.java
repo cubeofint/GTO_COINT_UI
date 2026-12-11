@@ -30,8 +30,13 @@ public final class RecipeCommand {
                 .then(Commands.literal("reload").executes(RecipeCommand::reload))
                 .then(Commands.literal("list").executes(RecipeCommand::list))
                 .then(Commands.literal("check").executes(RecipeCommand::check))
-                .then(Commands.literal("editor")
-                        .executes(ctx -> openEditor(ctx)))
+                .then(Commands.literal("editor").executes(ctx -> openEditor(ctx)))
+                .then(Commands.literal("gteditor").executes(ctx -> openGtEditor(ctx)))
+                .then(Commands.literal("dump")
+                        .executes(RecipeCommand::dumpAll)
+                        .then(Commands.argument("id", ResourceLocationArgument.id())
+                                .executes(ctx -> dumpOne(ctx,
+                                        ResourceLocationArgument.getId(ctx, "id")))))
                 .then(Commands.literal("save")
                         .executes(ctx -> saveFromOpenBench(ctx, null))
                         .then(Commands.argument("id", ResourceLocationArgument.id())
@@ -46,6 +51,7 @@ public final class RecipeCommand {
     private static int reload(CommandContext<CommandSourceStack> ctx) {
         WorkbenchRecipeBootstrap.reload();
         int count = WorkbenchRecipeBootstrap.all().size();
+        int gt = com.coint.recipes.CointMultiblockRecipes.reload();
         var server = ServerLifecycleHooks.getCurrentServer();
         if (server != null) {
             WorkbenchRecipeBootstrap.applyToServer(server);
@@ -53,8 +59,8 @@ public final class RecipeCommand {
         DistExecutor.unsafeRunWhenOn(Dist.CLIENT,
                 () -> com.coint.ui.emi.EmiClientHooks::reloadAll);
         ctx.getSource().sendSuccess(() -> Component.literal(
-                "COINT recipes reloaded: " + count + " workbench recipes"), true);
-        return count;
+                "COINT recipes reloaded: " + count + " workbench, " + gt + " multiblock"), true);
+        return count + gt;
     }
 
     private static int list(CommandContext<CommandSourceStack> ctx) {
@@ -93,7 +99,49 @@ public final class RecipeCommand {
         for (String problem : problems) {
             ctx.getSource().sendSuccess(() -> Component.literal("  " + problem), false);
         }
-        return problems.size();
+        List<String> gtErrors = com.coint.recipes.CointMultiblockRecipes.errors();
+        ctx.getSource().sendSuccess(() -> Component.literal(
+                "COINT multiblock recipes: "
+                        + com.coint.recipes.CointMultiblockRecipes.loadedIds().size()
+                        + " loaded, " + gtErrors.size() + " error(s)"), false);
+        for (String error : gtErrors) {
+            ctx.getSource().sendSuccess(() -> Component.literal("  " + error), false);
+        }
+        return problems.size() + gtErrors.size();
+    }
+
+    private static int dumpAll(CommandContext<CommandSourceStack> ctx) {
+        var ids = com.coint.recipes.CointMultiblockRecipes.loadedIds();
+        ctx.getSource().sendSuccess(() -> Component.literal(
+                "COINT multiblock recipes (" + ids.size() + "):"), false);
+        for (ResourceLocation id : ids) {
+            ctx.getSource().sendSuccess(() -> Component.literal("  " + id), false);
+        }
+        return ids.size();
+    }
+
+    private static int dumpOne(CommandContext<CommandSourceStack> ctx, ResourceLocation id) {
+        var json = com.coint.recipes.CointMultiblockRecipes.entries().get(id);
+        if (json == null) {
+            ctx.getSource().sendFailure(Component.literal("No such recipe: " + id));
+            return 0;
+        }
+        String text = new com.google.gson.GsonBuilder().setPrettyPrinting()
+                .create().toJson(json);
+        for (String line : text.split("\n")) {
+            ctx.getSource().sendSuccess(() -> Component.literal(line), false);
+        }
+        return 1;
+    }
+
+    private static int openGtEditor(CommandContext<CommandSourceStack> ctx) {
+        if (!(ctx.getSource().getEntity() instanceof ServerPlayer)) {
+            ctx.getSource().sendFailure(Component.literal("Player only"));
+            return 0;
+        }
+        DistExecutor.unsafeRunWhenOn(Dist.CLIENT,
+                () -> () -> com.coint.blocks.crafting.client.GtRecipeEditorClient.open());
+        return 1;
     }
 
     private static int openEditor(CommandContext<CommandSourceStack> ctx) {
