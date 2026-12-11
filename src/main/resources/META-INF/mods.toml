@@ -18,7 +18,7 @@ modId="coint_blocks"
 version="${mod_version}"
 displayName="COINT: Blocks"
 authors="COINT_TEAM"
-description="COINT decoration, props and the Stargate multiblock."
+description="COINT decoration and props."
 logoFile="coint_ui_logo.png"
 
 # Third logical mod in this jar: endgame resources and machines for the Stargate.
@@ -27,7 +27,7 @@ modId="coint_recipes"
 version="${mod_version}"
 displayName="COINT: Recipes"
 authors="COINT_TEAM"
-description="COINT endgame resources, custom multiblocks and Stargate project recipes."
+description="COINT endgame resources, the Stargate multiblock, custom machines and recipes."
 logoFile="coint_ui_logo.png"
 
 [[dependencies.coint_blocks]]

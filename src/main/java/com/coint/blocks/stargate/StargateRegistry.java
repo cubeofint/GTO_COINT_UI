@@ -1,6 +1,6 @@
 package com.coint.blocks.stargate;
 
-import com.coint.blocks.core.CointBlocksMod;
+import com.coint.recipes.CointRecipesMod;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.Block;
@@ -15,11 +15,11 @@ import net.minecraftforge.registries.RegistryObject;
 /** Block / item / block-entity registry for the Stargate controller. */
 public final class StargateRegistry {
     public static final DeferredRegister<Block> BLOCKS =
-            DeferredRegister.create(ForgeRegistries.BLOCKS, CointBlocksMod.MOD_ID);
+            DeferredRegister.create(ForgeRegistries.BLOCKS, CointRecipesMod.MOD_ID);
     public static final DeferredRegister<Item> ITEMS =
-            DeferredRegister.create(ForgeRegistries.ITEMS, CointBlocksMod.MOD_ID);
+            DeferredRegister.create(ForgeRegistries.ITEMS, CointRecipesMod.MOD_ID);
     public static final DeferredRegister<BlockEntityType<?>> BLOCK_ENTITIES =
-            DeferredRegister.create(ForgeRegistries.BLOCK_ENTITY_TYPES, CointBlocksMod.MOD_ID);
+            DeferredRegister.create(ForgeRegistries.BLOCK_ENTITY_TYPES, CointRecipesMod.MOD_ID);
 
     public static final RegistryObject<Block> CONTROLLER = BLOCKS.register("stargate",
             () -> new StargateControllerBlock(BlockBehaviour.Properties.copy(Blocks.IRON_BLOCK)
@@ -34,6 +34,16 @@ public final class StargateRegistry {
             "stargate",
             () -> BlockEntityType.Builder.of(StargateControllerBlockEntity::new, CONTROLLER.get())
                     .build(null));
+
+    /** Ring casing: the visible hull of the Stargate multiblock. */
+    public static final RegistryObject<Block> CASING = BLOCKS.register("stargate_casing",
+            () -> new StargateCasingBlock(BlockBehaviour.Properties.copy(Blocks.IRON_BLOCK)
+                    .mapColor(net.minecraft.world.level.material.MapColor.COLOR_BLACK)
+                    .strength(5F, 6F)
+                    .noOcclusion()));
+
+    public static final RegistryObject<Item> CASING_ITEM = ITEMS.register("stargate_casing",
+            () -> new BlockItem(CASING.get(), new Item.Properties()));
 
     /** Invisible collision shell that replaces the structure while the gate is assembled. */
     public static final RegistryObject<Block> SHELL = BLOCKS.register("stargate_shell",

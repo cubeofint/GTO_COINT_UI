@@ -29,6 +29,12 @@ public final class CointRecipesMod {
                                 : CointRecipeItems.ORDER) {
                             output.accept(item.get());
                         }
+                        output.accept(com.coint.blocks.stargate.StargateRegistry.CONTROLLER_ITEM.get());
+                        output.accept(com.coint.blocks.stargate.StargateRegistry.CASING_ITEM.get());
+                        var gate = com.coint.blocks.stargate.StargateRegistration.gate();
+                        if (gate != null) {
+                            output.accept(gate.asItem());
+                        }
                     })
                     .build());
 
@@ -40,6 +46,8 @@ public final class CointRecipesMod {
         if (initialized) return;
         initialized = true;
         CointRecipeItems.ITEMS.register(modBus);
+        com.coint.blocks.stargate.StargateRegistry.init(modBus);
+        com.coint.blocks.stargate.StargateRegistration.registerEventListeners(modBus);
         TABS.register(modBus);
     }
 }

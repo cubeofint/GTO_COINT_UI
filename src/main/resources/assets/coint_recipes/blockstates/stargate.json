@@ -1,0 +1,12 @@
+{
+  "variants": {
+    "facing=north,formed=false": { "model": "coint_recipes:block/stargate_controller" },
+    "facing=east,formed=false": { "model": "coint_recipes:block/stargate_controller", "y": 90 },
+    "facing=south,formed=false": { "model": "coint_recipes:block/stargate_controller", "y": 180 },
+    "facing=west,formed=false": { "model": "coint_recipes:block/stargate_controller", "y": 270 },
+    "facing=north,formed=true": { "model": "coint_recipes:block/stargate_controller" },
+    "facing=east,formed=true": { "model": "coint_recipes:block/stargate_controller", "y": 90 },
+    "facing=south,formed=true": { "model": "coint_recipes:block/stargate_controller", "y": 180 },
+    "facing=west,formed=true": { "model": "coint_recipes:block/stargate_controller", "y": 270 }
+  }
+}

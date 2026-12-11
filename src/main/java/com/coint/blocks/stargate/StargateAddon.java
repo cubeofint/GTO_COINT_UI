@@ -1,6 +1,6 @@
 package com.coint.blocks.stargate;
 
-import com.coint.blocks.core.CointBlocksMod;
+import com.coint.recipes.CointRecipesMod;
 import com.gregtechceu.gtceu.api.addon.IGTAddon;
 import com.gregtechceu.gtceu.api.registry.registrate.GTRegistrate;
 
@@ -23,7 +23,7 @@ public final class StargateAddon implements IGTAddon {
 
     @Override
     public String addonModId() {
-        return CointBlocksMod.MOD_ID;
+        return CointRecipesMod.MOD_ID;
     }
 
     @Override

@@ -7,11 +7,11 @@ import software.bernie.geckolib.model.GeoModel;
 /** Gate model: geometry + texture + the single activation animation from Blockbench. */
 public class StargateModel extends GeoModel<StargateMachineBlockEntity> {
     private static final ResourceLocation MODEL =
-            new ResourceLocation("coint_blocks", "geo/stargate.geo.json");
+            new ResourceLocation("coint_recipes", "geo/stargate.geo.json");
     private static final ResourceLocation TEXTURE =
-            new ResourceLocation("coint_blocks", "textures/block/stargate/gate.png");
+            new ResourceLocation("coint_recipes", "textures/block/stargate/gate.png");
     private static final ResourceLocation ANIMATION =
-            new ResourceLocation("coint_blocks", "animations/stargate.animation.json");
+            new ResourceLocation("coint_recipes", "animations/stargate.animation.json");
 
     @Override
     public ResourceLocation getModelResource(StargateMachineBlockEntity animatable) {

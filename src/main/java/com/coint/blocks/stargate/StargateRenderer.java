@@ -15,8 +15,8 @@ import java.util.List;
 public class StargateRenderer extends WorkableCasingMachineRenderer {
 
     public StargateRenderer() {
-        super(new ResourceLocation("coint_blocks", "block/stargate/controller_base"),
-                new ResourceLocation("coint_blocks", "block/machines/stargate_controller"), false);
+        super(new ResourceLocation("coint_recipes", "block/stargate/controller_base"),
+                new ResourceLocation("coint_recipes", "block/machines/stargate_controller"), false);
     }
 
     @Override

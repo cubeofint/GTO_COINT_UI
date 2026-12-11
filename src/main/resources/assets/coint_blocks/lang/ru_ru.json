@@ -17,13 +17,5 @@
   "block.coint_blocks.candle": "Праздничная свеча",
   "block.coint_blocks.candy_stick": "Леденец-трость",
   "block.coint_blocks.bell": "Золотой колокольчик",
-  "block.coint_blocks.stocking": "Новогодний носок",
-  "block.coint_blocks.stargate": "Звёздные врата",
-  "block.coint_blocks.stargate_casing": "Корпус звёздных врат",
-  "item.coint_blocks.stargate": "Звёздные врата",
-  "item.coint_blocks.stargate_casing": "Корпус звёздных врат",
-  "block.coint_blocks.stargate_controller": "Звёздные врата (GT)",
-  "item.coint_blocks.stargate_controller": "Звёздные врата (GT)",
-  "block.coint_blocks.stargate_shell": "Каркас звёздных врат",
-  "item.coint_blocks.stargate_shell": "Каркас звёздных врат"
+  "block.coint_blocks.stocking": "Новогодний носок"
 }

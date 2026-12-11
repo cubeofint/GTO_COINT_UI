@@ -1,7 +1,6 @@
 package com.coint.blocks.stargate;
 
-import com.coint.blocks.core.CointBlocksMod;
-import com.coint.blocks.core.ModBlocks;
+import com.coint.recipes.CointRecipesMod;
 import com.coint.ui.CointUiMod;
 import com.gregtechceu.gtceu.api.data.RotationState;
 import com.gregtechceu.gtceu.api.machine.MultiblockMachineDefinition;
@@ -26,13 +25,13 @@ import java.nio.file.StandardOpenOption;
 import java.time.LocalDateTime;
 
 /**
- * Registers the GT Stargate multiblock under the {@code coint_blocks} namespace.
+ * Registers the GT Stargate multiblock under the {@code coint_recipes} namespace.
  *
  * <p>The definition is built from a coremod hook at the tail of {@code GTOMachines#init()}; the
  * registrate itself is attached during mod construction so the blocks get their normal ids.</p>
  */
 public final class StargateRegistration {
-    public static final GTRegistrate REGISTRATE = GTRegistrate.create(CointBlocksMod.MOD_ID);
+    public static final GTRegistrate REGISTRATE = GTRegistrate.create(CointRecipesMod.MOD_ID);
     private static MultiblockMachineDefinition gate;
     private static boolean listenersRegistered;
 
@@ -328,7 +327,7 @@ public final class StargateRegistration {
         ensureBus();
         // Make sure the decoration registry is attached even if the hook runs before the mod
         // constructor (coremod executes during GTOCore init).
-        com.coint.blocks.core.CointBlocksMod.init(FMLJavaModLoadingContext.get().getModEventBus());
+        com.coint.recipes.CointRecipesMod.init(FMLJavaModLoadingContext.get().getModEventBus());
         debug("register start");
         try {
             gate = REGISTRATE.multiblock("stargate_controller",
@@ -339,7 +338,7 @@ public final class StargateRegistration {
                     .langValue("Stargate")
                     .rotationState(RotationState.NON_Y_AXIS)
                     .recipeType(GTRecipeTypes.DUMMY_RECIPES)
-                    .appearanceBlock(ModBlocks.STARGATE_CASING)
+                    .appearanceBlock(StargateRegistry.CASING)
                     // Ring plane contains the controller facing: width along FRONT, depth along LEFT.
                     // GTO expects the definition inside the pattern (preview locates the
                     // controller through it) plus an explicit 'any' for spaces.
@@ -352,7 +351,7 @@ public final class StargateRegistration {
                         return pattern
                                 .where('A', Predicates.blocks(ForgeRegistries.BLOCKS.getValue(
                                         new ResourceLocation("gtocore", "photonium_frame"))))
-                                .where('B', Predicates.blocks(ModBlocks.STARGATE_CASING.get()))
+                                .where('B', Predicates.blocks(StargateRegistry.CASING.get()))
                                 .where('C', Predicates.controller(definition))
                                 .where('D', Predicates.blocks(ForgeRegistries.BLOCKS.getValue(
                                         new ResourceLocation("gtocore", "space_elevator_support"))))
@@ -367,7 +366,7 @@ public final class StargateRegistration {
                         return builder
                                 .where('A', () -> ForgeRegistries.BLOCKS.getValue(
                                         new ResourceLocation("gtocore", "photonium_frame")))
-                                .where('B', ModBlocks.STARGATE_CASING)
+                                .where('B', StargateRegistry.CASING)
                                 .where('C', definition, Direction.SOUTH)
                                 .where('D', () -> ForgeRegistries.BLOCKS.getValue(
                                         new ResourceLocation("gtocore", "space_elevator_support")))

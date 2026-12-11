@@ -33,7 +33,6 @@ public final class CointBlocksMod {
                                 : ModBlocks.ITEM_ORDER) {
                             output.accept(item.get());
                         }
-                        output.accept(com.coint.blocks.stargate.StargateRegistry.CONTROLLER_ITEM.get());
                     })
                     .build());
 

@@ -35,7 +35,7 @@ public final class StargateScreen extends Screen {
     private final boolean singleplayer;
 
     private StargateScreen(BlockPos pos, boolean formed) {
-        super(Component.translatable("block.coint_blocks.stargate"));
+        super(Component.translatable("block.coint_recipes.stargate"));
         this.pos = pos;
         this.formed = formed;
         this.singleplayer = Minecraft.getInstance().hasSingleplayerServer();
@@ -63,7 +63,7 @@ public final class StargateScreen extends Screen {
 
         int cx = x + 14;
         int cy = y + 12;
-        graphics.drawString(font, Component.translatable("block.coint_blocks.stargate"), cx, cy, TITLE, false);
+        graphics.drawString(font, Component.translatable("block.coint_recipes.stargate"), cx, cy, TITLE, false);
         graphics.fill(cx, cy + 14, x + PANEL_W - 14, cy + 15, BORDER);
 
         graphics.drawString(font, statusText(), cx, cy + 26, formed ? GREEN : RED, false);

@@ -1,6 +1,5 @@
 package com.coint.blocks.stargate;
 
-import com.coint.blocks.core.ModBlocks;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.Level;
@@ -102,7 +101,7 @@ public class StargateControllerBlock extends HorizontalDirectionalBlock implemen
                 if (RING[row].charAt(col) != 'C') continue;
                 BlockPos cell = controller.relative(facing, col - CONTROLLER_COL)
                         .above(row - CONTROLLER_ROW);
-                if (!level.getBlockState(cell).is(ModBlocks.STARGATE_CASING.get())) {
+                if (!level.getBlockState(cell).is(StargateRegistry.CASING.get())) {
                     StargateRegistration.debug("ring mismatch row=" + row + " col=" + col
                             + " at " + cell.getX() + "," + cell.getY() + "," + cell.getZ()
                             + " got " + net.minecraftforge.registries.ForgeRegistries.BLOCKS

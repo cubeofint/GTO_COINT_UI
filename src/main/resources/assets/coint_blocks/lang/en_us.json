@@ -17,13 +17,5 @@
   "block.coint_blocks.candle": "Festive Candle",
   "block.coint_blocks.candy_stick": "Candy Cane",
   "block.coint_blocks.bell": "Golden Bell",
-  "block.coint_blocks.stocking": "Christmas Stocking",
-  "block.coint_blocks.stargate": "Stargate",
-  "block.coint_blocks.stargate_casing": "Stargate Ring Hull",
-  "item.coint_blocks.stargate": "Stargate",
-  "item.coint_blocks.stargate_casing": "Stargate Ring Hull",
-  "block.coint_blocks.stargate_controller": "Stargate (GT)",
-  "item.coint_blocks.stargate_controller": "Stargate (GT)",
-  "block.coint_blocks.stargate_shell": "Stargate Frame",
-  "item.coint_blocks.stargate_shell": "Stargate Frame"
+  "block.coint_blocks.stocking": "Christmas Stocking"
 }
