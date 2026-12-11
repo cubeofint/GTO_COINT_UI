@@ -1,0 +1,1312 @@
+{
+  "recipes": [
+    {
+      "enabled": true,
+      "type": "gtceu:assembler",
+      "id": "coint_recipes:photonic_lattice",
+      "duration": 1200,
+      "eut": 2147483647,
+      "item_inputs": [
+        {
+          "item": "gtocore:photonium_plate",
+          "count": 4
+        },
+        {
+          "item": "gtocore:infinity_plate",
+          "count": 2
+        },
+        {
+          "item": "gtocore:photon_carrying_wafer",
+          "count": 2
+        },
+        {
+          "tag": "gtceu:circuits/max",
+          "count": 1
+        }
+      ],
+      "item_outputs": [
+        {
+          "item": "coint_recipes:photonic_lattice",
+          "count": 2
+        }
+      ],
+      "fluid_inputs": [
+        {
+          "fluid": "gtocore:spacetime",
+          "amount": 1000
+        }
+      ]
+    },
+    {
+      "enabled": true,
+      "type": "gtceu:assembler",
+      "id": "coint_recipes:spacetime_weave",
+      "duration": 1200,
+      "eut": 2147483647,
+      "item_inputs": [
+        {
+          "item": "gtocore:eternity_plate",
+          "count": 2
+        },
+        {
+          "item": "gtocore:bedrockium_dust",
+          "count": 4
+        },
+        {
+          "item": "gtocore:chaos_shard",
+          "count": 1
+        }
+      ],
+      "item_outputs": [
+        {
+          "item": "coint_recipes:spacetime_weave",
+          "count": 2
+        }
+      ],
+      "fluid_inputs": [
+        {
+          "fluid": "gtocore:spacetime",
+          "amount": 2000
+        }
+      ]
+    },
+    {
+      "enabled": true,
+      "type": "gtceu:assembler",
+      "id": "coint_recipes:null_phase_conduit",
+      "duration": 1200,
+      "eut": 2147483647,
+      "item_inputs": [
+        {
+          "item": "gtocore:chaos_infinity_alloy_plate",
+          "count": 4
+        },
+        {
+          "item": "gtceu:neutronium_plate",
+          "count": 2
+        },
+        {
+          "item": "gtceu:naquadah_alloy_plate",
+          "count": 1
+        },
+        {
+          "tag": "gtceu:circuits/max",
+          "count": 1
+        }
+      ],
+      "item_outputs": [
+        {
+          "item": "coint_recipes:null_phase_conduit",
+          "count": 4
+        }
+      ],
+      "fluid_inputs": [
+        {
+          "fluid": "gtceu:soldering_alloy",
+          "amount": 1000
+        }
+      ]
+    },
+    {
+      "enabled": true,
+      "type": "gtceu:assembler",
+      "id": "coint_recipes:quantum_foam_capacitor",
+      "duration": 1200,
+      "eut": 2147483647,
+      "item_inputs": [
+        {
+          "item": "gtocore:infinity_plate",
+          "count": 2
+        },
+        {
+          "item": "gtocore:infinity_singularity",
+          "count": 1
+        },
+        {
+          "item": "gtceu:opv_electric_motor",
+          "count": 4
+        },
+        {
+          "tag": "gtceu:circuits/max",
+          "count": 1
+        }
+      ],
+      "item_outputs": [
+        {
+          "item": "coint_recipes:quantum_foam_capacitor",
+          "count": 2
+        }
+      ],
+      "fluid_inputs": [
+        {
+          "fluid": "gtocore:spacetime",
+          "amount": 2000
+        }
+      ]
+    },
+    {
+      "enabled": true,
+      "type": "gtceu:assembler",
+      "id": "coint_recipes:event_horizon_membrane",
+      "duration": 1200,
+      "eut": 2147483647,
+      "item_inputs": [
+        {
+          "item": "gtocore:eternity_plate",
+          "count": 2
+        },
+        {
+          "item": "gtocore:chaos_shard",
+          "count": 1
+        },
+        {
+          "item": "gtocore:bedrockium_dust",
+          "count": 4
+        }
+      ],
+      "item_outputs": [
+        {
+          "item": "coint_recipes:event_horizon_membrane",
+          "count": 2
+        }
+      ],
+      "fluid_inputs": [
+        {
+          "fluid": "gtocore:spacetime",
+          "amount": 1000
+        }
+      ]
+    },
+    {
+      "enabled": true,
+      "type": "gtceu:assembler",
+      "id": "coint_recipes:chevron_actuator",
+      "duration": 1200,
+      "eut": 2147483647,
+      "item_inputs": [
+        {
+          "item": "gtceu:tritanium_gear",
+          "count": 4
+        },
+        {
+          "item": "gtceu:naquadah_alloy_rod",
+          "count": 2
+        },
+        {
+          "item": "gtocore:photonium_plate",
+          "count": 2
+        },
+        {
+          "item": "gtceu:opv_electric_motor",
+          "count": 1
+        }
+      ],
+      "item_outputs": [
+        {
+          "item": "coint_recipes:chevron_actuator",
+          "count": 4
+        }
+      ],
+      "fluid_inputs": [
+        {
+          "fluid": "gtceu:soldering_alloy",
+          "amount": 500
+        }
+      ]
+    },
+    {
+      "enabled": true,
+      "type": "gtceu:assembler",
+      "id": "coint_recipes:gate_address_matrix",
+      "duration": 2400,
+      "eut": 2147483647,
+      "item_inputs": [
+        {
+          "item": "coint_recipes:photonic_lattice",
+          "count": 2
+        },
+        {
+          "item": "gtocore:eternity_catalyst",
+          "count": 1
+        },
+        {
+          "item": "gtocore:chaos_shard",
+          "count": 4
+        },
+        {
+          "tag": "gtceu:circuits/max",
+          "count": 4
+        }
+      ],
+      "item_outputs": [
+        {
+          "item": "coint_recipes:gate_address_matrix",
+          "count": 1
+        }
+      ],
+      "fluid_inputs": [
+        {
+          "fluid": "gtocore:spacetime",
+          "amount": 1000
+        }
+      ]
+    },
+    {
+      "enabled": true,
+      "type": "gtceu:assembler",
+      "id": "coint_recipes:dialing_core",
+      "duration": 2400,
+      "eut": 2147483647,
+      "item_inputs": [
+        {
+          "item": "coint_recipes:photonic_lattice",
+          "count": 2
+        },
+        {
+          "item": "coint_recipes:gate_address_matrix",
+          "count": 1
+        },
+        {
+          "item": "gtocore:max_sensor",
+          "count": 1
+        },
+        {
+          "item": "gtocore:max_emitter",
+          "count": 1
+        },
+        {
+          "tag": "gtceu:circuits/max",
+          "count": 4
+        }
+      ],
+      "item_outputs": [
+        {
+          "item": "coint_recipes:dialing_core",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "enabled": true,
+      "type": "gtceu:assembler",
+      "id": "coint_recipes:wormhole_stabilizer",
+      "duration": 3600,
+      "eut": 2147483647,
+      "item_inputs": [
+        {
+          "item": "coint_recipes:spacetime_weave",
+          "count": 2
+        },
+        {
+          "item": "coint_recipes:event_horizon_membrane",
+          "count": 1
+        },
+        {
+          "item": "gtocore:microwormhole_generator",
+          "count": 1
+        },
+        {
+          "tag": "gtceu:circuits/max",
+          "count": 4
+        }
+      ],
+      "item_outputs": [
+        {
+          "item": "coint_recipes:wormhole_stabilizer",
+          "count": 1
+        }
+      ],
+      "fluid_inputs": [
+        {
+          "fluid": "gtocore:spacetime",
+          "amount": 2000
+        }
+      ]
+    },
+    {
+      "enabled": true,
+      "type": "gtceu:assembler",
+      "id": "coint_recipes:zero_point_initiator",
+      "duration": 3600,
+      "eut": 2147483647,
+      "item_inputs": [
+        {
+          "item": "coint_recipes:quantum_foam_capacitor",
+          "count": 2
+        },
+        {
+          "item": "gtocore:infinity_catalyst",
+          "count": 1
+        },
+        {
+          "item": "gtocore:spacetime_catalyst",
+          "count": 1
+        },
+        {
+          "item": "gtocore:max_field_generator",
+          "count": 1
+        }
+      ],
+      "item_outputs": [
+        {
+          "item": "coint_recipes:zero_point_initiator",
+          "count": 1
+        }
+      ],
+      "fluid_inputs": [
+        {
+          "fluid": "gtocore:spacetime",
+          "amount": 2000
+        }
+      ]
+    },
+    {
+      "enabled": true,
+      "type": "gtceu:assembler",
+      "id": "coint_recipes:stargate_frame_segment",
+      "duration": 3600,
+      "eut": 2147483647,
+      "item_inputs": [
+        {
+          "item": "gtocore:photonium_frame",
+          "count": 1
+        },
+        {
+          "item": "coint_recipes:null_phase_conduit",
+          "count": 1
+        },
+        {
+          "item": "coint_recipes:chevron_actuator",
+          "count": 1
+        },
+        {
+          "item": "gtocore:space_elevator_support",
+          "count": 1
+        },
+        {
+          "item": "gtocore:infinity_plate",
+          "count": 2
+        },
+        {
+          "item": "gtocore:eternity_plate",
+          "count": 2
+        }
+      ],
+      "item_outputs": [
+        {
+          "item": "coint_recipes:stargate_frame_segment",
+          "count": 1
+        }
+      ],
+      "fluid_inputs": [
+        {
+          "fluid": "gtocore:spacetime",
+          "amount": 2000
+        }
+      ]
+    },
+    {
+      "enabled": true,
+      "type": "gtceu:assembler",
+      "id": "coint_recipes:photon_soliton",
+      "duration": 1200,
+      "eut": 2147483647,
+      "item_inputs": [
+        {
+          "item": "gtocore:photonium_plate",
+          "count": 4
+        },
+        {
+          "item": "gtocore:infinity_plate",
+          "count": 2
+        },
+        {
+          "item": "gtocore:photon_carrying_wafer",
+          "count": 1
+        },
+        {
+          "tag": "gtceu:circuits/max",
+          "count": 1
+        }
+      ],
+      "item_outputs": [
+        {
+          "item": "coint_recipes:photon_soliton",
+          "count": 4
+        }
+      ],
+      "fluid_inputs": [
+        {
+          "fluid": "gtocore:spacetime",
+          "amount": 1000
+        }
+      ]
+    },
+    {
+      "enabled": true,
+      "type": "gtceu:assembler",
+      "id": "coint_recipes:entangled_photon_pair",
+      "duration": 1800,
+      "eut": 2147483647,
+      "item_inputs": [
+        {
+          "item": "coint_recipes:photon_soliton",
+          "count": 2
+        },
+        {
+          "item": "coint_recipes:photonic_lattice",
+          "count": 1
+        },
+        {
+          "item": "gtocore:photonium_plate",
+          "count": 1
+        },
+        {
+          "tag": "gtceu:circuits/max",
+          "count": 1
+        }
+      ],
+      "item_outputs": [
+        {
+          "item": "coint_recipes:entangled_photon_pair",
+          "count": 2
+        }
+      ],
+      "fluid_inputs": [
+        {
+          "fluid": "gtocore:spacetime",
+          "amount": 500
+        }
+      ]
+    },
+    {
+      "enabled": true,
+      "type": "gtceu:assembler",
+      "id": "coint_recipes:topological_anomaly_shard",
+      "duration": 1800,
+      "eut": 2147483647,
+      "item_inputs": [
+        {
+          "item": "gtocore:chaos_shard",
+          "count": 1
+        },
+        {
+          "item": "gtocore:bedrockium_dust",
+          "count": 2
+        },
+        {
+          "item": "coint_recipes:photon_soliton",
+          "count": 1
+        },
+        {
+          "tag": "gtceu:circuits/max",
+          "count": 1
+        }
+      ],
+      "item_outputs": [
+        {
+          "item": "coint_recipes:topological_anomaly_shard",
+          "count": 2
+        }
+      ],
+      "fluid_inputs": [
+        {
+          "fluid": "gtocore:spacetime",
+          "amount": 1000
+        }
+      ]
+    },
+    {
+      "enabled": true,
+      "type": "gtceu:assembler",
+      "id": "coint_recipes:chevron_plasma_lens",
+      "duration": 900,
+      "eut": 2147483647,
+      "item_inputs": [
+        {
+          "item": "gtocore:photonium_plate",
+          "count": 4
+        },
+        {
+          "item": "gtceu:naquadah_alloy_ring",
+          "count": 2
+        },
+        {
+          "item": "gtocore:photonium_plate",
+          "count": 2
+        },
+        {
+          "tag": "gtceu:circuits/max",
+          "count": 1
+        }
+      ],
+      "item_outputs": [
+        {
+          "item": "coint_recipes:chevron_plasma_lens",
+          "count": 4
+        }
+      ],
+      "fluid_inputs": [
+        {
+          "fluid": "gtocore:spacetime",
+          "amount": 500
+        }
+      ]
+    },
+    {
+      "enabled": true,
+      "type": "gtceu:assembler",
+      "id": "coint_recipes:address_crystal",
+      "duration": 1200,
+      "eut": 2147483647,
+      "item_inputs": [
+        {
+          "item": "coint_recipes:glyph_sigil",
+          "count": 2
+        },
+        {
+          "item": "gtceu:naquadah_alloy_dust",
+          "count": 4
+        },
+        {
+          "item": "gtocore:photonium_plate",
+          "count": 2
+        }
+      ],
+      "item_outputs": [
+        {
+          "item": "coint_recipes:address_crystal",
+          "count": 2
+        }
+      ],
+      "fluid_inputs": [
+        {
+          "fluid": "gtocore:spacetime",
+          "amount": 500
+        }
+      ]
+    },
+    {
+      "enabled": true,
+      "type": "gtceu:assembler",
+      "id": "coint_recipes:glyph_sigil",
+      "duration": 600,
+      "eut": 2147483647,
+      "item_inputs": [
+        {
+          "item": "gtceu:naquadah_alloy_plate",
+          "count": 2
+        },
+        {
+          "item": "gtceu:naquadah_alloy_foil",
+          "count": 1
+        },
+        {
+          "item": "gtocore:photonium_plate",
+          "count": 1
+        }
+      ],
+      "item_outputs": [
+        {
+          "item": "coint_recipes:glyph_sigil",
+          "count": 4
+        }
+      ],
+      "fluid_inputs": [
+        {
+          "fluid": "gtocore:spacetime",
+          "amount": 250
+        }
+      ]
+    },
+    {
+      "enabled": true,
+      "type": "gtceu:assembler",
+      "id": "coint_recipes:cryo_superconductor_bus",
+      "duration": 1200,
+      "eut": 2147483647,
+      "item_inputs": [
+        {
+          "item": "gtocore:infinity_plate",
+          "count": 4
+        },
+        {
+          "item": "gtceu:naquadah_alloy_plate",
+          "count": 4
+        },
+        {
+          "item": "coint_recipes:phase_change_cryocooler",
+          "count": 2
+        },
+        {
+          "item": "coint_recipes:flux_getter_cartridge",
+          "count": 1
+        }
+      ],
+      "item_outputs": [
+        {
+          "item": "coint_recipes:cryo_superconductor_bus",
+          "count": 4
+        }
+      ],
+      "fluid_inputs": [
+        {
+          "fluid": "gtceu:soldering_alloy",
+          "amount": 1000
+        }
+      ]
+    },
+    {
+      "enabled": true,
+      "type": "gtceu:assembler",
+      "id": "coint_recipes:nano_assembler_swarm",
+      "duration": 1200,
+      "eut": 2147483647,
+      "item_inputs": [
+        {
+          "item": "gtocore:photonium_plate",
+          "count": 2
+        },
+        {
+          "item": "gtceu:naquadah_alloy_rod",
+          "count": 2
+        },
+        {
+          "item": "gtocore:max_sensor",
+          "count": 1
+        },
+        {
+          "tag": "gtceu:circuits/max",
+          "count": 1
+        },
+        {
+          "item": "coint_recipes:negative_index_metamaterial",
+          "count": 1
+        }
+      ],
+      "item_outputs": [
+        {
+          "item": "coint_recipes:nano_assembler_swarm",
+          "count": 2
+        }
+      ],
+      "fluid_inputs": [
+        {
+          "fluid": "gtocore:spacetime",
+          "amount": 1000
+        }
+      ]
+    },
+    {
+      "enabled": true,
+      "type": "gtceu:assembler",
+      "id": "coint_recipes:casimir_vacuum_cell",
+      "duration": 2400,
+      "eut": 2147483647,
+      "item_inputs": [
+        {
+          "item": "coint_recipes:quantum_foam_capacitor",
+          "count": 2
+        },
+        {
+          "item": "coint_recipes:null_phase_conduit",
+          "count": 2
+        },
+        {
+          "item": "gtocore:max_field_generator",
+          "count": 1
+        },
+        {
+          "item": "gtocore:infinity_plate",
+          "count": 1
+        }
+      ],
+      "item_outputs": [
+        {
+          "item": "coint_recipes:casimir_vacuum_cell",
+          "count": 2
+        }
+      ],
+      "fluid_inputs": [
+        {
+          "fluid": "gtocore:spacetime",
+          "amount": 2000
+        }
+      ]
+    },
+    {
+      "enabled": true,
+      "type": "gtceu:assembler",
+      "id": "coint_recipes:graviton_polarizer",
+      "duration": 3600,
+      "eut": 2147483647,
+      "item_inputs": [
+        {
+          "item": "coint_recipes:event_horizon_membrane",
+          "count": 2
+        },
+        {
+          "item": "coint_recipes:null_phase_conduit",
+          "count": 2
+        },
+        {
+          "item": "coint_recipes:negative_index_metamaterial",
+          "count": 1
+        },
+        {
+          "item": "gtocore:graviton_field_constraint_casing",
+          "count": 1
+        },
+        {
+          "item": "gtocore:max_field_generator",
+          "count": 1
+        }
+      ],
+      "item_outputs": [
+        {
+          "item": "coint_recipes:graviton_polarizer",
+          "count": 2
+        }
+      ],
+      "fluid_inputs": [
+        {
+          "fluid": "gtocore:spacetime",
+          "amount": 2000
+        }
+      ]
+    },
+    {
+      "enabled": true,
+      "type": "gtceu:assembler",
+      "id": "coint_recipes:dark_matter_clathrate",
+      "duration": 3600,
+      "eut": 2147483647,
+      "item_inputs": [
+        {
+          "item": "gtocore:infinity_singularity",
+          "count": 1
+        },
+        {
+          "item": "gtocore:bedrockium_dust",
+          "count": 4
+        },
+        {
+          "item": "coint_recipes:topological_anomaly_shard",
+          "count": 2
+        },
+        {
+          "item": "gtocore:max_sensor",
+          "count": 1
+        }
+      ],
+      "item_outputs": [
+        {
+          "item": "coint_recipes:dark_matter_clathrate",
+          "count": 2
+        }
+      ],
+      "fluid_inputs": [
+        {
+          "fluid": "gtocore:spacetime",
+          "amount": 2000
+        }
+      ]
+    },
+    {
+      "enabled": true,
+      "type": "gtceu:assembler",
+      "id": "coint_recipes:horizon_field_emitter",
+      "duration": 2400,
+      "eut": 2147483647,
+      "item_inputs": [
+        {
+          "item": "coint_recipes:event_horizon_membrane",
+          "count": 2
+        },
+        {
+          "item": "coint_recipes:photonic_lattice",
+          "count": 1
+        },
+        {
+          "item": "gtocore:max_emitter",
+          "count": 2
+        },
+        {
+          "item": "gtocore:infinity_plate",
+          "count": 1
+        },
+        {
+          "tag": "gtceu:circuits/max",
+          "count": 4
+        }
+      ],
+      "item_outputs": [
+        {
+          "item": "coint_recipes:horizon_field_emitter",
+          "count": 2
+        }
+      ],
+      "fluid_inputs": [
+        {
+          "fluid": "gtocore:spacetime",
+          "amount": 1000
+        }
+      ]
+    },
+    {
+      "enabled": true,
+      "type": "gtceu:assembler",
+      "id": "coint_recipes:tidal_damper",
+      "duration": 2400,
+      "eut": 2147483647,
+      "item_inputs": [
+        {
+          "item": "coint_recipes:spacetime_weave",
+          "count": 2
+        },
+        {
+          "item": "coint_recipes:null_phase_conduit",
+          "count": 2
+        },
+        {
+          "item": "gtceu:tritanium_spring",
+          "count": 4
+        },
+        {
+          "item": "gtocore:max_sensor",
+          "count": 1
+        }
+      ],
+      "item_outputs": [
+        {
+          "item": "coint_recipes:tidal_damper",
+          "count": 2
+        }
+      ],
+      "fluid_inputs": [
+        {
+          "fluid": "gtocore:spacetime",
+          "amount": 1000
+        }
+      ]
+    },
+    {
+      "enabled": true,
+      "type": "gtceu:assembler",
+      "id": "coint_recipes:subspace_nav_beacon",
+      "duration": 2400,
+      "eut": 2147483647,
+      "item_inputs": [
+        {
+          "item": "coint_recipes:photonic_lattice",
+          "count": 1
+        },
+        {
+          "item": "gtceu:naquadah_alloy_rod",
+          "count": 4
+        },
+        {
+          "item": "gtocore:max_sensor",
+          "count": 2
+        },
+        {
+          "item": "gtocore:max_emitter",
+          "count": 1
+        },
+        {
+          "tag": "gtceu:circuits/max",
+          "count": 1
+        }
+      ],
+      "item_outputs": [
+        {
+          "item": "coint_recipes:subspace_nav_beacon",
+          "count": 2
+        }
+      ],
+      "fluid_inputs": [
+        {
+          "fluid": "gtocore:spacetime",
+          "amount": 500
+        }
+      ]
+    },
+    {
+      "enabled": true,
+      "type": "gtceu:assembler",
+      "id": "coint_recipes:plasma_arc_channel",
+      "duration": 2400,
+      "eut": 2147483647,
+      "item_inputs": [
+        {
+          "item": "gtceu:tungsten_carbide_plate",
+          "count": 4
+        },
+        {
+          "item": "gtocore:chaos_infinity_alloy_plate",
+          "count": 2
+        },
+        {
+          "item": "gtocore:max_emitter",
+          "count": 2
+        },
+        {
+          "item": "coint_recipes:phase_change_cryocooler",
+          "count": 1
+        },
+        {
+          "item": "coint_recipes:flux_getter_cartridge",
+          "count": 1
+        }
+      ],
+      "item_outputs": [
+        {
+          "item": "coint_recipes:plasma_arc_channel",
+          "count": 2
+        }
+      ],
+      "fluid_inputs": [
+        {
+          "fluid": "gtocore:spacetime",
+          "amount": 1000
+        }
+      ]
+    },
+    {
+      "enabled": true,
+      "type": "gtceu:assembler",
+      "id": "coint_recipes:containment_field_emitter",
+      "duration": 2400,
+      "eut": 2147483647,
+      "item_inputs": [
+        {
+          "item": "gtocore:chaos_infinity_alloy_plate",
+          "count": 4
+        },
+        {
+          "item": "gtocore:max_field_generator",
+          "count": 2
+        },
+        {
+          "item": "gtocore:max_emitter",
+          "count": 2
+        },
+        {
+          "item": "gtocore:graviton_field_constraint_casing",
+          "count": 1
+        },
+        {
+          "item": "coint_recipes:cryo_superconductor_bus",
+          "count": 1
+        },
+        {
+          "item": "coint_recipes:flux_getter_cartridge",
+          "count": 1
+        }
+      ],
+      "item_outputs": [
+        {
+          "item": "coint_recipes:containment_field_emitter",
+          "count": 2
+        }
+      ],
+      "fluid_inputs": [
+        {
+          "fluid": "gtocore:spacetime",
+          "amount": 1000
+        }
+      ]
+    },
+    {
+      "enabled": true,
+      "type": "gtceu:assembler",
+      "id": "coint_recipes:dark_energy_condensate",
+      "duration": 6000,
+      "eut": 2147483647,
+      "item_inputs": [
+        {
+          "item": "coint_recipes:spacetime_weave",
+          "count": 2
+        },
+        {
+          "item": "coint_recipes:dark_matter_clathrate",
+          "count": 1
+        },
+        {
+          "item": "gtocore:spacetime_catalyst",
+          "count": 1
+        },
+        {
+          "item": "gtocore:chaos_shard",
+          "count": 4
+        }
+      ],
+      "item_outputs": [
+        {
+          "item": "coint_recipes:dark_energy_condensate",
+          "count": 2
+        }
+      ],
+      "fluid_inputs": [
+        {
+          "fluid": "gtocore:spacetime",
+          "amount": 4000
+        },
+        {
+          "fluid": "gtocore:chaos",
+          "amount": 2000
+        }
+      ]
+    },
+    {
+      "enabled": true,
+      "type": "gtceu:assembler",
+      "id": "coint_recipes:antimatter_plasma_torus",
+      "duration": 6000,
+      "eut": 2147483647,
+      "item_inputs": [
+        {
+          "item": "coint_recipes:quantum_foam_capacitor",
+          "count": 2
+        },
+        {
+          "item": "coint_recipes:casimir_vacuum_cell",
+          "count": 2
+        },
+        {
+          "item": "gtocore:annihilation_constrainer",
+          "count": 1
+        },
+        {
+          "item": "gtocore:max_field_generator",
+          "count": 2
+        }
+      ],
+      "item_outputs": [
+        {
+          "item": "coint_recipes:antimatter_plasma_torus",
+          "count": 2
+        }
+      ],
+      "fluid_inputs": [
+        {
+          "fluid": "gtocore:spacetime",
+          "amount": 4000
+        }
+      ]
+    },
+    {
+      "enabled": true,
+      "type": "gtceu:assembler",
+      "id": "coint_recipes:cosmic_string_filament",
+      "duration": 6000,
+      "eut": 2147483647,
+      "item_inputs": [
+        {
+          "item": "coint_recipes:graviton_polarizer",
+          "count": 2
+        },
+        {
+          "item": "coint_recipes:dark_matter_clathrate",
+          "count": 1
+        },
+        {
+          "item": "gtocore:eternity_plate",
+          "count": 1
+        },
+        {
+          "item": "gtocore:max_emitter",
+          "count": 2
+        }
+      ],
+      "item_outputs": [
+        {
+          "item": "coint_recipes:cosmic_string_filament",
+          "count": 2
+        }
+      ],
+      "fluid_inputs": [
+        {
+          "fluid": "gtocore:spacetime",
+          "amount": 4000
+        }
+      ]
+    },
+    {
+      "enabled": true,
+      "type": "gtceu:assembler",
+      "id": "coint_recipes:naquadah_chevron_bank",
+      "duration": 3600,
+      "eut": 2147483647,
+      "item_inputs": [
+        {
+          "item": "gtceu:naquadah_alloy_plate",
+          "count": 4
+        },
+        {
+          "item": "gtceu:naquadah_alloy_rod",
+          "count": 2
+        },
+        {
+          "item": "coint_recipes:quantum_foam_capacitor",
+          "count": 1
+        },
+        {
+          "item": "gtocore:infinity_plate",
+          "count": 2
+        },
+        {
+          "item": "gtocore:max_field_generator",
+          "count": 1
+        },
+        {
+          "item": "coint_recipes:chevron_plasma_lens",
+          "count": 1
+        }
+      ],
+      "item_outputs": [
+        {
+          "item": "coint_recipes:naquadah_chevron_bank",
+          "count": 2
+        }
+      ],
+      "fluid_inputs": [
+        {
+          "fluid": "gtocore:spacetime",
+          "amount": 1000
+        }
+      ]
+    },
+    {
+      "enabled": true,
+      "type": "gtceu:assembler",
+      "id": "coint_recipes:gate_interface_port",
+      "duration": 1800,
+      "eut": 2147483647,
+      "item_inputs": [
+        {
+          "item": "gtocore:infinity_plate",
+          "count": 2
+        },
+        {
+          "item": "gtceu:naquadah_alloy_plate",
+          "count": 1
+        },
+        {
+          "item": "coint_recipes:handshake_protocol_wafer",
+          "count": 1
+        },
+        {
+          "tag": "gtceu:circuits/max",
+          "count": 4
+        },
+        {
+          "item": "gtocore:max_sensor",
+          "count": 1
+        }
+      ],
+      "item_outputs": [
+        {
+          "item": "coint_recipes:gate_interface_port",
+          "count": 4
+        }
+      ],
+      "fluid_inputs": [
+        {
+          "fluid": "gtocore:spacetime",
+          "amount": 500
+        }
+      ]
+    },
+    {
+      "enabled": true,
+      "type": "gtceu:assembler",
+      "id": "coint_recipes:null_creep_alloy",
+      "duration": 3600,
+      "eut": 2147483647,
+      "item_inputs": [
+        {
+          "item": "gtocore:bedrockium_plate",
+          "count": 4
+        },
+        {
+          "item": "gtocore:chaos_infinity_alloy_plate",
+          "count": 2
+        },
+        {
+          "item": "gtceu:tungsten_carbide_plate",
+          "count": 2
+        },
+        {
+          "item": "coint_recipes:grain_refiner_catalyst",
+          "count": 1
+        },
+        {
+          "item": "coint_recipes:flux_getter_cartridge",
+          "count": 1
+        }
+      ],
+      "item_outputs": [
+        {
+          "item": "coint_recipes:null_creep_alloy",
+          "count": 2
+        }
+      ],
+      "fluid_inputs": [
+        {
+          "fluid": "gtocore:spacetime",
+          "amount": 2000
+        },
+        {
+          "fluid": "gtocore:chaos",
+          "amount": 1000
+        }
+      ]
+    },
+    {
+      "enabled": true,
+      "type": "gtceu:assembler",
+      "id": "coint_recipes:reactor_liner_segment",
+      "duration": 3600,
+      "eut": 2147483647,
+      "item_inputs": [
+        {
+          "item": "gtocore:bedrockium_plate",
+          "count": 4
+        },
+        {
+          "item": "coint_recipes:null_creep_alloy",
+          "count": 2
+        },
+        {
+          "item": "gtocore:chaos_infinity_alloy_plate",
+          "count": 2
+        },
+        {
+          "item": "coint_recipes:plasma_arc_channel",
+          "count": 1
+        },
+        {
+          "item": "coint_recipes:flux_getter_cartridge",
+          "count": 2
+        },
+        {
+          "item": "coint_recipes:containment_field_emitter",
+          "count": 1
+        }
+      ],
+      "item_outputs": [
+        {
+          "item": "coint_recipes:reactor_liner_segment",
+          "count": 2
+        }
+      ],
+      "fluid_inputs": [
+        {
+          "fluid": "gtocore:spacetime",
+          "amount": 2000
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,32 @@
+{
+  "type": "coint_blocks:extreme_shaped",
+  "min_size": 9,
+  "pattern": [
+    "AA AA",
+    "BDEDB",
+    "  C  ",
+    "     ",
+    "     "
+  ],
+  "key": {
+    "A": {
+      "item": "gtocore:photonium_plate"
+    },
+    "B": {
+      "item": "gtocore:infinity_plate"
+    },
+    "C": {
+      "item": "gtocore:infinity_singularity"
+    },
+    "D": {
+      "item": "gtocore:max_sensor"
+    },
+    "E": {
+      "tag": "gtceu:circuits/max"
+    }
+  },
+  "result": {
+    "item": "coint_recipes:negative_index_metamaterial",
+    "count": 2
+  }
+}

@@ -1,69 +1,140 @@
 {
-  "type": "forge:conditional",
-  "recipes": [
-    {
-      "conditions": [
-        {
-          "type": "forge:item_exists",
-          "item": "coint_recipes:stargate_controller"
-        },
-        {
-          "type": "forge:item_exists",
-          "item": "coint_recipes:stargate_casing"
-        },
-        {
-          "type": "forge:item_exists",
-          "item": "coint_recipes:chevron_actuator"
-        },
-        {
-          "type": "forge:item_exists",
-          "item": "coint_recipes:gate_address_matrix"
-        }
-      ],
-      "recipe": {
-        "type": "coint_blocks:extreme_shaped",
-        "min_size": 11,
-        "pattern": [
-          "           ",
-          " AAAAAAAAA ",
-          " ABBBBBBBA ",
-          " ABCCCCCBA ",
-          " ABCDDDCBA ",
-          " ABCDEDCBA ",
-          " ABCDFDCBA ",
-          " ABCDGDCBA ",
-          " ABCCCCCBA ",
-          " ABBBBBBBA ",
-          " AAAAAAAAA "
-        ],
-        "key": {
-          "A": {
-            "item": "coint_recipes:stargate_casing"
-          },
-          "B": {
-            "item": "coint_recipes:chevron_actuator"
-          },
-          "C": {
-            "item": "gtocore:max_sensor"
-          },
-          "D": {
-            "item": "gtocore:max_emitter"
-          },
-          "E": {
-            "item": "gtocore:max_field_generator"
-          },
-          "F": {
-            "item": "coint_recipes:gate_address_matrix"
-          },
-          "G": {
-            "tag": "gtceu:circuits/max"
-          }
-        },
-        "result": {
-          "item": "coint_recipes:stargate_controller",
-          "count": 1
-        }
-      }
+  "type": "coint_blocks:extreme_shaped",
+  "min_size": 11,
+  "pattern": [
+    "AABCD DCBAA",
+    "GJPQU UQPJG",
+    "XXccdTdccXX",
+    "deeffLffeed",
+    "ghijkFkjihg",
+    "lmVMHEINWml",
+    "   YOKRZ   ",
+    "    aSb    ",
+    "           ",
+    "           ",
+    "           "
+  ],
+  "key": {
+    "A": {
+      "item": "coint_recipes:stargate_casing"
+    },
+    "B": {
+      "item": "coint_recipes:chronon_oscillator"
+    },
+    "C": {
+      "item": "coint_recipes:phase_scanner"
+    },
+    "D": {
+      "item": "coint_recipes:piezo_stepper_drive"
+    },
+    "E": {
+      "item": "coint_recipes:superfluid_heat_sink"
+    },
+    "F": {
+      "item": "coint_recipes:grain_refiner_catalyst"
+    },
+    "G": {
+      "item": "coint_recipes:casimir_vacuum_cell"
+    },
+    "H": {
+      "item": "coint_recipes:graviton_polarizer"
+    },
+    "I": {
+      "item": "coint_recipes:dark_matter_clathrate"
+    },
+    "J": {
+      "item": "coint_recipes:horizon_field_emitter"
+    },
+    "K": {
+      "item": "coint_recipes:tidal_damper"
+    },
+    "L": {
+      "item": "coint_recipes:subspace_nav_beacon"
+    },
+    "M": {
+      "item": "coint_recipes:plasma_arc_channel"
+    },
+    "N": {
+      "item": "coint_recipes:containment_field_emitter"
+    },
+    "O": {
+      "item": "coint_recipes:negative_index_metamaterial"
+    },
+    "P": {
+      "item": "coint_recipes:handshake_protocol_wafer"
+    },
+    "Q": {
+      "item": "coint_recipes:cryo_superconductor_bus"
+    },
+    "R": {
+      "item": "coint_recipes:address_crystal"
+    },
+    "S": {
+      "item": "coint_recipes:entangled_photon_pair"
+    },
+    "T": {
+      "item": "coint_recipes:nano_assembler_swarm"
+    },
+    "U": {
+      "item": "coint_recipes:chevron_plasma_lens"
+    },
+    "V": {
+      "item": "coint_recipes:photon_soliton"
+    },
+    "W": {
+      "item": "coint_recipes:topological_anomaly_shard"
+    },
+    "X": {
+      "item": "coint_recipes:chevron_actuator"
+    },
+    "Y": {
+      "item": "coint_recipes:gate_address_matrix"
+    },
+    "Z": {
+      "item": "coint_recipes:dialing_core"
+    },
+    "a": {
+      "item": "coint_recipes:wormhole_stabilizer"
+    },
+    "b": {
+      "item": "coint_recipes:zero_point_initiator"
+    },
+    "c": {
+      "item": "gtocore:max_field_generator"
+    },
+    "d": {
+      "item": "gtocore:max_emitter"
+    },
+    "e": {
+      "item": "gtocore:max_sensor"
+    },
+    "f": {
+      "tag": "gtceu:circuits/max"
+    },
+    "g": {
+      "item": "gtocore:annihilation_constrainer"
+    },
+    "h": {
+      "item": "gtocore:graviton_field_constraint_casing"
+    },
+    "i": {
+      "item": "gtocore:photonium_frame"
+    },
+    "j": {
+      "item": "gtocore:infinity_plate"
+    },
+    "k": {
+      "item": "gtocore:eternity_plate"
+    },
+    "l": {
+      "item": "gtocore:spacetime_plate"
+    },
+    "m": {
+      "item": "gtocore:chaos_infinity_alloy_plate"
     }
-  ]
+  },
+  "result": {
+    "item": "coint_recipes:stargate_controller",
+    "count": 1
+  }
 }

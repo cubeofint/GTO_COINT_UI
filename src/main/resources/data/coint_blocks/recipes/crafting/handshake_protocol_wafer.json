@@ -1,0 +1,26 @@
+{
+  "type": "coint_blocks:extreme_shaped",
+  "min_size": 9,
+  "pattern": [
+    "AA AA",
+    "BB BB",
+    "  C  ",
+    "     ",
+    "     "
+  ],
+  "key": {
+    "A": {
+      "tag": "gtceu:circuits/max"
+    },
+    "B": {
+      "item": "gtceu:naquadah_alloy_foil"
+    },
+    "C": {
+      "item": "gtocore:max_sensor"
+    }
+  },
+  "result": {
+    "item": "coint_recipes:handshake_protocol_wafer",
+    "count": 2
+  }
+}

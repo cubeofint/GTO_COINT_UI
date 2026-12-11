@@ -1,84 +1,97 @@
 {
-  "type": "forge:conditional",
-  "recipes": [
-    {
-      "conditions": [
-        {
-          "type": "forge:item_exists",
-          "item": "coint_recipes:stargate_key"
-        },
-        {
-          "type": "forge:item_exists",
-          "item": "coint_recipes:dialing_core"
-        },
-        {
-          "type": "forge:item_exists",
-          "item": "coint_recipes:wormhole_stabilizer"
-        },
-        {
-          "type": "forge:item_exists",
-          "item": "coint_recipes:zero_point_initiator"
-        },
-        {
-          "type": "forge:item_exists",
-          "item": "coint_recipes:gate_address_matrix"
-        }
-      ],
-      "recipe": {
-        "type": "coint_blocks:extreme_shaped",
-        "min_size": 13,
-        "pattern": [
-          "             ",
-          " AAAAAAAAAAA ",
-          " ABBBBBBBBBA ",
-          " ABCCCCCCCBA ",
-          " ABCDEEEDCBA ",
-          " ABCDFGFDCBA ",
-          " ABCGHIJDCBA ",
-          " ABCDFGFDCBA ",
-          " ABCDEEEDCBA ",
-          " ABCCCCCCCBA ",
-          " ABBBBBBBBBA ",
-          " AAAAAAAAAAA ",
-          "             "
-        ],
-        "key": {
-          "A": {
-            "item": "gtocore:chaos_shard"
-          },
-          "B": {
-            "item": "gtocore:infinity_catalyst"
-          },
-          "C": {
-            "item": "gtocore:eternity_catalyst"
-          },
-          "D": {
-            "item": "gtocore:spacetime_catalyst"
-          },
-          "E": {
-            "item": "coint_recipes:gate_address_matrix"
-          },
-          "F": {
-            "tag": "gtceu:circuits/max"
-          },
-          "G": {
-            "item": "coint_recipes:dialing_core"
-          },
-          "H": {
-            "item": "coint_recipes:wormhole_stabilizer"
-          },
-          "I": {
-            "item": "coint_recipes:zero_point_initiator"
-          },
-          "J": {
-            "item": "gtocore:microwormhole_generator"
-          }
-        },
-        "result": {
-          "item": "coint_recipes:stargate_key",
-          "count": 1
-        }
-      }
+  "type": "coint_blocks:extreme_shaped",
+  "min_size": 13,
+  "pattern": [
+    "CGHIJP PJIHGC",
+    "PUVWX   XWVUP",
+    "             ",
+    "      T      ",
+    "      K      ",
+    "     LBM     ",
+    "    NDAEO    ",
+    "     QFR     ",
+    "      S      ",
+    "             ",
+    "             ",
+    "             ",
+    "             "
+  ],
+  "key": {
+    "A": {
+      "item": "coint_recipes:naked_singularity_seed"
+    },
+    "B": {
+      "item": "coint_recipes:override_key"
+    },
+    "C": {
+      "item": "coint_recipes:ablative_shield_tile"
+    },
+    "D": {
+      "item": "coint_recipes:stargate_frame_segment"
+    },
+    "E": {
+      "item": "coint_recipes:dark_energy_condensate"
+    },
+    "F": {
+      "item": "coint_recipes:antimatter_plasma_torus"
+    },
+    "G": {
+      "item": "coint_recipes:cosmic_string_filament"
+    },
+    "H": {
+      "item": "coint_recipes:naquadah_chevron_bank"
+    },
+    "I": {
+      "item": "coint_recipes:gate_interface_port"
+    },
+    "J": {
+      "item": "coint_recipes:null_creep_alloy"
+    },
+    "K": {
+      "item": "coint_recipes:reactor_liner_segment"
+    },
+    "L": {
+      "item": "coint_recipes:dialing_core"
+    },
+    "M": {
+      "item": "coint_recipes:wormhole_stabilizer"
+    },
+    "N": {
+      "item": "coint_recipes:zero_point_initiator"
+    },
+    "O": {
+      "item": "coint_recipes:gate_address_matrix"
+    },
+    "P": {
+      "item": "gtocore:chaos_shard"
+    },
+    "Q": {
+      "item": "gtocore:infinity_catalyst"
+    },
+    "R": {
+      "item": "gtocore:eternity_catalyst"
+    },
+    "S": {
+      "item": "gtocore:spacetime_catalyst"
+    },
+    "T": {
+      "item": "gtocore:microwormhole_generator"
+    },
+    "U": {
+      "item": "gtocore:max_field_generator"
+    },
+    "V": {
+      "item": "gtocore:max_emitter"
+    },
+    "W": {
+      "item": "gtocore:max_sensor"
+    },
+    "X": {
+      "tag": "gtceu:circuits/max"
     }
-  ]
+  },
+  "result": {
+    "item": "coint_recipes:stargate_key",
+    "count": 1
+  }
 }

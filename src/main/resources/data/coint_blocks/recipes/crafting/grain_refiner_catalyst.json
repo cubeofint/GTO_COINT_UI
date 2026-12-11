@@ -1,0 +1,29 @@
+{
+  "type": "coint_blocks:extreme_shaped",
+  "min_size": 11,
+  "pattern": [
+    "AA AA",
+    "BD DB",
+    "D C D",
+    "     ",
+    "     "
+  ],
+  "key": {
+    "A": {
+      "item": "gtocore:bedrockium_dust"
+    },
+    "B": {
+      "item": "gtceu:tungsten_carbide_dust"
+    },
+    "C": {
+      "item": "gtocore:chaos_shard"
+    },
+    "D": {
+      "item": "minecraft:glass"
+    }
+  },
+  "result": {
+    "item": "coint_recipes:grain_refiner_catalyst",
+    "count": 4
+  }
+}

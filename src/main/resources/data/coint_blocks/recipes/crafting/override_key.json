@@ -1,0 +1,41 @@
+{
+  "type": "coint_blocks:extreme_shaped",
+  "min_size": 13,
+  "pattern": [
+    "CF FC",
+    "FGBGF",
+    "GDAEG",
+    "  H  ",
+    "     "
+  ],
+  "key": {
+    "A": {
+      "item": "coint_recipes:phase_scanner"
+    },
+    "B": {
+      "item": "coint_recipes:handshake_protocol_wafer"
+    },
+    "C": {
+      "item": "coint_recipes:address_crystal"
+    },
+    "D": {
+      "item": "gtocore:max_emitter"
+    },
+    "E": {
+      "item": "gtocore:max_sensor"
+    },
+    "F": {
+      "item": "gtceu:naquadah_alloy_plate"
+    },
+    "G": {
+      "tag": "gtceu:circuits/max"
+    },
+    "H": {
+      "item": "gtocore:infinity_plate"
+    }
+  },
+  "result": {
+    "item": "coint_recipes:override_key",
+    "count": 1
+  }
+}

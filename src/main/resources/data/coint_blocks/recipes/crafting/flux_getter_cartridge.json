@@ -1,0 +1,27 @@
+{
+  "type": "coint_blocks:extreme_shaped",
+  "min_size": 9,
+  "pattern": [
+    "ADA",
+    "ACA",
+    "B B"
+  ],
+  "key": {
+    "A": {
+      "item": "gtceu:carbon_dust"
+    },
+    "B": {
+      "item": "gtceu:steel_plate"
+    },
+    "C": {
+      "item": "gtceu:small_fluid_pipe"
+    },
+    "D": {
+      "item": "gtceu:rubber_ring"
+    }
+  },
+  "result": {
+    "item": "coint_recipes:flux_getter_cartridge",
+    "count": 8
+  }
+}

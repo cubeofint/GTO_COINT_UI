@@ -1,0 +1,38 @@
+{
+  "type": "coint_blocks:extreme_shaped",
+  "min_size": 13,
+  "pattern": [
+    "AA AA",
+    "AAFAA",
+    "BBEBB",
+    "CD DC",
+    "G   G"
+  ],
+  "key": {
+    "A": {
+      "item": "gtocore:bedrockium_plate"
+    },
+    "B": {
+      "item": "gtocore:chaos_infinity_alloy_plate"
+    },
+    "C": {
+      "item": "gtocore:infinity_plate"
+    },
+    "D": {
+      "item": "coint_recipes:cryo_superconductor_bus"
+    },
+    "E": {
+      "item": "coint_recipes:containment_field_emitter"
+    },
+    "F": {
+      "item": "coint_recipes:grain_refiner_catalyst"
+    },
+    "G": {
+      "item": "gtocore:max_field_generator"
+    }
+  },
+  "result": {
+    "item": "coint_recipes:ablative_shield_tile",
+    "count": 4
+  }
+}

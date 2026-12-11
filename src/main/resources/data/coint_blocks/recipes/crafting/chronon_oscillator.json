@@ -1,0 +1,29 @@
+{
+  "type": "coint_blocks:extreme_shaped",
+  "min_size": 11,
+  "pattern": [
+    "AA AA",
+    "BB BB",
+    "D C D",
+    "     ",
+    "     "
+  ],
+  "key": {
+    "A": {
+      "item": "coint_recipes:casimir_vacuum_cell"
+    },
+    "B": {
+      "item": "coint_recipes:spacetime_weave"
+    },
+    "C": {
+      "item": "gtocore:eternity_plate"
+    },
+    "D": {
+      "item": "gtocore:max_sensor"
+    }
+  },
+  "result": {
+    "item": "coint_recipes:chronon_oscillator",
+    "count": 2
+  }
+}

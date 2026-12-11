@@ -1,50 +1,84 @@
 {
-  "type": "forge:conditional",
-  "recipes": [
-    {
-      "conditions": [
-        {
-          "type": "forge:item_exists",
-          "item": "coint_recipes:stargate_casing"
-        },
-        {
-          "type": "forge:item_exists",
-          "item": "coint_recipes:chevron_actuator"
-        }
-      ],
-      "recipe": {
-        "type": "coint_blocks:extreme_shaped",
-        "min_size": 9,
-        "pattern": [
-          "         ",
-          " AAAAAAA ",
-          " ABBBBBA ",
-          " ABCCCBA ",
-          " ABCDCBA ",
-          " ABCCCBA ",
-          " ABBBBBA ",
-          " AAAAAAA ",
-          "         "
-        ],
-        "key": {
-          "A": {
-            "item": "gtocore:photonium_frame"
-          },
-          "B": {
-            "item": "gtocore:photonium_plate"
-          },
-          "C": {
-            "item": "gtocore:infinity_plate"
-          },
-          "D": {
-            "item": "coint_recipes:chevron_actuator"
-          }
-        },
-        "result": {
-          "item": "coint_recipes:stargate_casing",
-          "count": 8
-        }
-      }
+  "type": "coint_blocks:extreme_shaped",
+  "min_size": 9,
+  "pattern": [
+    "AABB BBAA",
+    "CCDD DDCC",
+    "EEFFUFFEE",
+    "GGHHSHHGG",
+    "IJKLOLKJI",
+    "MNPPTPPNM",
+    "QQR   RQQ",
+    "         ",
+    "         "
+  ],
+  "key": {
+    "A": {
+      "item": "coint_recipes:negative_index_metamaterial"
+    },
+    "B": {
+      "item": "coint_recipes:handshake_protocol_wafer"
+    },
+    "C": {
+      "item": "coint_recipes:phase_change_cryocooler"
+    },
+    "D": {
+      "item": "coint_recipes:flux_getter_cartridge"
+    },
+    "E": {
+      "item": "coint_recipes:cryo_superconductor_bus"
+    },
+    "F": {
+      "item": "coint_recipes:chevron_plasma_lens"
+    },
+    "G": {
+      "item": "coint_recipes:photonic_lattice"
+    },
+    "H": {
+      "item": "coint_recipes:null_phase_conduit"
+    },
+    "I": {
+      "item": "coint_recipes:quantum_foam_capacitor"
+    },
+    "J": {
+      "item": "coint_recipes:event_horizon_membrane"
+    },
+    "K": {
+      "item": "coint_recipes:chevron_actuator"
+    },
+    "L": {
+      "item": "coint_recipes:nano_assembler_swarm"
+    },
+    "M": {
+      "item": "coint_recipes:entangled_photon_pair"
+    },
+    "N": {
+      "item": "coint_recipes:topological_anomaly_shard"
+    },
+    "O": {
+      "item": "coint_recipes:photon_soliton"
+    },
+    "P": {
+      "item": "gtocore:photonium_frame"
+    },
+    "Q": {
+      "item": "gtocore:infinity_plate"
+    },
+    "R": {
+      "item": "gtocore:eternity_plate"
+    },
+    "S": {
+      "item": "gtocore:spacetime_plate"
+    },
+    "T": {
+      "item": "gtocore:chaos_infinity_alloy_plate"
+    },
+    "U": {
+      "item": "gtocore:bedrockium_plate"
     }
-  ]
+  },
+  "result": {
+    "item": "coint_recipes:stargate_casing",
+    "count": 4
+  }
 }

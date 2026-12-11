@@ -1,0 +1,29 @@
+{
+  "type": "coint_blocks:extreme_shaped",
+  "min_size": 11,
+  "pattern": [
+    "AA AA",
+    "BC CB",
+    "  D  ",
+    "     ",
+    "     "
+  ],
+  "key": {
+    "A": {
+      "item": "gtceu:naquadah_alloy_rod"
+    },
+    "B": {
+      "item": "gtocore:photonium_plate"
+    },
+    "C": {
+      "item": "gtceu:tritanium_gear"
+    },
+    "D": {
+      "item": "gtceu:fine_naquadah_alloy_wire"
+    }
+  },
+  "result": {
+    "item": "coint_recipes:piezo_stepper_drive",
+    "count": 2
+  }
+}

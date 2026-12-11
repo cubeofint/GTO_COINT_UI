@@ -1,0 +1,35 @@
+{
+  "type": "coint_blocks:extreme_shaped",
+  "min_size": 11,
+  "pattern": [
+    "AA AA",
+    "BCECB",
+    " FD  ",
+    "     ",
+    "     "
+  ],
+  "key": {
+    "A": {
+      "item": "gtceu:naquadah_alloy_plate"
+    },
+    "B": {
+      "item": "gtocore:infinity_plate"
+    },
+    "C": {
+      "item": "gtceu:cupronickel_coil_block"
+    },
+    "D": {
+      "item": "coint_recipes:phase_change_cryocooler"
+    },
+    "E": {
+      "item": "coint_recipes:flux_getter_cartridge"
+    },
+    "F": {
+      "item": "gtceu:small_fluid_pipe"
+    }
+  },
+  "result": {
+    "item": "coint_recipes:superfluid_heat_sink",
+    "count": 2
+  }
+}

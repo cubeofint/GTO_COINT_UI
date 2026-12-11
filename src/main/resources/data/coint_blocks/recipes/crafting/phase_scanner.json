@@ -1,0 +1,32 @@
+{
+  "type": "coint_blocks:extreme_shaped",
+  "min_size": 11,
+  "pattern": [
+    "AA AA",
+    "BBDBB",
+    "BBCBB",
+    "C E C",
+    "     "
+  ],
+  "key": {
+    "A": {
+      "item": "gtceu:naquadah_alloy_plate"
+    },
+    "B": {
+      "tag": "gtceu:circuits/max"
+    },
+    "C": {
+      "item": "gtocore:max_sensor"
+    },
+    "D": {
+      "item": "coint_recipes:photonic_lattice"
+    },
+    "E": {
+      "item": "coint_recipes:subspace_nav_beacon"
+    }
+  },
+  "result": {
+    "item": "coint_recipes:phase_scanner",
+    "count": 1
+  }
+}

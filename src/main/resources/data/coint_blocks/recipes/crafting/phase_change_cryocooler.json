@@ -1,0 +1,32 @@
+{
+  "type": "coint_blocks:extreme_shaped",
+  "min_size": 9,
+  "pattern": [
+    "AB BA",
+    "BCECB",
+    "  D  ",
+    "     ",
+    "     "
+  ],
+  "key": {
+    "A": {
+      "item": "gtceu:ev_electric_pump"
+    },
+    "B": {
+      "item": "gtceu:cupronickel_coil_block"
+    },
+    "C": {
+      "item": "gtceu:steel_plate"
+    },
+    "D": {
+      "item": "gtceu:small_fluid_pipe"
+    },
+    "E": {
+      "item": "gtceu:rubber_ring"
+    }
+  },
+  "result": {
+    "item": "coint_recipes:phase_change_cryocooler",
+    "count": 4
+  }
+}

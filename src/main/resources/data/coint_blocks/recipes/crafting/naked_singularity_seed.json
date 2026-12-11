@@ -1,0 +1,36 @@
+{
+  "type": "coint_blocks:extreme_shaped",
+  "min_size": 13,
+  "pattern": [
+    "ADA",
+    "BCB",
+    "FEG"
+  ],
+  "key": {
+    "A": {
+      "item": "coint_recipes:dark_matter_clathrate"
+    },
+    "B": {
+      "item": "coint_recipes:casimir_vacuum_cell"
+    },
+    "C": {
+      "item": "coint_recipes:graviton_polarizer"
+    },
+    "D": {
+      "item": "coint_recipes:chronon_oscillator"
+    },
+    "E": {
+      "item": "gtocore:infinity_singularity"
+    },
+    "F": {
+      "item": "gtocore:microwormhole_generator"
+    },
+    "G": {
+      "item": "gtocore:max_field_generator"
+    }
+  },
+  "result": {
+    "item": "coint_recipes:naked_singularity_seed",
+    "count": 1
+  }
+}
