@@ -59,6 +59,7 @@ public final class WorkbenchEmiPlugin implements EmiPlugin {
         registry.addWorkstation(SPACETIME, EmiStack.of(CraftingRegistry.SPACETIME_WORKBENCH_ITEM.get()));
         registry.addWorkstation(CONTINUUM, EmiStack.of(CraftingRegistry.CONTINUUM_WORKBENCH_ITEM.get()));
         registry.addRecipeHandler(CraftingRegistry.WORKBENCH_MENU.get(), new WorkbenchRecipeHandler());
+        registerStargatePreview(registry);
 
         var manager = registry.getRecipeManager();
         var type = CraftingRegistry.craftingType();
@@ -97,9 +98,31 @@ public final class WorkbenchEmiPlugin implements EmiPlugin {
         }
     }
 
+    /**
+     * Registers the Stargate multiblock page directly. GT's own EMI sweep is not
+     * reliable for a machine registered from a coremod hook, so we add the same
+     * GT recipe ourselves and record what the registry looked like at this point.
+     */
+    private static void registerStargatePreview(EmiRegistry registry) {
+        try {
+            var gate = com.coint.blocks.stargate.StargateRegistration.gate();
+            if (gate == null) {
+                com.coint.blocks.stargate.StargateRegistration.debug("emi stargate: gate null");
+                return;
+            }
+            boolean inValues = com.gregtechceu.gtceu.api.registry.GTRegistries.MACHINES
+                    .values().contains(gate);
+            int shapes = gate.getMatchingShapes().size();
+            registry.addRecipe(new com.gregtechceu.gtceu.integration.emi.multipage.MultiblockInfoEmiRecipe(gate));
+            com.coint.blocks.stargate.StargateRegistration.debug(
+                    "emi stargate added inValues=" + inValues + " shapes=" + shapes);
+        } catch (Throwable t) {
+            com.coint.blocks.stargate.StargateRegistration.debug("emi stargate failed: " + t);
+        }
+    }
+
     /** True when the page belongs to one of the three Synthesis Horizon benches. */
-    public static boolean isWorkbenchRecipe(EmiRecipe recipe) {
-        ResourceLocation id = recipe.getCategory().getId();
+    public static boolean isWorkbenchRecipe(EmiRecipe recipe) {        ResourceLocation id = recipe.getCategory().getId();
         return id.equals(PHOTONIC_ID) || id.equals(SPACETIME_ID) || id.equals(CONTINUUM_ID);
     }
 
@@ -112,91 +135,50 @@ public final class WorkbenchEmiPlugin implements EmiPlugin {
         private final CraftingRecipe recipe;
         private final EmiRecipeCategory category;
         private final int minSize;
-        private final List<EmiIngredient> inputs = new ArrayList<>();
-        private final List<EmiIngredient> transfer;
-        private final List<Slot> slots = new ArrayList<>();
+        private final List<EmiIngredient> inputs;
         private final EmiStack output;
-        private final int gridW;
-        private final int gridH;
         private final int displayW;
         private final int displayH;
 
         private WorkbenchEmiRecipe(CraftingRecipe recipe, EmiRecipeCategory category, int minSize) {
             this.recipe = recipe;
             this.category = category;
-            this.minSize = minSize;
-            ItemStack result = recipe.getResultItem(RegistryAccess.EMPTY);
-            this.output = EmiStack.of(result);
+            this.minSize = Math.max(1, minSize);
+            this.output = EmiStack.of(recipe.getResultItem(RegistryAccess.EMPTY));
 
-            int cols = 0;
-            int rows = 0;
+            int grid = this.minSize;
+            List<EmiIngredient> cells = new ArrayList<>(
+                    java.util.Collections.nCopies(grid * grid, EmiStack.EMPTY));
+
             if (recipe instanceof ShapedRecipe shaped) {
                 int width = shaped.getWidth();
                 int height = shaped.getHeight();
                 List<Ingredient> ingredients = shaped.getIngredients();
-                int minX = width;
-                int minY = height;
-                int maxX = -1;
-                int maxY = -1;
+                // Keep the JSON pattern position, centred inside the real bench grid.
+                int offsetX = Math.max(0, (grid - width) / 2);
+                int offsetY = Math.max(0, (grid - height) / 2);
                 for (int y = 0; y < height; y++) {
                     for (int x = 0; x < width; x++) {
-                        if (!ingredients.get(x + y * width).isEmpty()) {
-                            minX = Math.min(minX, x);
-                            minY = Math.min(minY, y);
-                            maxX = Math.max(maxX, x);
-                            maxY = Math.max(maxY, y);
-                        }
-                    }
-                }
-                if (maxX < 0) {
-                    minX = 0;
-                    minY = 0;
-                    maxX = 0;
-                    maxY = 0;
-                }
-                cols = maxX - minX + 1;
-                rows = maxY - minY + 1;
-                // Full bench grid in row-major order: EMI's "fill recipe" maps
-                // getInputs() 1:1 onto the crafting slots.
-                this.transfer = new ArrayList<>(java.util.Collections.nCopies(
-                        Math.max(1, minSize * minSize), EmiStack.EMPTY));
-                for (int y = minY; y <= maxY; y++) {
-                    for (int x = minX; x <= maxX; x++) {
                         Ingredient ingredient = ingredients.get(x + y * width);
-                        if (!ingredient.isEmpty()) {
-                            EmiIngredient emi = EmiIngredient.of(ingredient);
-                            inputs.add(emi);
-                            int dx = x - minX;
-                            int dy = y - minY;
-                            slots.add(new Slot(emi, dx, dy));
-                            int gridIndex = dy * minSize + dx;
-                            if (gridIndex >= 0 && gridIndex < transfer.size()) {
-                                transfer.set(gridIndex, emi);
-                            }
-                        }
+                        if (ingredient.isEmpty()) continue;
+                        int gx = offsetX + x;
+                        int gy = offsetY + y;
+                        if (gx >= grid || gy >= grid) continue;
+                        cells.set(gy * grid + gx, EmiIngredient.of(ingredient));
                     }
                 }
             } else {
-                this.transfer = new ArrayList<>(java.util.Collections.nCopies(
-                        Math.max(1, minSize * minSize), EmiStack.EMPTY));
                 int index = 0;
                 for (Ingredient ingredient : recipe.getIngredients()) {
-                    if (!ingredient.isEmpty()) {
-                        EmiIngredient emi = EmiIngredient.of(ingredient);
-                        inputs.add(emi);
-                        slots.add(new Slot(emi, index % 5, index / 5));
-                        if (index < transfer.size()) transfer.set(index, emi);
-                        index++;
-                    }
+                    if (ingredient.isEmpty()) continue;
+                    if (index >= cells.size()) break;
+                    cells.set(index++, EmiIngredient.of(ingredient));
                 }
-                cols = Math.min(5, Math.max(1, slots.size()));
-                rows = Math.max(1, (slots.size() + 4) / 5);
             }
 
-            this.gridW = Math.max(1, cols);
-            this.gridH = Math.max(1, rows);
-            this.displayW = 30 + gridW * 18 + 28 + 18;
-            this.displayH = 14 + gridH * 18 + 4;
+            this.inputs = cells;
+            this.displayW = 30 + grid * 18 + 28 + 18;
+            this.displayH = 22 + grid * 18 + 6;
         }
 
         @Override
@@ -211,7 +193,7 @@ public final class WorkbenchEmiPlugin implements EmiPlugin {
 
         @Override
         public List<EmiIngredient> getInputs() {
-            return transfer;
+            return inputs;
         }
 
         @Override
@@ -231,23 +213,21 @@ public final class WorkbenchEmiPlugin implements EmiPlugin {
 
         @Override
         public void addWidgets(WidgetHolder widgets) {
-            widgets.addText(Component.literal(minSize + "x" + minSize), 0, 0, 0xFFFFFF, false);
+            int grid = minSize;
+            widgets.addText(Component.literal(grid + "x" + grid), 0, 0, 0xFFFFFF, false);
             int x0 = 2;
             int y0 = 14;
-            for (Slot slot : slots) {
-                widgets.addSlot(slot.ingredient, x0 + slot.x * 18, y0 + slot.y * 18)
+            for (int i = 0; i < inputs.size(); i++) {
+                widgets.addSlot(inputs.get(i), x0 + (i % grid) * 18, y0 + (i / grid) * 18)
                         .recipeContext(this);
             }
-            int arrowX = x0 + gridW * 18 + 6;
-            int arrowY = y0 + (gridH * 18) / 2 - 8;
-            widgets.addFillingArrow(arrowX, arrowY, 20);
-            widgets.addSlot(output, arrowX + 24, arrowY)
+            int arrowX = x0 + grid * 18 + 6;
+            int arrowY = y0 + (grid * 18) / 2 - 8;
+            // Static vanilla-style arrow (addFillingArrow animates, crafting pages do not).
+            widgets.addTexture(dev.emi.emi.api.render.EmiTexture.EMPTY_ARROW, arrowX, arrowY);
+            widgets.addSlot(output, arrowX + 26, arrowY + 1)
                     .recipeContext(this)
                     .large(true);
         }
-
-        private record Slot(EmiIngredient ingredient, int x, int y) {}
     }
 }
-
-
