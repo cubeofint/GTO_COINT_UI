@@ -88,6 +88,15 @@ public final class CointRecipeMachines {
                         new ResourceLocation("coint_recipes", "block/machines/stargate_foundry"),
                         CointRecipeBlocks.STARGATE_FOUNDRY_CASING))
                 .register();
+
+        // Register the Stargate here, before GTOCore/GTCEu freeze GTRegistries.MACHINES.
+        // The late coremod hook runs after the freeze, so the definition would be
+        // missing from EMI's multiblock catalogue.
+        try {
+            com.coint.blocks.stargate.StargateRegistration.register();
+        } catch (Throwable t) {
+            com.coint.ui.CointUiMod.LOGGER.error("[COINT] early Stargate registration failed", t);
+        }
     }
 
     private static BlockPattern photonicLoomPattern(MultiblockMachineDefinition definition) {
