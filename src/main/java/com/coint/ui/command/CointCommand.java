@@ -61,6 +61,7 @@ public final class CointCommand {
                         .then(admin(com.coint.ui.command.HologramCommand.subtree()))
                         .then(admin(com.coint.ui.command.StructureCommand.subtree()))
                         .then(admin(com.coint.ui.command.StargateCommand.subtree()))
+                        .then(admin(com.coint.ui.command.RecipeCommand.subtree()))
                         .then(admin(com.coint.ui.command.PollCommand.subtree()))
                         .then(admin(com.coint.ui.command.ReputationCommand.subtree()))
                         .then(admin(com.coint.ui.command.BoardCommand.subtree()))
