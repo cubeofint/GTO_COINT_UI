@@ -231,9 +231,27 @@ def atlas(case: dict) -> Image.Image:
 # controller front lens overlays
 # ---------------------------------------------------------------------------
 def overlay(case: dict, active: bool, emissive: bool, frame: int = 0) -> Image.Image:
-    im = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
+    """Controller front.
+
+    The opaque pass keeps the full decorative frame, so the controller still
+    reads as a framed panel when its sides are CTM-connected to casings. A
+    recessed 10x10 port and the accent lens sit on top of the casing face.
+    The emissive pass contains only the glowing ring/centre.
+    """
     cx = cy = 7.5
     pulse = [0.0, 0.35, 0.7, 1.0, 0.7, 0.35][frame % 6] if active else 0.0
+
+    if emissive:
+        im = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
+    else:
+        im = tile(case, {}).copy()
+        # recessed square port, 10x10, before the circular lens
+        for x in range(3, 13):
+            for y in range(3, 13):
+                if x in (3, 12) or y in (3, 12):
+                    im.putpixel((x, y), (*OUTLINE, 255))
+                elif x in (4, 11) or y in (4, 11):
+                    im.putpixel((x, y), (*FRAME_D, 255))
 
     for y in range(16):
         for x in range(16):
@@ -241,11 +259,9 @@ def overlay(case: dict, active: bool, emissive: bool, frame: int = 0) -> Image.I
             if d <= 3.2:
                 if emissive:
                     if d >= 2.2:
-                        a = case["accent_l"]
-                        im.putpixel((x, y), (*a, 255))
+                        im.putpixel((x, y), (*case["accent_l"], 255))
                     elif active and pulse > 0.5:
-                        a = case["accent"]
-                        im.putpixel((x, y), (*a, 120))
+                        im.putpixel((x, y), (*case["accent"], 120))
                 else:
                     c = (0x18, 0x1C, 0x21) if not active else (0x20, 0x28, 0x2E)
                     if active:
