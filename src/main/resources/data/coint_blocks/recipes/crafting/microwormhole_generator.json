@@ -1,0 +1,64 @@
+{
+  "type": "coint_blocks:extreme_shapeless",
+  "min_size": 11,
+  "ingredients": [
+    {
+      "item": "gtocore:infinity_catalyst"
+    },
+    {
+      "item": "gtocore:infinity_catalyst"
+    },
+    {
+      "item": "gtocore:infinity_catalyst"
+    },
+    {
+      "item": "gtocore:infinity_catalyst"
+    },
+    {
+      "item": "gtocore:eternity_catalyst"
+    },
+    {
+      "item": "gtocore:eternity_catalyst"
+    },
+    {
+      "item": "gtocore:eternity_catalyst"
+    },
+    {
+      "item": "gtocore:eternity_catalyst"
+    },
+    {
+      "item": "gtocore:spacetime_catalyst"
+    },
+    {
+      "item": "gtocore:spacetime_catalyst"
+    },
+    {
+      "item": "gtocore:spacetime_catalyst"
+    },
+    {
+      "item": "gtocore:spacetime_catalyst"
+    },
+    {
+      "item": "gtocore:chaos_shard"
+    },
+    {
+      "item": "gtocore:chaos_shard"
+    },
+    {
+      "item": "gtocore:chaos_shard"
+    },
+    {
+      "item": "gtocore:chaos_shard"
+    },
+    {
+      "item": "gtocore:graviton_field_constraint_casing"
+    },
+    {
+      "item": "gtocore:max_field_generator"
+    }
+  ],
+  "result": {
+    "item": "gtocore:microwormhole_generator",
+    "count": 1
+  }
+}

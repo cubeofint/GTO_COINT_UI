@@ -1,0 +1,36 @@
+{
+  "type": "coint_blocks:extreme_shaped",
+  "min_size": 9,
+  "pattern": [
+    "         ",
+    " AAAAAAA ",
+    " ABBBBBA ",
+    " ABFCFBA ",
+    " ABFEFBA ",
+    " ABFCFBA ",
+    " ABBBBBA ",
+    " AAAAAAA ",
+    "         "
+  ],
+  "key": {
+    "A": {
+      "item": "gtocore:eternity_catalyst"
+    },
+    "B": {
+      "item": "gtocore:spacetime_catalyst"
+    },
+    "C": {
+      "item": "gtocore:max_emitter"
+    },
+    "E": {
+      "item": "coint_blocks:photonic_workbench"
+    },
+    "F": {
+      "tag": "gtceu:circuits/max"
+    }
+  },
+  "result": {
+    "item": "coint_blocks:spacetime_workbench",
+    "count": 1
+  }
+}

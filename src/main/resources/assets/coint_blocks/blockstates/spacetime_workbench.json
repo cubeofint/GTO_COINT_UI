@@ -1,0 +1,5 @@
+{
+  "variants": {
+    "": { "model": "coint_blocks:block/spacetime_workbench" }
+  }
+}

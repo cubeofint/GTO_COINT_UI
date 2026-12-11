@@ -44,6 +44,7 @@ public final class CointBlocksMod {
         ModBlocks.BLOCKS.register(modBus);
         ModBlocks.ITEMS.register(modBus);
         TABS.register(modBus);
+        com.coint.blocks.crafting.CraftingRegistry.init(modBus);
     }
 
     private static boolean initialized;

@@ -17,5 +17,16 @@
   "block.coint_blocks.candle": "Festive Candle",
   "block.coint_blocks.candy_stick": "Candy Cane",
   "block.coint_blocks.bell": "Golden Bell",
-  "block.coint_blocks.stocking": "Christmas Stocking"
+  "block.coint_blocks.stocking": "Christmas Stocking",
+  "itemGroup.coint_blocks.synthesis": "COINT: Synthesis Horizon",
+  "block.coint_blocks.photonic_workbench": "Photonic Workbench (9×9)",
+  "item.coint_blocks.photonic_workbench": "Photonic Workbench (9×9)",
+  "container.coint_blocks.photonic_workbench": "Photonic Workbench",
+  "block.coint_blocks.spacetime_workbench": "Spacetime Workbench (11×11)",
+  "item.coint_blocks.spacetime_workbench": "Spacetime Workbench (11×11)",
+  "container.coint_blocks.spacetime_workbench": "Spacetime Workbench",
+  "block.coint_blocks.continuum_workbench": "Continuum Workbench (13×13)",
+  "item.coint_blocks.continuum_workbench": "Continuum Workbench (13×13)",
+  "container.coint_blocks.continuum_workbench": "Continuum Workbench",
+  "emi.category.coint_blocks.synthesis_crafting": "Extreme Crafting"
 }

@@ -1,0 +1,51 @@
+{
+  "type": "forge:conditional",
+  "recipes": [
+    {
+      "conditions": [
+        {
+          "type": "forge:item_exists",
+          "item": "coint_recipes:spacetime_compression_chamber"
+        }
+      ],
+      "recipe": {
+        "type": "coint_blocks:extreme_shaped",
+        "min_size": 11,
+        "pattern": [
+          "           ",
+          " AAAAAAAAA ",
+          " ABBBBBBBA ",
+          " ABCCCCCBA ",
+          " ABCDDDCBA ",
+          " ABCDEDCBA ",
+          " ABCDDDCBA ",
+          " ABCCCCCBA ",
+          " ABBBBBBBA ",
+          " AAAAAAAAA ",
+          "           "
+        ],
+        "key": {
+          "A": {
+            "item": "gtocore:annihilation_constrainer"
+          },
+          "B": {
+            "item": "gtocore:eternity_catalyst"
+          },
+          "C": {
+            "item": "gtocore:max_sensor"
+          },
+          "D": {
+            "item": "gtocore:max_field_generator"
+          },
+          "E": {
+            "item": "gtocore:microwormhole_generator"
+          }
+        },
+        "result": {
+          "item": "coint_recipes:spacetime_compression_chamber",
+          "count": 1
+        }
+      }
+    }
+  ]
+}

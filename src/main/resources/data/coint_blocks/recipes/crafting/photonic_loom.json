@@ -1,0 +1,46 @@
+{
+  "type": "forge:conditional",
+  "recipes": [
+    {
+      "conditions": [
+        {
+          "type": "forge:item_exists",
+          "item": "coint_recipes:photonic_loom"
+        }
+      ],
+      "recipe": {
+        "type": "coint_blocks:extreme_shaped",
+        "min_size": 9,
+        "pattern": [
+          "         ",
+          " AAAAAAA ",
+          " ABBBBBA ",
+          " ABCCCBA ",
+          " ABCFCBA ",
+          " ABCCCBA ",
+          " ABBBBBA ",
+          " AAAAAAA ",
+          "         "
+        ],
+        "key": {
+          "A": {
+            "item": "gtocore:space_elevator_support"
+          },
+          "B": {
+            "item": "gtocore:infinity_catalyst"
+          },
+          "C": {
+            "tag": "gtceu:circuits/max"
+          },
+          "F": {
+            "item": "gtocore:max_emitter"
+          }
+        },
+        "result": {
+          "item": "coint_recipes:photonic_loom",
+          "count": 1
+        }
+      }
+    }
+  ]
+}

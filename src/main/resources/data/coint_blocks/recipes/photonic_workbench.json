@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "PMP",
+    "MCM",
+    "PMP"
+  ],
+  "key": {
+    "P": {
+      "item": "gtocore:infinity_catalyst"
+    },
+    "M": {
+      "tag": "gtceu:circuits/max"
+    },
+    "C": {
+      "item": "gtocore:space_elevator_support"
+    }
+  },
+  "result": {
+    "item": "coint_blocks:photonic_workbench",
+    "count": 1
+  }
+}

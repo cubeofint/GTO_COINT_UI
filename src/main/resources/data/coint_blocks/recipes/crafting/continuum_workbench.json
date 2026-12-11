@@ -1,0 +1,38 @@
+{
+  "type": "coint_blocks:extreme_shaped",
+  "min_size": 11,
+  "pattern": [
+    "           ",
+    " AAAAAAAAA ",
+    " ABBBBBBBA ",
+    " ABCCCCCBA ",
+    " ABCDDDCBA ",
+    " ABCDEDCBA ",
+    " ABCDDDCBA ",
+    " ABCCCCCBA ",
+    " ABBBBBBBA ",
+    " AAAAAAAAA ",
+    "           "
+  ],
+  "key": {
+    "A": {
+      "item": "gtocore:chaos_shard"
+    },
+    "B": {
+      "item": "gtocore:graviton_field_constraint_casing"
+    },
+    "C": {
+      "item": "gtocore:max_field_generator"
+    },
+    "D": {
+      "item": "gtocore:max_sensor"
+    },
+    "E": {
+      "item": "coint_blocks:spacetime_workbench"
+    }
+  },
+  "result": {
+    "item": "coint_blocks:continuum_workbench",
+    "count": 1
+  }
+}

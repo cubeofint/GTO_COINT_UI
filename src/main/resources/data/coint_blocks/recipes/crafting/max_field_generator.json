@@ -1,0 +1,33 @@
+{
+  "type": "coint_blocks:extreme_shaped",
+  "min_size": 9,
+  "pattern": [
+    "         ",
+    " AAAAAAA ",
+    " ABBBBBA ",
+    " ABCCCBA ",
+    " ABCFCBA ",
+    " ABCCCBA ",
+    " ABBBBBA ",
+    " AAAAAAA ",
+    "         "
+  ],
+  "key": {
+    "A": {
+      "item": "gtocore:infinity_catalyst"
+    },
+    "B": {
+      "item": "gtocore:max_emitter"
+    },
+    "C": {
+      "item": "gtocore:max_sensor"
+    },
+    "F": {
+      "tag": "gtceu:circuits/max"
+    }
+  },
+  "result": {
+    "item": "gtocore:max_field_generator",
+    "count": 1
+  }
+}

@@ -1,0 +1,5 @@
+{
+  "variants": {
+    "": { "model": "coint_blocks:block/photonic_workbench" }
+  }
+}

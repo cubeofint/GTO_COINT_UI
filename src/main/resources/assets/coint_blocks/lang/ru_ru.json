@@ -17,5 +17,16 @@
   "block.coint_blocks.candle": "Праздничная свеча",
   "block.coint_blocks.candy_stick": "Леденец-трость",
   "block.coint_blocks.bell": "Золотой колокольчик",
-  "block.coint_blocks.stocking": "Новогодний носок"
+  "block.coint_blocks.stocking": "Новогодний носок",
+  "itemGroup.coint_blocks.synthesis": "COINT: Горизонт Синтеза",
+  "block.coint_blocks.photonic_workbench": "Фотонный верстак (9×9)",
+  "item.coint_blocks.photonic_workbench": "Фотонный верстак (9×9)",
+  "container.coint_blocks.photonic_workbench": "Фотонный верстак",
+  "block.coint_blocks.spacetime_workbench": "Пространственный верстак (11×11)",
+  "item.coint_blocks.spacetime_workbench": "Пространственный верстак (11×11)",
+  "container.coint_blocks.spacetime_workbench": "Пространственный верстак",
+  "block.coint_blocks.continuum_workbench": "Континуум-верстак (13×13)",
+  "item.coint_blocks.continuum_workbench": "Континуум-верстак (13×13)",
+  "container.coint_blocks.continuum_workbench": "Континуум-верстак",
+  "emi.category.coint_blocks.synthesis_crafting": "Экстремальный крафт"
 }
