@@ -75,6 +75,30 @@ public final class SynthesisWorkbenchScreen extends AbstractContainerScreen<Synt
         if (scaled) {
             graphics.pose().popPose();
         }
+
+        // Draw the hovered slot tooltip ourselves: Forge's container tooltip hook
+        // does not fire reliably for this screen, and EMI also needs the item-stack
+        // tooltip call to know which stack R/U should act on.
+        if (this.menu.getCarried().isEmpty()) {
+            Slot hovered = slotUnderMouse(mouseX, mouseY);
+            if (hovered != null) {
+                graphics.renderTooltip(this.font, hovered.getItem(), mouseX, mouseY);
+            }
+        }
+    }
+
+    private Slot slotUnderMouse(int mouseX, int mouseY) {
+        double mx = inverseX(mouseX);
+        double my = inverseY(mouseY);
+        for (Slot slot : this.menu.slots) {
+            if (!slot.isActive() || !slot.hasItem()) continue;
+            int sx = this.leftPos + slot.x;
+            int sy = this.topPos + slot.y;
+            if (mx >= sx && mx < sx + 16 && my >= sy && my < sy + 16) {
+                return slot;
+            }
+        }
+        return null;
     }
 
     @Override

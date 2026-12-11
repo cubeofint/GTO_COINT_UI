@@ -58,6 +58,7 @@ public final class WorkbenchEmiPlugin implements EmiPlugin {
         registry.addWorkstation(PHOTONIC, EmiStack.of(CraftingRegistry.PHOTONIC_WORKBENCH_ITEM.get()));
         registry.addWorkstation(SPACETIME, EmiStack.of(CraftingRegistry.SPACETIME_WORKBENCH_ITEM.get()));
         registry.addWorkstation(CONTINUUM, EmiStack.of(CraftingRegistry.CONTINUUM_WORKBENCH_ITEM.get()));
+        registry.addRecipeHandler(CraftingRegistry.WORKBENCH_MENU.get(), new WorkbenchRecipeHandler());
 
         var manager = registry.getRecipeManager();
         var type = CraftingRegistry.craftingType();
@@ -96,8 +97,13 @@ public final class WorkbenchEmiPlugin implements EmiPlugin {
         }
     }
 
-    private static int minSize(CraftingRecipe recipe) {
-        if (recipe instanceof SynthesisShapedRecipe shaped) return shaped.minSize();
+    /** True when the page belongs to one of the three Synthesis Horizon benches. */
+    public static boolean isWorkbenchRecipe(EmiRecipe recipe) {
+        ResourceLocation id = recipe.getCategory().getId();
+        return id.equals(PHOTONIC_ID) || id.equals(SPACETIME_ID) || id.equals(CONTINUUM_ID);
+    }
+
+    private static int minSize(CraftingRecipe recipe) {        if (recipe instanceof SynthesisShapedRecipe shaped) return shaped.minSize();
         if (recipe instanceof SynthesisShapelessRecipe shapeless) return shapeless.minSize();
         return -1;
     }
@@ -107,6 +113,7 @@ public final class WorkbenchEmiPlugin implements EmiPlugin {
         private final EmiRecipeCategory category;
         private final int minSize;
         private final List<EmiIngredient> inputs = new ArrayList<>();
+        private final List<EmiIngredient> transfer;
         private final List<Slot> slots = new ArrayList<>();
         private final EmiStack output;
         private final int gridW;
@@ -149,23 +156,37 @@ public final class WorkbenchEmiPlugin implements EmiPlugin {
                 }
                 cols = maxX - minX + 1;
                 rows = maxY - minY + 1;
+                // Full bench grid in row-major order: EMI's "fill recipe" maps
+                // getInputs() 1:1 onto the crafting slots.
+                this.transfer = new ArrayList<>(java.util.Collections.nCopies(
+                        Math.max(1, minSize * minSize), EmiStack.EMPTY));
                 for (int y = minY; y <= maxY; y++) {
                     for (int x = minX; x <= maxX; x++) {
                         Ingredient ingredient = ingredients.get(x + y * width);
                         if (!ingredient.isEmpty()) {
                             EmiIngredient emi = EmiIngredient.of(ingredient);
                             inputs.add(emi);
-                            slots.add(new Slot(emi, x - minX, y - minY));
+                            int dx = x - minX;
+                            int dy = y - minY;
+                            slots.add(new Slot(emi, dx, dy));
+                            int gridIndex = dy * minSize + dx;
+                            if (gridIndex >= 0 && gridIndex < transfer.size()) {
+                                transfer.set(gridIndex, emi);
+                            }
                         }
                     }
                 }
             } else {
+                this.transfer = new ArrayList<>(java.util.Collections.nCopies(
+                        Math.max(1, minSize * minSize), EmiStack.EMPTY));
+                int index = 0;
                 for (Ingredient ingredient : recipe.getIngredients()) {
                     if (!ingredient.isEmpty()) {
                         EmiIngredient emi = EmiIngredient.of(ingredient);
                         inputs.add(emi);
-                        int index = slots.size();
                         slots.add(new Slot(emi, index % 5, index / 5));
+                        if (index < transfer.size()) transfer.set(index, emi);
+                        index++;
                     }
                 }
                 cols = Math.min(5, Math.max(1, slots.size()));
@@ -190,7 +211,7 @@ public final class WorkbenchEmiPlugin implements EmiPlugin {
 
         @Override
         public List<EmiIngredient> getInputs() {
-            return inputs;
+            return transfer;
         }
 
         @Override
