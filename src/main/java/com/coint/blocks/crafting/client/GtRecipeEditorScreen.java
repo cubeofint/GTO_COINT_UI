@@ -16,22 +16,22 @@ import net.minecraft.world.item.Items;
 import net.minecraftforge.registries.ForgeRegistries;
 
 import java.util.ArrayList;
-import java.util.LinkedHashMap;
 import java.util.List;
-import java.util.Map;
 
 /**
- * Visual editor for the COINT GT multiblock recipes (item/fluid inputs and
- * outputs, EU/t, duration). Writes {@code config/coint_ui/multiblock_recipes/<id>.json}
- * and hot-reloads the runtime recipe database.
+ * Visual editor for the COINT GT multiblock recipes.
+ *
+ * <p>Layout: id / EU/t / duration on top, item inputs + outputs cards, fluids card,
+ * inventory palette, recipe list on the right, actions at the bottom.</p>
  */
 public final class GtRecipeEditorScreen extends Screen {
     private static final int CELL = 18;
-    private static final int PANEL_W = 500;
-    private static final int PANEL_H = 500;
+    private static final int PANEL_W = 506;
+    private static final int PANEL_H = 466;
 
     private static final int BG = 0xFF0B1424;
     private static final int BG2 = 0xFF060A12;
+    private static final int CARD = 0xFF0E1B2E;
     private static final int EDGE = 0xFF2F6BD8;
     private static final int ACCENT = 0xFF62D7FF;
     private static final int TEXT = 0xFFEAF0FF;
@@ -53,11 +53,6 @@ public final class GtRecipeEditorScreen extends Screen {
     private final String[] inTags = new String[9];
     private final ItemStack[] outItems = new ItemStack[3];
     private final int[] outCounts = new int[3];
-
-    private final String[] fluidInId = {"", ""};
-    private final String[] fluidInAmount = {"1000", "1000"};
-    private final String fluidOutId = "";
-    private String fluidOutAmount = "1000";
 
     private String type = TYPES[0];
     private ItemStack brush = ItemStack.EMPTY;
@@ -82,24 +77,34 @@ public final class GtRecipeEditorScreen extends Screen {
         java.util.Arrays.fill(outCounts, 1);
     }
 
-    private int gridX() {
+    // ------------------------------------------------------------------ layout
+
+    private int[] inCard() {
+        return new int[]{left + 10, top + 74, 214, 116};
+    }
+
+    private int[] outCard() {
+        return new int[]{left + 232, top + 74, 150, 84};
+    }
+
+    private int[] fluidCard() {
+        return new int[]{left + 10, top + 196, 372, 94};
+    }
+
+    private int[] listCard() {
+        return new int[]{left + 390, top + 74, 106, 216};
+    }
+
+    private int paletteX() {
         return left + 10;
     }
 
-    private int itemInY() {
-        return top + 58;
-    }
-
-    private int fluidY() {
-        return top + 138;
-    }
-
     private int paletteY() {
-        return top + 216;
+        return top + 300;
     }
 
-    private int listX() {
-        return left + 320;
+    private int buttonsY() {
+        return top + 404;
     }
 
     @Override
@@ -108,39 +113,44 @@ public final class GtRecipeEditorScreen extends Screen {
         this.top = (this.height - PANEL_H) / 2;
         this.ids = new ArrayList<>(CointMultiblockRecipes.entries().keySet());
 
-        idField = new EditBox(font, gridX(), top + 24, 244, 16, Component.literal("recipe id"));
+        idField = new EditBox(font, left + 32, top + 26, 246, 16, Component.literal("recipe id"));
         idField.setMaxLength(128);
         idField.setValue("coint_recipes:new_recipe");
         addRenderableWidget(idField);
 
-        eutField = new EditBox(font, gridX() + 250, top + 24, 90, 16, Component.literal("EU/t"));
+        eutField = new EditBox(font, left + 318, top + 26, 84, 16, Component.literal("EU/t"));
         eutField.setMaxLength(12);
         eutField.setValue("2147483647");
         addRenderableWidget(eutField);
 
-        durationField = new EditBox(font, gridX() + 346, top + 24, 60, 16, Component.literal("ticks"));
+        durationField = new EditBox(font, left + 438, top + 26, 58, 16, Component.literal("ticks"));
         durationField.setMaxLength(8);
         durationField.setValue("1200");
         addRenderableWidget(durationField);
 
-        tagField = new EditBox(font, gridX() + 120, fluidY() + 54, 140, 16, Component.literal("tag"));
+        int[] in = inCard();
+        tagField = new EditBox(font, in[0] + 34, in[1] + 92, 116, 16, Component.literal("tag"));
         tagField.setMaxLength(96);
         tagField.setValue("gtceu:circuits/max");
         addRenderableWidget(tagField);
 
-        fluidFields = new EditBox[4];
-        fluidFields[0] = new EditBox(font, gridX(), fluidY() + 12, 150, 16, Component.literal("fluid"));
-        fluidFields[1] = new EditBox(font, gridX() + 154, fluidY() + 12, 54, 16, Component.literal("mB"));
-        fluidFields[2] = new EditBox(font, gridX(), fluidY() + 32, 150, 16, Component.literal("fluid"));
-        fluidFields[3] = new EditBox(font, gridX() + 154, fluidY() + 32, 54, 16, Component.literal("mB"));
-        fluidFields[0].setValue(fluidInId[0]);
-        fluidFields[1].setValue(fluidInAmount[0]);
-        fluidFields[2].setValue(fluidInId[1]);
-        fluidFields[3].setValue(fluidInAmount[1]);
-        for (EditBox field : fluidFields) {
-            field.setMaxLength(96);
-            addRenderableWidget(field);
+        int[] fl = fluidCard();
+        fluidFields = new EditBox[6];
+        for (int row = 0; row < 3; row++) {
+            int y = fl[1] + 20 + row * 20;
+            fluidFields[row * 2] = new EditBox(font, fl[0] + 46, y, 190, 16,
+                    Component.literal("fluid id"));
+            fluidFields[row * 2 + 1] = new EditBox(font, fl[0] + 240, y, 60, 16,
+                    Component.literal("mB"));
+            fluidFields[row * 2].setMaxLength(96);
+            fluidFields[row * 2 + 1].setMaxLength(8);
+            addRenderableWidget(fluidFields[row * 2]);
+            addRenderableWidget(fluidFields[row * 2 + 1]);
         }
+        fluidFields[1].setValue("1000");
+        fluidFields[3].setValue("1000");
+        fluidFields[5].setValue("1000");
+        fluidFields[0].setValue("gtocore:spacetime");
     }
 
     @Override
@@ -156,18 +166,25 @@ public final class GtRecipeEditorScreen extends Screen {
         graphics.drawString(font, "COINT · GT Recipe Editor", left + 8, top + 6, TEXT, false);
 
         drawTypeButtons(graphics, mouseX, mouseY);
-        drawItems(graphics, mouseX, mouseY);
-        drawFluids(graphics, mouseX, mouseY);
+
+        graphics.drawString(font, "ID", left + 10, top + 30, MUTED, false);
+        graphics.drawString(font, "EU/t", left + 284, top + 30, MUTED, false);
+        graphics.drawString(font, "Ticks", left + 408, top + 30, MUTED, false);
+
+        drawInputCard(graphics, mouseX, mouseY);
+        drawOutputCard(graphics, mouseX, mouseY);
+        drawFluidCard(graphics, mouseX, mouseY);
         drawPalette(graphics, mouseX, mouseY);
         drawList(graphics, mouseX, mouseY);
 
-        drawButton(graphics, "Save", gridX(), top + 430, 50, 18, mouseX, mouseY, OK);
-        drawButton(graphics, "Delete", gridX() + 56, top + 430, 54, 18, mouseX, mouseY, DANGER);
-        drawButton(graphics, "Reload", gridX() + 116, top + 430, 54, 18, mouseX, mouseY, TEXT);
-        drawButton(graphics, "Bench editor", gridX() + 176, top + 430, 90, 18, mouseX, mouseY, ACCENT);
+        int y = buttonsY();
+        drawButton(graphics, "Save", left + 10, y, 60, 18, mouseX, mouseY, OK);
+        drawButton(graphics, "Delete", left + 76, y, 60, 18, mouseX, mouseY, DANGER);
+        drawButton(graphics, "Reload", left + 142, y, 60, 18, mouseX, mouseY, TEXT);
+        drawButton(graphics, "Bench editor", left + 208, y, 92, 18, mouseX, mouseY, ACCENT);
 
         String hint = status.isEmpty()
-                ? "LMB paint · RMB clear · scroll = count · Shift+LMB palette = brush"
+                ? "LMB paint · RMB clear · wheel = count · palette supplies the brush"
                 : status;
         graphics.drawString(font, hint, left + 10, top + PANEL_H - 14,
                 status.isEmpty() ? MUTED : statusColor, false);
@@ -175,36 +192,47 @@ public final class GtRecipeEditorScreen extends Screen {
         super.render(graphics, mouseX, mouseY, partialTick);
     }
 
+    private void card(GuiGraphics graphics, int[] box, String title) {
+        graphics.fill(box[0], box[1], box[0] + box[2], box[1] + box[3], CARD);
+        graphics.renderOutline(box[0], box[1], box[2], box[3], 0xFF1B3560);
+        graphics.drawString(font, title, box[0] + 6, box[1] + 5, ACCENT, false);
+    }
+
     private void drawTypeButtons(GuiGraphics graphics, int mouseX, int mouseY) {
-        int x = gridX();
+        int x = left + 10;
         for (int i = 0; i < TYPES.length; i++) {
+            int w = 78;
             boolean active = TYPES[i].equals(type);
-            boolean hovered = inside(mouseX, mouseY, x, top + 44, 62, 12);
-            graphics.fill(x, top + 44, x + 62, top + 56, active ? 0xFF102A4E : 0xFF0A1526);
-            graphics.renderOutline(x, top + 44, 62, 12, hovered ? ACCENT : 0xFF1B3560);
-            graphics.drawString(font, TYPE_LABELS[i], x + 4, top + 46, active ? ACCENT : MUTED, false);
-            x += 66;
+            boolean hovered = inside(mouseX, mouseY, x, top + 48, w, 16);
+            graphics.fill(x, top + 48, x + w, top + 64, active ? 0xFF143359 : 0xFF0A1526);
+            graphics.renderOutline(x, top + 48, w, 16, active ? ACCENT : (hovered ? ACCENT : 0xFF1B3560));
+            graphics.drawString(font, TYPE_LABELS[i], x + (w - font.width(TYPE_LABELS[i])) / 2,
+                    top + 52, active ? ACCENT : MUTED, false);
+            x += w + 6;
         }
     }
 
-    private void drawItems(GuiGraphics graphics, int mouseX, int mouseY) {
-        graphics.drawString(font, "Inputs", gridX(), itemInY() - 10, MUTED, false);
+    private void drawInputCard(GuiGraphics graphics, int mouseX, int mouseY) {
+        int[] box = inCard();
+        card(graphics, box, "Item inputs");
         for (int i = 0; i < 9; i++) {
-            int sx = gridX() + (i % 3) * CELL;
-            int sy = itemInY() + (i / 3) * CELL;
+            int sx = box[0] + 8 + (i % 3) * CELL;
+            int sy = box[1] + 20 + (i / 3) * CELL;
             drawCell(graphics, mouseX, mouseY, sx, sy, inItems[i], inTags[i], inCounts[i]);
         }
+        int tagY = box[1] + 90;
+        graphics.drawString(font, "Tag", box[0] + 8, tagY + 4, MUTED, false);
+        drawButton(graphics, "Add", box[0] + 164, tagY, 40, 16, mouseX, mouseY, TEXT);
+    }
 
-        int ox = gridX() + 120;
-        graphics.drawString(font, "Outputs", ox, itemInY() - 10, MUTED, false);
+    private void drawOutputCard(GuiGraphics graphics, int mouseX, int mouseY) {
+        int[] box = outCard();
+        card(graphics, box, "Item outputs");
         for (int i = 0; i < 3; i++) {
-            int sx = ox + i * CELL;
-            int sy = itemInY();
-            drawCell(graphics, mouseX, mouseY, sx, sy, outItems[i], null, outCounts[i]);
+            drawCell(graphics, mouseX, mouseY, box[0] + 8 + i * CELL, box[1] + 22,
+                    outItems[i], null, outCounts[i]);
         }
-
-        graphics.drawString(font, "Tag:", ox - 40, fluidY() + 58, MUTED, false);
-        drawButton(graphics, "Add", ox + 90, fluidY() + 54, 34, 16, mouseX, mouseY, TEXT);
+        graphics.drawString(font, "wheel sets count", box[0] + 8, box[1] + 50, MUTED, false);
     }
 
     private void drawCell(GuiGraphics graphics, int mouseX, int mouseY, int sx, int sy,
@@ -214,29 +242,30 @@ public final class GtRecipeEditorScreen extends Screen {
         graphics.renderOutline(sx, sy, 16, 16, 0xFF1B3560);
         if (tag != null) {
             graphics.drawString(font, "T", sx + 5, sy + 4, ACCENT, false);
-            if (hovered) {
-                graphics.renderTooltip(font, Component.literal("#" + tag), mouseX, mouseY);
-            }
+            if (hovered) graphics.renderTooltip(font, Component.literal("#" + tag), mouseX, mouseY);
             return;
         }
         if (!stack.isEmpty()) {
             graphics.renderItem(stack, sx, sy);
             if (count > 1) {
-                graphics.drawString(font, String.valueOf(count), sx + 14 - font.width(String.valueOf(count)),
-                        sy + 9, 0xFFFFFFFF, true);
+                String text = String.valueOf(count);
+                graphics.drawString(font, text, sx + 14 - font.width(text), sy + 9, 0xFFFFFFFF, true);
             }
         }
     }
 
-    private void drawFluids(GuiGraphics graphics, int mouseX, int mouseY) {
-        graphics.drawString(font, "Fluid inputs (id + mB)", gridX(), fluidY(), MUTED, false);
-        graphics.drawString(font, "Out", gridX() + 220, fluidY() + 18, MUTED, false);
+    private void drawFluidCard(GuiGraphics graphics, int mouseX, int mouseY) {
+        int[] box = fluidCard();
+        card(graphics, box, "Fluids");
+        graphics.drawString(font, "In 1", box[0] + 8, box[1] + 24, MUTED, false);
+        graphics.drawString(font, "In 2", box[0] + 8, box[1] + 44, MUTED, false);
+        graphics.drawString(font, "Out", box[0] + 8, box[1] + 64, MUTED, false);
     }
 
     private void drawPalette(GuiGraphics graphics, int mouseX, int mouseY) {
-        int px = gridX();
+        int px = paletteX();
         int py = paletteY();
-        graphics.drawString(font, "Palette", px, py - 10, MUTED, false);
+        graphics.drawString(font, "Inventory palette", px, py - 10, MUTED, false);
         var player = Minecraft.getInstance().player;
         for (int i = 0; i < 36; i++) {
             int sx = px + (i % 9) * CELL;
@@ -246,7 +275,7 @@ public final class GtRecipeEditorScreen extends Screen {
             ItemStack stack = player == null ? ItemStack.EMPTY : player.getInventory().getItem(i);
             if (!stack.isEmpty()) graphics.renderItem(stack, sx, sy);
         }
-        int bx = px + 9 * CELL + 12;
+        int bx = px + 9 * CELL + 30;
         graphics.drawString(font, "Brush", bx, py, MUTED, false);
         graphics.fill(bx, py + 12, bx + 22, py + 34, 0xFF0A1526);
         graphics.renderOutline(bx, py + 12, 22, 22, ACCENT);
@@ -254,26 +283,26 @@ public final class GtRecipeEditorScreen extends Screen {
     }
 
     private void drawList(GuiGraphics graphics, int mouseX, int mouseY) {
-        int lx = listX();
-        int ly = top + 58;
-        graphics.drawString(font, "Multiblock recipes", lx, ly - 10, MUTED, false);
-        int rows = 14;
+        int[] box = listCard();
+        card(graphics, box, "Recipes");
+        int rows = 12;
         for (int i = 0; i < rows; i++) {
             int index = listPage * rows + i;
             if (index >= ids.size()) break;
             ResourceLocation id = ids.get(index);
-            int y = ly + i * 15;
-            boolean hovered = inside(mouseX, mouseY, lx, y, 160, 14);
-            if (hovered) graphics.fill(lx, y, lx + 160, y + 14, 0xFF16305A);
+            int y = box[1] + 20 + i * 14;
+            boolean hovered = inside(mouseX, mouseY, box[0] + 4, y, box[2] - 8, 13);
+            if (hovered) graphics.fill(box[0] + 4, y, box[0] + box[2] - 4, y + 13, 0xFF16305A);
             String path = id.getPath();
-            if (font.width(path) > 156) path = font.plainSubstrByWidth(path, 152) + "…";
-            graphics.drawString(font, path, lx + 3, y + 3,
+            if (font.width(path) > box[2] - 14) path = font.plainSubstrByWidth(path, box[2] - 20) + "…";
+            graphics.drawString(font, path, box[0] + 7, y + 3,
                     idField != null && idField.getValue().equals(id.toString()) ? ACCENT : TEXT, false);
         }
+        int bottom = box[1] + 20 + rows * 14 + 4;
         int pages = Math.max(1, (ids.size() + rows - 1) / rows);
-        drawButton(graphics, "<", lx, ly + rows * 15 + 4, 16, 14, mouseX, mouseY, MUTED);
-        drawButton(graphics, ">", lx + 20, ly + rows * 15 + 4, 16, 14, mouseX, mouseY, MUTED);
-        graphics.drawString(font, (listPage + 1) + "/" + pages, lx + 42, ly + rows * 15 + 7, MUTED, false);
+        drawButton(graphics, "<", box[0] + 6, bottom, 16, 14, mouseX, mouseY, MUTED);
+        drawButton(graphics, ">", box[0] + 26, bottom, 16, 14, mouseX, mouseY, MUTED);
+        graphics.drawString(font, (listPage + 1) + "/" + pages, box[0] + 48, bottom + 3, MUTED, false);
     }
 
     private void drawButton(GuiGraphics graphics, String label, int x, int y, int w, int h,
@@ -288,18 +317,22 @@ public final class GtRecipeEditorScreen extends Screen {
         return mx >= x && mx < x + w && my >= y && my < y + h;
     }
 
+    // ------------------------------------------------------------- interaction
+
     @Override
     public boolean mouseClicked(double mouseX, double mouseY, int button) {
+        int x = left + 10;
         for (int i = 0; i < TYPES.length; i++) {
-            if (inside(mouseX, mouseY, gridX() + i * 66, top + 44, 62, 12)) {
+            if (inside(mouseX, mouseY, x + i * 84, top + 48, 78, 16)) {
                 type = TYPES[i];
                 return true;
             }
         }
 
+        int[] in = inCard();
         for (int i = 0; i < 9; i++) {
-            int sx = gridX() + (i % 3) * CELL;
-            int sy = itemInY() + (i / 3) * CELL;
+            int sx = in[0] + 8 + (i % 3) * CELL;
+            int sy = in[1] + 20 + (i / 3) * CELL;
             if (!inside(mouseX, mouseY, sx, sy, 16, 16)) continue;
             if (button == 1) {
                 inItems[i] = ItemStack.EMPTY;
@@ -313,11 +346,14 @@ public final class GtRecipeEditorScreen extends Screen {
             }
             return true;
         }
+        if (inside(mouseX, mouseY, in[0] + 164, in[1] + 90, 40, 16)) {
+            addTag();
+            return true;
+        }
 
-        int ox = gridX() + 120;
+        int[] out = outCard();
         for (int i = 0; i < 3; i++) {
-            int sx = ox + i * CELL;
-            if (!inside(mouseX, mouseY, sx, itemInY(), 16, 16)) continue;
+            if (!inside(mouseX, mouseY, out[0] + 8 + i * CELL, out[1] + 22, 16, 16)) continue;
             if (button == 1) {
                 outItems[i] = ItemStack.EMPTY;
             } else if (!brush.isEmpty()) {
@@ -329,56 +365,50 @@ public final class GtRecipeEditorScreen extends Screen {
             return true;
         }
 
-        if (inside(mouseX, mouseY, ox + 90, fluidY() + 54, 34, 16)) {
-            addTag();
-            return true;
-        }
-
-        int py = paletteY();
         var player = Minecraft.getInstance().player;
         for (int i = 0; i < 36 && player != null; i++) {
-            int sx = gridX() + (i % 9) * CELL;
-            int sy = py + (i / 9) * CELL;
+            int sx = paletteX() + (i % 9) * CELL;
+            int sy = paletteY() + (i / 9) * CELL;
             if (!inside(mouseX, mouseY, sx, sy, 16, 16)) continue;
             ItemStack stack = player.getInventory().getItem(i);
             if (!stack.isEmpty()) brush = stack.copyWithCount(1);
             return true;
         }
 
-        if (inside(mouseX, mouseY, gridX(), top + 430, 50, 18)) {
+        int y = buttonsY();
+        if (inside(mouseX, mouseY, left + 10, y, 60, 18)) {
             save();
             return true;
         }
-        if (inside(mouseX, mouseY, gridX() + 56, top + 430, 54, 18)) {
+        if (inside(mouseX, mouseY, left + 76, y, 60, 18)) {
             delete();
             return true;
         }
-        if (inside(mouseX, mouseY, gridX() + 116, top + 430, 54, 18)) {
+        if (inside(mouseX, mouseY, left + 142, y, 60, 18)) {
             reloadAll();
             return true;
         }
-        if (inside(mouseX, mouseY, gridX() + 176, top + 430, 90, 18)) {
+        if (inside(mouseX, mouseY, left + 208, y, 92, 18)) {
             Minecraft.getInstance().setScreen(new RecipeEditorScreen());
             return true;
         }
 
-        int lx = listX();
-        int ly = top + 58;
-        int rows = 14;
+        int[] list = listCard();
+        int rows = 12;
         for (int i = 0; i < rows; i++) {
             int index = listPage * rows + i;
             if (index >= ids.size()) break;
-            if (inside(mouseX, mouseY, lx, ly + i * 15, 160, 14)) {
+            if (inside(mouseX, mouseY, list[0] + 4, list[1] + 20 + i * 14, list[2] - 8, 13)) {
                 loadRecipe(ids.get(index));
                 return true;
             }
         }
-        int bottom = ly + rows * 15 + 4;
-        if (inside(mouseX, mouseY, lx, bottom, 16, 14)) {
+        int bottom = list[1] + 20 + rows * 14 + 4;
+        if (inside(mouseX, mouseY, list[0] + 6, bottom, 16, 14)) {
             listPage = Math.max(0, listPage - 1);
             return true;
         }
-        if (inside(mouseX, mouseY, lx + 20, bottom, 16, 14)) {
+        if (inside(mouseX, mouseY, list[0] + 26, bottom, 16, 14)) {
             int pages = Math.max(1, (ids.size() + rows - 1) / rows);
             listPage = Math.min(pages - 1, listPage + 1);
             return true;
@@ -389,17 +419,17 @@ public final class GtRecipeEditorScreen extends Screen {
 
     @Override
     public boolean mouseScrolled(double mouseX, double mouseY, double delta) {
+        int[] in = inCard();
         for (int i = 0; i < 9; i++) {
-            int sx = gridX() + (i % 3) * CELL;
-            int sy = itemInY() + (i / 3) * CELL;
+            int sx = in[0] + 8 + (i % 3) * CELL;
+            int sy = in[1] + 20 + (i / 3) * CELL;
             if (!inside(mouseX, mouseY, sx, sy, 16, 16)) continue;
             inCounts[i] = clamp(inCounts[i] + (delta > 0 ? (hasShiftDown() ? 10 : 1) : -1));
             return true;
         }
-        int ox = gridX() + 120;
+        int[] out = outCard();
         for (int i = 0; i < 3; i++) {
-            int sx = ox + i * CELL;
-            if (!inside(mouseX, mouseY, sx, itemInY(), 16, 16)) continue;
+            if (!inside(mouseX, mouseY, out[0] + 8 + i * CELL, out[1] + 22, 16, 16)) continue;
             outCounts[i] = clamp(outCounts[i] + (delta > 0 ? 1 : -1));
             return true;
         }
@@ -427,6 +457,8 @@ public final class GtRecipeEditorScreen extends Screen {
         setStatus("No free input slot", DANGER);
     }
 
+    // ------------------------------------------------------------ load / save
+
     private void reloadAll() {
         CointMultiblockRecipes.reload();
         ids = new ArrayList<>(CointMultiblockRecipes.entries().keySet());
@@ -446,10 +478,6 @@ public final class GtRecipeEditorScreen extends Screen {
         java.util.Arrays.fill(outItems, ItemStack.EMPTY);
         java.util.Arrays.fill(inCounts, 1);
         java.util.Arrays.fill(outCounts, 1);
-        fluidInId[0] = "";
-        fluidInId[1] = "";
-        fluidInAmount[0] = "1000";
-        fluidInAmount[1] = "1000";
 
         type = json.has("type") ? json.get("type").getAsString() : TYPES[0];
         idField.setValue(id.toString());
@@ -477,17 +505,25 @@ public final class GtRecipeEditorScreen extends Screen {
             outCounts[outputSlot] = output.has("count") ? output.get("count").getAsInt() : 1;
             outputSlot++;
         }
+        for (int i = 0; i < 6; i++) fluidFields[i].setValue("");
+        fluidFields[1].setValue("1000");
+        fluidFields[3].setValue("1000");
+        fluidFields[5].setValue("1000");
         int fluidSlot = 0;
         for (JsonObject fluid : objects(json, "fluid_inputs")) {
             if (fluidSlot >= 2) break;
-            fluidInId[fluidSlot] = fluid.has("fluid") ? fluid.get("fluid").getAsString() : "";
-            fluidInAmount[fluidSlot] = String.valueOf(fluid.has("amount") ? fluid.get("amount").getAsInt() : 1000);
+            fluidFields[fluidSlot * 2].setValue(
+                    fluid.has("fluid") ? fluid.get("fluid").getAsString() : "");
+            fluidFields[fluidSlot * 2 + 1].setValue(String.valueOf(
+                    fluid.has("amount") ? fluid.get("amount").getAsInt() : 1000));
             fluidSlot++;
         }
-        fluidFields[0].setValue(fluidInId[0]);
-        fluidFields[1].setValue(fluidInAmount[0]);
-        fluidFields[2].setValue(fluidInId[1]);
-        fluidFields[3].setValue(fluidInAmount[1]);
+        for (JsonObject fluid : objects(json, "fluid_outputs")) {
+            fluidFields[4].setValue(fluid.has("fluid") ? fluid.get("fluid").getAsString() : "");
+            fluidFields[5].setValue(String.valueOf(
+                    fluid.has("amount") ? fluid.get("amount").getAsInt() : 1000));
+            break;
+        }
         setStatus("Loaded " + id, TEXT);
     }
 
@@ -546,6 +582,16 @@ public final class GtRecipeEditorScreen extends Screen {
         }
         if (fluidsIn.size() > 0) json.add("fluid_inputs", fluidsIn);
 
+        String fluidOut = fluidFields[4].getValue().trim();
+        if (!fluidOut.isEmpty()) {
+            JsonArray fluidsOut = new JsonArray();
+            JsonObject output = new JsonObject();
+            output.addProperty("fluid", fluidOut);
+            output.addProperty("amount", parseInt(fluidFields[5].getValue(), 1000));
+            fluidsOut.add(output);
+            json.add("fluid_outputs", fluidsOut);
+        }
+
         try {
             CointMultiblockRecipes.write(id, json);
             CointMultiblockRecipes.reload();
@@ -561,7 +607,8 @@ public final class GtRecipeEditorScreen extends Screen {
     private void delete() {
         String rawId = idField.getValue().trim();
         try {
-            CointMultiblockRecipes.delete(new ResourceLocation(rawId));
+            ResourceLocation id = new ResourceLocation(rawId);
+            CointMultiblockRecipes.delete(id);
             CointMultiblockRecipes.reload();
             ids = new ArrayList<>(CointMultiblockRecipes.entries().keySet());
             com.coint.ui.emi.EmiClientHooks.reloadAll();

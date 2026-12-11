@@ -8,6 +8,7 @@ public final class GtRecipeEditorClient {
 
     public static void open() {
         Minecraft minecraft = Minecraft.getInstance();
-        minecraft.setScreen(new GtRecipeEditorScreen());
+        // Commands run on the server thread; screen changes must happen on the client thread.
+        minecraft.execute(() -> minecraft.setScreen(new GtRecipeEditorScreen()));
     }
 }
