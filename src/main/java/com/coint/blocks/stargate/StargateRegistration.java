@@ -375,18 +375,25 @@ public final class StargateRegistration {
     }
 
     private static MultiblockShapeInfo buildPreview(MultiblockMachineDefinition definition) {
-        var builder = MultiblockShapeInfo.builder();
-        for (String[] aisle : PREVIEW_PATTERN) {
-            builder.aisle(aisle);
+        try {
+            var builder = MultiblockShapeInfo.builder();
+            for (String[] aisle : PREVIEW_PATTERN) {
+                builder.aisle(aisle);
+            }
+            MultiblockShapeInfo shape = builder
+                    .where('A', () -> ForgeRegistries.BLOCKS.getValue(
+                            new ResourceLocation("gtocore", "photonium_frame")))
+                    .where('B', StargateRegistry.CASING)
+                    .where('C', definition, Direction.SOUTH)
+                    .where('D', () -> ForgeRegistries.BLOCKS.getValue(
+                            new ResourceLocation("gtocore", "space_elevator_support")))
+                    .build(definition);
+            debug("preview built");
+            return shape;
+        } catch (Throwable t) {
+            debug("preview build failed: " + t);
+            throw t;
         }
-        return builder
-                .where('A', () -> ForgeRegistries.BLOCKS.getValue(
-                        new ResourceLocation("gtocore", "photonium_frame")))
-                .where('B', StargateRegistry.CASING)
-                .where('C', definition, Direction.SOUTH)
-                .where('D', () -> ForgeRegistries.BLOCKS.getValue(
-                        new ResourceLocation("gtocore", "space_elevator_support")))
-                .build(definition);
     }
 
     public static MultiblockMachineDefinition gate() {

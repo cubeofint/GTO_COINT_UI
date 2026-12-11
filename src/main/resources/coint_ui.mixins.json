@@ -11,6 +11,7 @@
   ],
   "client": [
     "EmiScreenManagerNullGuard",
+    "EmiAgnosForgePluginsMixin",
     "LoadingOverlayHook",
     "LoadingOverlaySwap",
     

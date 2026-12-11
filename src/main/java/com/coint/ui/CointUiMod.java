@@ -22,6 +22,17 @@ public class CointUiMod {
         com.coint.cosmetics.CosmeticMod.init(modBus);
         com.coint.blocks.core.CointBlocksMod.init(modBus);
         com.coint.recipes.CointRecipesMod.init(modBus);
+        try {
+            for (var data : net.minecraftforge.fml.ModList.get().getAllScanData()) {
+                for (var annotation : data.getAnnotations()) {
+                    if (annotation.memberName().contains("WorkbenchEmi")) {
+                        LOGGER.info("[COINT] scan annotation {}", annotation.memberName());
+                    }
+                }
+            }
+        } catch (Throwable t) {
+            LOGGER.error("[COINT] scan data probe failed", t);
+        }
         LOGGER.info("COINT loaded! Press N to open the HUD.");
     }
 }

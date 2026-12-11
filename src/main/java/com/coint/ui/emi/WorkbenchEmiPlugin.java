@@ -1,4 +1,4 @@
-package com.coint.ui.client.emi;
+package com.coint.ui.emi;
 
 import com.coint.blocks.crafting.CraftingRegistry;
 import com.coint.blocks.crafting.SynthesisShapedRecipe;
@@ -205,4 +205,5 @@ public final class WorkbenchEmiPlugin implements EmiPlugin {
         private record Slot(EmiIngredient ingredient, int x, int y) {}
     }
 }
+
 
