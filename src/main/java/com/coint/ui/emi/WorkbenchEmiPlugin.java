@@ -60,6 +60,7 @@ public final class WorkbenchEmiPlugin implements EmiPlugin {
         registry.addWorkstation(CONTINUUM, EmiStack.of(CraftingRegistry.CONTINUUM_WORKBENCH_ITEM.get()));
         registry.addRecipeHandler(CraftingRegistry.WORKBENCH_MENU.get(), new WorkbenchRecipeHandler());
         registerStargatePreview(registry);
+        registerWorkbenchTableRecipe(registry);
 
         var manager = registry.getRecipeManager();
         var type = CraftingRegistry.craftingType();
@@ -118,6 +119,26 @@ public final class WorkbenchEmiPlugin implements EmiPlugin {
                     "emi stargate added inValues=" + inValues + " shapes=" + shapes);
         } catch (Throwable t) {
             com.coint.blocks.stargate.StargateRegistration.debug("emi stargate failed: " + t);
+        }
+    }
+
+    /**
+     * The 9x9 bench itself is crafted on a vanilla crafting table, and its recipe
+     * lives in our jar (the data-pack layer does not expose it to the client), so
+     * EMI never saw it. Register the vanilla-style page explicitly.
+     */
+    private static void registerWorkbenchTableRecipe(EmiRegistry registry) {
+        try {
+            var id = new ResourceLocation("coint_ui", "photonic_workbench");
+            if (registry.getRecipeManager().byKey(id).isPresent()) return;
+            for (CraftingRecipe recipe : WorkbenchRecipeBootstrap.all()) {
+                if (!id.equals(recipe.getId())) continue;
+                if (recipe instanceof ShapedRecipe shaped) {
+                    registry.addRecipe(new dev.emi.emi.recipe.EmiShapedRecipe(shaped));
+                }
+            }
+        } catch (Throwable t) {
+            com.coint.ui.CointUiMod.LOGGER.warn("[COINT] workbench table recipe page failed", t);
         }
     }
 

@@ -360,6 +360,10 @@ public final class StargateRegistration {
                                 .build();
                     })
                     .renderer(StargateRenderer::new)
+                    .tooltips(
+                            net.minecraft.network.chat.Component.translatable("coint_recipes.tooltip.stargate_controller.1"),
+                            net.minecraft.network.chat.Component.translatable("coint_recipes.tooltip.stargate_controller.2"),
+                            net.minecraft.network.chat.Component.translatable("coint_recipes.tooltip.stargate_controller.3"))
                     .register();
             debug("machine registered");
             debug("renderXEI=" + gate.isRenderXEIPreview());

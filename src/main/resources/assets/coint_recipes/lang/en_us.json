@@ -105,7 +105,7 @@
   "item.coint_recipes.grain_refiner_catalyst": "Grain-Refiner Catalyst",
   "item.coint_recipes.grain_refiner_catalyst.desc": "Metallurgical catalyst that refines the metal grain.",
   "item.coint_recipes.flux_getter_cartridge": "Flux Getter Cartridge",
-  "item.coint_recipes.flux_getter_cartridge.desc": "Consumable getter cartridge. Traps flux impurities.",
+  "item.coint_recipes.flux_getter_cartridge.desc": "Reusable getter cartridge. Traps flux impurities without being spent.",
   "item.coint_recipes.reactor_liner_segment": "Reactor Liner Segment",
   "item.coint_recipes.reactor_liner_segment.desc": "Sacrificial reactor liner. Heat goes here, not into the hull.",
   "item.coint_recipes.piezo_stepper_drive": "Piezo Stepper Drive",
@@ -114,5 +114,17 @@
   "item.coint_recipes.superfluid_heat_sink.desc": "Passive superfluid radiator. Heat dissolves instead of leaving.",
   "coint_recipes.photonic_weaving": "Photonic Weaving",
   "coint_recipes.spacetime_compression": "Spacetime Compression",
-  "coint_recipes.stargate_assembly": "Stargate Assembly"
+  "coint_recipes.stargate_assembly": "Stargate Assembly",
+  "coint_recipes.tooltip.photonic_loom.1": "§7Weaves photonic lattices out of raw light.",
+  "coint_recipes.tooltip.photonic_loom.2": "§7Runs §fPhotonic Weaving§7 recipes.",
+  "coint_recipes.tooltip.photonic_loom.3": "§7Structure needs a §bfusion coil§7 and a §bgraviton field§7.",
+  "coint_recipes.tooltip.spacetime_compression_chamber.1": "§7Compresses spacetime inside a closed shell.",
+  "coint_recipes.tooltip.spacetime_compression_chamber.2": "§7Runs §fSpacetime Compression§7 recipes.",
+  "coint_recipes.tooltip.spacetime_compression_chamber.3": "§7Structure needs the §beternity coil§7 and a §bgraviton field§7.",
+  "coint_recipes.tooltip.stargate_foundry.1": "§7Assembles gate hardware from exotic alloys.",
+  "coint_recipes.tooltip.stargate_foundry.2": "§7Runs §fStargate Assembly§7 recipes.",
+  "coint_recipes.tooltip.stargate_foundry.3": "§7Bootstrap safe: never needs Foundry outputs as input.",
+  "coint_recipes.tooltip.stargate_controller.1": "§7The ring that should not hold. It holds.",
+  "coint_recipes.tooltip.stargate_controller.2": "§7Built from §bring hulls§7, §bphotonium frame§7 and §belevator supports§7.",
+  "coint_recipes.tooltip.stargate_controller.3": "§7Opens only for the one holding the §bkey§7."
 }

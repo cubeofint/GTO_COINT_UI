@@ -10,6 +10,7 @@ import com.gregtechceu.gtceu.api.pattern.FactoryBlockPattern;
 import com.gregtechceu.gtceu.api.pattern.Predicates;
 import com.gregtechceu.gtceu.api.registry.registrate.GTRegistrate;
 import com.gregtechceu.gtceu.common.data.GTRecipeTypes;
+import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.block.Block;
 import net.minecraftforge.eventbus.api.IEventBus;
@@ -64,6 +65,10 @@ public final class CointRecipeMachines {
                         new ResourceLocation("coint_recipes", "block/photonic_loom_casing/all"),
                         new ResourceLocation("coint_recipes", "block/machines/photonic_loom"),
                         CointRecipeBlocks.PHOTONIC_LOOM_CASING))
+                .tooltips(
+                        Component.translatable("coint_recipes.tooltip.photonic_loom.1"),
+                        Component.translatable("coint_recipes.tooltip.photonic_loom.2"),
+                        Component.translatable("coint_recipes.tooltip.photonic_loom.3"))
                 .register();
 
         spacetimeCompressionChamber = REGISTRATE.multiblock("spacetime_compression_chamber",
@@ -80,6 +85,10 @@ public final class CointRecipeMachines {
                         new ResourceLocation("coint_recipes", "block/spacetime_compression_casing/all"),
                         new ResourceLocation("coint_recipes", "block/machines/spacetime_compression_chamber"),
                         CointRecipeBlocks.SPACETIME_COMPRESSION_CASING))
+                .tooltips(
+                        Component.translatable("coint_recipes.tooltip.spacetime_compression_chamber.1"),
+                        Component.translatable("coint_recipes.tooltip.spacetime_compression_chamber.2"),
+                        Component.translatable("coint_recipes.tooltip.spacetime_compression_chamber.3"))
                 .register();
 
         stargateFoundry = REGISTRATE.multiblock("stargate_foundry",
@@ -96,6 +105,10 @@ public final class CointRecipeMachines {
                         new ResourceLocation("coint_recipes", "block/stargate_foundry_casing/all"),
                         new ResourceLocation("coint_recipes", "block/machines/stargate_foundry"),
                         CointRecipeBlocks.STARGATE_FOUNDRY_CASING))
+                .tooltips(
+                        Component.translatable("coint_recipes.tooltip.stargate_foundry.1"),
+                        Component.translatable("coint_recipes.tooltip.stargate_foundry.2"),
+                        Component.translatable("coint_recipes.tooltip.stargate_foundry.3"))
                 .register();
     }
 

@@ -2,26 +2,31 @@
   "type": "coint_blocks:extreme_shaped",
   "min_size": 9,
   "pattern": [
-    "ADA",
-    "ACA",
-    "B B"
+    "AABAA",
+    "ACDCA",
+    "BDEDB",
+    "ACDCA",
+    "AABAA"
   ],
   "key": {
     "A": {
-      "item": "gtceu:carbon_dust"
+      "item": "gtceu:tungsten_carbide_plate"
     },
     "B": {
       "item": "gtceu:steel_plate"
     },
     "C": {
-      "item": "gtceu:small_fluid_pipe"
+      "item": "gtceu:carbon_dust"
     },
     "D": {
       "item": "gtceu:rubber_ring"
+    },
+    "E": {
+      "item": "gtceu:small_fluid_pipe"
     }
   },
   "result": {
     "item": "coint_recipes:flux_getter_cartridge",
-    "count": 8
+    "count": 1
   }
 }
