@@ -54,7 +54,7 @@ public final class CointRecipeMachines {
                 .renderer(() -> new CointRecipeRenderer(
                         new ResourceLocation("coint_recipes", "block/photonic_loom_casing/all"),
                         new ResourceLocation("coint_recipes", "block/machines/photonic_loom"),
-                        CointRecipeBlocks.PHOTONIC_LOOM_CASING.get()))
+                        CointRecipeBlocks.PHOTONIC_LOOM_CASING))
                 .register();
 
         spacetimeCompressionChamber = REGISTRATE.multiblock("spacetime_compression_chamber",
@@ -70,7 +70,7 @@ public final class CointRecipeMachines {
                 .renderer(() -> new CointRecipeRenderer(
                         new ResourceLocation("coint_recipes", "block/spacetime_compression_casing/all"),
                         new ResourceLocation("coint_recipes", "block/machines/spacetime_compression_chamber"),
-                        CointRecipeBlocks.SPACETIME_COMPRESSION_CASING.get()))
+                        CointRecipeBlocks.SPACETIME_COMPRESSION_CASING))
                 .register();
 
         stargateFoundry = REGISTRATE.multiblock("stargate_foundry",
@@ -86,7 +86,7 @@ public final class CointRecipeMachines {
                 .renderer(() -> new CointRecipeRenderer(
                         new ResourceLocation("coint_recipes", "block/stargate_foundry_casing/all"),
                         new ResourceLocation("coint_recipes", "block/machines/stargate_foundry"),
-                        CointRecipeBlocks.STARGATE_FOUNDRY_CASING.get()))
+                        CointRecipeBlocks.STARGATE_FOUNDRY_CASING))
                 .register();
     }
 
