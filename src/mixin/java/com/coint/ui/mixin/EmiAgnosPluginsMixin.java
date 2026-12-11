@@ -18,7 +18,7 @@ import java.util.List;
 @Mixin(value = EmiAgnos.class, remap = false)
 public class EmiAgnosPluginsMixin {
 
-    @Inject(method = "getPlugins", at = @At("RETURN"), remap = false)
+    @Inject(method = "getPlugins", at = @At("RETURN"), cancellable = true, remap = false)
     private static void coint$addWorkbenchPlugin(CallbackInfoReturnable<List<EmiPluginContainer>> cir) {
         List<EmiPluginContainer> original = cir.getReturnValue();
         if (original == null) return;
