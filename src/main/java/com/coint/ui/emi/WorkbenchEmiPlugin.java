@@ -58,8 +58,13 @@ public final class WorkbenchEmiPlugin implements EmiPlugin {
         registry.addWorkstation(SPACETIME, EmiStack.of(CraftingRegistry.SPACETIME_WORKBENCH_ITEM.get()));
         registry.addWorkstation(CONTINUUM, EmiStack.of(CraftingRegistry.CONTINUUM_WORKBENCH_ITEM.get()));
 
-        for (CraftingRecipe recipe : registry.getRecipeManager()
-                .getAllRecipesFor(CraftingRegistry.craftingType())) {
+        var manager = registry.getRecipeManager();
+        var type = CraftingRegistry.craftingType();
+        var recipes = manager.getAllRecipesFor(type);
+        com.coint.ui.CointUiMod.LOGGER.info(
+                "[COINT] workbench recipes type={} count={} allRecipes={}",
+                type, recipes.size(), manager.getRecipes().size());
+        for (CraftingRecipe recipe : recipes) {
             int min = minSize(recipe);
             EmiRecipeCategory category = switch (min) {
                 case 9 -> PHOTONIC;

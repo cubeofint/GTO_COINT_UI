@@ -368,6 +368,12 @@ public final class StargateRegistration {
             // here would fail and poison the preview supplier.
             gate.setShapes(() -> List.of(buildPreview(gate)));
             debug("deferred shapes installed");
+            try {
+                debug("in machines=" + (com.gregtechceu.gtceu.api.registry.GTRegistries.MACHINES.get(gate.getId()) == gate)
+                        + " machines=" + com.gregtechceu.gtceu.api.registry.GTRegistries.MACHINES.keys().size());
+            } catch (Throwable t) {
+                debug("machine registry probe failed: " + t);
+            }
         } catch (Throwable t) {
             debug("machine registration failed: " + t);
             throw t;
