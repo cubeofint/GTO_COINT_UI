@@ -62,16 +62,18 @@ public final class WorkbenchEmiPlugin implements EmiPlugin {
         var type = CraftingRegistry.craftingType();
         var recipes = manager.getAllRecipesFor(type);
         long named = manager.getRecipes().stream()
-                .filter(r -> "coint_blocks".equals(r.getId().getNamespace())).count();
+                .filter(r -> "coint_ui".equals(r.getId().getNamespace())).count();
+        boolean workbenchRecipe = manager.byKey(
+                new ResourceLocation("coint_ui", "photonic_workbench")).isPresent();
         int serverCount = -1;
         var server = net.minecraft.client.Minecraft.getInstance().getSingleplayerServer();
         if (server != null) {
             serverCount = server.getRecipeManager().getAllRecipesFor(type).size();
         }
         com.coint.ui.CointUiMod.LOGGER.info(
-                "[COINT] workbench recipes type={} id={} count={} serverCount={} cointBlocks={} allRecipes={}",
+                "[COINT] workbench recipes type={} id={} count={} serverCount={} cointUi={} workbenchRecipe={} allRecipes={}",
                 type, CraftingRegistry.EXTREME_CRAFTING.getId(), recipes.size(),
-                serverCount, named, manager.getRecipes().size());
+                serverCount, named, workbenchRecipe, manager.getRecipes().size());
         for (CraftingRecipe recipe : recipes) {
             int min = minSize(recipe);
             EmiRecipeCategory category = switch (min) {

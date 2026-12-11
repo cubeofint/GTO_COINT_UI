@@ -7,20 +7,15 @@ import com.gregtechceu.gtceu.api.machine.MultiblockMachineDefinition;
 import com.gregtechceu.gtceu.api.machine.multiblock.PartAbility;
 import com.gregtechceu.gtceu.api.pattern.BlockPattern;
 import com.gregtechceu.gtceu.api.pattern.FactoryBlockPattern;
-import com.gregtechceu.gtceu.api.pattern.MultiblockShapeInfo;
 import com.gregtechceu.gtceu.api.pattern.Predicates;
 import com.gregtechceu.gtceu.api.registry.registrate.GTRegistrate;
 import com.gregtechceu.gtceu.common.data.GTRecipeTypes;
-import net.minecraft.core.Direction;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.block.Block;
 import net.minecraftforge.eventbus.api.IEventBus;
 import net.minecraftforge.registries.ForgeRegistries;
 
-import java.util.List;
-import java.util.Map;
 import java.util.Objects;
-import java.util.function.Supplier;
 
 /**
  * GT-style multiblocks: visible casing/frame/glass structure + a normal GT controller.
@@ -70,18 +65,6 @@ public final class CointRecipeMachines {
                         new ResourceLocation("coint_recipes", "block/machines/photonic_loom"),
                         CointRecipeBlocks.PHOTONIC_LOOM_CASING))
                 .register();
-        photonicLoom.setShapes(() -> List.of(buildShape(
-                photonicLoom, CointRecipePatterns.PHOTONIC_LOOM,
-                Map.of(
-                        'A', () -> block("gtocore", "graviton_field_constraint_casing"),
-                        'B', CointRecipeBlocks.PHOTONIC_LOOM_CASING,
-                        'C', () -> block("gtceu", "fusion_coil"),
-                        'G', () -> block("gtceu", "fusion_glass"),
-                        'E', CointRecipeBlocks.PHOTONIC_LOOM_CASING,
-                        'M', CointRecipeBlocks.PHOTONIC_LOOM_CASING,
-                        'I', CointRecipeBlocks.PHOTONIC_LOOM_CASING,
-                        'O', CointRecipeBlocks.PHOTONIC_LOOM_CASING),
-                'K')));
 
         spacetimeCompressionChamber = REGISTRATE.multiblock("spacetime_compression_chamber",
                         CointRecipeMachine::new,
@@ -98,16 +81,6 @@ public final class CointRecipeMachines {
                         new ResourceLocation("coint_recipes", "block/machines/spacetime_compression_chamber"),
                         CointRecipeBlocks.SPACETIME_COMPRESSION_CASING))
                 .register();
-        spacetimeCompressionChamber.setShapes(() -> List.of(buildShape(
-                spacetimeCompressionChamber, CointRecipePatterns.SPACETIME_COMPRESSION,
-                Map.of(
-                        '#', CointRecipeBlocks.SPACETIME_COMPRESSION_CASING,
-                        'F', () -> block("gtocore", "graviton_field_constraint_casing"),
-                        'G', () -> block("gtocore", "chaos_infinity_glass"),
-                        'K', () -> block("gtocore", "eternity_coil_block"),
-                        'E', CointRecipeBlocks.SPACETIME_COMPRESSION_CASING,
-                        'M', CointRecipeBlocks.SPACETIME_COMPRESSION_CASING),
-                'C')));
 
         stargateFoundry = REGISTRATE.multiblock("stargate_foundry",
                         CointRecipeMachine::new,
@@ -124,31 +97,6 @@ public final class CointRecipeMachines {
                         new ResourceLocation("coint_recipes", "block/machines/stargate_foundry"),
                         CointRecipeBlocks.STARGATE_FOUNDRY_CASING))
                 .register();
-        stargateFoundry.setShapes(() -> List.of(buildShape(
-                stargateFoundry, CointRecipePatterns.STARGATE_FOUNDRY,
-                Map.of(
-                        'F', () -> block("gtocore", "photonium_frame"),
-                        'B', CointRecipeBlocks.STARGATE_FOUNDRY_CASING,
-                        'G', () -> block("gtocore", "infinity_glass"),
-                        'D', () -> block("gtocore", "space_elevator_support"),
-                        'E', CointRecipeBlocks.STARGATE_FOUNDRY_CASING,
-                        'M', CointRecipeBlocks.STARGATE_FOUNDRY_CASING),
-                'C')));
-    }
-
-    private static MultiblockShapeInfo buildShape(MultiblockMachineDefinition definition,
-                                                  String[][] pattern,
-                                                  Map<Character, Supplier<? extends Block>> blocks,
-                                                  char controller) {
-        var builder = MultiblockShapeInfo.builder();
-        for (String[] aisle : pattern) {
-            builder.aisle(aisle);
-        }
-        for (var entry : blocks.entrySet()) {
-            builder.where(entry.getKey(), entry.getValue());
-        }
-        builder.where(controller, definition, Direction.SOUTH);
-        return builder.build(definition);
     }
 
     private static BlockPattern photonicLoomPattern(MultiblockMachineDefinition definition) {
