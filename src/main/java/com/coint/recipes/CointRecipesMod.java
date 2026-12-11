@@ -29,6 +29,15 @@ public final class CointRecipesMod {
                                 : CointRecipeItems.ORDER) {
                             output.accept(item.get());
                         }
+                        output.accept(CointRecipeBlocks.PHOTONIC_LOOM_CASING_ITEM.get());
+                        output.accept(CointRecipeBlocks.SPACETIME_COMPRESSION_CASING_ITEM.get());
+                        output.accept(CointRecipeBlocks.STARGATE_FOUNDRY_CASING_ITEM.get());
+                        var loom = CointRecipeMachines.photonicLoom();
+                        if (loom != null) output.accept(loom.asItem());
+                        var chamber = CointRecipeMachines.spacetimeCompressionChamber();
+                        if (chamber != null) output.accept(chamber.asItem());
+                        var foundry = CointRecipeMachines.stargateFoundry();
+                        if (foundry != null) output.accept(foundry.asItem());
                         output.accept(com.coint.blocks.stargate.StargateRegistry.CONTROLLER_ITEM.get());
                         output.accept(com.coint.blocks.stargate.StargateRegistry.CASING_ITEM.get());
                         var gate = com.coint.blocks.stargate.StargateRegistration.gate();
@@ -46,6 +55,8 @@ public final class CointRecipesMod {
         if (initialized) return;
         initialized = true;
         CointRecipeItems.ITEMS.register(modBus);
+        CointRecipeBlocks.init(modBus);
+        CointRecipeMachines.registerEventListeners(modBus);
         com.coint.blocks.stargate.StargateRegistry.init(modBus);
         com.coint.blocks.stargate.StargateRegistration.registerEventListeners(modBus);
         TABS.register(modBus);

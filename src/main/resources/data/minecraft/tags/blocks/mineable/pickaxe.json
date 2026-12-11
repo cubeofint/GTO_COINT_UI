@@ -1,0 +1,8 @@
+{
+  "replace": false,
+  "values": [
+    "coint_recipes:photonic_loom_casing",
+    "coint_recipes:spacetime_compression_casing",
+    "coint_recipes:stargate_foundry_casing"
+  ]
+}

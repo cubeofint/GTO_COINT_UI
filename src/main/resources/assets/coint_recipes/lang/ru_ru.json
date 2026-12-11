@@ -31,5 +31,17 @@
   "block.coint_recipes.stargate_controller": "Звёздные врата (GT)",
   "item.coint_recipes.stargate_controller": "Звёздные врата (GT)",
   "block.coint_recipes.stargate_shell": "Каркас звёздных врат",
-  "item.coint_recipes.stargate_shell": "Каркас звёздных врат"
+  "item.coint_recipes.stargate_shell": "Каркас звёздных врат",
+  "block.coint_recipes.photonic_loom_casing": "Корпус фотонного ткацкого станка",
+  "item.coint_recipes.photonic_loom_casing": "Корпус фотонного ткацкого станка",
+  "block.coint_recipes.spacetime_compression_casing": "Корпус камеры сжатия пространства-времени",
+  "item.coint_recipes.spacetime_compression_casing": "Корпус камеры сжатия пространства-времени",
+  "block.coint_recipes.stargate_foundry_casing": "Корпус литейни звёздных врат",
+  "item.coint_recipes.stargate_foundry_casing": "Корпус литейни звёздных врат",
+  "block.coint_recipes.photonic_loom": "Фотонный ткацкий станок",
+  "item.coint_recipes.photonic_loom": "Фотонный ткацкий станок",
+  "block.coint_recipes.spacetime_compression_chamber": "Камера сжатия пространства-времени",
+  "item.coint_recipes.spacetime_compression_chamber": "Камера сжатия пространства-времени",
+  "block.coint_recipes.stargate_foundry": "Литейня звёздных врат",
+  "item.coint_recipes.stargate_foundry": "Литейня звёздных врат"
 }

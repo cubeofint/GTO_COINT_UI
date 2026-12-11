@@ -3,6 +3,7 @@ function initializeCoreMod() {
     var MethodInsnNode = Java.type('org.objectweb.asm.tree.MethodInsnNode');
 
     var REGISTRATION_OWNER = 'com/coint/blocks/stargate/StargateRegistration';
+    var MACHINES_OWNER = 'com/coint/recipes/CointRecipeMachines';
 
     return {
         'coint_stargate_register': {
@@ -35,6 +36,18 @@ function initializeCoreMod() {
                     throw new Error('No RETURN in GTOMachines#init()V');
                 }
                 for (var r = 0; r < returns.length; r++) {
+                    // COINT: Recipes GT-style multiblocks (Loom / Chamber / Foundry).
+                    found.instructions.insertBefore(
+                        returns[r],
+                        new MethodInsnNode(
+                            Opcodes.INVOKESTATIC,
+                            MACHINES_OWNER,
+                            'register',
+                            '()V',
+                            false
+                        )
+                    );
+                    // The Stargate controller stays in the coint_recipes namespace.
                     found.instructions.insertBefore(
                         returns[r],
                         new MethodInsnNode(

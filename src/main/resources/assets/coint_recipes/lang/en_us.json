@@ -31,5 +31,17 @@
   "block.coint_recipes.stargate_controller": "Stargate (GT)",
   "item.coint_recipes.stargate_controller": "Stargate (GT)",
   "block.coint_recipes.stargate_shell": "Stargate Frame",
-  "item.coint_recipes.stargate_shell": "Stargate Frame"
+  "item.coint_recipes.stargate_shell": "Stargate Frame",
+  "block.coint_recipes.photonic_loom_casing": "Photonic Loom Casing",
+  "item.coint_recipes.photonic_loom_casing": "Photonic Loom Casing",
+  "block.coint_recipes.spacetime_compression_casing": "Spacetime Compression Casing",
+  "item.coint_recipes.spacetime_compression_casing": "Spacetime Compression Casing",
+  "block.coint_recipes.stargate_foundry_casing": "Stargate Foundry Casing",
+  "item.coint_recipes.stargate_foundry_casing": "Stargate Foundry Casing",
+  "block.coint_recipes.photonic_loom": "Photonic Loom",
+  "item.coint_recipes.photonic_loom": "Photonic Loom",
+  "block.coint_recipes.spacetime_compression_chamber": "Spacetime Compression Chamber",
+  "item.coint_recipes.spacetime_compression_chamber": "Spacetime Compression Chamber",
+  "block.coint_recipes.stargate_foundry": "Stargate Foundry",
+  "item.coint_recipes.stargate_foundry": "Stargate Foundry"
 }
