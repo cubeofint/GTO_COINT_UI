@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "coint_recipes:item/antimatter_plasma_torus"
+  }
+}
