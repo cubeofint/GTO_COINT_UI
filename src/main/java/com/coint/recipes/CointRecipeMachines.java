@@ -52,8 +52,9 @@ public final class CointRecipeMachines {
                 .appearanceBlock(CointRecipeBlocks.PHOTONIC_LOOM_CASING)
                 .pattern(CointRecipeMachines::photonicLoomPattern)
                 .renderer(() -> new CointRecipeRenderer(
-                        new ResourceLocation("coint_recipes", "block/photonic_loom_casing/side"),
-                        new ResourceLocation("coint_recipes", "block/machines/photonic_loom")))
+                        new ResourceLocation("coint_recipes", "block/photonic_loom_casing/all"),
+                        new ResourceLocation("coint_recipes", "block/machines/photonic_loom"),
+                        CointRecipeBlocks.PHOTONIC_LOOM_CASING.get()))
                 .register();
 
         spacetimeCompressionChamber = REGISTRATE.multiblock("spacetime_compression_chamber",
@@ -67,8 +68,9 @@ public final class CointRecipeMachines {
                 .appearanceBlock(CointRecipeBlocks.SPACETIME_COMPRESSION_CASING)
                 .pattern(CointRecipeMachines::spacetimeCompressionPattern)
                 .renderer(() -> new CointRecipeRenderer(
-                        new ResourceLocation("coint_recipes", "block/spacetime_compression_casing/side"),
-                        new ResourceLocation("coint_recipes", "block/machines/spacetime_compression_chamber")))
+                        new ResourceLocation("coint_recipes", "block/spacetime_compression_casing/all"),
+                        new ResourceLocation("coint_recipes", "block/machines/spacetime_compression_chamber"),
+                        CointRecipeBlocks.SPACETIME_COMPRESSION_CASING.get()))
                 .register();
 
         stargateFoundry = REGISTRATE.multiblock("stargate_foundry",
@@ -82,8 +84,9 @@ public final class CointRecipeMachines {
                 .appearanceBlock(CointRecipeBlocks.STARGATE_FOUNDRY_CASING)
                 .pattern(CointRecipeMachines::stargateFoundryPattern)
                 .renderer(() -> new CointRecipeRenderer(
-                        new ResourceLocation("coint_recipes", "block/stargate_foundry_casing/side"),
-                        new ResourceLocation("coint_recipes", "block/machines/stargate_foundry")))
+                        new ResourceLocation("coint_recipes", "block/stargate_foundry_casing/all"),
+                        new ResourceLocation("coint_recipes", "block/machines/stargate_foundry"),
+                        CointRecipeBlocks.STARGATE_FOUNDRY_CASING.get()))
                 .register();
     }
 

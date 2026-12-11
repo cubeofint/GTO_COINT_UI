@@ -1,49 +1,7 @@
 {
-  "parent": "block/block",
+  "parent": "minecraft:block/cube_all",
   "textures": {
-    "particle": "coint_recipes:block/stargate_foundry_casing/side",
-    "side": "coint_recipes:block/stargate_foundry_casing/side",
-    "top": "coint_recipes:block/stargate_foundry_casing/top",
-    "bottom": "coint_recipes:block/stargate_foundry_casing/bottom"
-  },
-  "elements": [
-    {
-      "from": [
-        0,
-        0,
-        0
-      ],
-      "to": [
-        16,
-        16,
-        16
-      ],
-      "faces": {
-        "down": {
-          "texture": "#bottom",
-          "cullface": "down"
-        },
-        "up": {
-          "texture": "#top",
-          "cullface": "up"
-        },
-        "north": {
-          "texture": "#side",
-          "cullface": "north"
-        },
-        "south": {
-          "texture": "#side",
-          "cullface": "south"
-        },
-        "west": {
-          "texture": "#side",
-          "cullface": "west"
-        },
-        "east": {
-          "texture": "#side",
-          "cullface": "east"
-        }
-      }
-    }
-  ]
+    "all": "coint_recipes:block/stargate_foundry_casing/all",
+    "particle": "coint_recipes:block/stargate_foundry_casing/all"
+  }
 }

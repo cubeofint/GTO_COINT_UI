@@ -1,0 +1,44 @@
+{
+  "cases": {
+    "photonic_loom": {
+      "casing": "photonic_loom_casing",
+      "machine": "photonic_loom",
+      "errors": [],
+      "seam_score_ctm": {
+        "boundary": 18.188,
+        "interior": 48.438
+      },
+      "seam_score_no_ctm": {
+        "boundary": 113.625,
+        "interior": 48.438
+      }
+    },
+    "spacetime_compression_chamber": {
+      "casing": "spacetime_compression_casing",
+      "machine": "spacetime_compression_chamber",
+      "errors": [],
+      "seam_score_ctm": {
+        "boundary": 18.188,
+        "interior": 15.438
+      },
+      "seam_score_no_ctm": {
+        "boundary": 113.625,
+        "interior": 15.438
+      }
+    },
+    "stargate_foundry": {
+      "casing": "stargate_foundry_casing",
+      "machine": "stargate_foundry",
+      "errors": [],
+      "seam_score_ctm": {
+        "boundary": 18.188,
+        "interior": 24.062
+      },
+      "seam_score_no_ctm": {
+        "boundary": 113.625,
+        "interior": 24.062
+      }
+    }
+  },
+  "validation": {}
+}

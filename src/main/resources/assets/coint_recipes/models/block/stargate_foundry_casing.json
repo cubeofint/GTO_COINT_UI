@@ -1,9 +1,7 @@
 {
-  "parent": "minecraft:block/cube_bottom_top",
+  "parent": "minecraft:block/cube_all",
   "textures": {
-    "particle": "coint_recipes:block/stargate_foundry_casing/side",
-    "side": "coint_recipes:block/stargate_foundry_casing/side",
-    "top": "coint_recipes:block/stargate_foundry_casing/top",
-    "bottom": "coint_recipes:block/stargate_foundry_casing/bottom"
+    "all": "coint_recipes:block/stargate_foundry_casing/all",
+    "particle": "coint_recipes:block/stargate_foundry_casing/all"
   }
 }
