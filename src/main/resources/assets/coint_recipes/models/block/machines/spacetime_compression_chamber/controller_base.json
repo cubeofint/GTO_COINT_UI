@@ -1,0 +1,9 @@
+{
+  "parent": "minecraft:block/cube_bottom_top",
+  "textures": {
+    "side": "coint_recipes:block/spacetime_compression_casing/side",
+    "top": "coint_recipes:block/spacetime_compression_casing/top",
+    "bottom": "coint_recipes:block/spacetime_compression_casing/bottom",
+    "particle": "coint_recipes:block/spacetime_compression_casing/side"
+  }
+}
