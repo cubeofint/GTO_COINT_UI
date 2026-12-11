@@ -19,3 +19,6 @@ icyllis/
 # Internal notes / handoffs / instructions are never published.
 *.md
 !/README.md
+
+__pycache__/
+*.pyc
