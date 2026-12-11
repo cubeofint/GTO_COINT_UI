@@ -366,7 +366,12 @@ public final class StargateRegistration {
             // Build the preview lazily: this method runs during GTCEu construction,
             // before the DeferredRegister entries exist. Resolving the casing block
             // here would fail and poison the preview supplier.
-            gate.setShapes(() -> List.of(buildPreview(gate)));
+            gate.setShapes(() -> {
+                debug("shapes supplier invoked");
+                List<MultiblockShapeInfo> shapes = List.of(buildPreview(gate));
+                debug("shapes supplier returned " + shapes.size());
+                return shapes;
+            });
             debug("deferred shapes installed");
             try {
                 debug("in machines=" + (com.gregtechceu.gtceu.api.registry.GTRegistries.MACHINES.get(gate.getId()) == gate)

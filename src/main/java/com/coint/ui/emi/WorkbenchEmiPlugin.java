@@ -3,6 +3,7 @@ package com.coint.ui.emi;
 import com.coint.blocks.crafting.CraftingRegistry;
 import com.coint.blocks.crafting.SynthesisShapedRecipe;
 import com.coint.blocks.crafting.SynthesisShapelessRecipe;
+import com.coint.blocks.crafting.WorkbenchRecipeBootstrap;
 import dev.emi.emi.api.EmiEntrypoint;
 import dev.emi.emi.api.EmiPlugin;
 import dev.emi.emi.api.EmiRegistry;
@@ -60,7 +61,14 @@ public final class WorkbenchEmiPlugin implements EmiPlugin {
 
         var manager = registry.getRecipeManager();
         var type = CraftingRegistry.craftingType();
-        var recipes = manager.getAllRecipesFor(type);
+        java.util.LinkedHashMap<ResourceLocation, CraftingRecipe> collected = new java.util.LinkedHashMap<>();
+        for (CraftingRecipe recipe : manager.getAllRecipesFor(type)) {
+            collected.put(recipe.getId(), recipe);
+        }
+        for (CraftingRecipe recipe : WorkbenchRecipeBootstrap.all()) {
+            collected.putIfAbsent(recipe.getId(), recipe);
+        }
+        var recipes = new ArrayList<>(collected.values());
         long named = manager.getRecipes().stream()
                 .filter(r -> "coint_ui".equals(r.getId().getNamespace())).count();
         boolean workbenchRecipe = manager.byKey(

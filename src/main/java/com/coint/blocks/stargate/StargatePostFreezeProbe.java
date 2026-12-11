@@ -6,7 +6,7 @@ import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.event.lifecycle.FMLCommonSetupEvent;
 
 /** Temporary diagnostic: reports the Stargate after GTRegistries.MACHINES is frozen. */
-@Mod.EventBusSubscriber(modid = "coint_ui", bus = Mod.EventBusSubscriber.Bus.FORGE)
+@Mod.EventBusSubscriber(modid = "coint_ui", bus = Mod.EventBusSubscriber.Bus.MOD)
 public final class StargatePostFreezeProbe {
     private StargatePostFreezeProbe() {}
 
@@ -21,6 +21,9 @@ public final class StargatePostFreezeProbe {
             try {
                 StargateRegistration.debug("post-freeze inValues="
                         + GTRegistries.MACHINES.values().contains(gate)
+                        + " keys=" + GTRegistries.MACHINES.keys().size()
+                        + " values=" + GTRegistries.MACHINES.values().size()
+                        + " renderXEI=" + gate.isRenderXEIPreview()
                         + " shapes=" + gate.getMatchingShapes().size());
             } catch (Throwable t) {
                 StargateRegistration.debug("post-freeze preview failed: " + t);

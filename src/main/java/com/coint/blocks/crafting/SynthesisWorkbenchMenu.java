@@ -2,6 +2,7 @@ package com.coint.blocks.crafting;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.protocol.game.ClientboundContainerSetSlotPacket;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.Container;
 import net.minecraft.world.entity.player.Inventory;
@@ -81,8 +82,17 @@ public final class SynthesisWorkbenchMenu extends AbstractContainerMenu {
         CraftingRecipe best = null;
         int bestMin = -1;
 
+        java.util.LinkedHashMap<ResourceLocation, CraftingRecipe> candidates =
+                new java.util.LinkedHashMap<>();
         for (CraftingRecipe recipe : level.getRecipeManager()
                 .getAllRecipesFor(CraftingRegistry.craftingType())) {
+            candidates.put(recipe.getId(), recipe);
+        }
+        for (CraftingRecipe recipe : WorkbenchRecipeBootstrap.all()) {
+            candidates.putIfAbsent(recipe.getId(), recipe);
+        }
+
+        for (CraftingRecipe recipe : candidates.values()) {
             if (recipe.matches(this.craftSlots, level)) {
                 int min = minSize(recipe);
                 if (min > bestMin) {
