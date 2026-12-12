@@ -55,6 +55,7 @@ public final class CaseCommands {
                                                         IntegerArgumentType.integer(1, 999))
                                                 .executes(CaseCommands::take)))))
                 .then(Commands.literal("reload").executes(CaseCommands::reload))
+                .then(Commands.literal("debugrows").executes(CaseCommands::debugRows))
                 .then(Commands.literal("export")
                         .executes(ctx -> export(ctx, null))
                         .then(Commands.argument("case", StringArgumentType.word())
@@ -281,6 +282,38 @@ public final class CaseCommands {
                         "\u041a\u0435\u0439\u0441 " + result.id + " " + verb + ": " + details + tail)
                 .withStyle(saved ? ChatFormatting.GREEN : ChatFormatting.RED), true);
         return 1;
+    }
+
+    private static int debugRows(CommandContext<CommandSourceStack> ctx)
+            throws CommandSyntaxException {
+        ServerPlayer player = ctx.getSource().getPlayerOrException();
+        var menu = player.containerMenu;
+        if (menu == null) {
+            ctx.getSource().sendFailure(Component.literal("no container menu"));
+            return 0;
+        }
+        var byRow = new java.util.TreeMap<Integer, java.util.List<net.minecraft.world.inventory.Slot>>();
+        for (var slot : menu.slots) {
+            if (slot.container instanceof net.minecraft.world.entity.player.Inventory) continue;
+            byRow.computeIfAbsent(slot.y, key -> new java.util.ArrayList<>()).add(slot);
+        }
+        ctx.getSource().sendSuccess(() -> Component.literal(
+                "menu=" + menu.getClass().getSimpleName() + " slots=" + menu.slots.size()
+                        + " containerRows=" + byRow.size()), false);
+        int index = 0;
+        for (var entry : byRow.entrySet()) {
+            entry.getValue().sort(java.util.Comparator.comparingInt(slot -> slot.x));
+            StringBuilder ids = new StringBuilder();
+            for (var slot : entry.getValue()) {
+                if (slot.getItem().isEmpty()) continue;
+                if (ids.length() > 0) ids.append(", ");
+                ids.append(slot.getItem().getItem()).append(" x").append(slot.getItem().getCount());
+            }
+            String line = "row " + (index++) + " y=" + entry.getKey()
+                    + " slots=" + entry.getValue().size() + " items=[" + ids + "]";
+            ctx.getSource().sendSuccess(() -> Component.literal(line), false);
+        }
+        return byRow.size();
     }
 
     private static int export(CommandContext<CommandSourceStack> ctx, String caseId) {
