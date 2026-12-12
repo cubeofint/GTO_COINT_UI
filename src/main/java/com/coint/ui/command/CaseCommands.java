@@ -142,16 +142,35 @@ public final class CaseCommands {
             return 0;
         }
 
-        // Sources: the open menu, or the container / item handler the player looks at.
-        // The first six rows are read top-down as mystical ... common.
+        // Rows are taken from the GUI geometry of the open container: group its slots by
+        // screen Y and sort by X. That matches what the player sees even when a modded
+        // container exposes slots in a different internal order.
         int sourceSlots = 0;
         java.util.function.IntFunction<ItemStack> getAt = null;
+        java.util.List<java.util.List<ItemStack>> rowView = null;
 
         var menu = player.containerMenu;
         if (menu != null && menu != player.inventoryMenu && menu.slots.size() >= 54) {
-            sourceSlots = menu.slots.size();
-            getAt = index -> menu.slots.get(index).getItem();
-        } else {
+            var byRow = new java.util.TreeMap<Integer, java.util.List<net.minecraft.world.inventory.Slot>>();
+            for (var slot : menu.slots) {
+                if (slot.container instanceof net.minecraft.world.entity.player.Inventory) continue;
+                byRow.computeIfAbsent(slot.y, key -> new java.util.ArrayList<>()).add(slot);
+            }
+            var rows = new java.util.ArrayList<java.util.List<ItemStack>>();
+            for (var entry : byRow.entrySet()) {
+                entry.getValue().sort(java.util.Comparator.comparingInt(slot -> slot.x));
+                var stacks = new java.util.ArrayList<ItemStack>();
+                for (var slot : entry.getValue()) stacks.add(slot.getItem());
+                rows.add(stacks);
+                if (rows.size() == 6) break;
+            }
+            if (rows.size() >= 3) {
+                rowView = rows;
+                sourceSlots = rows.size() * 9;
+            }
+        }
+
+        if (rowView == null) {
             var hit = player.pick(6.0D, 0.0F, false);
             if (hit instanceof net.minecraft.world.phys.BlockHitResult blockHit) {
                 var blockEntity = player.level().getBlockEntity(blockHit.getBlockPos());
@@ -170,10 +189,11 @@ public final class CaseCommands {
             }
         }
 
-        boolean useChest = getAt != null && sourceSlots >= 54;
+        boolean useChest = rowView != null || (getAt != null && sourceSlots >= 54);
         String[] rarities = useChest ? CHEST_RARITY : ROW_RARITY;
         int[] tierWeight = useChest ? CHEST_WEIGHT : ROW_WEIGHT;
         final java.util.function.IntFunction<ItemStack> source = getAt;
+        final java.util.List<java.util.List<ItemStack>> rows = rowView;
 
         List<CaseDefinition.Reward> pool = new ArrayList<>();
         int[] perRow = new int[rarities.length];
@@ -181,9 +201,15 @@ public final class CaseCommands {
         for (int row = 0; row < rarities.length; row++) {
             rowRange[row][0] = pool.size();
             for (int col = 0; col < 9; col++) {
-                ItemStack stack = useChest && source != null
-                        ? source.apply(row * 9 + col)
-                        : player.getInventory().getItem(9 + row * 9 + col);
+                ItemStack stack;
+                if (rows != null) {
+                    stack = row < rows.size() && col < rows.get(row).size()
+                            ? rows.get(row).get(col) : ItemStack.EMPTY;
+                } else if (useChest && source != null) {
+                    stack = source.apply(row * 9 + col);
+                } else {
+                    stack = player.getInventory().getItem(9 + row * 9 + col);
+                }
                 if (stack.isEmpty()) continue;
                 ResourceLocation itemId = ForgeRegistries.ITEMS.getKey(stack.getItem());
                 if (itemId == null) continue;
