@@ -73,11 +73,13 @@ public final class CaseService {
         PENDING.put(player.getUUID(), new Pending(def.id, reward.copy()));
         String rarity = CaseCatalog.rewardRarity(picked, def.totalWeight());
         if (hasLegendary(def)) {
-            int nextPity = (CaseCatalog.GUARANTEE_RARITY.equals(rarity) || guaranteed)
+            // Only the forced guarantee consumes the counter: a natural mystical drop
+            // does not "burn" the progress the player already earned.
+            int nextPity = guaranteed
                     ? 0 : Math.min(GUARANTEE_OPENS - 1, pity + 1);
             CaseInventory.setPity(player, def.id, nextPity);
         }
-        List<ItemStack> reel = buildReel(def, reward, random);
+        List<ItemStack> reel = buildReel(def, reward, random, guaranteed);
         int remaining = CaseInventory.count(player, def.id);
         CaseNetwork.result(player, def.id, reward, RESULT_INDEX, reel, remaining);
         CaseNetwork.sync(player);
@@ -174,15 +176,32 @@ public final class CaseService {
         return null;
     }
 
+    /** Every valid mystical reward; used as reel filler on a guaranteed open. */
+    private static List<CaseDefinition.Reward> mysticalRewards(CaseDefinition def) {
+        int total = def.totalWeight();
+        List<CaseDefinition.Reward> list = new ArrayList<>();
+        for (CaseDefinition.Reward reward : def.pool) {
+            if (reward != null && reward.weight > 0
+                    && CaseCatalog.GUARANTEE_RARITY.equals(CaseCatalog.rewardRarity(reward, total))
+                    && !CaseCatalog.stack(reward.item, 1).isEmpty()) {
+                list.add(reward);
+            }
+        }
+        return list;
+    }
+
     private static List<ItemStack> buildReel(CaseDefinition def, ItemStack result,
-                                             ThreadLocalRandom random) {
+                                             ThreadLocalRandom random, boolean guaranteed) {
+        List<CaseDefinition.Reward> mystical = guaranteed ? mysticalRewards(def) : List.of();
         List<ItemStack> reel = new ArrayList<>(REEL_SIZE);
         for (int i = 0; i < REEL_SIZE; i++) {
             if (i == RESULT_INDEX) {
                 reel.add(result.copy());
                 continue;
             }
-            CaseDefinition.Reward decoy = def.pick(random);
+            CaseDefinition.Reward decoy = mystical.isEmpty()
+                    ? def.pick(random)
+                    : mystical.get(random.nextInt(mystical.size()));
             ItemStack stack = decoy == null ? ItemStack.EMPTY
                     : CaseCatalog.stack(decoy, def.amountFor(decoy, random));
             reel.add(stack.isEmpty() ? result.copy() : stack);
