@@ -102,23 +102,23 @@ public final class TesseractView extends View {
 
     private int primary() {
         return switch (tier) {
-            case 1 -> 0xFF3FC46A;
-            case 2 -> 0xFF5E86D8;
-            case 3 -> 0xFFB361D9;
-            case 4 -> 0xFFE05C5C;
-            case 5 -> 0xFFE0B45C;
-            default -> 0xFF9AA6B8;
+            case 1 -> 0xFF2E9E5B;
+            case 2 -> 0xFF4F6FA8;
+            case 3 -> 0xFF9E4FA8;
+            case 4 -> 0xFFC05A5A;
+            case 5 -> 0xFFC9A45C;
+            default -> 0xFF6E6E6E;
         };
     }
 
     private int accent() {
         return switch (tier) {
-            case 1 -> 0xFF5E86D8;
+            case 1 -> 0xFF4F6FA8;
             case 2 -> 0xFF7A9BFF;
-            case 3 -> 0xFF5E86D8;
-            case 4 -> 0xFFE0B45C;
-            case 5 -> 0xFFE05C5C;
-            default -> 0xFF8FA4C8;
+            case 3 -> 0xFF4F6FA8;
+            case 4 -> 0xFFC9A45C;
+            case 5 -> 0xFFC05A5A;
+            default -> 0xFF8A8A8A;
         };
     }
 

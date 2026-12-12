@@ -203,12 +203,12 @@ public final class CaseCatalog {
     public static int gradeColor(String grade) {
         if (grade == null) return 0xFF8FA4C8;
         return switch (grade.toLowerCase(Locale.ROOT)) {
-            case "uncommon" -> 0xFF3FC46A;
-            case "rare" -> 0xFF5E86D8;
-            case "epic" -> 0xFFB361D9;
-            case "legendary" -> 0xFFE05C5C;
-            case "mystical" -> 0xFFE0B45C;
-            default -> 0xFF9AA6B8;
+            case "uncommon" -> 0xFF2E9E5B;
+            case "rare" -> 0xFF4F6FA8;
+            case "epic" -> 0xFF9E4FA8;
+            case "legendary" -> 0xFFC05A5A;
+            case "mystical" -> 0xFFC9A45C;
+            default -> 0xFF6E6E6E;
         };
     }
 
@@ -272,12 +272,12 @@ public final class CaseCatalog {
     public static int rewardColor(String rarity) {
         if (rarity == null) return 0xFF9AA6B8;
         return switch (rarity.toLowerCase(Locale.ROOT)) {
-            case "uncommon" -> 0xFF3FC46A;
-            case "rare" -> 0xFF5E86D8;
-            case "epic" -> 0xFFB361D9;
-            case "legendary" -> 0xFFE05C5C;
-            case "mystical" -> 0xFFE0B45C;
-            default -> 0xFF9AA6B8;
+            case "uncommon" -> 0xFF2E9E5B;
+            case "rare" -> 0xFF4F6FA8;
+            case "epic" -> 0xFF9E4FA8;
+            case "legendary" -> 0xFFC05A5A;
+            case "mystical" -> 0xFFC9A45C;
+            default -> 0xFF6E6E6E;
         };
     }
 
