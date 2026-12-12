@@ -58,6 +58,7 @@ public final class CaseCommands {
                 .then(Commands.literal("debugrows").executes(CaseCommands::debugRows))
                 .then(Commands.literal("export")
                         .executes(ctx -> export(ctx, null))
+                        .then(Commands.literal("all").executes(ctx -> export(ctx, null)))
                         .then(Commands.argument("case", StringArgumentType.word())
                                 .executes(ctx -> export(ctx,
                                         StringArgumentType.getString(ctx, "case")))))
