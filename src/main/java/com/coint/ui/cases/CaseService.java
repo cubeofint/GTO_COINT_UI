@@ -54,7 +54,7 @@ public final class CaseService {
             return;
         }
         int amount = def.amountFor(picked, random);
-        ItemStack reward = CaseCatalog.stack(picked.item, amount);
+        ItemStack reward = CaseCatalog.stack(picked, amount);
         if (reward.isEmpty()) {
             CaseNetwork.error(player, "Награда недоступна в этой сборке.");
             return;
@@ -184,7 +184,7 @@ public final class CaseService {
             }
             CaseDefinition.Reward decoy = def.pick(random);
             ItemStack stack = decoy == null ? ItemStack.EMPTY
-                    : CaseCatalog.stack(decoy.item, def.amountFor(decoy, random));
+                    : CaseCatalog.stack(decoy, def.amountFor(decoy, random));
             reel.add(stack.isEmpty() ? result.copy() : stack);
         }
         return reel;

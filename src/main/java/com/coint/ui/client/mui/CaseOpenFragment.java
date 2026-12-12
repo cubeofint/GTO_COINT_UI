@@ -488,7 +488,7 @@ public final class CaseOpenFragment extends Fragment {
             CaseDefinition.Reward reward = rewards.get(i);
             String rarity = CaseCatalog.rewardRarity(reward, total);
             int color = CaseCatalog.rewardColor(rarity);
-            ItemStack stack = CaseCatalog.stack(reward.item, 1);
+            ItemStack stack = CaseCatalog.stack(reward, 1);
             ItemIcons.warm(stack);
 
             AbsoluteLayout tileView = new AbsoluteLayout(ctx);
@@ -554,6 +554,9 @@ public final class CaseOpenFragment extends Fragment {
                     if (in) {
                         List<net.minecraft.network.chat.Component> lines = new ArrayList<>();
                         lines.add(net.minecraft.network.chat.Component.literal(label));
+                        for (String extra : tooltipLines(stack, 8)) {
+                            lines.add(net.minecraft.network.chat.Component.literal(extra));
+                        }
                         lines.add(net.minecraft.network.chat.Component.literal(rarityLabel));
                         lines.add(net.minecraft.network.chat.Component.literal(amount));
                         tooltipSurface.setText(lines);

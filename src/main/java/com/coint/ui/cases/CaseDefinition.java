@@ -18,6 +18,8 @@ public final class CaseDefinition {
 
     public static final class Reward {
         public String item = "";
+        /** Optional SNBT of the full stack (shulker contents, custom name, enchants...). */
+        public String nbt = "";
         public int min = 1;
         public int max = 1;
         public int weight = 1;

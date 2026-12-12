@@ -259,6 +259,20 @@ public final class CaseCatalog {
         }
     }
 
+    /** Builds the reward stack including its stored SNBT (shulker contents, custom name). */
+    public static ItemStack stack(CaseDefinition.Reward reward, int count) {
+        if (reward == null) return ItemStack.EMPTY;
+        ItemStack stack = stack(reward.item, count);
+        if (stack.isEmpty() || reward.nbt == null || reward.nbt.isBlank()) return stack;
+        try {
+            var tag = net.minecraft.nbt.TagParser.parseTag(reward.nbt);
+            stack.setTag(tag);
+        } catch (Throwable t) {
+            CointUiMod.LOGGER.warn("[Cases] bad NBT for {}: {}", reward.item, t.toString());
+        }
+        return stack;
+    }
+
     public static ItemStack icon(CaseDefinition def) {
         if (def == null) return ItemStack.EMPTY;
         ItemStack icon = stack(def.icon, 1);

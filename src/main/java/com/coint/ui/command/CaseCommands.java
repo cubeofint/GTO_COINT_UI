@@ -403,6 +403,9 @@ public final class CaseCommands {
         if (itemId == null) return;
         CaseDefinition.Reward reward = new CaseDefinition.Reward();
         reward.item = itemId.toString();
+        if (stack.hasTag()) {
+            reward.nbt = stack.getTag().toString();
+        }
         reward.min = Math.max(1, Math.min(64, stack.getCount()));
         reward.max = reward.min;
         reward.weight = 1;
