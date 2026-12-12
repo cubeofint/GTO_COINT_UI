@@ -25,6 +25,12 @@ public final class ClientEdition {
     }
 
     private static boolean resolve() {
+        // An explicit launch argument marks the whole instance, so it beats the cached
+        // branding of whatever server was joined last.
+        com.coint.ui.config.CointLaunchArgs.Edition explicit =
+                com.coint.ui.config.CointLaunchArgs.explicitEdition();
+        if (explicit != null) return explicit
+                == com.coint.ui.config.CointLaunchArgs.Edition.EXPERT;
         String branding = ClientBranding.edition();
         if (!branding.isBlank()) return "expert".equalsIgnoreCase(branding);
         Boolean title = windowTitleExpert();

@@ -69,6 +69,19 @@ public final class CointLaunchArgs {
         return edition() == Edition.EXPERT;
     }
 
+    /**
+     * Edition explicitly requested by {@code -Dcoint.edition} or {@code COINT_EDITION}.
+     * Returns {@code null} when neither is set, so callers can fall back to runtime
+     * sources (server branding, title, marker).
+     */
+    public static Edition explicitEdition() {
+        String property = property(PROP_EDITION);
+        if (!property.isEmpty()) return parse(property, PROP_EDITION);
+        String env = System.getenv().getOrDefault(ENV_EDITION, "").trim();
+        if (!env.isEmpty()) return parse(env, ENV_EDITION);
+        return null;
+    }
+
     public static String editionLabel() {
         return edition().label();
     }
