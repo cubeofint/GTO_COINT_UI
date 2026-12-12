@@ -88,6 +88,7 @@ public final class CointBpCommand {
                 .then(Commands.literal("prem").executes(ctx -> createPool(ctx, true))));
 
         bp.then(Commands.literal("create_json").executes(CointBpCommand::createJson));
+        bp.then(Commands.literal("export").executes(CointBpCommand::exportTracks));
 
         return bp;
     }
@@ -407,6 +408,55 @@ public final class CointBpCommand {
     }
 
     /** Packs the current free/premium pools into config/coint_ui_rewards.json (web panel format). */
+    /**
+     * {@code /coint bp export} - dumps both battle-pass tracks into one JSON file
+     * in {@code config/coint_ui/out_bp_<stamp>.json}.
+     */
+    private static int exportTracks(CommandContext<CommandSourceStack> ctx) {
+        try {
+            com.google.gson.JsonObject root = new com.google.gson.JsonObject();
+            root.addProperty("version", 1);
+            root.addProperty("maxTier", com.coint.ui.data.BpRewards.MAX_TIER);
+
+            com.google.gson.JsonArray free = new com.google.gson.JsonArray();
+            com.google.gson.JsonArray premium = new com.google.gson.JsonArray();
+            for (int tier = 1; tier <= com.coint.ui.data.BpRewards.MAX_TIER; tier++) {
+                free.add(entry(tier, com.coint.ui.data.BpRewards.free(tier)));
+                premium.add(entry(tier, com.coint.ui.data.BpRewards.premium(tier)));
+            }
+            root.add("free", free);
+            root.add("premium", premium);
+
+            String stamp = java.time.LocalDateTime.now()
+                    .format(java.time.format.DateTimeFormatter.ofPattern("yyyyMMdd-HHmmss"));
+            java.nio.file.Path dir = net.minecraftforge.fml.loading.FMLPaths.CONFIGDIR.get()
+                    .resolve("coint_ui");
+            java.nio.file.Files.createDirectories(dir);
+            java.nio.file.Path target = dir.resolve("out_bp_" + stamp + ".json");
+            java.nio.file.Files.writeString(target, new com.google.gson.GsonBuilder()
+                    .setPrettyPrinting().create().toJson(root),
+                    java.nio.charset.StandardCharsets.UTF_8);
+
+            ctx.getSource().sendSuccess(() -> Component.literal(
+                            "Батл-пасс экспортирован: " + target.getFileName()
+                                    + " (" + com.coint.ui.data.BpRewards.MAX_TIER + " тиров × 2 трека)")
+                    .withStyle(ChatFormatting.GREEN), true);
+            return com.coint.ui.data.BpRewards.MAX_TIER;
+        } catch (Throwable t) {
+            ctx.getSource().sendFailure(Component.literal("Экспорт не удался: " + t));
+            return 0;
+        }
+    }
+
+    private static com.google.gson.JsonObject entry(int tier, Item item) {
+        com.google.gson.JsonObject json = new com.google.gson.JsonObject();
+        json.addProperty("tier", tier);
+        var id = net.minecraftforge.registries.ForgeRegistries.ITEMS.getKey(item);
+        json.addProperty("item", id == null ? "minecraft:air" : id.toString());
+        json.addProperty("count", com.coint.ui.data.BpRewards.count(tier));
+        return json;
+    }
+
     private static int createJson(CommandContext<CommandSourceStack> ctx) {
         boolean ok = com.coint.ui.data.RewardPools.export();
         if (!ok) {
