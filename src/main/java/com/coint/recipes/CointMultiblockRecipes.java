@@ -48,6 +48,9 @@ import java.util.Map;
 @Mod.EventBusSubscriber(modid = "coint_ui", bus = Mod.EventBusSubscriber.Bus.MOD)
 public final class CointMultiblockRecipes {
     private static final List<ResourceLocation> LOADED = new ArrayList<>();
+    private static final Map<ResourceLocation, com.gregtechceu.gtceu.api.recipe.GTRecipeDefinition> APPLIED =
+            new LinkedHashMap<>();
+    private static final Map<ResourceLocation, GTRecipeType> APPLIED_TYPES = new LinkedHashMap<>();
     private static final List<String> ERRORS = new ArrayList<>();
     /** True once GTOCore baked the search index; runtime re-registration would be invisible to machines. */
     private static volatile boolean baked;
@@ -62,6 +65,7 @@ public final class CointMultiblockRecipes {
     /** Called by the coremod right after {@code RecipeBuilder.finish()}. */
     public static void markBaked() {
         baked = true;
+        reapplyToTypeMaps();
         try {
             logType("photonic_weaving", CointRecipeTypes.PHOTONIC_WEAVING);
             logType("spacetime_compression", CointRecipeTypes.SPACETIME_COMPRESSION);
@@ -89,7 +93,7 @@ public final class CointMultiblockRecipes {
         lines.add("  photonic_weaving=" + count(CointRecipeTypes.PHOTONIC_WEAVING)
                 + " spacetime_compression=" + count(CointRecipeTypes.SPACETIME_COMPRESSION)
                 + " stargate_assembly=" + count(CointRecipeTypes.STARGATE_ASSEMBLY));
-        lines.add("  baked=" + baked);
+        lines.add("  baked=" + baked + " global=" + countGlobal());
         try {
             var defs = new java.util.LinkedHashMap<String, com.gregtechceu.gtceu.api.machine.MachineDefinition>();
             defs.put("loom", CointRecipeMachines.photonicLoom());
@@ -112,6 +116,56 @@ public final class CointMultiblockRecipes {
             lines.add("  machine probe failed: " + t);
         }
         return lines;
+    }
+
+    /**
+     * GTOCore rebuilds the per-type recipe maps inside finish(), dropping definitions
+     * that were saved too late. Put them back and clear the cached search DB so the
+     * machine-side search re-indexes from the map on first use.
+     */
+    private static void reapplyToTypeMaps() {
+        try {
+            int restored = 0;
+            for (var entry : APPLIED.entrySet()) {
+                var type = APPLIED_TYPES.get(entry.getKey());
+                var definition = entry.getValue();
+                if (type == null || definition == null) continue;
+                if (!type.recipes.containsKey(entry.getKey())) {
+                    type.recipes.put(entry.getKey(), definition);
+                    restored++;
+                }
+                resetDb(type);
+            }
+            com.coint.ui.CointUiMod.LOGGER.info(
+                    "[COINT] post-bake restore: {} definition(s) re-added, "
+                            + "photonic_weaving={} spacetime_compression={} stargate_assembly={} global={}",
+                    restored,
+                    count(CointRecipeTypes.PHOTONIC_WEAVING),
+                    count(CointRecipeTypes.SPACETIME_COMPRESSION),
+                    count(CointRecipeTypes.STARGATE_ASSEMBLY),
+                    countGlobal());
+        } catch (Throwable t) {
+            com.coint.ui.CointUiMod.LOGGER.warn("[COINT] post-bake restore failed: {}", t.toString());
+        }
+    }
+
+    private static void resetDb(com.gregtechceu.gtceu.api.recipe.GTRecipeType type) {
+        try {
+            java.lang.reflect.Field field = com.gregtechceu.gtceu.api.recipe.GTRecipeType.class
+                    .getDeclaredField("db");
+            field.setAccessible(true);
+            field.set(type, null);
+        } catch (Throwable ignored) {
+            // field name changed - the map entries alone still help some code paths
+        }
+    }
+
+    private static int countGlobal() {
+        try {
+            return com.gtolib.api.recipe.RecipeBuilder.values().size();
+        } catch (Throwable t) {
+            return -1;
+        }
     }
 
     private static int count(com.gregtechceu.gtceu.api.recipe.GTRecipeType type) {
@@ -223,6 +277,8 @@ public final class CointMultiblockRecipes {
             }
         }
         LOADED.clear();
+        APPLIED.clear();
+        APPLIED_TYPES.clear();
 
         int added = 0;
         for (Map.Entry<ResourceLocation, JsonObject> entry : entries().entrySet()) {
@@ -233,7 +289,8 @@ public final class CointMultiblockRecipes {
             }
         }
         com.coint.ui.CointUiMod.LOGGER.info(
-                "[COINT] multiblock recipes loaded: {} ({} error(s))", added, ERRORS.size());
+                "[COINT] multiblock recipes loaded: {} ({} error(s), global={})",
+                added, ERRORS.size(), countGlobal());
         for (String error : ERRORS) {
             com.coint.ui.CointUiMod.LOGGER.warn("[COINT] recipe error: {}", error);
         }
@@ -290,7 +347,9 @@ public final class CointMultiblockRecipes {
             builder.outputFluids(fluid(output.get("fluid").getAsString(), amount));
         }
 
-        builder.save();
+        var definition = builder.save();
+        APPLIED.put(id, definition);
+        APPLIED_TYPES.put(id, type);
         LOADED.add(id);
         return true;
     }
