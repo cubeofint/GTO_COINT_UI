@@ -12,6 +12,9 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.crafting.Ingredient;
+import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraftforge.fluids.FluidStack;
 import net.minecraftforge.fml.ModList;
@@ -146,13 +149,14 @@ public final class CointMultiblockRecipes {
                 if (input.has("not_consumable") && input.get("not_consumable").getAsBoolean()) {
                     throw new IllegalArgumentException("not_consumable tags are not supported");
                 }
-                builder.inputItems(tag, count);
+                builder.inputItems(Ingredient.of(tag), count);
             } else if (input.has("item")) {
                 ItemStack stack = item(input.get("item").getAsString(), count);
+                Ingredient ingredient = Ingredient.of(stack);
                 if (input.has("not_consumable") && input.get("not_consumable").getAsBoolean()) {
-                    builder.notConsumable(stack);
+                    builder.notConsumable(ingredient);
                 } else {
-                    builder.inputItems(stack);
+                    builder.inputItems(ingredient, count);
                 }
             }
         }
@@ -201,13 +205,17 @@ public final class CointMultiblockRecipes {
 
     private static ItemStack item(String id, int count) {
         Item item = ForgeRegistries.ITEMS.getValue(new ResourceLocation(id));
-        if (item == null) throw new IllegalArgumentException("unknown item " + id);
+        if (item == null || item == Items.AIR) {
+            throw new IllegalArgumentException("unknown item " + id);
+        }
         return new ItemStack(item, count);
     }
 
     private static FluidStack fluid(String id, int amount) {
         Fluid fluid = ForgeRegistries.FLUIDS.getValue(new ResourceLocation(id));
-        if (fluid == null) throw new IllegalArgumentException("unknown fluid " + id);
+        if (fluid == null || fluid == Fluids.EMPTY) {
+            throw new IllegalArgumentException("unknown fluid " + id);
+        }
         return new FluidStack(fluid, amount);
     }
 
