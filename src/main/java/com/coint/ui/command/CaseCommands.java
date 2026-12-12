@@ -296,12 +296,6 @@ public final class CaseCommands {
         CaseCatalog.put(def);
         CaseDefinition result = def;
         boolean saved = CaseCatalog.save();
-        try {
-            CaseCatalog.export(result.id);
-        } catch (Throwable t) {
-            ctx.getSource().sendSuccess(() -> Component.literal(
-                    "export failed: " + t.getMessage()).withStyle(ChatFormatting.RED), false);
-        }
 
         for (ServerPlayer online : ctx.getSource().getServer().getPlayerList().getPlayers()) {
             CaseNetwork.syncCatalog(online);

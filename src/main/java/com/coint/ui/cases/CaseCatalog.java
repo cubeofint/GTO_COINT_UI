@@ -150,9 +150,12 @@ public final class CaseCatalog {
     }
 
     /**
-     * Writes {@code out_case_<id>.json} for one case (or all when {@code id} is null).
-     * The file uses the same root shape as {@code cases.json}, so it can be merged
-     * into the shipped defaults unchanged.
+     * Exports cases to {@code config/coint_ui}.
+     * <ul>
+     *     <li>{@code id == null} - one {@code out_cases_all_<stamp>.json} with the whole roster;</li>
+     *     <li>{@code id} - one {@code out_case_<id>_<stamp>.json}.</li>
+     * </ul>
+     * Returns the number of cases written (0 when the id is unknown).
      */
     public static synchronized int export(String id) throws Exception {
         Path dir = overrideDir();
@@ -160,26 +163,31 @@ public final class CaseCatalog {
         Files.createDirectories(dir);
         String stamp = java.time.LocalDateTime.now()
                 .format(java.time.format.DateTimeFormatter.ofPattern("yyyyMMdd-HHmmss"));
-        int written = 0;
+
+        if (id == null) {
+            Root root = new Root();
+            root.cases = new ArrayList<>(all());
+            Path target = dir.resolve("out_cases_all_" + stamp + ".json");
+            try (Writer writer = Files.newBufferedWriter(target, StandardCharsets.UTF_8)) {
+                writer.write(GSON.toJson(root));
+            }
+            CointUiMod.LOGGER.info("[Cases] exported {}", target);
+            return root.cases.size();
+        }
+
         for (CaseDefinition def : all()) {
-            if (id != null && !def.id.equalsIgnoreCase(id)) continue;
+            if (!def.id.equalsIgnoreCase(id)) continue;
             Root root = new Root();
             root.cases = new ArrayList<>();
             root.cases.add(def);
-            String json = GSON.toJson(root);
-            String base = "out_case_" + def.id + "_" + stamp;
-            Path target = dir.resolve(base + ".json");
+            Path target = dir.resolve("out_case_" + def.id + "_" + stamp + ".json");
             try (Writer writer = Files.newBufferedWriter(target, StandardCharsets.UTF_8)) {
-                writer.write(json);
+                writer.write(GSON.toJson(root));
             }
-            Path txt = dir.resolve(base + ".txt");
-            try (Writer writer = Files.newBufferedWriter(txt, StandardCharsets.UTF_8)) {
-                writer.write(json);
-            }
-            CointUiMod.LOGGER.info("[Cases] exported {} (and .txt)", target);
-            written++;
+            CointUiMod.LOGGER.info("[Cases] exported {}", target);
+            return 1;
         }
-        return written;
+        return 0;
     }
 
     /** Adds or replaces one case in the live catalog. */
