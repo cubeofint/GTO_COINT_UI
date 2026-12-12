@@ -62,6 +62,33 @@ public final class CointMultiblockRecipes {
     /** Called by the coremod right after {@code RecipeBuilder.finish()}. */
     public static void markBaked() {
         baked = true;
+        try {
+            logType("photonic_weaving", CointRecipeTypes.PHOTONIC_WEAVING);
+            logType("spacetime_compression", CointRecipeTypes.SPACETIME_COMPRESSION);
+            logType("stargate_assembly", CointRecipeTypes.STARGATE_ASSEMBLY);
+            for (var entry : new java.util.LinkedHashMap<String, com.gregtechceu.gtceu.api.machine.MachineDefinition>() {{
+                put("loom", CointRecipeMachines.photonicLoom());
+                put("chamber", CointRecipeMachines.spacetimeCompressionChamber());
+                put("foundry", CointRecipeMachines.stargateFoundry());
+            }}.entrySet()) {
+                var def = entry.getValue();
+                if (def == null) continue;
+                com.coint.ui.CointUiMod.LOGGER.info(
+                        "[COINT] machine {} recipeTypes={}", entry.getKey(),
+                        java.util.Arrays.toString(def.getRecipeTypes()));
+            }
+        } catch (Throwable t) {
+            com.coint.ui.CointUiMod.LOGGER.warn("[COINT] machine recipe type probe failed: {}", t.toString());
+        }
+    }
+
+    private static void logType(String name, com.gregtechceu.gtceu.api.recipe.GTRecipeType type) {
+        if (type == null) {
+            com.coint.ui.CointUiMod.LOGGER.warn("[COINT] recipe type {} is null", name);
+            return;
+        }
+        com.coint.ui.CointUiMod.LOGGER.info(
+                "[COINT] recipe type {} has {} recipe(s)", name, type.recipes.size());
     }
 
     public static boolean isBaked() {
