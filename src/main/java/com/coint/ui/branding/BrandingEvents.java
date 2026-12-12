@@ -16,7 +16,8 @@ public final class BrandingEvents {
     public static void onLogin(PlayerEvent.PlayerLoggedInEvent event) {
         if (!(event.getEntity() instanceof ServerPlayer player)) return;
         try {
-            var packet = new BrandingPacket(ServerBranding.badge(), ServerBranding.serverLine());
+            var packet = new BrandingPacket(ServerBranding.badge(), ServerBranding.serverLine(),
+                    ServerBranding.edition());
             com.coint.ui.network.BpNetwork.CHANNEL.send(
                     PacketDistributor.PLAYER.with(() -> player), packet);
         } catch (Throwable t) {

@@ -36,6 +36,11 @@ public final class ServerBranding {
         return value("serverLine");
     }
 
+    /** {@code normal} or {@code expert}; controls the small tag under the subtitle. */
+    public static String edition() {
+        return value("edition");
+    }
+
     private static String value(String key) {
         Properties props = load();
         return props.getProperty(key, "").trim();
@@ -50,10 +55,12 @@ public final class ServerBranding {
             if (!Files.exists(path)) {
                 Files.createDirectories(path.getParent());
                 Files.writeString(path, """
-                        # Text shown in the COINT main menu top bar (empty = default build edition).
-                        badge=GTO EXPERT
+                        # Text shown in the COINT main menu top bar (empty = hidden).
+                        badge=
                         # Small line under the online card (empty = default text).
-                        serverLine=GREG TECH ODYSSEY · COINT GTO EXPERT
+                        serverLine=GREG TECH ODYSSEY · COINT GTO
+                        # normal | expert - small tag under the subtitle.
+                        edition=normal
                         """, StandardCharsets.UTF_8);
             }
             if (Files.exists(path)) {

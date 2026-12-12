@@ -20,7 +20,7 @@ import java.util.function.Supplier;
 
 /** Forge network channel for battle-pass sync and reward claiming. */
 public final class BpNetwork {
-    private static final String PROTOCOL = "12";  // client-side structure hiding (state-carrying)
+    private static final String PROTOCOL = "13";  // client-side structure hiding (state-carrying)
     public static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(
             new ResourceLocation(CointUiMod.MOD_ID, "main"),
             () -> PROTOCOL, PROTOCOL::equals, PROTOCOL::equals);

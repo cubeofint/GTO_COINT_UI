@@ -231,19 +231,29 @@ public final class TitleFragment extends Fragment {
         MuiUi.fitToWidth(subtitle, 600F * s);
         at(canvas, subtitle, 338F, 462F, 640F, 28F);
 
+        // Edition tag under the subtitle: server branding wins, build marker is the fallback.
+        String edition = com.coint.ui.client.ClientBranding.edition();
+        if (edition.isBlank()) {
+            edition = com.coint.ui.client.Edition.expert() ? "expert" : "normal";
+        }
+        boolean expert = "expert".equalsIgnoreCase(edition);
+        TextView editionTag = MuiUi.textFixed(ctx, expert ? "EXPERT" : "NORMAL",
+                10F * s, expert ? 0xFFFFD166 : DIM, tekturBold());
+        at(canvas, editionTag, 340F, 490F, 300F, 14F);
+
         TextView tagline = MuiUi.textFixed(ctx, L10n.tr("coint_ui.menu.tagline"), 15F * s, MUTED,
                 tektur());
         MuiUi.fitToWidth(tagline, 680F * s);
-        at(canvas, tagline, 340F, 500F, 700F, 24F);
+        at(canvas, tagline, 340F, 508F, 700F, 24F);
 
         View rule = new View(ctx);
         rule.setBackground(MuiUi.gradient(0x004169F5, 0x554169F5, 0F));
-        at(canvas, rule, 340F, 532F, 340F, 1F);
+        at(canvas, rule, 340F, 538F, 340F, 1F);
 
         String name = Minecraft.getInstance().getUser().getName();
         TextView welcome = MuiUi.textFixed(ctx,
                 L10n.tr("coint_ui.menu.welcome", name), 11F * s, DIM, tektur());
-        at(canvas, welcome, 340F, 546F, 520F, 20F);
+        at(canvas, welcome, 340F, 550F, 520F, 20F);
 
         if (ClientPrefs.motionFx()) {
             entrance(wordmark, 0, 24F * s);

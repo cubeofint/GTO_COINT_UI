@@ -17,6 +17,7 @@ public final class ClientBranding {
     private static final String FILE = "branding.properties";
     private static volatile String badge;
     private static volatile String serverLine;
+    private static volatile String edition;
 
     private ClientBranding() {}
 
@@ -30,9 +31,19 @@ public final class ClientBranding {
         return serverLine == null ? "" : serverLine;
     }
 
-    public static void apply(String newBadge, String newServerLine) {
+    public static String edition() {
+        load();
+        return edition == null ? "" : edition;
+    }
+
+    public static boolean expert() {
+        return "expert".equalsIgnoreCase(edition());
+    }
+
+    public static void apply(String newBadge, String newServerLine, String newEdition) {
         badge = newBadge == null ? "" : newBadge;
         serverLine = newServerLine == null ? "" : newServerLine;
+        edition = newEdition == null ? "" : newEdition;
         save();
     }
 
@@ -51,6 +62,7 @@ public final class ClientBranding {
         }
         badge = props.getProperty("badge", "").trim();
         serverLine = props.getProperty("serverLine", "").trim();
+        edition = props.getProperty("edition", "").trim();
     }
 
     private static void save() {
@@ -58,6 +70,7 @@ public final class ClientBranding {
             Properties props = new Properties();
             props.setProperty("badge", badge == null ? "" : badge);
             props.setProperty("serverLine", serverLine == null ? "" : serverLine);
+            props.setProperty("edition", edition == null ? "" : edition);
             Path path = path();
             Files.createDirectories(path.getParent());
             try (OutputStream out = Files.newOutputStream(path)) {
