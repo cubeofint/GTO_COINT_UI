@@ -46,6 +46,7 @@ public final class CasesTabView extends AbsoluteLayout {
         final View aura;
         final View gradePill;
         final List<View> sparkles;
+        final boolean armed;
         final float phase;
         final float glowBase;
         final float glowAmp;
@@ -55,13 +56,15 @@ public final class CasesTabView extends AbsoluteLayout {
         boolean lifted;
 
         CardFx(View card, ImageView art, View glow, View aura, View gradePill,
-               List<View> sparkles, float phase, float glowBase, float glowAmp, float bobAmp) {
+               List<View> sparkles, boolean armed, float phase,
+               float glowBase, float glowAmp, float bobAmp) {
             this.card = card;
             this.art = art;
             this.glow = glow;
             this.aura = aura;
             this.gradePill = gradePill;
             this.sparkles = sparkles;
+            this.armed = armed;
             this.phase = phase;
             this.glowBase = glowBase;
             this.glowAmp = glowAmp;
@@ -215,10 +218,13 @@ public final class CasesTabView extends AbsoluteLayout {
         int pity = ClientCases.pity(def.id);
         int limit = com.coint.ui.cases.CaseService.GUARANTEE_OPENS;
         boolean guarantee = CaseCatalog.hasLegendary(def);
+        boolean armed = guarantee && pity >= limit - 1;
         addText(card, "Гарант", 12F, MuiUi.alumniBold(), 0xFFB7C8E6,
                 16F, 270F, 100F, 16F, Gravity.START);
-        addText(card, guarantee ? Math.min(pity, limit) + "/" + limit : "—", 13F, MuiUi.alumniBold(),
-                guarantee ? (pity >= limit - 1 ? GOLD : CYAN) : MUTED, 100F, 270F, 84F, 16F, Gravity.END);
+        String guaranteeText = guarantee
+                ? (armed ? limit : Math.min(pity, limit)) + "/" + limit : "—";
+        addText(card, guaranteeText, 13F, MuiUi.alumniBold(),
+                guarantee ? (armed ? GOLD : CYAN) : MUTED, 100F, 270F, 84F, 16F, Gravity.END);
 
         AbsoluteLayout bar = new AbsoluteLayout(getContext());
         View track = new View(getContext());
@@ -229,7 +235,8 @@ public final class CasesTabView extends AbsoluteLayout {
         float gap = 2F;
         for (int i = 0; i < limit; i++) {
             View dot = new View(getContext());
-            dot.setBackground(MuiUi.solid(guarantee && i < pity ? 0xFFFFD166 : 0xFF1B3050, d(3)));
+            dot.setBackground(MuiUi.solid(guarantee && i < (armed ? limit : pity)
+                    ? 0xFFFFD166 : 0xFF1B3050, d(3)));
             bar.addView(dot, at(seg, 8F, i * (seg + gap), 0F));
         }
         card.addView(bar, at(168F, 8F, 16F, 290F));
@@ -261,7 +268,7 @@ public final class CasesTabView extends AbsoluteLayout {
 
         float glowBase = rank >= 4 ? 0.55F : rank == 3 ? 0.62F : rank == 2 ? 0.72F : 0.85F;
         float glowAmp = rank >= 4 ? 0.45F : rank == 3 ? 0.38F : rank == 2 ? 0.28F : 0.15F;
-        CardFx fx = new CardFx(card, icon, glow, aura, gradePill, sparkles, index * 0.9F,
+        CardFx fx = new CardFx(card, icon, glow, aura, gradePill, sparkles, armed, index * 0.9F,
                 glowBase, glowAmp, rank >= 3 ? 3F : 2F);
         cardsFx.add(fx);
 
@@ -309,8 +316,20 @@ public final class CasesTabView extends AbsoluteLayout {
                 }
 
                 float glowBoost = f.hoverNow * 0.28F;
-                f.glow.setAlpha(Math.min(1F, f.glowBase + f.glowAmp * wave + glowBoost));
-                f.aura.setAlpha(Math.min(1F, 0.5F + 0.5F * wave + f.hoverNow * 0.22F));
+                if (f.armed) {
+                    // Guarantee armed: pronounced heartbeat on the card frame.
+                    float pulse = 0.5F + 0.5F * (float) Math.sin(p * 2.2F + f.phase);
+                    f.glow.setAlpha(Math.min(1F, f.glowBase + 0.5F * pulse + glowBoost));
+                    f.aura.setAlpha(0.35F + 0.65F * pulse + f.hoverNow * 0.22F);
+                    float beat = 1F + 0.025F * pulse;
+                    f.card.setScaleX(beat);
+                    f.card.setScaleY(beat);
+                } else {
+                    f.card.setScaleX(1F);
+                    f.card.setScaleY(1F);
+                    f.glow.setAlpha(Math.min(1F, f.glowBase + f.glowAmp * wave + glowBoost));
+                    f.aura.setAlpha(Math.min(1F, 0.5F + 0.5F * wave + f.hoverNow * 0.22F));
+                }
                 f.gradePill.setAlpha(0.9F + 0.1F * f.hoverNow);
 
                 float bob = (float) Math.sin(p + f.phase * 1.3F);

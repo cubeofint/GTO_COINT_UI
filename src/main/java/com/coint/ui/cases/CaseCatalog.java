@@ -327,13 +327,16 @@ public final class CaseCatalog {
         return "common";
     }
 
-    /** True when the pool defines at least one valid legendary reward (guarantee applies). */
+    /** The guarantee only targets the top tier. */
+    public static final String GUARANTEE_RARITY = "mystical";
+
+    /** True when the pool defines at least one valid mystical reward (guarantee applies). */
     public static boolean hasLegendary(CaseDefinition def) {
         if (def == null) return false;
         int total = def.totalWeight();
         for (CaseDefinition.Reward reward : def.pool) {
             if (reward != null && reward.weight > 0
-                    && isHighTier(rewardRarity(reward, total))
+                    && GUARANTEE_RARITY.equals(rewardRarity(reward, total))
                     && !stack(reward.item, 1).isEmpty()) {
                 return true;
             }

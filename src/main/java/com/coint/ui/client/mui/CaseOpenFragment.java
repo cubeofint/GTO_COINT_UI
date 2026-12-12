@@ -383,7 +383,7 @@ public final class CaseOpenFragment extends Fragment {
                 16F, 6F, 200F, 14F, Gravity.START);
         addText(box, has ? "Из каждого " + limit + "-го кейса" : "Легендарных наград нет",
                 12F, MuiUi.alumniBold(), WHITE, 16F, 22F, 460F, 20F, Gravity.START);
-        addText(box, has ? "гарантированно выпадет легендарный предмет" : "гарант не применяется",
+        addText(box, has ? "гарантированно выпадет мифический предмет" : "гарант не применяется",
                 9F, MuiUi.alumni(), MUTED, 16F, 42F, 460F, 14F, Gravity.START);
         guaranteeText = addText(box, has ? "Прогресс гаранта: " + Math.min(pity, limit) + "/" + limit : "—",
                 11F, MuiUi.alumniBold(),
