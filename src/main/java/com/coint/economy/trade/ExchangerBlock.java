@@ -83,9 +83,19 @@ public class ExchangerBlock extends BaseEntityBlock {
     public void setPlacedBy(Level level, BlockPos pos, BlockState state,
                             LivingEntity placer, ItemStack stack) {
         super.setPlacedBy(level, pos, state, placer, stack);
-        if (level.isClientSide || !(placer instanceof Player player)) {
+        if (level.isClientSide) {
             return;
         }
+        // A console is strictly player-owned: block every automation installer so a second
+        // terminal cannot be planted through routers / deployers / formation planes.
+        if (!(placer instanceof ServerPlayer serverPlacer)
+                || serverPlacer.getServer() == null
+                || serverPlacer.getServer().getPlayerList()
+                        .getPlayer(serverPlacer.getUUID()) != serverPlacer) {
+            level.destroyBlock(pos, false);
+            return;
+        }
+        Player player = serverPlacer;
         if (player instanceof ServerPlayer serverPlayer
                 && TradeTiers.playerTier(serverPlayer) < TradeTiers.minConsoleTier()) {
             Notices.error(serverPlayer, "Торгомат доступен с эпохи "

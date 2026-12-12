@@ -79,6 +79,11 @@ public final class TradeTiers {
         if (player == null) {
             return -1;
         }
+        // Automation placers (Modular Routers, deployers, formation planes) carry an
+        // uninitialised permission capability; never query LuckPerms for them.
+        if (player instanceof net.minecraftforge.common.util.FakePlayer) {
+            return -1;
+        }
         int highest = -1;
         List<String> tiers = EconomyConfig.tradeTiers();
         if (EconomyConfig.tradeOperatorsHaveMaxTier() && player.hasPermissions(2)) {
@@ -88,8 +93,14 @@ public final class TradeTiers {
         if (!prefix.isBlank()) {
             for (int i = 0; i < tiers.size(); i++) {
                 PermissionNode<Boolean> node = node(prefix + tiers.get(i));
-                if (node != null && Boolean.TRUE.equals(PermissionAPI.getPermission(player, node))) {
-                    highest = i;
+                if (node == null) continue;
+                try {
+                    if (Boolean.TRUE.equals(PermissionAPI.getPermission(player, node))) {
+                        highest = i;
+                    }
+                } catch (Throwable ignored) {
+                    // LuckPerms may not have its capability ready yet (early ticks / fake players).
+                    break;
                 }
             }
         }
