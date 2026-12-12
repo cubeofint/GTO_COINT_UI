@@ -226,40 +226,34 @@ public final class TitleFragment extends Fragment {
         MuiUi.fitToWidth(wordmark, 650F * s);
         at(canvas, wordmark, 330F, 350F, 700F, 110F);
 
-        TextView subtitle = MuiUi.textFixed(ctx, L10n.tr("coint_ui.brand.sub"), 20F * s, CYAN,
-                tekturBold());
-        MuiUi.fitToWidth(subtitle, 600F * s);
-        at(canvas, subtitle, 338F, 462F, 640F, 28F);
-
-        // Edition tag under the subtitle: server branding wins, build marker is the fallback.
+        // Edition tag sits right under the COINT GTO wordmark, in the brand (Palui) face.
         String edition = com.coint.ui.client.ClientBranding.edition();
         if (edition.isBlank()) {
             edition = com.coint.ui.client.Edition.expert() ? "expert" : "normal";
         }
         boolean expert = "expert".equalsIgnoreCase(edition);
         TextView editionTag = MuiUi.textFixed(ctx, expert ? "EXPERT" : "NORMAL",
-                10F * s, expert ? 0xFFFFD166 : DIM, tekturBold());
-        at(canvas, editionTag, 340F, 490F, 300F, 14F);
+                18F * s, expert ? 0xFFFFD166 : MUTED, MuiUi.brand());
+        at(canvas, editionTag, 340F, 446F, 320F, 24F);
 
         TextView tagline = MuiUi.textFixed(ctx, L10n.tr("coint_ui.menu.tagline"), 15F * s, MUTED,
                 tektur());
         MuiUi.fitToWidth(tagline, 680F * s);
-        at(canvas, tagline, 340F, 508F, 700F, 24F);
+        at(canvas, tagline, 340F, 482F, 700F, 24F);
 
         View rule = new View(ctx);
         rule.setBackground(MuiUi.gradient(0x004169F5, 0x554169F5, 0F));
-        at(canvas, rule, 340F, 538F, 340F, 1F);
+        at(canvas, rule, 340F, 512F, 340F, 1F);
 
         String name = Minecraft.getInstance().getUser().getName();
         TextView welcome = MuiUi.textFixed(ctx,
-                L10n.tr("coint_ui.menu.welcome", name), 11F * s, DIM, tektur());
-        at(canvas, welcome, 340F, 550F, 520F, 20F);
+                L10n.tr("coint_ui.menu.welcome", name), 15F * s, 0xFFB7C8E6, tekturBold());
+        at(canvas, welcome, 340F, 524F, 520F, 24F);
 
         if (ClientPrefs.motionFx()) {
             entrance(wordmark, 0, 24F * s);
-            entrance(subtitle, 1, 24F * s);
-            entrance(tagline, 2, 24F * s);
-            entrance(welcome, 3, 24F * s);
+            entrance(tagline, 1, 24F * s);
+            entrance(welcome, 2, 24F * s);
         }
     }
 
