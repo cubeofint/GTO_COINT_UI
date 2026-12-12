@@ -165,12 +165,13 @@ public final class CointRecipeMachines {
         Block casing = CointRecipeBlocks.STARGATE_FOUNDRY_CASING.get();
         Block photonium = block("gtocore", "photonium_frame");
         Block glass = block("gtocore", "chaos_infinity_glass");
+        Block legacyGlass = block("gtocore", "infinity_glass");
         Block support = block("gtocore", "space_elevator_support");
 
         return pattern
                 .where('F', Predicates.blocks(photonium))
                 .where('B', casing(casing))
-                .where('G', Predicates.blocks(glass))
+                .where('G', Predicates.blocks(glass).or(Predicates.blocks(legacyGlass)))
                 .where('D', Predicates.blocks(support))
                 .where('E', Predicates.blocks(casing).or(Predicates.abilities(PartAbility.INPUT_ENERGY)))
                 .where('M', Predicates.blocks(casing).or(Predicates.abilities(PartAbility.MAINTENANCE)))

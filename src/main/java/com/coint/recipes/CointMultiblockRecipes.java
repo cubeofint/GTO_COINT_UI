@@ -93,7 +93,8 @@ public final class CointMultiblockRecipes {
         lines.add("  photonic_weaving=" + count(CointRecipeTypes.PHOTONIC_WEAVING)
                 + " spacetime_compression=" + count(CointRecipeTypes.SPACETIME_COMPRESSION)
                 + " stargate_assembly=" + count(CointRecipeTypes.STARGATE_ASSEMBLY));
-        lines.add("  baked=" + baked + " global=" + countGlobal());
+        lines.add("  baked=" + baked + " global=" + countGlobal()
+                + " registered=" + countRegistered());
         try {
             var defs = new java.util.LinkedHashMap<String, com.gregtechceu.gtceu.api.machine.MachineDefinition>();
             defs.put("loom", CointRecipeMachines.photonicLoom());
@@ -130,9 +131,18 @@ public final class CointMultiblockRecipes {
                 var type = APPLIED_TYPES.get(entry.getKey());
                 var definition = entry.getValue();
                 if (type == null || definition == null) continue;
+                var stored = definition;
+                if (!definition.registered) {
+                    // finish() never processed this definition, so it is marked as
+                    // not registered and the search DB ignores it. Rebuild a copy
+                    // flagged as registered.
+                    stored = registeredCopy(definition);
+                }
                 if (!type.recipes.containsKey(entry.getKey())) {
-                    type.recipes.put(entry.getKey(), definition);
+                    type.recipes.put(entry.getKey(), stored);
                     restored++;
+                } else if (stored != definition) {
+                    type.recipes.put(entry.getKey(), stored);
                 }
                 resetDb(type);
             }
@@ -146,6 +156,34 @@ public final class CointMultiblockRecipes {
                     countGlobal());
         } catch (Throwable t) {
             com.coint.ui.CointUiMod.LOGGER.warn("[COINT] post-bake restore failed: {}", t.toString());
+        }
+    }
+
+    private static com.gregtechceu.gtceu.api.recipe.GTRecipeDefinition registeredCopy(
+            com.gregtechceu.gtceu.api.recipe.GTRecipeDefinition source) {
+        try {
+            return new com.gregtechceu.gtceu.api.recipe.GTRecipeDefinition(
+                    true,
+                    source.recipeType,
+                    source.recipeCategory,
+                    source.id,
+                    source.itemInputs,
+                    source.itemOutputs,
+                    source.fluidInputs,
+                    source.fluidOutputs,
+                    java.util.Arrays.asList(source.conditions),
+                    java.util.Arrays.asList(source.recipeExtensions),
+                    java.util.Arrays.asList(source.tickRecipeExtensions),
+                    source.data,
+                    source.chanceFunction,
+                    source.eut,
+                    source.tier,
+                    source.duration,
+                    source.priority);
+        } catch (Throwable t) {
+            com.coint.ui.CointUiMod.LOGGER.warn(
+                    "[COINT] cannot mark {} as registered: {}", source.id, t.toString());
+            return source;
         }
     }
 
@@ -166,6 +204,14 @@ public final class CointMultiblockRecipes {
         } catch (Throwable t) {
             return -1;
         }
+    }
+
+    private static int countRegistered() {
+        int registered = 0;
+        for (var definition : APPLIED.values()) {
+            if (definition != null && definition.registered) registered++;
+        }
+        return registered;
     }
 
     private static int count(com.gregtechceu.gtceu.api.recipe.GTRecipeType type) {
