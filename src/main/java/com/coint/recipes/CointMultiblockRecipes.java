@@ -123,7 +123,7 @@ public final class CointMultiblockRecipes {
      * that were saved too late. Put them back and clear the cached search DB so the
      * machine-side search re-indexes from the map on first use.
      */
-    private static void reapplyToTypeMaps() {
+    public static void reapplyToTypeMaps() {
         try {
             int restored = 0;
             for (var entry : APPLIED.entrySet()) {
@@ -183,6 +183,18 @@ public final class CointMultiblockRecipes {
 
     public static boolean isBaked() {
         return baked;
+    }
+
+    /** Re-applies the definitions and reports the resulting per-type counts. */
+    public static void restoreAndReport(String where) {
+        reapplyToTypeMaps();
+        com.coint.ui.CointUiMod.LOGGER.info(
+                "[COINT] recipe maps after {}: photonic_weaving={} spacetime_compression={} "
+                        + "stargate_assembly={}",
+                where,
+                count(CointRecipeTypes.PHOTONIC_WEAVING),
+                count(CointRecipeTypes.SPACETIME_COMPRESSION),
+                count(CointRecipeTypes.STARGATE_ASSEMBLY));
     }
 
     public static List<String> errors() {
