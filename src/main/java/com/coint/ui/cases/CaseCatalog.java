@@ -161,6 +161,7 @@ public final class CaseCatalog {
             case "rare" -> 2;
             case "epic" -> 3;
             case "legendary" -> 4;
+            case "mystical" -> 5;
             default -> 0;   // common / basic
         };
     }
@@ -202,11 +203,12 @@ public final class CaseCatalog {
     public static int gradeColor(String grade) {
         if (grade == null) return 0xFF8FA4C8;
         return switch (grade.toLowerCase(Locale.ROOT)) {
-            case "uncommon" -> 0xFF2FE18A;
-            case "rare" -> 0xFF62D7FF;
-            case "epic" -> 0xFFBB63FF;
-            case "legendary" -> 0xFFFFD166;
-            default -> 0xFF8FA4C8;
+            case "uncommon" -> 0xFF3FC46A;
+            case "rare" -> 0xFF5E86D8;
+            case "epic" -> 0xFFB361D9;
+            case "legendary" -> 0xFFE05C5C;
+            case "mystical" -> 0xFFE0B45C;
+            default -> 0xFF9AA6B8;
         };
     }
 
@@ -217,6 +219,7 @@ public final class CaseCatalog {
             case "rare" -> "Редкий";
             case "epic" -> "Эпический";
             case "legendary" -> "Легендарный";
+            case "mystical" -> "Мифический";
             default -> "Обычный";
         };
     }
@@ -226,12 +229,17 @@ public final class CaseCatalog {
         if (reward == null) return "common";
         if (reward.rarity != null && !reward.rarity.isBlank()) {
             String explicit = reward.rarity.trim().toLowerCase(Locale.ROOT);
-            if (explicit.equals("rare") || explicit.equals("legendary")) return explicit;
-            return "common";
+            return switch (explicit) {
+                case "uncommon", "rare", "epic", "legendary", "mystical" -> explicit;
+                default -> "common";
+            };
         }
         double chance = totalWeight <= 0 ? 0D : 100D * reward.weight / totalWeight;
+        if (chance < 1.5D) return "mystical";
         if (chance < 5D) return "legendary";
-        if (chance < 9D) return "rare";
+        if (chance < 15D) return "epic";
+        if (chance < 35D) return "rare";
+        if (chance < 60D) return "uncommon";
         return "common";
     }
 
@@ -241,7 +249,7 @@ public final class CaseCatalog {
         int total = def.totalWeight();
         for (CaseDefinition.Reward reward : def.pool) {
             if (reward != null && reward.weight > 0
-                    && "legendary".equals(rewardRarity(reward, total))
+                    && isHighTier(rewardRarity(reward, total))
                     && !stack(reward.item, 1).isEmpty()) {
                 return true;
             }
@@ -252,19 +260,30 @@ public final class CaseCatalog {
     public static String rewardLabel(String rarity) {
         if (rarity == null) return "Обычный";
         return switch (rarity.toLowerCase(Locale.ROOT)) {
+            case "uncommon" -> "Необычный";
             case "rare" -> "Редкий";
+            case "epic" -> "Эпический";
             case "legendary" -> "Легендарный";
+            case "mystical" -> "Мифический";
             default -> "Обычный";
         };
     }
 
     public static int rewardColor(String rarity) {
-        if (rarity == null) return 0xFF8FA4C8;
+        if (rarity == null) return 0xFF9AA6B8;
         return switch (rarity.toLowerCase(Locale.ROOT)) {
-            case "rare" -> 0xFF62D7FF;
-            case "legendary" -> 0xFFFFD166;
-            default -> 0xFF8FA4C8;
+            case "uncommon" -> 0xFF3FC46A;
+            case "rare" -> 0xFF5E86D8;
+            case "epic" -> 0xFFB361D9;
+            case "legendary" -> 0xFFE05C5C;
+            case "mystical" -> 0xFFE0B45C;
+            default -> 0xFF9AA6B8;
         };
+    }
+
+    /** Legendary or better: the pity counter guarantees one of these. */
+    public static boolean isHighTier(String rarity) {
+        return "legendary".equals(rarity) || "mystical".equals(rarity);
     }
 
     /** PNG name under textures/gui/cases for the case card art. */
@@ -281,6 +300,7 @@ public final class CaseCatalog {
                 case "rare" -> "advanced";
                 case "epic" -> "elite";
                 case "legendary" -> "legendary";
+                case "mystical" -> "legendary";
                 default -> "basic";
             };
         };

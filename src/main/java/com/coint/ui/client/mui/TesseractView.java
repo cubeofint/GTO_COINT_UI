@@ -60,7 +60,7 @@ public final class TesseractView extends View {
     private final float[] projected = new float[16 * 3];
     private ValueAnimator anim;
     private float phase;
-    /** 0 = common … 4 = legendary: drives speed, palette and extra effects. */
+    /** 0 = common … 5 = mystical: drives speed, palette and extra effects. */
     private int tier;
 
     public TesseractView(Context context) {
@@ -79,6 +79,7 @@ public final class TesseractView extends View {
                 case "rare" -> 2;
                 case "epic" -> 3;
                 case "legendary" -> 4;
+                case "mystical" -> 5;
                 default -> 0;
             };
         }
@@ -94,26 +95,29 @@ public final class TesseractView extends View {
             case 2 -> 12000L;
             case 3 -> 9000L;
             case 4 -> 6500L;
+            case 5 -> 5000L;
             default -> 18000L;
         };
     }
 
     private int primary() {
         return switch (tier) {
-            case 1 -> 0xFF2FE18A;
-            case 2 -> 0xFF62D7FF;
-            case 3 -> 0xFFBB63FF;
-            case 4 -> 0xFFFFD166;
-            default -> 0xFF7FA8D8;
+            case 1 -> 0xFF3FC46A;
+            case 2 -> 0xFF5E86D8;
+            case 3 -> 0xFFB361D9;
+            case 4 -> 0xFFE05C5C;
+            case 5 -> 0xFFE0B45C;
+            default -> 0xFF9AA6B8;
         };
     }
 
     private int accent() {
         return switch (tier) {
-            case 1 -> 0xFF62D7FF;
+            case 1 -> 0xFF5E86D8;
             case 2 -> 0xFF7A9BFF;
-            case 3 -> 0xFF62D7FF;
-            case 4 -> 0xFFFFA500;
+            case 3 -> 0xFF5E86D8;
+            case 4 -> 0xFFE0B45C;
+            case 5 -> 0xFFE05C5C;
             default -> 0xFF8FA4C8;
         };
     }

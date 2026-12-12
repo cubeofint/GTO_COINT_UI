@@ -144,6 +144,7 @@ public final class CasesTabView extends AbsoluteLayout {
         card.addView(accent, at(130F, 3F, 35F, 2F));
 
         int rank = switch (def.grade == null ? "" : def.grade.toLowerCase(Locale.ROOT)) {
+            case "mystical" -> 5;
             case "legendary" -> 4;
             case "epic" -> 3;
             case "rare" -> 2;
@@ -153,7 +154,8 @@ public final class CasesTabView extends AbsoluteLayout {
 
         // Rarity aura: layered inner strokes instead of a flat border.
         AbsoluteLayout aura = new AbsoluteLayout(getContext());
-        int[][] rings = rank >= 4 ? new int[][]{{10, 0x24}, {6, 0x4A}, {2, 0x92}}
+        int[][] rings = rank >= 5 ? new int[][]{{12, 0x2A}, {8, 0x55}, {4, 0x9C}, {2, 0xE0}}
+                : rank == 4 ? new int[][]{{10, 0x24}, {6, 0x4A}, {2, 0x92}}
                 : rank == 3 ? new int[][]{{8, 0x1E}, {4, 0x44}}
                 : rank == 2 ? new int[][]{{6, 0x1A}, {3, 0x3A}}
                 : new int[][]{{6, 0x14}};

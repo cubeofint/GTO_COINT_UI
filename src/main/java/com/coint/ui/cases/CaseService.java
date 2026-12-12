@@ -73,7 +73,7 @@ public final class CaseService {
         PENDING.put(player.getUUID(), new Pending(def.id, reward.copy()));
         String rarity = CaseCatalog.rewardRarity(picked, def.totalWeight());
         if (hasLegendary(def)) {
-            int nextPity = ("legendary".equals(rarity) || guaranteed)
+            int nextPity = (CaseCatalog.isHighTier(rarity) || guaranteed)
                     ? 0 : Math.min(GUARANTEE_OPENS - 1, pity + 1);
             CaseInventory.setPity(player, def.id, nextPity);
         }
@@ -155,7 +155,7 @@ public final class CaseService {
         int weight = 0;
         for (CaseDefinition.Reward reward : def.pool) {
             if (reward != null && reward.weight > 0
-                    && "legendary".equals(CaseCatalog.rewardRarity(reward, total))
+                    && CaseCatalog.isHighTier(CaseCatalog.rewardRarity(reward, total))
                     && !CaseCatalog.stack(reward.item, 1).isEmpty()) {
                 weight += reward.weight;
             }
@@ -164,7 +164,7 @@ public final class CaseService {
         int roll = random.nextInt(weight);
         for (CaseDefinition.Reward reward : def.pool) {
             if (reward == null || reward.weight <= 0
-                    || !"legendary".equals(CaseCatalog.rewardRarity(reward, total))
+                    || !CaseCatalog.isHighTier(CaseCatalog.rewardRarity(reward, total))
                     || CaseCatalog.stack(reward.item, 1).isEmpty()) {
                 continue;
             }

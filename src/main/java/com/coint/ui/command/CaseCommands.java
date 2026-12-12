@@ -107,9 +107,19 @@ public final class CaseCommands {
     }
 
     private static final List<String> GRADES =
-            List.of("common", "uncommon", "rare", "epic", "legendary");
-    /** Inventory rows 9-17 / 18-26 / 27-35 map to these reward tiers. */
+            List.of("common", "uncommon", "rare", "epic", "legendary", "mystical");
+
+    /**
+     * With a 144-slot chest open, its first six rows are read top-down as
+     * mystical / legendary / epic / rare / uncommon / common.
+     */
+    private static final String[] CHEST_RARITY =
+            {"mystical", "legendary", "epic", "rare", "uncommon", "common"};
+    private static final int[] CHEST_WEIGHT = {1, 2, 5, 10, 20, 40};
+
+    /** Fallback: inventory rows 9-17 / 18-26 / 27-35 map to these tiers. */
     private static final String[] ROW_RARITY = {"common", "rare", "legendary"};
+    private static final int[] ROW_WEIGHT = {60, 30, 10};
 
     private static int create(CommandContext<CommandSourceStack> ctx, String gradeArg)
             throws CommandSyntaxException {
@@ -127,13 +137,23 @@ public final class CaseCommands {
             return 0;
         }
 
+        // A 144-slot chest (or any container with 6+ rows) uses its top six rows as
+        // rarity bands: mystical, legendary, epic, rare, uncommon, common.
+        var menu = player.containerMenu;
+        boolean useChest = menu != null && menu != player.inventoryMenu
+                && menu.slots.size() >= 54;
+        String[] rarities = useChest ? CHEST_RARITY : ROW_RARITY;
+        int[] tierWeight = useChest ? CHEST_WEIGHT : ROW_WEIGHT;
+
         List<CaseDefinition.Reward> pool = new ArrayList<>();
-        int[] perRow = new int[ROW_RARITY.length];
-        int[][] rowRange = new int[ROW_RARITY.length][2];
-        for (int row = 0; row < ROW_RARITY.length; row++) {
+        int[] perRow = new int[rarities.length];
+        int[][] rowRange = new int[rarities.length][2];
+        for (int row = 0; row < rarities.length; row++) {
             rowRange[row][0] = pool.size();
             for (int col = 0; col < 9; col++) {
-                ItemStack stack = player.getInventory().getItem(9 + row * 9 + col);
+                ItemStack stack = useChest
+                        ? menu.slots.get(row * 9 + col).getItem()
+                        : player.getInventory().getItem(9 + row * 9 + col);
                 if (stack.isEmpty()) continue;
                 ResourceLocation itemId = ForgeRegistries.ITEMS.getKey(stack.getItem());
                 if (itemId == null) continue;
@@ -142,20 +162,18 @@ public final class CaseCommands {
                 reward.min = Math.max(1, Math.min(64, stack.getCount()));
                 reward.max = reward.min;
                 reward.weight = 1;
-                reward.rarity = ROW_RARITY[row];
+                reward.rarity = rarities[row];
                 pool.add(reward);
                 perRow[row]++;
             }
             rowRange[row][1] = pool.size();
         }
-        // Row tiers keep their intended rarity: ~60% common, ~30% rare, ~10% legendary,
-        // split evenly between the items placed in that row.
-        int[] tierWeight = {60, 30, 10};
-        for (int row = 0; row < ROW_RARITY.length; row++) {
+        // Row weights are the whole tier's share; split evenly across the row's items.
+        for (int row = 0; row < rarities.length; row++) {
             if (perRow[row] <= 0) continue;
             int weight = Math.max(1, Math.round(tierWeight[row] / (float) perRow[row]));
-            for (int i = rowRange[row][0]; i < rowRange[row][1]; i++) {
-                pool.get(i).weight = weight;
+            for (int k = rowRange[row][0]; k < rowRange[row][1]; k++) {
+                pool.get(k).weight = weight;
             }
         }
         if (pool.isEmpty()) {
@@ -188,9 +206,16 @@ public final class CaseCommands {
         }
         String verb = created ? "создан" : "обновлён";
         String tail = saved ? "" : " · ОШИБКА записи config/coint_ui/cases.json";
+        StringBuilder summary = new StringBuilder();
+        for (int row = 0; row < rarities.length; row++) {
+            if (perRow[row] <= 0) continue;
+            if (summary.length() > 0) summary.append(", ");
+            summary.append(CaseCatalog.rewardLabel(rarities[row]).toLowerCase(Locale.ROOT))
+                    .append(": ").append(perRow[row]);
+        }
+        String details = summary.toString();
         ctx.getSource().sendSuccess(() -> Component.literal(
-                        "Пул кейса «" + result.id + "» " + verb + ": обычных " + perRow[0]
-                                + ", редких " + perRow[1] + ", легендарных " + perRow[2] + tail)
+                        "\u041a\u0435\u0439\u0441 " + result.id + " " + verb + ": " + details + tail)
                 .withStyle(saved ? ChatFormatting.GREEN : ChatFormatting.RED), true);
         return 1;
     }
