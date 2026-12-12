@@ -191,6 +191,8 @@ public final class CointRecipeMachines {
                 PartAbility.IMPORT_FLUIDS,
                 PartAbility.EXPORT_FLUIDS,
                 PartAbility.INPUT_ENERGY,
+                PartAbility.SUBSTATION_INPUT_ENERGY,
+                PartAbility.INPUT_LASER,
                 PartAbility.MAINTENANCE));
     }
 
