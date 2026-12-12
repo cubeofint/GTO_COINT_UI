@@ -425,11 +425,12 @@ public final class CaseOpenFragment extends Fragment {
 
     private static int rarityRank(String rarity) {
         return switch (rarity == null ? "common" : rarity) {
-            case "mystical" -> 4;
-            case "legendary" -> 3;
-            case "epic" -> 2;
+            case "mystical" -> 5;
+            case "legendary" -> 4;
+            case "epic" -> 3;
             case "rare" -> 2;
-            default -> 1;
+            case "uncommon" -> 1;
+            default -> 0;
         };
     }
 
