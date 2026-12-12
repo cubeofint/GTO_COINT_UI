@@ -194,6 +194,7 @@ public final class TitleFragment extends Fragment {
 
     private void buildTopBar(AbsoluteLayout canvas) {
         String badge = com.coint.ui.client.ClientBranding.badge();
+        if (badge.isBlank()) badge = com.coint.ui.config.CointLaunchArgs.badge();
         if (badge.isBlank() && com.coint.ui.client.ClientEdition.expert()) badge = "GTO EXPERT";
         if (!badge.isBlank()) {
             TextView expert = MuiUi.textFixed(ctx, badge, 12F * s, 0xFFFFD166,
@@ -280,6 +281,7 @@ public final class TitleFragment extends Fragment {
         atFrame(card, statusView, 100F, 66F, 330F, 16F);
 
         String serverText = com.coint.ui.client.ClientBranding.serverLine();
+        if (serverText.isBlank()) serverText = com.coint.ui.config.CointLaunchArgs.serverLine();
         if (serverText.isBlank()) serverText = "GREG TECH ODYSSEY · COINT GTO";
         TextView server = MuiUi.textFixed(ctx, serverText, 9F * s,
                 DIM, tektur());
