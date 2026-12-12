@@ -1,4 +1,5 @@
 {
   "coint_stargate_registration": "coremods/coint_stargate_registration.js",
-  "coint_recipe_types": "coremods/coint_recipe_types.js"
+  "coint_recipe_types": "coremods/coint_recipe_types.js",
+  "coint_recipe_data": "coremods/coint_recipe_data.js"
 }

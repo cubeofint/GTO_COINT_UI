@@ -712,6 +712,7 @@ public final class GtRecipeEditorScreen extends Screen {
         try {
             CointMultiblockRecipes.write(id, json);
             CointMultiblockRecipes.reload();
+            CointMultiblockRecipes.refreshIndex();
             ids = new ArrayList<>(CointMultiblockRecipes.entries().keySet());
             com.coint.ui.emi.EmiClientHooks.reloadAll();
             applyOnServer();

@@ -100,7 +100,25 @@ public final class CointMultiblockRecipes {
 
     @SubscribeEvent
     public static void onCommonSetup(FMLCommonSetupEvent event) {
-        event.enqueueWork(CointMultiblockRecipes::reload);
+        // The coremod hook already loads the recipes inside Data#commonInit before
+        // RecipeBuilder.finish() bakes the search index. Only fall back when it did not run.
+        event.enqueueWork(() -> {
+            if (LOADED.isEmpty()) reload();
+        });
+    }
+
+    /**
+     * Rebuilds GT's per-type search index after a hot reload. If this fails the
+     * recipes are still in the map (EMI shows them), but machines need a restart.
+     */
+    public static void refreshIndex() {
+        try {
+            com.gtolib.api.recipe.RecipeBuilder.finish();
+            com.coint.ui.CointUiMod.LOGGER.info("[COINT] GT recipe index rebuilt");
+        } catch (Throwable t) {
+            com.coint.ui.CointUiMod.LOGGER.warn(
+                    "[COINT] GT recipe index rebuild failed (restart required): {}", t.toString());
+        }
     }
 
     /** Rebuilds every recipe from the current JSON sources. */

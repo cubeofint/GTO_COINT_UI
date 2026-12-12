@@ -52,6 +52,7 @@ public final class RecipeCommand {
         WorkbenchRecipeBootstrap.reload();
         int count = WorkbenchRecipeBootstrap.all().size();
         int gt = com.coint.recipes.CointMultiblockRecipes.reload();
+        com.coint.recipes.CointMultiblockRecipes.refreshIndex();
         var server = ServerLifecycleHooks.getCurrentServer();
         if (server != null) {
             WorkbenchRecipeBootstrap.applyToServer(server);
