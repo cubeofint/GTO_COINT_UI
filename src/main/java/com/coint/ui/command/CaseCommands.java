@@ -142,28 +142,38 @@ public final class CaseCommands {
             return 0;
         }
 
-        // A 144-slot chest (or any container with 6+ rows) uses its top six rows as
-        // rarity bands: mystical, legendary, epic, rare, uncommon, common.
-        var menu = player.containerMenu;
-        boolean useChest = menu != null && menu != player.inventoryMenu
-                && menu.slots.size() >= 54;
+        // Sources: the open menu, or the container / item handler the player looks at.
+        // The first six rows are read top-down as mystical ... common.
+        int sourceSlots = 0;
+        java.util.function.IntFunction<ItemStack> getAt = null;
 
-        // The window may be closed: fall back to the container the player is looking at.
-        net.minecraft.world.Container rayContainer = null;
-        if (!useChest) {
+        var menu = player.containerMenu;
+        if (menu != null && menu != player.inventoryMenu && menu.slots.size() >= 54) {
+            sourceSlots = menu.slots.size();
+            getAt = index -> menu.slots.get(index).getItem();
+        } else {
             var hit = player.pick(6.0D, 0.0F, false);
             if (hit instanceof net.minecraft.world.phys.BlockHitResult blockHit) {
                 var blockEntity = player.level().getBlockEntity(blockHit.getBlockPos());
-                if (blockEntity instanceof net.minecraft.world.Container container
-                        && container.getContainerSize() >= 54) {
-                    rayContainer = container;
-                    useChest = true;
+                if (blockEntity instanceof net.minecraft.world.Container container) {
+                    sourceSlots = container.getContainerSize();
+                    getAt = container::getItem;
+                } else if (blockEntity != null) {
+                    var handler = blockEntity.getCapability(
+                            net.minecraftforge.common.capabilities.ForgeCapabilities.ITEM_HANDLER,
+                            null).orElse(null);
+                    if (handler != null) {
+                        sourceSlots = handler.getSlots();
+                        getAt = handler::getStackInSlot;
+                    }
                 }
             }
         }
 
+        boolean useChest = getAt != null && sourceSlots >= 54;
         String[] rarities = useChest ? CHEST_RARITY : ROW_RARITY;
         int[] tierWeight = useChest ? CHEST_WEIGHT : ROW_WEIGHT;
+        final java.util.function.IntFunction<ItemStack> source = getAt;
 
         List<CaseDefinition.Reward> pool = new ArrayList<>();
         int[] perRow = new int[rarities.length];
@@ -171,14 +181,9 @@ public final class CaseCommands {
         for (int row = 0; row < rarities.length; row++) {
             rowRange[row][0] = pool.size();
             for (int col = 0; col < 9; col++) {
-                ItemStack stack;
-                if (rayContainer != null) {
-                    stack = rayContainer.getItem(row * 9 + col);
-                } else if (useChest) {
-                    stack = menu.slots.get(row * 9 + col).getItem();
-                } else {
-                    stack = player.getInventory().getItem(9 + row * 9 + col);
-                }
+                ItemStack stack = useChest && source != null
+                        ? source.apply(row * 9 + col)
+                        : player.getInventory().getItem(9 + row * 9 + col);
                 if (stack.isEmpty()) continue;
                 ResourceLocation itemId = ForgeRegistries.ITEMS.getKey(stack.getItem());
                 if (itemId == null) continue;
@@ -203,8 +208,9 @@ public final class CaseCommands {
         }
         if (pool.isEmpty()) {
             ctx.getSource().sendFailure(Component.literal(
-                    "Пусто. Положи награды в первые три строки инвентаря (слоты 9-35): "
-                            + "1-я — обычные, 2-я — редкие, 3-я — легендарные. Хотбар не читается."));
+                    "Пусто. Открой сундук/ящик с 6+ рядами (или наведись на него) и разложи призы "
+                            + "сверху вниз: мифические, легендарные, эпические, редкие, необычные, обычные. "
+                            + "Либо заполни слоты инвентаря 9-35 (обычные/редкие/легендарные)."));
             return 0;
         }
 
