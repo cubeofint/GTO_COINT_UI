@@ -272,6 +272,13 @@ public final class CasesTabView extends AbsoluteLayout {
                 glowBase, glowAmp, rank >= 3 ? 3F : 2F);
         cardsFx.add(fx);
 
+        // Clicking the card (not the buttons) opens the loot preview; with 0 cases the
+        // spin button stays disabled, so the contents are still inspectable.
+        card.setOnClickListener(v -> {
+            UiSounds.click();
+            ClientCases.clearResult();
+            MuiDashboard.openCase(def.id);
+        });
         card.setOnHoverListener((v, event) -> {
             boolean in = event.getActionMasked() != MotionEvent.ACTION_HOVER_EXIT;
             GradientDrawable hover = new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,

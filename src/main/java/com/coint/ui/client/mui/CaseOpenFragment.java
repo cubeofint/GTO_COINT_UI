@@ -310,6 +310,12 @@ public final class CaseOpenFragment extends Fragment {
             label.setTextColor(count > 0 ? WHITE : MUTED);
         }
         spinButton.setAlpha(count > 0 ? 1F : 0.55F);
+        if (count <= 0 && status != null && !spinClicked
+                && (status.getText() == null || status.getText().isEmpty())) {
+            status.setText("Предпросмотр лута — кейсов нет, открой карточку для просмотра");
+            status.setTextColor(MUTED);
+            status.setVisibility(View.VISIBLE);
+        }
     }
 
     private void beginSpin() {
