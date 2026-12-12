@@ -164,7 +164,7 @@ public final class CointRecipeMachines {
 
         Block casing = CointRecipeBlocks.STARGATE_FOUNDRY_CASING.get();
         Block photonium = block("gtocore", "photonium_frame");
-        Block glass = block("gtocore", "infinity_glass");
+        Block glass = block("gtocore", "chaos_infinity_glass");
         Block support = block("gtocore", "space_elevator_support");
 
         return pattern
