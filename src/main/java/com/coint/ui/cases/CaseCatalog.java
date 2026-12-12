@@ -134,6 +134,45 @@ public final class CaseCatalog {
         }
     }
 
+    /** Folder where {@code /coint cases export} writes {@code out_case_<id>.json}. */
+    public static Path overrideDir() {
+        Path file = overridePath();
+        return file == null ? null : file.getParent();
+    }
+
+    /**
+     * Writes {@code out_case_<id>.json} for one case (or all when {@code id} is null).
+     * The file uses the same root shape as {@code cases.json}, so it can be merged
+     * into the shipped defaults unchanged.
+     */
+    public static synchronized int export(String id) throws Exception {
+        Path dir = overrideDir();
+        if (dir == null) throw new IllegalStateException("config dir is unavailable");
+        Files.createDirectories(dir);
+        String stamp = java.time.LocalDateTime.now()
+                .format(java.time.format.DateTimeFormatter.ofPattern("yyyyMMdd-HHmmss"));
+        int written = 0;
+        for (CaseDefinition def : all()) {
+            if (id != null && !def.id.equalsIgnoreCase(id)) continue;
+            Root root = new Root();
+            root.cases = new ArrayList<>();
+            root.cases.add(def);
+            String json = GSON.toJson(root);
+            String base = "out_case_" + def.id + "_" + stamp;
+            Path target = dir.resolve(base + ".json");
+            try (Writer writer = Files.newBufferedWriter(target, StandardCharsets.UTF_8)) {
+                writer.write(json);
+            }
+            Path txt = dir.resolve(base + ".txt");
+            try (Writer writer = Files.newBufferedWriter(txt, StandardCharsets.UTF_8)) {
+                writer.write(json);
+            }
+            CointUiMod.LOGGER.info("[Cases] exported {} (and .txt)", target);
+            written++;
+        }
+        return written;
+    }
+
     /** Adds or replaces one case in the live catalog. */
     public static synchronized void put(CaseDefinition def) {
         if (def == null || !def.usable()) return;

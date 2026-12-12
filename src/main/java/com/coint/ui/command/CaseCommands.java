@@ -55,6 +55,11 @@ public final class CaseCommands {
                                                         IntegerArgumentType.integer(1, 999))
                                                 .executes(CaseCommands::take)))))
                 .then(Commands.literal("reload").executes(CaseCommands::reload))
+                .then(Commands.literal("export")
+                        .executes(ctx -> export(ctx, null))
+                        .then(Commands.argument("case", StringArgumentType.word())
+                                .executes(ctx -> export(ctx,
+                                        StringArgumentType.getString(ctx, "case")))))
                 .then(Commands.literal("create")
                         .then(Commands.argument("case", StringArgumentType.word())
                                 .suggests((ctx, builder) ->
@@ -219,6 +224,12 @@ public final class CaseCommands {
         CaseCatalog.put(def);
         CaseDefinition result = def;
         boolean saved = CaseCatalog.save();
+        try {
+            CaseCatalog.export(result.id);
+        } catch (Throwable t) {
+            ctx.getSource().sendSuccess(() -> Component.literal(
+                    "export failed: " + t.getMessage()).withStyle(ChatFormatting.RED), false);
+        }
 
         for (ServerPlayer online : ctx.getSource().getServer().getPlayerList().getPlayers()) {
             CaseNetwork.syncCatalog(online);
@@ -238,6 +249,25 @@ public final class CaseCommands {
                         "\u041a\u0435\u0439\u0441 " + result.id + " " + verb + ": " + details + tail)
                 .withStyle(saved ? ChatFormatting.GREEN : ChatFormatting.RED), true);
         return 1;
+    }
+
+    private static int export(CommandContext<CommandSourceStack> ctx, String caseId) {
+        try {
+            int written = CaseCatalog.export(caseId);
+            if (written == 0) {
+                ctx.getSource().sendFailure(Component.literal(
+                        "\u041d\u0435\u0442 \u0442\u0430\u043a\u043e\u0433\u043e \u043a\u0435\u0439\u0441\u0430: " + caseId));
+                return 0;
+            }
+            ctx.getSource().sendSuccess(() -> Component.literal(
+                            "\u042d\u043a\u0441\u043f\u043e\u0440\u0442\u0438\u0440\u043e\u0432\u0430\u043d\u043e " + written
+                                    + " \u043a\u0435\u0439\u0441(\u043e\u0432) \u0432 config/coint_ui/out_case_*.json")
+                    .withStyle(ChatFormatting.GREEN), true);
+            return written;
+        } catch (Throwable t) {
+            ctx.getSource().sendFailure(Component.literal("Export failed: " + t));
+            return 0;
+        }
     }
 
     private static int list(CommandContext<CommandSourceStack> ctx) {
