@@ -54,9 +54,16 @@ public final class RecipeEditorScreen extends Screen {
     private EditBox idField;
     private String status = "";
     private int statusColor = MUTED;
+    private final int initialTier;
+    private boolean tierApplied;
 
     public RecipeEditorScreen() {
+        this(9);
+    }
+
+    public RecipeEditorScreen(int tier) {
         super(Component.literal("COINT Recipe Editor"));
+        this.initialTier = tier;
         java.util.Arrays.fill(this.cells, ItemStack.EMPTY);
     }
 
@@ -65,6 +72,14 @@ public final class RecipeEditorScreen extends Screen {
         this.left = (this.width - PANEL_W) / 2;
         this.top = (this.height - PANEL_H) / 2;
         this.ids = WorkbenchRecipeBootstrap.ids();
+        if (!tierApplied) {
+            this.tier = switch (initialTier) {
+                case 11 -> 11;
+                case 13 -> 13;
+                default -> 9;
+            };
+            tierApplied = true;
+        }
 
         int fieldY = gridY() + tier * CELL + 6;
         this.idField = new EditBox(this.font, gridX(), fieldY, 220, 16,
