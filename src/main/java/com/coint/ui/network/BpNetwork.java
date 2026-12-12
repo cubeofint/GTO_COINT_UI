@@ -20,7 +20,7 @@ import java.util.function.Supplier;
 
 /** Forge network channel for battle-pass sync and reward claiming. */
 public final class BpNetwork {
-    private static final String PROTOCOL = "11";  // client-side structure hiding (state-carrying)
+    private static final String PROTOCOL = "12";  // client-side structure hiding (state-carrying)
     public static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(
             new ResourceLocation(CointUiMod.MOD_ID, "main"),
             () -> PROTOCOL, PROTOCOL::equals, PROTOCOL::equals);
@@ -154,6 +154,10 @@ public final class BpNetwork {
         CHANNEL.messageBuilder(PlayerCardPacket.class, 36)
                 .encoder(PlayerCardPacket::encode).decoder(PlayerCardPacket::decode)
                 .consumerMainThread(PlayerCardPacket::handle).add();
+        CHANNEL.messageBuilder(com.coint.ui.branding.BrandingPacket.class, 42)
+                .encoder(com.coint.ui.branding.BrandingPacket::encode)
+                .decoder(com.coint.ui.branding.BrandingPacket::decode)
+                .consumerMainThread(com.coint.ui.branding.BrandingPacket::handle).add();
     }
 
     /* ------------------------------------------------------------ player card */

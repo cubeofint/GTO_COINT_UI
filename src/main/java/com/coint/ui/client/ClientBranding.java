@@ -1,0 +1,74 @@
+package com.coint.ui.client;
+
+import com.coint.ui.CointUiMod;
+import net.minecraftforge.fml.loading.FMLPaths;
+
+import java.io.InputStream;
+import java.io.OutputStream;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.Properties;
+
+/**
+ * Client-side cache of the last server's menu branding. The title screen is shown
+ * before connecting, so the values are persisted and reused on the next launch.
+ */
+public final class ClientBranding {
+    private static final String FILE = "branding.properties";
+    private static volatile String badge;
+    private static volatile String serverLine;
+
+    private ClientBranding() {}
+
+    public static String badge() {
+        load();
+        return badge == null ? "" : badge;
+    }
+
+    public static String serverLine() {
+        load();
+        return serverLine == null ? "" : serverLine;
+    }
+
+    public static void apply(String newBadge, String newServerLine) {
+        badge = newBadge == null ? "" : newBadge;
+        serverLine = newServerLine == null ? "" : newServerLine;
+        save();
+    }
+
+    private static synchronized void load() {
+        if (badge != null) return;
+        Properties props = new Properties();
+        try {
+            Path path = path();
+            if (Files.exists(path)) {
+                try (InputStream in = Files.newInputStream(path)) {
+                    props.load(in);
+                }
+            }
+        } catch (Throwable ignored) {
+            // empty defaults
+        }
+        badge = props.getProperty("badge", "").trim();
+        serverLine = props.getProperty("serverLine", "").trim();
+    }
+
+    private static void save() {
+        try {
+            Properties props = new Properties();
+            props.setProperty("badge", badge == null ? "" : badge);
+            props.setProperty("serverLine", serverLine == null ? "" : serverLine);
+            Path path = path();
+            Files.createDirectories(path.getParent());
+            try (OutputStream out = Files.newOutputStream(path)) {
+                props.store(out, "Last COINT server menu branding");
+            }
+        } catch (Throwable t) {
+            CointUiMod.LOGGER.warn("[Branding] cannot cache menu branding: {}", t.toString());
+        }
+    }
+
+    private static Path path() {
+        return FMLPaths.CONFIGDIR.get().resolve("coint_ui-client").resolve(FILE);
+    }
+}

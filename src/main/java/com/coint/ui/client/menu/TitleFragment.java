@@ -193,8 +193,10 @@ public final class TitleFragment extends Fragment {
     /* ------------------------------------------------------------------ chrome */
 
     private void buildTopBar(AbsoluteLayout canvas) {
-        if (com.coint.ui.client.Edition.expert()) {
-            TextView expert = MuiUi.textFixed(ctx, "GTO EXPERT", 12F * s, 0xFFFFD166,
+        String badge = com.coint.ui.client.ClientBranding.badge();
+        if (badge.isBlank() && com.coint.ui.client.Edition.expert()) badge = "GTO EXPERT";
+        if (!badge.isBlank()) {
+            TextView expert = MuiUi.textFixed(ctx, badge, 12F * s, 0xFFFFD166,
                     tekturBold());
             expert.setGravity(Gravity.CENTER);
             GradientDrawable bg = MuiUi.solid(0x1AFFD166, d(9));
@@ -277,7 +279,9 @@ public final class TitleFragment extends Fragment {
         statusView = MuiUi.textFixed(ctx, "", 10.5F * s, 0xFF2FE18A, tekturBold());
         atFrame(card, statusView, 100F, 66F, 330F, 16F);
 
-        TextView server = MuiUi.textFixed(ctx, "GREG TECH ODYSSEY · COINT GTO", 9F * s,
+        String serverText = com.coint.ui.client.ClientBranding.serverLine();
+        if (serverText.isBlank()) serverText = "GREG TECH ODYSSEY · COINT GTO";
+        TextView server = MuiUi.textFixed(ctx, serverText, 9F * s,
                 DIM, tektur());
         atFrame(card, server, 100F, 84F, 340F, 14F);
 
