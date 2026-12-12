@@ -148,16 +148,22 @@ public final class CaseReelView extends View {
 
             ItemStack stack = reel.get(i);
             String rarity = rarity(stack);
-            boolean legendary = "legendary".equals(rarity);
+            boolean legendary = "legendary".equals(rarity) || "mystical".equals(rarity);
             fill.setColor(switch (rarity) {
-                case "rare" -> 0xFF0A2238;
-                case "legendary" -> 0xFF2A1E08;
-                default -> 0xFF0A1A33;
+                case "mystical" -> 0xFF2A2210;
+                case "legendary" -> 0xFF2A1414;
+                case "epic" -> 0xFF241228;
+                case "rare" -> 0xFF101E33;
+                case "uncommon" -> 0xFF0C2318;
+                default -> 0xFF151515;
             });
             stroke.setColor(switch (rarity) {
-                case "rare" -> 0xFF2FA8D8;
-                case "legendary" -> 0xFFE8B84A;
-                default -> 0xFF1B3466;
+                case "mystical" -> 0xFFC9A45C;
+                case "legendary" -> 0xFFC05A5A;
+                case "epic" -> 0xFF9E4FA8;
+                case "rare" -> 0xFF4F6FA8;
+                case "uncommon" -> 0xFF2E9E5B;
+                default -> 0xFF6E6E6E;
             });
             stroke.setStrokeWidth(legendary ? 2F : 1F);
             c.drawRoundRect(x, y, x + CELL_W, y + CELL_H, 12F, fill);
