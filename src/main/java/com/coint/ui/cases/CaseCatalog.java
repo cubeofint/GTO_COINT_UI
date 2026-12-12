@@ -24,6 +24,13 @@ import net.minecraftforge.fml.loading.FMLPaths;
 /** Bundled case catalog shared by the server (rolls) and the client (UI). */
 public final class CaseCatalog {
     private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
+    /**
+     * Fixed case roster and display order. The set never changes; only the rewards
+     * inside are editable, so a mistyped id cannot push the real cases away.
+     */
+    public static final java.util.List<String> CANONICAL_ORDER =
+            List.of("scrap", "industrial", "advanced", "elite", "legendary");
+
     private static volatile List<CaseDefinition> ALL = List.of();
     private static volatile boolean loaded;
 
@@ -86,6 +93,8 @@ public final class CaseCatalog {
             if (def.rolls <= 0) def.rolls = 1;
             list.add(def);
         }
+        list.sort(java.util.Comparator.comparingInt(
+                def -> canonicalRank(def.id)));
         return List.copyOf(list);
     }
 
@@ -188,8 +197,30 @@ public final class CaseCatalog {
         // /coint cases create appends a recreated case to the end of the list, so sorting here
         // keeps the UI stable no matter which case was rebuilt last.
         List<CaseDefinition> ordered = new ArrayList<>(ALL);
-        ordered.sort((a, b) -> Integer.compare(gradeRank(a.grade), gradeRank(b.grade)));
+        // Canonical roster first, in its fixed order; extras (if any) after it alphabetically.
+        ordered.sort(java.util.Comparator
+                .comparingInt((CaseDefinition def) -> canonicalRank(def.id))
+                .thenComparing(def -> def.id));
         return List.copyOf(ordered);
+    }
+
+    /** Position in the fixed roster; unknown ids sort after every canonical case. */
+    public static int canonicalRank(String id) {
+        int index = CANONICAL_ORDER.indexOf(id == null ? "" : id);
+        return index < 0 ? CANONICAL_ORDER.size() : index;
+    }
+
+    public static boolean isCanonical(String id) {
+        return id != null && CANONICAL_ORDER.contains(id);
+    }
+
+    /** Removes a non-canonical case from the live catalog (cleanup after a typo). */
+    public static synchronized boolean remove(String id) {
+        if (id == null || isCanonical(id)) return false;
+        List<CaseDefinition> next = new ArrayList<>(ALL);
+        boolean removed = next.removeIf(def -> id.equalsIgnoreCase(def.id));
+        if (removed) ALL = List.copyOf(next);
+        return removed;
     }
 
     /** Display order of case grades (lower = earlier). */

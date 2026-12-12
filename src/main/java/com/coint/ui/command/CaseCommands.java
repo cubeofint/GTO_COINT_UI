@@ -62,18 +62,29 @@ public final class CaseCommands {
                         .then(Commands.argument("case", StringArgumentType.word())
                                 .executes(ctx -> export(ctx,
                                         StringArgumentType.getString(ctx, "case")))))
+                .then(Commands.literal("remove")
+                        .then(Commands.argument("case", StringArgumentType.word())
+                                .executes(ctx -> remove(ctx,
+                                        StringArgumentType.getString(ctx, "case")))))
                 .then(Commands.literal("create")
+                        .then(Commands.literal("new")
+                                .then(Commands.argument("case", StringArgumentType.word())
+                                        .executes(ctx -> create(ctx, null, true))
+                                        .then(Commands.argument("grade", StringArgumentType.word())
+                                                .executes(ctx -> create(ctx,
+                                                        StringArgumentType.getString(ctx, "grade"),
+                                                        true)))))
                         .then(Commands.argument("case", StringArgumentType.word())
                                 .suggests((ctx, builder) ->
                                         SharedSuggestionProvider.suggest(
                                                 CaseCatalog.all().stream()
                                                         .map(def -> def.id).toList(), builder))
-                                .executes(ctx -> create(ctx, null))
+                                .executes(ctx -> create(ctx, null, false))
                                 .then(Commands.argument("grade", StringArgumentType.word())
                                         .suggests((ctx, builder) ->
                                                 SharedSuggestionProvider.suggest(GRADES.stream(), builder))
                                         .executes(ctx -> create(ctx,
-                                                StringArgumentType.getString(ctx, "grade"))))));
+                                                StringArgumentType.getString(ctx, "grade"), false)))));
     }
 
     /** {@code /coint case ...} alias for the online-reward testing commands. */
@@ -128,13 +139,30 @@ public final class CaseCommands {
     private static final String[] ROW_RARITY = {"common", "rare", "legendary"};
     private static final int[] ROW_WEIGHT = {60, 30, 10};
 
-    private static int create(CommandContext<CommandSourceStack> ctx, String gradeArg)
+    private static java.util.List<String> canonicalIds() {
+        return CaseCatalog.CANONICAL_ORDER;
+    }
+
+    private static int create(CommandContext<CommandSourceStack> ctx, String gradeArg,
+                              boolean allowNew)
             throws CommandSyntaxException {
         ServerPlayer player = ctx.getSource().getPlayerOrException();
         String caseId = StringArgumentType.getString(ctx, "case").trim().toLowerCase(Locale.ROOT);
         if (!caseId.matches("[a-z0-9_\\-]{2,32}")) {
             ctx.getSource().sendFailure(Component.literal(
                     "id кейса: только a-z, 0-9, _ и -, 2-32 символа."));
+            return 0;
+        }
+        if (!allowNew && !CaseCatalog.isCanonical(caseId)) {
+            String hint = canonicalIds().stream()
+                    .filter(id -> id.startsWith(caseId) || caseId.startsWith(id))
+                    .findFirst()
+                    .orElse(canonicalIds().get(0));
+            ctx.getSource().sendFailure(Component.literal(
+                    "Кейса '" + caseId + "' нет. Менять можно только: "
+                            + String.join(", ", canonicalIds())
+                            + ". Если хотел '" + hint + "', повтори с этим id. "
+                            + "Новый кейс создаётся только через /coint cases create new <id>."));
             return 0;
         }
         String grade = gradeArg == null ? null : gradeArg.trim().toLowerCase(Locale.ROOT);
@@ -399,6 +427,28 @@ public final class CaseCommands {
             ctx.getSource().sendFailure(Component.literal("Export failed: " + t));
             return 0;
         }
+    }
+
+    private static int remove(CommandContext<CommandSourceStack> ctx, String caseId) {
+        String id = caseId.trim().toLowerCase(Locale.ROOT);
+        if (CaseCatalog.isCanonical(id)) {
+            ctx.getSource().sendFailure(Component.literal(
+                    "'" + id + "' — один из базовых кейсов, удалять нельзя."));
+            return 0;
+        }
+        boolean removed = CaseCatalog.remove(id);
+        if (!removed) {
+            ctx.getSource().sendFailure(Component.literal("Нет такого кейса: " + id));
+            return 0;
+        }
+        CaseCatalog.save();
+        for (ServerPlayer online : ctx.getSource().getServer().getPlayerList().getPlayers()) {
+            CaseNetwork.syncCatalog(online);
+            CaseNetwork.sync(online);
+        }
+        ctx.getSource().sendSuccess(() -> Component.literal("Кейс " + id + " удалён")
+                .withStyle(ChatFormatting.GREEN), true);
+        return 1;
     }
 
     private static int list(CommandContext<CommandSourceStack> ctx) {
