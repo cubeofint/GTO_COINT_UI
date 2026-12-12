@@ -142,6 +142,21 @@ public final class CaseCommands {
         var menu = player.containerMenu;
         boolean useChest = menu != null && menu != player.inventoryMenu
                 && menu.slots.size() >= 54;
+
+        // The window may be closed: fall back to the container the player is looking at.
+        net.minecraft.world.Container rayContainer = null;
+        if (!useChest) {
+            var hit = player.pick(6.0D, 0.0F, false);
+            if (hit instanceof net.minecraft.world.phys.BlockHitResult blockHit) {
+                var blockEntity = player.level().getBlockEntity(blockHit.getBlockPos());
+                if (blockEntity instanceof net.minecraft.world.Container container
+                        && container.getContainerSize() >= 54) {
+                    rayContainer = container;
+                    useChest = true;
+                }
+            }
+        }
+
         String[] rarities = useChest ? CHEST_RARITY : ROW_RARITY;
         int[] tierWeight = useChest ? CHEST_WEIGHT : ROW_WEIGHT;
 
@@ -151,9 +166,14 @@ public final class CaseCommands {
         for (int row = 0; row < rarities.length; row++) {
             rowRange[row][0] = pool.size();
             for (int col = 0; col < 9; col++) {
-                ItemStack stack = useChest
-                        ? menu.slots.get(row * 9 + col).getItem()
-                        : player.getInventory().getItem(9 + row * 9 + col);
+                ItemStack stack;
+                if (rayContainer != null) {
+                    stack = rayContainer.getItem(row * 9 + col);
+                } else if (useChest) {
+                    stack = menu.slots.get(row * 9 + col).getItem();
+                } else {
+                    stack = player.getInventory().getItem(9 + row * 9 + col);
+                }
                 if (stack.isEmpty()) continue;
                 ResourceLocation itemId = ForgeRegistries.ITEMS.getKey(stack.getItem());
                 if (itemId == null) continue;
