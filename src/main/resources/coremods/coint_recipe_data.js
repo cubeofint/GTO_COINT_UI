@@ -4,6 +4,7 @@ function initializeCoreMod() {
     var InsnNode = Java.type('org.objectweb.asm.tree.InsnNode');
 
     var LOADER_OWNER = 'com/coint/recipes/CointMultiblockRecipes';
+    var BUILDER_OWNER = 'com/gtolib/api/recipe/RecipeBuilder';
 
     return {
         'coint_recipe_data': {
@@ -24,31 +25,37 @@ function initializeCoreMod() {
                     throw new Error('Required method not found: com.gtocore.data.Data#commonInit()V');
                 }
 
+                var initCall = null;
                 var finishCall = null;
                 for (var insn = method.instructions.getFirst(); insn !== null; insn = insn.getNext()) {
-                    if (insn.getOpcode() === Opcodes.INVOKESTATIC
-                            && insn.owner === 'com/gtolib/api/recipe/RecipeBuilder'
-                            && insn.name === 'finish') {
-                        finishCall = insn;
-                        break;
+                    if (insn.getOpcode() !== Opcodes.INVOKESTATIC
+                            || insn.owner !== BUILDER_OWNER) {
+                        continue;
                     }
+                    if (insn.name === 'initialization' && initCall === null) {
+                        initCall = insn;
+                    } else if (insn.name === 'finish' && finishCall === null) {
+                        finishCall = insn;
+                    }
+                }
+                if (initCall === null) {
+                    throw new Error('RecipeBuilder.initialization() call not found in Data#commonInit()V');
                 }
                 if (finishCall === null) {
                     throw new Error('RecipeBuilder.finish() call not found in Data#commonInit()V');
                 }
 
-                // Load COINT multiblock recipes before GTOCore bakes its recipe index,
-                // otherwise machines cannot find them (EMI still can, it reads the map).
-                method.instructions.insertBefore(finishCall, new MethodInsnNode(
-                    Opcodes.INVOKESTATIC, LOADER_OWNER, 'reload', '()I', false));
-                method.instructions.insertBefore(finishCall, new InsnNode(Opcodes.POP));
-
-                // Mark the index as baked: runtime re-registration would leave the
-                // search index stale, so reloads must not touch the GT recipe map.
+                // Load COINT recipes right after GTOCore opens the recipe session, so they
+                // are treated exactly like the mod's own recipes (staging + index build).
+                var reloadInsn = new MethodInsnNode(
+                    Opcodes.INVOKESTATIC, LOADER_OWNER, 'reload', '()I', false);
+                method.instructions.insert(initCall, reloadInsn);
+                method.instructions.insert(reloadInsn, new InsnNode(Opcodes.POP));
+                // Mark the index as baked and re-apply anything the bake dropped.
                 method.instructions.insert(finishCall, new MethodInsnNode(
                     Opcodes.INVOKESTATIC, LOADER_OWNER, 'markBaked', '()V', false));
 
-                print('[COINT] multiblock recipe loader hooked before RecipeBuilder.finish()');
+                print('[COINT] multiblock recipe loader hooked into Data#commonInit');
                 return classNode;
             }
         }
