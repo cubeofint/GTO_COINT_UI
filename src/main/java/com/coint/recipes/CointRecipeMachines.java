@@ -8,6 +8,7 @@ import com.gregtechceu.gtceu.api.machine.multiblock.PartAbility;
 import com.gregtechceu.gtceu.api.pattern.BlockPattern;
 import com.gregtechceu.gtceu.api.pattern.FactoryBlockPattern;
 import com.gregtechceu.gtceu.api.pattern.Predicates;
+import com.gregtechceu.gtceu.api.pattern.TraceabilityPredicate;
 import com.gregtechceu.gtceu.api.registry.registrate.GTRegistrate;
 import com.gregtechceu.gtceu.common.data.GTRecipeTypes;
 import net.minecraft.network.chat.Component;
@@ -123,7 +124,7 @@ public final class CointRecipeMachines {
 
         return pattern
                 .where('A', Predicates.blocks(graviton))
-                .where('B', Predicates.blocks(casing))
+                .where('B', casing(casing))
                 .where('C', Predicates.blocks(coil))
                 .where('G', Predicates.blocks(glass))
                 .where('K', Predicates.controller(definition))
@@ -146,7 +147,7 @@ public final class CointRecipeMachines {
         Block coil = block("gtocore", "eternity_coil_block");
 
         return pattern
-                .where('#', Predicates.blocks(casing))
+                .where('#', casing(casing))
                 .where('F', Predicates.blocks(graviton))
                 .where('C', Predicates.controller(definition))
                 .where('G', Predicates.blocks(glass))
@@ -168,7 +169,7 @@ public final class CointRecipeMachines {
 
         return pattern
                 .where('F', Predicates.blocks(photonium))
-                .where('B', Predicates.blocks(casing))
+                .where('B', casing(casing))
                 .where('G', Predicates.blocks(glass))
                 .where('D', Predicates.blocks(support))
                 .where('E', Predicates.blocks(casing).or(Predicates.abilities(PartAbility.INPUT_ENERGY)))
@@ -176,6 +177,21 @@ public final class CointRecipeMachines {
                 .where('C', Predicates.controller(definition))
                 .where('.', Predicates.any())
                 .build();
+    }
+
+    /**
+     * Any casing block can be swapped for an item/fluid/energy/maintenance part,
+     * including AE2 pattern buffers and stocking hatches (they register the same
+     * import/export abilities).
+     */
+    private static TraceabilityPredicate casing(Block casing) {
+        return Predicates.blocks(casing).or(Predicates.abilities(
+                PartAbility.IMPORT_ITEMS,
+                PartAbility.EXPORT_ITEMS,
+                PartAbility.IMPORT_FLUIDS,
+                PartAbility.EXPORT_FLUIDS,
+                PartAbility.INPUT_ENERGY,
+                PartAbility.MAINTENANCE));
     }
 
     private static Block block(String modId, String path) {
