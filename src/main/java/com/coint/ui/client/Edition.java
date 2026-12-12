@@ -11,6 +11,12 @@ public final class Edition {
 
     public static boolean expert() {
         if (expert == null) {
+            String property = System.getProperty("coint.edition", "").trim();
+            if (property.isEmpty()) property = System.getenv().getOrDefault("COINT_EDITION", "").trim();
+            if (!property.isEmpty()) {
+                expert = "expert".equalsIgnoreCase(property);
+                return expert;
+            }
             boolean value = false;
             try (InputStream in = Edition.class.getResourceAsStream("/assets/coint_ui/edition.txt")) {
                 if (in != null) {

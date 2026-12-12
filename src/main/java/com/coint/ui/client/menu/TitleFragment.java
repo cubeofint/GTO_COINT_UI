@@ -194,7 +194,7 @@ public final class TitleFragment extends Fragment {
 
     private void buildTopBar(AbsoluteLayout canvas) {
         String badge = com.coint.ui.client.ClientBranding.badge();
-        if (badge.isBlank() && com.coint.ui.client.Edition.expert()) badge = "GTO EXPERT";
+        if (badge.isBlank() && com.coint.ui.client.ClientEdition.expert()) badge = "GTO EXPERT";
         if (!badge.isBlank()) {
             TextView expert = MuiUi.textFixed(ctx, badge, 12F * s, 0xFFFFD166,
                     tekturBold());
@@ -227,11 +227,7 @@ public final class TitleFragment extends Fragment {
         at(canvas, wordmark, 330F, 350F, 700F, 110F);
 
         // Edition tag sits right under the COINT GTO wordmark, in the brand (Palui) face.
-        String edition = com.coint.ui.client.ClientBranding.edition();
-        if (edition.isBlank()) {
-            edition = com.coint.ui.client.Edition.expert() ? "expert" : "normal";
-        }
-        boolean expert = "expert".equalsIgnoreCase(edition);
+        boolean expert = com.coint.ui.client.ClientEdition.expert();
         TextView editionTag = MuiUi.textFixed(ctx, expert ? "EXPERT" : "NORMAL",
                 18F * s, expert ? 0xFFFFD166 : MUTED, MuiUi.brand());
         at(canvas, editionTag, 340F, 446F, 320F, 24F);
