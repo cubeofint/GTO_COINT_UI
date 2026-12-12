@@ -313,6 +313,48 @@ public final class CaseCommands {
                     + " slots=" + entry.getValue().size() + " items=[" + ids + "]";
             ctx.getSource().sendSuccess(() -> Component.literal(line), false);
         }
+        // Also dump the storage we look at: its handler order is what create() falls back to.
+        var hit = player.pick(6.0D, 0.0F, false);
+        if (hit instanceof net.minecraft.world.phys.BlockHitResult blockHit) {
+            var blockEntity = player.level().getBlockEntity(blockHit.getBlockPos());
+            int slots = -1;
+            java.util.function.IntFunction<ItemStack> get = null;
+            String kind = "none";
+            if (blockEntity instanceof net.minecraft.world.Container container) {
+                slots = container.getContainerSize();
+                get = container::getItem;
+                kind = "Container";
+            } else if (blockEntity != null) {
+                var handler = blockEntity.getCapability(
+                        net.minecraftforge.common.capabilities.ForgeCapabilities.ITEM_HANDLER,
+                        null).orElse(null);
+                if (handler != null) {
+                    slots = handler.getSlots();
+                    get = handler::getStackInSlot;
+                    kind = "IItemHandler";
+                }
+            }
+            String summary = "looked=" + kind + " slots=" + slots
+                    + " be=" + (blockEntity == null ? "null" : blockEntity.getClass().getSimpleName());
+            ctx.getSource().sendSuccess(() -> Component.literal(summary), false);
+            if (get != null) {
+                for (int row = 0; row < Math.min(6, (slots + 8) / 9); row++) {
+                    StringBuilder ids = new StringBuilder();
+                    for (int col = 0; col < 9; col++) {
+                        int slotIndex = row * 9 + col;
+                        if (slotIndex >= slots) break;
+                        ItemStack stack = get.apply(slotIndex);
+                        if (stack.isEmpty()) continue;
+                        if (ids.length() > 0) ids.append(", ");
+                        ids.append(stack.getItem()).append(" x").append(stack.getCount())
+                                .append(" @").append(slotIndex);
+                    }
+                    int r = row;
+                    String line = "idx row " + r + " items=[" + ids + "]";
+                    ctx.getSource().sendSuccess(() -> Component.literal(line), false);
+                }
+            }
+        }
         return byRow.size();
     }
 
