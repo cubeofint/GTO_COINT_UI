@@ -65,7 +65,6 @@ public final class CointMultiblockRecipes {
     /** Called by the coremod right after {@code RecipeBuilder.finish()}. */
     public static void markBaked() {
         baked = true;
-        reapplyToTypeMaps();
         try {
             logType("photonic_weaving", CointRecipeTypes.PHOTONIC_WEAVING);
             logType("spacetime_compression", CointRecipeTypes.SPACETIME_COMPRESSION);
@@ -141,10 +140,7 @@ public final class CointMultiblockRecipes {
                 if (!type.recipes.containsKey(entry.getKey())) {
                     type.recipes.put(entry.getKey(), stored);
                     restored++;
-                } else if (stored != definition) {
-                    type.recipes.put(entry.getKey(), stored);
                 }
-                resetDb(type);
             }
             com.coint.ui.CointUiMod.LOGGER.info(
                     "[COINT] post-bake restore: {} definition(s) re-added, "
@@ -184,17 +180,6 @@ public final class CointMultiblockRecipes {
             com.coint.ui.CointUiMod.LOGGER.warn(
                     "[COINT] cannot mark {} as registered: {}", source.id, t.toString());
             return source;
-        }
-    }
-
-    private static void resetDb(com.gregtechceu.gtceu.api.recipe.GTRecipeType type) {
-        try {
-            java.lang.reflect.Field field = com.gregtechceu.gtceu.api.recipe.GTRecipeType.class
-                    .getDeclaredField("db");
-            field.setAccessible(true);
-            field.set(type, null);
-        } catch (Throwable ignored) {
-            // field name changed - the map entries alone still help some code paths
         }
     }
 
@@ -405,7 +390,8 @@ public final class CointMultiblockRecipes {
             builder.outputFluids(fluid(output.get("fluid").getAsString(), amount));
         }
 
-        var definition = builder.save();
+        // build(true) registers the definition; save() returns the gtceu:default placeholder.
+        var definition = builder.build(true);
         type.recipes.put(id, definition);
         APPLIED.put(id, definition);
         APPLIED_TYPES.put(id, type);
