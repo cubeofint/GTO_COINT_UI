@@ -59,8 +59,11 @@ public final class RecipeCommand {
         }
         DistExecutor.unsafeRunWhenOn(Dist.CLIENT,
                 () -> com.coint.ui.emi.EmiClientHooks::reloadAll);
+        String note = com.coint.recipes.CointMultiblockRecipes.isBaked()
+                ? " (multiblock JSON refreshed; restart for machine index)"
+                : "";
         ctx.getSource().sendSuccess(() -> Component.literal(
-                "COINT recipes reloaded: " + count + " workbench, " + gt + " multiblock"), true);
+                "COINT recipes reloaded: " + count + " workbench, " + gt + " multiblock" + note), true);
         return count + gt;
     }
 

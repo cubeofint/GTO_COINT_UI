@@ -43,6 +43,11 @@ function initializeCoreMod() {
                     Opcodes.INVOKESTATIC, LOADER_OWNER, 'reload', '()I', false));
                 method.instructions.insertBefore(finishCall, new InsnNode(Opcodes.POP));
 
+                // Mark the index as baked: runtime re-registration would leave the
+                // search index stale, so reloads must not touch the GT recipe map.
+                method.instructions.insert(finishCall, new MethodInsnNode(
+                    Opcodes.INVOKESTATIC, LOADER_OWNER, 'markBaked', '()V', false));
+
                 print('[COINT] multiblock recipe loader hooked before RecipeBuilder.finish()');
                 return classNode;
             }

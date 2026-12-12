@@ -49,12 +49,23 @@ import java.util.Map;
 public final class CointMultiblockRecipes {
     private static final List<ResourceLocation> LOADED = new ArrayList<>();
     private static final List<String> ERRORS = new ArrayList<>();
+    /** True once GTOCore baked the search index; runtime re-registration would be invisible to machines. */
+    private static volatile boolean baked;
     private static final String[] JAR_FILES = {"expansion.json", "stargate.json"};
 
     private CointMultiblockRecipes() {}
 
     public static Path configDir() {
         return FMLPaths.CONFIGDIR.get().resolve("coint_ui").resolve("multiblock_recipes");
+    }
+
+    /** Called by the coremod right after {@code RecipeBuilder.finish()}. */
+    public static void markBaked() {
+        baked = true;
+    }
+
+    public static boolean isBaked() {
+        return baked;
     }
 
     public static List<String> errors() {
@@ -112,8 +123,14 @@ public final class CointMultiblockRecipes {
      * recipes are still in the map (EMI shows them), but machines need a restart.
      */
     public static void refreshIndex() {
+        if (baked) {
+            com.coint.ui.CointUiMod.LOGGER.info(
+                    "[COINT] recipe JSON updated; restart the game to apply machine recipes");
+            return;
+        }
         try {
             com.gtolib.api.recipe.RecipeBuilder.finish();
+            baked = true;
             com.coint.ui.CointUiMod.LOGGER.info("[COINT] GT recipe index rebuilt");
         } catch (Throwable t) {
             com.coint.ui.CointUiMod.LOGGER.warn(
@@ -124,6 +141,17 @@ public final class CointMultiblockRecipes {
     /** Rebuilds every recipe from the current JSON sources. */
     public static synchronized int reload() {
         ERRORS.clear();
+        if (baked) {
+            // The GT search index is immutable after startup: machines only see recipes
+            // that were registered before RecipeBuilder.finish(). Keep the already baked
+            // recipes untouched so a reload cannot break working machines.
+            int count = entries().size();
+            com.coint.ui.CointUiMod.LOGGER.info(
+                    "[COINT] multiblock recipe JSON refreshed ({} entries). "
+                            + "Machine recipe changes need a restart: the GT search index "
+                            + "is baked once at startup.", count);
+            return count;
+        }
         for (ResourceLocation id : LOADED) {
             try {
                 com.gtolib.api.recipe.RecipeBuilder.remove(id);
