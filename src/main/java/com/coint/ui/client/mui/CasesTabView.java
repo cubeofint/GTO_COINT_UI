@@ -46,6 +46,8 @@ public final class CasesTabView extends AbsoluteLayout {
         final View aura;
         final View gradePill;
         final List<View> sparkles;
+        final View halo;
+        final List<View> haloSparkles;
         final boolean armed;
         final float phase;
         final float glowBase;
@@ -56,14 +58,16 @@ public final class CasesTabView extends AbsoluteLayout {
         boolean lifted;
 
         CardFx(View card, ImageView art, View glow, View aura, View gradePill,
-               List<View> sparkles, boolean armed, float phase,
-               float glowBase, float glowAmp, float bobAmp) {
+               List<View> sparkles, View halo, List<View> haloSparkles, boolean armed,
+               float phase, float glowBase, float glowAmp, float bobAmp) {
             this.card = card;
             this.art = art;
             this.glow = glow;
             this.aura = aura;
             this.gradePill = gradePill;
             this.sparkles = sparkles;
+            this.halo = halo;
+            this.haloSparkles = haloSparkles;
             this.armed = armed;
             this.phase = phase;
             this.glowBase = glowBase;
@@ -243,7 +247,7 @@ public final class CasesTabView extends AbsoluteLayout {
 
         boolean canOpen = count > 0;
         AbsoluteLayout open = button(canOpen ? "Открыть" : "Нет кейсов",
-                canOpen ? 0xFF175CFF : 0xFF14233D, canOpen);
+                canOpen ? (armed ? 0xFFB98A2E : 0xFF175CFF) : 0xFF14233D, canOpen);
         open.setOnClickListener(v -> {
             if (!canOpen) return;
             UiSounds.click();
@@ -266,10 +270,36 @@ public final class CasesTabView extends AbsoluteLayout {
         });
         card.addView(buy, at(168F, 26F, 16F, 358F));
 
+        // Guarantee armed: golden halo rings + orbiting sparks over the card.
+        View goldHalo = null;
+        List<View> goldSparks = new ArrayList<>();
+        if (armed) {
+            AbsoluteLayout halo = new AbsoluteLayout(getContext());
+            int[][] goldRings = {{18, 0x1A}, {11, 0x38}, {6, 0x70}, {2, 0xC0}};
+            for (int[] spec : goldRings) {
+                halo.addView(ring(0xFFFFD166, spec[0], spec[1]),
+                        at(CARD_W - 8F, CARD_H - 8F, 4F, 4F));
+            }
+            float[][] spots = {
+                    {6F, 26F}, {CARD_W - 14F, 54F}, {4F, CARD_H - 78F},
+                    {CARD_W - 16F, CARD_H - 52F}, {CARD_W / 2F - 3F, 8F},
+                    {CARD_W / 2F - 3F, CARD_H - 14F}
+            };
+            for (float[] spot : spots) {
+                View spark = new View(getContext());
+                spark.setBackground(MuiUi.solid(0xFFFFD166, d(2)));
+                spark.setRotation(45F);
+                halo.addView(spark, at(7F, 7F, spot[0], spot[1]));
+                goldSparks.add(spark);
+            }
+            card.addView(halo, at(CARD_W, CARD_H, 0F, 0F));
+            goldHalo = halo;
+        }
+
         float glowBase = rank >= 4 ? 0.55F : rank == 3 ? 0.62F : rank == 2 ? 0.72F : 0.85F;
         float glowAmp = rank >= 4 ? 0.45F : rank == 3 ? 0.38F : rank == 2 ? 0.28F : 0.15F;
-        CardFx fx = new CardFx(card, icon, glow, aura, gradePill, sparkles, armed, index * 0.9F,
-                glowBase, glowAmp, rank >= 3 ? 3F : 2F);
+        CardFx fx = new CardFx(card, icon, glow, aura, gradePill, sparkles, goldHalo, goldSparks,
+                armed, index * 0.9F, glowBase, glowAmp, rank >= 3 ? 3F : 2F);
         cardsFx.add(fx);
 
         // Clicking the card (not the buttons) opens the loot preview; with 0 cases the
@@ -324,13 +354,23 @@ public final class CasesTabView extends AbsoluteLayout {
 
                 float glowBoost = f.hoverNow * 0.28F;
                 if (f.armed) {
-                    // Guarantee armed: pronounced heartbeat on the card frame.
+                    // Guarantee armed: heartbeat frame, golden halo and orbiting sparks.
                     float pulse = 0.5F + 0.5F * (float) Math.sin(p * 2.2F + f.phase);
                     f.glow.setAlpha(Math.min(1F, f.glowBase + 0.5F * pulse + glowBoost));
                     f.aura.setAlpha(0.35F + 0.65F * pulse + f.hoverNow * 0.22F);
                     float beat = 1F + 0.025F * pulse;
                     f.card.setScaleX(beat);
                     f.card.setScaleY(beat);
+                    if (f.halo != null) f.halo.setAlpha(0.35F + 0.65F * pulse);
+                    for (int i = 0; i < f.haloSparkles.size(); i++) {
+                        View spark = f.haloSparkles.get(i);
+                        float tw = 0.5F + 0.5F * (float) Math.sin(p * 2.6F + i * 1.7F);
+                        spark.setAlpha(0.15F + 0.85F * tw);
+                        spark.setRotation(45F + 90F * (float) Math.sin(p * 0.7F + i));
+                        float ss = 0.8F + 0.6F * tw;
+                        spark.setScaleX(ss);
+                        spark.setScaleY(ss);
+                    }
                 } else {
                     f.card.setScaleX(1F);
                     f.card.setScaleY(1F);
