@@ -82,6 +82,42 @@ public final class CointMultiblockRecipes {
         }
     }
 
+    /** Human-readable live state for {@code /coint recipe types}. */
+    public static List<String> typeReport() {
+        List<String> lines = new ArrayList<>();
+        lines.add("COINT recipe types:");
+        lines.add("  photonic_weaving=" + count(CointRecipeTypes.PHOTONIC_WEAVING)
+                + " spacetime_compression=" + count(CointRecipeTypes.SPACETIME_COMPRESSION)
+                + " stargate_assembly=" + count(CointRecipeTypes.STARGATE_ASSEMBLY));
+        lines.add("  baked=" + baked);
+        try {
+            var defs = new java.util.LinkedHashMap<String, com.gregtechceu.gtceu.api.machine.MachineDefinition>();
+            defs.put("loom", CointRecipeMachines.photonicLoom());
+            defs.put("chamber", CointRecipeMachines.spacetimeCompressionChamber());
+            defs.put("foundry", CointRecipeMachines.stargateFoundry());
+            for (var entry : defs.entrySet()) {
+                var def = entry.getValue();
+                if (def == null) {
+                    lines.add("  machine " + entry.getKey() + " = null");
+                    continue;
+                }
+                StringBuilder types = new StringBuilder();
+                for (var type : def.getRecipeTypes()) {
+                    if (types.length() > 0) types.append(", ");
+                    types.append(type == null ? "null" : String.valueOf(type));
+                }
+                lines.add("  machine " + entry.getKey() + " recipeTypes=[" + types + "]");
+            }
+        } catch (Throwable t) {
+            lines.add("  machine probe failed: " + t);
+        }
+        return lines;
+    }
+
+    private static int count(com.gregtechceu.gtceu.api.recipe.GTRecipeType type) {
+        return type == null ? -1 : type.recipes.size();
+    }
+
     private static void logType(String name, com.gregtechceu.gtceu.api.recipe.GTRecipeType type) {
         if (type == null) {
             com.coint.ui.CointUiMod.LOGGER.warn("[COINT] recipe type {} is null", name);
