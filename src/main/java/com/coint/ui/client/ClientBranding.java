@@ -3,7 +3,6 @@ package com.coint.ui.client;
 import com.coint.ui.CointUiMod;
 import net.minecraftforge.fml.loading.FMLPaths;
 
-import java.io.InputStream;
 import java.io.OutputStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -53,16 +52,22 @@ public final class ClientBranding {
         try {
             Path path = path();
             if (Files.exists(path)) {
-                try (InputStream in = Files.newInputStream(path)) {
-                    props.load(in);
+                try (var reader = Files.newBufferedReader(path, java.nio.charset.StandardCharsets.UTF_8)) {
+                    props.load(reader);
                 }
             }
         } catch (Throwable ignored) {
             // empty defaults
         }
-        badge = props.getProperty("badge", "").trim();
-        serverLine = props.getProperty("serverLine", "").trim();
-        edition = props.getProperty("edition", "").trim();
+        badge = sanitize(props.getProperty("badge", ""));
+        serverLine = sanitize(props.getProperty("serverLine", ""));
+        edition = sanitize(props.getProperty("edition", ""));
+    }
+
+    /** Old caches were written as ISO-8859-1, which turned "·" into "Â·". */
+    private static String sanitize(String value) {
+        if (value == null) return "";
+        return value.replace("Â·", "·").replace("Â ", " ").trim();
     }
 
     private static void save() {

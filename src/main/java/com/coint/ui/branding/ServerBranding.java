@@ -2,7 +2,6 @@ package com.coint.ui.branding;
 
 import net.minecraftforge.fml.loading.FMLPaths;
 
-import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -64,8 +63,9 @@ public final class ServerBranding {
                         """, StandardCharsets.UTF_8);
             }
             if (Files.exists(path)) {
-                try (InputStream in = Files.newInputStream(path)) {
-                    props.load(in);
+                // UTF-8: Properties.load(InputStream) is ISO-8859-1 and mangles "·".
+                try (var reader = Files.newBufferedReader(path, StandardCharsets.UTF_8)) {
+                    props.load(reader);
                 }
             }
         } catch (Throwable ignored) {
