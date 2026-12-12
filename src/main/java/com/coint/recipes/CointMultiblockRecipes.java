@@ -348,6 +348,7 @@ public final class CointMultiblockRecipes {
         }
 
         var definition = builder.save();
+        type.recipes.put(id, definition);
         APPLIED.put(id, definition);
         APPLIED_TYPES.put(id, type);
         LOADED.add(id);
