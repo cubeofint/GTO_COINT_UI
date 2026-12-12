@@ -143,12 +143,14 @@ public final class CaseCommands {
             return 0;
         }
 
-        // Rows are taken from the GUI geometry of the open container: group its slots by
-        // screen Y and sort by X. That matches what the player sees even when a modded
-        // container exposes slots in a different internal order.
+        // Build the six rarity rows. Sources, in order:
+        // 1. open container GUI geometry (slot Y -> row, X -> column);
+        // 2. the container / item handler the player looks at (row width 18 for GT crates);
+        // 3. player inventory rows 9-35.
         int sourceSlots = 0;
         java.util.function.IntFunction<ItemStack> getAt = null;
         java.util.List<java.util.List<ItemStack>> rowView = null;
+        int rowWidth = 9;
 
         var menu = player.containerMenu;
         if (menu != null && menu != player.inventoryMenu && menu.slots.size() >= 54) {
@@ -191,9 +193,25 @@ public final class CaseCommands {
         }
 
         boolean useChest = rowView != null || (getAt != null && sourceSlots >= 54);
+        if (rowView == null && getAt != null && sourceSlots % 18 == 0 && sourceSlots >= 108) {
+            // GT storage crates are 18 columns wide, not 9.
+            rowWidth = 18;
+        }
+        if (rowView == null && getAt != null && useChest) {
+            var rows = new java.util.ArrayList<java.util.List<ItemStack>>();
+            for (int row = 0; row < 6; row++) {
+                var stacks = new java.util.ArrayList<ItemStack>(rowWidth);
+                for (int col = 0; col < rowWidth; col++) {
+                    int index = row * rowWidth + col;
+                    stacks.add(index < sourceSlots ? getAt.apply(index) : ItemStack.EMPTY);
+                }
+                rows.add(stacks);
+            }
+            rowView = rows;
+        }
+
         String[] rarities = useChest ? CHEST_RARITY : ROW_RARITY;
         int[] tierWeight = useChest ? CHEST_WEIGHT : ROW_WEIGHT;
-        final java.util.function.IntFunction<ItemStack> source = getAt;
         final java.util.List<java.util.List<ItemStack>> rows = rowView;
 
         List<CaseDefinition.Reward> pool = new ArrayList<>();
@@ -201,27 +219,19 @@ public final class CaseCommands {
         int[][] rowRange = new int[rarities.length][2];
         for (int row = 0; row < rarities.length; row++) {
             rowRange[row][0] = pool.size();
-            for (int col = 0; col < 9; col++) {
-                ItemStack stack;
-                if (rows != null) {
-                    stack = row < rows.size() && col < rows.get(row).size()
-                            ? rows.get(row).get(col) : ItemStack.EMPTY;
-                } else if (useChest && source != null) {
-                    stack = source.apply(row * 9 + col);
-                } else {
-                    stack = player.getInventory().getItem(9 + row * 9 + col);
+            if (rows != null) {
+                if (row < rows.size()) {
+                    for (ItemStack stack : rows.get(row)) {
+                        addReward(pool, stack, rarities[row]);
+                        if (!stack.isEmpty()) perRow[row]++;
+                    }
                 }
-                if (stack.isEmpty()) continue;
-                ResourceLocation itemId = ForgeRegistries.ITEMS.getKey(stack.getItem());
-                if (itemId == null) continue;
-                CaseDefinition.Reward reward = new CaseDefinition.Reward();
-                reward.item = itemId.toString();
-                reward.min = Math.max(1, Math.min(64, stack.getCount()));
-                reward.max = reward.min;
-                reward.weight = 1;
-                reward.rarity = rarities[row];
-                pool.add(reward);
-                perRow[row]++;
+            } else {
+                for (int col = 0; col < 9; col++) {
+                    ItemStack stack = player.getInventory().getItem(9 + row * 9 + col);
+                    addReward(pool, stack, rarities[row]);
+                    if (!stack.isEmpty()) perRow[row]++;
+                }
             }
             rowRange[row][1] = pool.size();
         }
@@ -356,6 +366,19 @@ public final class CaseCommands {
             }
         }
         return byRow.size();
+    }
+
+    private static void addReward(List<CaseDefinition.Reward> pool, ItemStack stack, String rarity) {
+        if (stack.isEmpty()) return;
+        ResourceLocation itemId = ForgeRegistries.ITEMS.getKey(stack.getItem());
+        if (itemId == null) return;
+        CaseDefinition.Reward reward = new CaseDefinition.Reward();
+        reward.item = itemId.toString();
+        reward.min = Math.max(1, Math.min(64, stack.getCount()));
+        reward.max = reward.min;
+        reward.weight = 1;
+        reward.rarity = rarity;
+        pool.add(reward);
     }
 
     private static int export(CommandContext<CommandSourceStack> ctx, String caseId) {
