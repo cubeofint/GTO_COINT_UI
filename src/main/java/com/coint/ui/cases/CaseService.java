@@ -84,9 +84,12 @@ public final class CaseService {
         CaseNetwork.result(player, def.id, reward, RESULT_INDEX, reel, remaining);
         CaseNetwork.sync(player);
 
-        CointUiMod.LOGGER.info("[Cases] {} opening {} -> {} x{} (left {}, pity {}{})",
-                player.getGameProfile().getName(), def.id, picked.item, amount, remaining,
-                CaseInventory.pity(player, def.id), guaranteed ? ", guaranteed" : "");
+        CointUiMod.LOGGER.info(
+                "[Cases] {} opening {} -> {} x{} nbt={} (left {}, pity {}{})",
+                player.getGameProfile().getName(), def.id, picked.item, amount,
+                reward.hasTag() ? "yes(" + reward.getTag().toString().length() + ")" : "none",
+                remaining, CaseInventory.pity(player, def.id),
+                guaranteed ? ", guaranteed" : "");
     }
 
     public static void claim(ServerPlayer player, String caseId) {

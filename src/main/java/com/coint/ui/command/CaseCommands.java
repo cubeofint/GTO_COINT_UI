@@ -55,6 +55,10 @@ public final class CaseCommands {
                                                         IntegerArgumentType.integer(1, 999))
                                                 .executes(CaseCommands::take)))))
                 .then(Commands.literal("reload").executes(CaseCommands::reload))
+                .then(Commands.literal("inspect")
+                        .then(Commands.argument("case", StringArgumentType.word())
+                                .executes(ctx -> inspect(ctx,
+                                        StringArgumentType.getString(ctx, "case")))))
                 .then(Commands.literal("debugrows").executes(CaseCommands::debugRows))
                 .then(Commands.literal("export")
                         .executes(ctx -> export(ctx, null))
@@ -405,6 +409,25 @@ public final class CaseCommands {
         reward.weight = 1;
         reward.rarity = rarity;
         pool.add(reward);
+    }
+
+    private static int inspect(CommandContext<CommandSourceStack> ctx, String caseId) {
+        CaseDefinition def = CaseCatalog.byId(caseId);
+        if (def == null) {
+            ctx.getSource().sendFailure(Component.literal("Нет такого кейса: " + caseId));
+            return 0;
+        }
+        ctx.getSource().sendSuccess(() -> Component.literal(
+                "Кейс " + def.id + ": " + def.pool.size() + " приз(ов)"), false);
+        int total = def.totalWeight();
+        for (CaseDefinition.Reward reward : def.pool) {
+            String nbt = reward.nbt == null || reward.nbt.isBlank()
+                    ? "none" : "yes(" + reward.nbt.length() + ")";
+            String line = "  " + reward.item + " x" + reward.min + "-" + reward.max
+                    + " [" + CaseCatalog.rewardRarity(reward, total) + "] nbt=" + nbt;
+            ctx.getSource().sendSuccess(() -> Component.literal(line), false);
+        }
+        return def.pool.size();
     }
 
     private static int export(CommandContext<CommandSourceStack> ctx, String caseId) {
