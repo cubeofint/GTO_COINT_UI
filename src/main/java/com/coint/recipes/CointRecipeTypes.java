@@ -84,6 +84,7 @@ public final class CointRecipeTypes {
         // loader looks for.
         GTRecipeType type = new com.gtolib.api.recipe.RecipeType(id, GTRecipeTypes.MULTIBLOCK)
                 .setMaxIOSize(9, 1, 2, 0)
+                .setMaxTooltips(9)
                 .setEUIO(IO.IN)
                 .setSlotOverlay(false, false, GuiTextures.SLOT)
                 .setProgressBar(GuiTextures.PROGRESS_BAR_ASSEMBLER,
