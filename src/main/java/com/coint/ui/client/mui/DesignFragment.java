@@ -1611,6 +1611,7 @@ public final class DesignFragment extends Fragment {
         label.setOnHoverListener(hover);
 
         Runnable open = () -> {
+            com.coint.ui.CointUiMod.LOGGER.info("[COS] customization button pressed");
             UiSounds.click();
             com.coint.ui.client.CosmeticsBridge.request();
         };
@@ -1636,6 +1637,23 @@ public final class DesignFragment extends Fragment {
         shimmer.setOnTouchListener(touch);
         border.setOnTouchListener(touch);
         label.setOnTouchListener(touch);
+
+        // Topmost transparent hit area: guarantees the press is delivered even when a child
+        // of the FrameLayout swallows the gesture.
+        View hit = new View(ctx);
+        card.addView(hit, new FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+        hit.setOnClickListener(v -> open.run());
+        hit.setOnTouchListener((v, event) -> {
+            if (event.getActionMasked() == MotionEvent.ACTION_DOWN) {
+                com.coint.ui.CointUiMod.LOGGER.info("[COS] customization touch down");
+                return true;
+            }
+            if (event.getActionMasked() == MotionEvent.ACTION_UP) {
+                open.run();
+            }
+            return true;
+        });
         return card;
     }
 
