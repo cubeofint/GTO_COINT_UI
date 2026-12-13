@@ -88,14 +88,30 @@ public final class CointCommand {
     private static LiteralArgumentBuilder<CommandSourceStack> help() {
         LiteralArgumentBuilder<CommandSourceStack> node = Commands.literal("help");
         node.executes(ctx -> {
-            line(ctx, "COINT — единое дерево команд", "/coint help");
-            line(ctx, "/coint help npc      — контракты и NPC", "/coint help npc");
-            line(ctx, "/coint help bp       — боевой пропуск", "/coint help bp");
-            line(ctx, "/coint help econ     — глюоны и цены", "/coint help econ");
-            line(ctx, "/coint help price    — калькулятор цен", "/coint help price");
-            line(ctx, "/coint help cos      — косметика", "/coint help cos");
-            line(ctx, "/coint help quest    — задания", "/coint help quest");
-            line(ctx, "/coint help misc     — надписи, уведомления, торговля", "/coint help misc");
+            header(ctx, "COINT — команды (админ)");
+            line(ctx, "Игрокам: /coint — меню, /trade <игрок>, /pay <игрок> <сумма>", "/coint");
+            header(ctx, "Прогресс");
+            line(ctx, "  /coint help npc      — контракты и NPC", "/coint help npc");
+            line(ctx, "  /coint help bp       — боевой пропуск", "/coint help bp");
+            line(ctx, "  /coint help quest    — задания и достижения", "/coint help quest");
+            line(ctx, "  /coint help cases    — кейсы и награды", "/coint help cases");
+            line(ctx, "  /coint help rep      — репутация", "/coint help rep");
+            line(ctx, "  /coint help board    — табло и стенды", "/coint help board");
+            line(ctx, "  /coint help card     — карточка игрока", "/coint help card");
+            header(ctx, "Экономика и косметика");
+            line(ctx, "  /coint help econ     — глюоны, цены, торгоматы", "/coint help econ");
+            line(ctx, "  /coint help price    — калькулятор цен", "/coint help price");
+            line(ctx, "  /coint help cos      — косметика", "/coint help cos");
+            header(ctx, "Рецепты и постройки");
+            line(ctx, "  /coint help recipe    — GT-рецепты мультиблоков", "/coint help recipe");
+            line(ctx, "  /coint help stargate  — звёздные врата и гизмо", "/coint help stargate");
+            line(ctx, "  /coint help structure — экспорт структур", "/coint help structure");
+            line(ctx, "  /coint help hologram  — голограммы", "/coint help hologram");
+            header(ctx, "Сервис");
+            line(ctx, "  /coint help poll     — опросы", "/coint help poll");
+            line(ctx, "  /coint help priv     — привилегии", "/coint help priv");
+            line(ctx, "  /coint help webhook  — Discord-вебхуки", "/coint help webhook");
+            line(ctx, "  /coint help misc     — статус, надписи, уведомления", "/coint help misc");
             return 1;
         });
         node.then(Commands.literal("npc").executes(ctx -> module(ctx, "npc")));
@@ -104,6 +120,17 @@ public final class CointCommand {
         node.then(Commands.literal("price").executes(ctx -> module(ctx, "price")));
         node.then(Commands.literal("cos").executes(ctx -> module(ctx, "cos")));
         node.then(Commands.literal("quest").executes(ctx -> module(ctx, "quest")));
+        node.then(Commands.literal("cases").executes(ctx -> module(ctx, "cases")));
+        node.then(Commands.literal("recipe").executes(ctx -> module(ctx, "recipe")));
+        node.then(Commands.literal("stargate").executes(ctx -> module(ctx, "stargate")));
+        node.then(Commands.literal("structure").executes(ctx -> module(ctx, "structure")));
+        node.then(Commands.literal("hologram").executes(ctx -> module(ctx, "hologram")));
+        node.then(Commands.literal("poll").executes(ctx -> module(ctx, "poll")));
+        node.then(Commands.literal("rep").executes(ctx -> module(ctx, "rep")));
+        node.then(Commands.literal("board").executes(ctx -> module(ctx, "board")));
+        node.then(Commands.literal("card").executes(ctx -> module(ctx, "card")));
+        node.then(Commands.literal("priv").executes(ctx -> module(ctx, "priv")));
+        node.then(Commands.literal("webhook").executes(ctx -> module(ctx, "webhook")));
         node.then(Commands.literal("misc").executes(ctx -> module(ctx, "misc")));
         return node;
     }
@@ -159,7 +186,9 @@ public final class CointCommand {
                 line(ctx, "/coint cos available [игрок] — доступное игроку", "/coint cos available");
                 line(ctx, "/coint cos give <игрок|@a> <id> — выдать косметику", "/coint cos give Steve hat_party");
                 line(ctx, "/coint cos take <игрок|@a> <id> — забрать косметику", "/coint cos take Steve hat_party");
+                line(ctx, "/coint cos wear <игрок> <id> — надеть принудительно", "/coint cos wear Steve hat_party");
                 line(ctx, "/coint cos tune <id> <значения> — отладка смещений", "/coint cos tune robot_valera 0 0 0");
+                line(ctx, "/coint cos debug — отладочный вывод", "/coint cos debug");
             }
             case "quest" -> {
                 line(ctx, "Ежедневные и недельные задания", "/coint quest reset daily");
@@ -179,11 +208,106 @@ public final class CointCommand {
                 line(ctx, "/pay <игрок> <сумма> — перевод глюонов (короткий алиас)", "/pay Steve 10");
                 line(ctx, "/trade <игрок> — запрос обмена (короткий алиас)", "/trade Steve");
             }
+            case "cases" -> {
+                line(ctx, "Кейсы и награды", "/coint cases");
+                line(ctx, "/coint cases — список кейсов", "/coint cases");
+                line(ctx, "/coint cases give <игрок> <id> [кол-во] — выдать", "/coint cases give Steve scrap");
+                line(ctx, "/coint cases take <игрок> <id> [кол-во] — забрать", "/coint cases take Steve scrap");
+                line(ctx, "/coint cases create <id> — создать из сундука перед тобой", "/coint cases create mycase");
+                line(ctx, "/coint cases remove <id> — удалить", "/coint cases remove mycase");
+                line(ctx, "/coint cases inspect <id> — NBT и содержимое", "/coint cases inspect scrap");
+                line(ctx, "/coint cases export [all|<id>] — выгрузить JSON", "/coint cases export all");
+                line(ctx, "/coint cases reload — перечитать cases.json", "/coint cases reload");
+                line(ctx, "/coint case give_daily|reset_daily <игрок> — ежедневный кейс",
+                        "/coint case give_daily Steve");
+            }
+            case "recipe" -> {
+                line(ctx, "GT-рецепты мультиблоков", "/coint recipe types");
+                line(ctx, "/coint recipe types — типы, индекс, машины", "/coint recipe types");
+                line(ctx, "/coint recipe list — загруженные рецепты", "/coint recipe list");
+                line(ctx, "/coint recipe check — проверка JSON и ошибок", "/coint recipe check");
+                line(ctx, "/coint recipe dump [id] — выгрузить JSON в файл", "/coint recipe dump");
+                line(ctx, "/coint recipe reload — перечитать (машинам нужен рестарт)", "/coint recipe reload");
+                line(ctx, "/coint recipe editor — редактор COINT-рецептов", "/coint recipe editor");
+                line(ctx, "/coint recipe gteditor — редактор GT/GTO-рецептов", "/coint recipe gteditor");
+            }
+            case "stargate" -> {
+                line(ctx, "Звёздные врата", "/coint stargate gizmo");
+                line(ctx, "/coint stargate gizmo [show] — показать гизмо", "/coint stargate gizmo");
+                line(ctx, "/coint stargate gizmo reset — сбросить настройки", "/coint stargate gizmo reset");
+                line(ctx, "/coint stargate gizmo scale <v> — масштаб", "/coint stargate gizmo scale 0.95");
+                line(ctx, "/coint stargate gizmo offset <x> <y> <z> — смещение", "/coint stargate gizmo offset 0.5 0 0.5");
+                line(ctx, "/coint stargate gizmo rotate <yaw> <pitch> — поворот", "/coint stargate gizmo rotate 180 0");
+                line(ctx, "/coint stargate gizmo ringtop <units> — верх кольца", "/coint stargate gizmo ringtop 109");
+            }
+            case "structure" -> {
+                line(ctx, "Экспорт структур", "/coint structure export");
+                line(ctx, "/coint structure export — выделение WorldEdit → JSON", "/coint structure export");
+                line(ctx, "/coint structure export <from> <to> — по координатам", "/coint structure export ~ ~ ~ ~10 ~5 ~10");
+            }
+            case "hologram" -> {
+                line(ctx, "Голограммы", "/coint hologram moon");
+                line(ctx, "/coint hologram moon [scale] — голограмма Луны", "/coint hologram moon 0.15");
+                line(ctx, "/coint hologram remove — убрать ближайшую", "/coint hologram remove");
+                line(ctx, "/coint hologram remove all — убрать все", "/coint hologram remove all");
+            }
+            case "poll" -> {
+                line(ctx, "Опросы", "/coint poll");
+                line(ctx, "/coint poll — список опросов", "/coint poll");
+                line(ctx, "/coint poll new <id> <заголовок> — создать", "/coint poll new vote1 Новый опрос");
+                line(ctx, "/coint poll add <id> <вариант> — добавить вариант", "/coint poll add vote1 Да");
+                line(ctx, "/coint poll desc <id> <текст> — описание", "/coint poll desc vote1 Подробности");
+                line(ctx, "/coint poll mode <id> single|multi — режим", "/coint poll mode vote1 single");
+                line(ctx, "/coint poll open|close <id> — открыть/закрыть", "/coint poll open vote1");
+                line(ctx, "/coint poll results <id> — результаты", "/coint poll results vote1");
+                line(ctx, "/coint poll export <id> — выгрузить", "/coint poll export vote1");
+                line(ctx, "/coint poll builder — GUI-редактор", "/coint poll builder");
+                line(ctx, "/coint poll reload — перечитать опросы", "/coint poll reload");
+            }
+            case "rep" -> {
+                line(ctx, "Репутация", "/coint rep");
+                line(ctx, "/coint rep rate <token> up|down — оценить игрока", "/coint rep rate token up");
+                line(ctx, "/coint rep show [игрок] — показать репутацию", "/coint rep show");
+                line(ctx, "/coint rep top — топ игроков", "/coint rep top");
+                line(ctx, "/coint rep reset <игрок> — сбросить", "/coint rep reset Steve");
+            }
+            case "board" -> {
+                line(ctx, "Табло и стенды", "/coint board list");
+                line(ctx, "/coint board list — все табло", "/coint board list");
+                line(ctx, "/coint board place <тип> — поставить перед собой", "/coint board place top");
+                line(ctx, "/coint board trio [угол] [дистанция] — три табло", "/coint board trio 0 6");
+                line(ctx, "/coint board remove — убрать ближайшее", "/coint board remove");
+                line(ctx, "/coint board clear — убрать все", "/coint board clear");
+                line(ctx, "/coint board refresh — обновить данные", "/coint board refresh");
+            }
+            case "card" -> {
+                line(ctx, "Карточка игрока", "/coint card");
+                line(ctx, "/coint card <игрок> — открыть карточку", "/coint card Steve");
+            }
+            case "priv" -> {
+                line(ctx, "Привилегии (LuckPerms)", "/coint priv list");
+                line(ctx, "/coint priv list — текущие привязки", "/coint priv list");
+                line(ctx, "/coint priv set <игрок> <группа> — выдать группу", "/coint priv set Steve vip");
+                line(ctx, "/coint priv clear <игрок> — снять привязку", "/coint priv clear Steve");
+            }
+            case "webhook" -> {
+                line(ctx, "Discord-вебхуки", "/coint webhook list");
+                line(ctx, "/coint webhook list — настроенные каналы", "/coint webhook list");
+                line(ctx, "/coint webhook set <id> <url> — задать URL", "/coint webhook set chat https://discord.com/api/webhooks/...");
+                line(ctx, "/coint webhook test <id> — тестовое сообщение", "/coint webhook test chat");
+                line(ctx, "/coint webhook info — справка по каналам", "/coint webhook info");
+                line(ctx, "/coint webhook remove <id> — удалить", "/coint webhook remove chat");
+            }
             default -> {
                 return 0;
             }
         }
         return 1;
+    }
+
+    private static void header(CommandContext<CommandSourceStack> ctx, String text) {
+        ctx.getSource().sendSuccess(
+                () -> Component.literal(text).withStyle(ChatFormatting.GOLD), false);
     }
 
     private static void line(CommandContext<CommandSourceStack> ctx, String text, String suggest) {
