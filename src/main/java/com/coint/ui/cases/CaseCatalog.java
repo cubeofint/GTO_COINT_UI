@@ -89,13 +89,19 @@ public final class CaseCatalog {
             if (byId(list, def.id) != null) continue;
             // Drop rewards whose item id is not present in this pack.
             def.pool.removeIf(reward -> reward == null || stack(reward.item, 1).isEmpty());
-            if (def.pool.isEmpty()) continue;
             if (def.rolls <= 0) def.rolls = 1;
             list.add(def);
         }
-        list.sort(java.util.Comparator.comparingInt(
-                def -> canonicalRank(def.id)));
+        list.sort(orderComparator());
         return List.copyOf(list);
+    }
+
+    /** Custom {@code order} first (ascending), then the canonical roster, then id. */
+    private static java.util.Comparator<CaseDefinition> orderComparator() {
+        return java.util.Comparator
+                .comparingInt((CaseDefinition def) -> def.order >= 0 ? def.order : 1000 + canonicalRank(def.id))
+                .thenComparingInt(def -> canonicalRank(def.id))
+                .thenComparing(def -> def.id);
     }
 
     public static void reload() {
@@ -201,15 +207,18 @@ public final class CaseCatalog {
 
     public static List<CaseDefinition> all() {
         load();
-        // Strict tier order: basic -> industrial -> advanced -> elite -> legendary.
-        // /coint cases create appends a recreated case to the end of the list, so sorting here
-        // keeps the UI stable no matter which case was rebuilt last.
         List<CaseDefinition> ordered = new ArrayList<>(ALL);
-        // Canonical roster first, in its fixed order; extras (if any) after it alphabetically.
-        ordered.sort(java.util.Comparator
-                .comparingInt((CaseDefinition def) -> canonicalRank(def.id))
-                .thenComparing(def -> def.id));
+        ordered.sort(orderComparator());
         return List.copyOf(ordered);
+    }
+
+    /** Cases shown in the menu: hidden cards are filtered out and custom order applies. */
+    public static List<CaseDefinition> visible() {
+        List<CaseDefinition> list = new ArrayList<>();
+        for (CaseDefinition def : all()) {
+            if (!def.hidden) list.add(def);
+        }
+        return List.copyOf(list);
     }
 
     /** Position in the fixed roster; unknown ids sort after every canonical case. */

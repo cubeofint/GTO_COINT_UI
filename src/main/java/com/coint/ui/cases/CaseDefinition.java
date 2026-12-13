@@ -13,6 +13,12 @@ public final class CaseDefinition {
     public String name = "";
     public String grade = "common";
     public String icon = "";
+    /** Optional PNG in assets/coint_ui/textures/gui/cases/<image>.png for the card art. */
+    public String image = "";
+    /** Card is hidden from the menu but still usable by commands. */
+    public boolean hidden = false;
+    /** Custom display order; negative means "use the canonical roster order". */
+    public int order = -1;
     public int rolls = 1;
     public List<Reward> pool = new ArrayList<>();
 
@@ -55,6 +61,6 @@ public final class CaseDefinition {
 
     public boolean usable() {
         return id != null && !id.isBlank() && name != null && !name.isBlank()
-                && pool != null && !pool.isEmpty();
+                && pool != null;
     }
 }

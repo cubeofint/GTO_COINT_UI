@@ -20,6 +20,7 @@ import net.minecraftforge.fluids.FluidStack;
 import net.minecraftforge.fml.ModList;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.event.lifecycle.FMLCommonSetupEvent;
+import net.minecraftforge.fml.event.lifecycle.FMLLoadCompleteEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.loading.FMLPaths;
 import net.minecraftforge.registries.ForgeRegistries;
@@ -142,33 +143,40 @@ public final class CointMultiblockRecipes {
         return lines;
     }
 
-    private static final java.lang.reflect.Field DB_FIELD = findDbField();
+    private static final java.lang.reflect.Method INIT_DB = findInitDb();
 
-    private static java.lang.reflect.Field findDbField() {
+    private static java.lang.reflect.Method findInitDb() {
         try {
-            var field = com.gregtechceu.gtceu.api.recipe.GTRecipeType.class.getDeclaredField("db");
-            field.setAccessible(true);
-            return field;
+            var method = com.gregtechceu.gtceu.api.recipe.GTRecipeType.class.getDeclaredMethod("initDB");
+            method.setAccessible(true);
+            return method;
         } catch (Throwable t) {
             return null;
         }
     }
 
     /**
-     * GTRecipeType caches a RecipeDB built from {@code recipes.values()}. GTOCore builds it
-     * during finish() while our definitions are absent, and building it early ourselves
-     * (before ingredient converters are ready) yields entries with empty contents. Instead
-     * drop the cache: {@code GTRecipeType.search()} rebuilds it lazily on first use.
+     * Rebuilds the cached RecipeDB from the current recipe map. GTOCore builds it during
+     * finish() while our definitions are absent, and invalidating it makes GT rebuild later
+     * from a map that GTOCore may have cleared again - both end with an empty database and
+     * machines idling on a placeholder. Build it explicitly after our restore instead.
      */
-    private static void invalidateSearchDb(String name, GTRecipeType type) {
-        if (type == null || DB_FIELD == null) return;
+    private static void rebuildSearchDb(String name, GTRecipeType type) {
+        if (type == null) return;
+        if (INIT_DB == null) return;
         try {
-            DB_FIELD.set(type, null);
-            debug("search db invalidated: " + name);
+            INIT_DB.invoke(type);
+            debug("search db rebuilt: " + name + " recipes=" + type.recipes.size());
         } catch (Throwable t) {
             com.coint.ui.CointUiMod.LOGGER.warn(
-                    "[COINT] search db invalidate failed for {}: {}", name, t.toString());
+                    "[COINT] search db rebuild failed for {}: {}", name, t.toString());
         }
+    }
+
+    private static void rebuildAllSearchDbs() {
+        rebuildSearchDb("photonic_weaving", CointRecipeTypes.PHOTONIC_WEAVING);
+        rebuildSearchDb("spacetime_compression", CointRecipeTypes.SPACETIME_COMPRESSION);
+        rebuildSearchDb("stargate_assembly", CointRecipeTypes.STARGATE_ASSEMBLY);
     }
 
     /**
@@ -210,9 +218,6 @@ public final class CointMultiblockRecipes {
                     countGlobal());
             debug("post-bake restore: restored=" + restored
                     + " registered=" + countRegistered());
-            invalidateSearchDb("photonic_weaving", CointRecipeTypes.PHOTONIC_WEAVING);
-            invalidateSearchDb("spacetime_compression", CointRecipeTypes.SPACETIME_COMPRESSION);
-            invalidateSearchDb("stargate_assembly", CointRecipeTypes.STARGATE_ASSEMBLY);
         } catch (Throwable t) {
             com.coint.ui.CointUiMod.LOGGER.warn("[COINT] post-bake restore failed: {}", t.toString());
         }
@@ -282,6 +287,10 @@ public final class CointMultiblockRecipes {
     /** Re-applies the definitions and reports the resulting per-type counts. */
     public static void restoreAndReport(String where) {
         reapplyToTypeMaps();
+        // Build the search DB once the maps hold every definition again. Doing it earlier
+        // (right after finish) bakes an index without our recipes; invalidating the cache
+        // makes GT rebuild it later from a map GTOCore may already have cleared.
+        rebuildAllSearchDbs();
         com.coint.ui.CointUiMod.LOGGER.info(
                 "[COINT] recipe maps after {}: photonic_weaving={} spacetime_compression={} "
                         + "stargate_assembly={}",
@@ -339,11 +348,17 @@ public final class CointMultiblockRecipes {
         event.enqueueWork(() -> {
             if (LOADED.isEmpty()) {
                 reload();
-                reapplyToTypeMaps();
-                invalidateSearchDb("photonic_weaving", CointRecipeTypes.PHOTONIC_WEAVING);
-                invalidateSearchDb("spacetime_compression", CointRecipeTypes.SPACETIME_COMPRESSION);
-                invalidateSearchDb("stargate_assembly", CointRecipeTypes.STARGATE_ASSEMBLY);
             }
+            reapplyToTypeMaps();
+        });
+    }
+
+    /** A pure client never fires ServerAboutToStart, so finish the DB here. */
+    @SubscribeEvent
+    public static void onLoadComplete(FMLLoadCompleteEvent event) {
+        event.enqueueWork(() -> {
+            reapplyToTypeMaps();
+            rebuildAllSearchDbs();
         });
     }
 

@@ -68,7 +68,9 @@ public final class GtoWingHider {
                 if (!name.contains("WingTrails")) continue;
                 Object proxy = Proxy.newProxyInstance(loader, new Class<?>[]{effectType},
                         (self, method, args) -> {
-                            if ("render".equals(method.getName()) && ClientPrefs.hideGtoWings()) {
+                            if ("render".equals(method.getName())
+                                    && (ClientPrefs.hideGtoWings()
+                                        || com.coint.cosmetics.api.CosmeticPreviewState.PREVIEWING)) {
                                 return null;
                             }
                             return method.invoke(effect, args);
