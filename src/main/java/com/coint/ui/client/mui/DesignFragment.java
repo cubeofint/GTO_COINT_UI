@@ -1619,15 +1619,20 @@ public final class DesignFragment extends Fragment {
             UiSounds.click();
             // Open the ModernUI cosmetics screen directly. The server-driven request packet
             // was not reaching the integrated server, and the screen itself is client-side.
-            boolean opened = false;
-            try {
-                opened = com.coint.cosmetics.client.mui.CosmeticMui.open(false);
-            } catch (Throwable t) {
-                com.coint.ui.CointUiMod.LOGGER.warn("[COS] direct open failed: {}", t.toString());
-            }
-            if (!opened) {
-                com.coint.ui.client.CosmeticsBridge.request();
-            }
+            // Swap the screen on the next tick: replacing it inside a UI click event makes
+            // ModernUI iterate its screen list while we mutate it (ConcurrentModificationException).
+            net.minecraft.client.Minecraft mc = net.minecraft.client.Minecraft.getInstance();
+            mc.execute(() -> {
+                boolean opened = false;
+                try {
+                    opened = com.coint.cosmetics.client.mui.CosmeticMui.open(false);
+                } catch (Throwable t) {
+                    com.coint.ui.CointUiMod.LOGGER.warn("[COS] direct open failed: {}", t.toString());
+                }
+                if (!opened) {
+                    com.coint.ui.client.CosmeticsBridge.request();
+                }
+            });
         };
         card.setOnClickListener(v -> open.run());
         shimmer.setOnClickListener(v -> open.run());

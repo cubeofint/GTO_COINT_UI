@@ -73,9 +73,12 @@ public final class PauseFragment extends Fragment {
             public boolean dispatchTouchEvent(icyllis.modernui.view.MotionEvent event) {
                 // A sub-screen (options, stats, LAN) closes on mouse release; that release is
                 // delivered to this menu right after resume and looks like a second click.
-                if (System.currentTimeMillis() < suppressClicksUntil) {
+                if (swallowGesture) {
+                    if (event.getActionMasked() == icyllis.modernui.view.MotionEvent.ACTION_UP) {
+                        swallowGesture = false;
+                    }
                     com.coint.ui.CointUiMod.LOGGER.info(
-                            "[MENU] swallowing click after sub-screen (action={})",
+                            "[MENU] swallowing gesture after sub-screen (action={})",
                             event.getActionMasked());
                     return true;
                 }
@@ -450,6 +453,8 @@ public final class PauseFragment extends Fragment {
      * after the fragment resumes.
      */
     private static long suppressClicksUntil;
+    /** True until the first complete gesture after a sub-screen is swallowed. */
+    private static volatile boolean swallowGesture;
 
     @Override
     public void onResume() {
@@ -462,6 +467,8 @@ public final class PauseFragment extends Fragment {
         if (System.currentTimeMillis() < suppressClicksUntil) {
             return;
         }
+        // The release that closes the sub-screen arrives at this menu; swallow one gesture.
+        swallowGesture = true;
         Minecraft mc = Minecraft.getInstance();
         mc.execute(() -> {
             try {
