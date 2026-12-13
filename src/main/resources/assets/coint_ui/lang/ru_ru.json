@@ -137,6 +137,7 @@
   "coint_ui.settings.sound.clicks": "Клики интерфейса",
   "coint_ui.settings.ui.animation": "Анимация листания",
   "coint_ui.settings.ui.hud": "HUD-уведомления",
+  "coint_ui.settings.ui.trade_notify": "Уведомления торгомата",
   "coint_ui.settings.ui.dnd": "Не беспокоить",
   "coint_ui.settings.ui.hide_cosmetics": "Скрыть косметику других",
   "coint_ui.settings.ui.motion": "Эффекты интерфейса",

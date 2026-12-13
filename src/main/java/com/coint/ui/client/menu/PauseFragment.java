@@ -77,9 +77,6 @@ public final class PauseFragment extends Fragment {
                     if (event.getActionMasked() == icyllis.modernui.view.MotionEvent.ACTION_UP) {
                         swallowGesture = false;
                     }
-                    com.coint.ui.CointUiMod.LOGGER.info(
-                            "[MENU] swallowing gesture after sub-screen (action={})",
-                            event.getActionMasked());
                     return true;
                 }
                 return super.dispatchTouchEvent(event);
@@ -460,7 +457,6 @@ public final class PauseFragment extends Fragment {
     public void onResume() {
         super.onResume();
         suppressClicksUntil = System.currentTimeMillis() + 500L;
-        com.coint.ui.CointUiMod.LOGGER.info("[MENU] resumed: click gate active for 500ms");
     }
 
     private void openLater(java.util.function.Supplier<net.minecraft.client.gui.screens.Screen> factory) {

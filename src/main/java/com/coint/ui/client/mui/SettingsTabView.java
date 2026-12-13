@@ -175,7 +175,10 @@ public final class SettingsTabView extends AbsoluteLayout {
         // Text size preset is parked for now: the font picker is enough.
         // sizeRow(rightContent, 0F, 7F * ROW_STEP);
 
-        finishRightColumn(13);
+        toggleRow(rightContent, 0F, 13F * ROW_STEP, "coint_ui.settings.ui.trade_notify",
+                ClientPrefs.tradeNotifications(), ClientPrefs::setTradeNotifications);
+
+        finishRightColumn(14);
 
         /* ------------------------------------------------------------ buttons */
         AbsoluteLayout reset = pill(L10n.tr("coint_ui.settings.reset"), CYAN, 250F);

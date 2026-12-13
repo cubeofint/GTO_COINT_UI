@@ -1577,10 +1577,8 @@ public final class BpNetwork {
         static void handle(OpenCosmeticsPacket m, Supplier<NetworkEvent.Context> ctx) {
             // C2S packet: it is handled on the server, so no clientbound guard here.
             ServerPlayer player = ctx.get().getSender();
-            com.coint.ui.CointUiMod.LOGGER.info("[COS] open request from {}", player);
             if (player != null) {
                 boolean ok = com.coint.integration.CosmeticMenuLink.open(player);
-                com.coint.ui.CointUiMod.LOGGER.info("[COS] open dispatched ok={}", ok);
             }
             ctx.get().setPacketHandled(true);
         }

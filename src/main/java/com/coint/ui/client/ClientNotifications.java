@@ -91,6 +91,11 @@ public final class ClientNotifications {
         if (text == null) return;
         String trimmed = text.trim();
         if (trimmed.isEmpty()) return;
+        if (!ClientPrefs.tradeNotifications() && isTradeRelated(kind, trimmed)) {
+            // The trade terminal can fire a burst of "sold/bought" notices after a long
+            // offline session; the inbox toggle in Settings suppresses only those.
+            return;
+        }
         synchronized (ClientNotifications.class) {
             load();
             long now = System.currentTimeMillis();
@@ -108,6 +113,13 @@ public final class ClientNotifications {
             save();
         }
         notifyListeners();
+    }
+
+    private static boolean isTradeRelated(int kind, String text) {
+        if (kind == KIND_TRADE) return true;
+        String lower = text.toLowerCase(java.util.Locale.ROOT);
+        return lower.contains("торгомат") || lower.contains("терминал")
+                || lower.contains("trade terminal");
     }
 
     public static List<Entry> entries() {

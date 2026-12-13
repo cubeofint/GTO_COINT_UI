@@ -124,7 +124,8 @@ public final class NotificationsPanel extends AbsoluteLayout {
         for (int i = 0; i < entries.size(); i++) {
             ClientNotifications.Entry entry = entries.get(i);
             AbsoluteLayout row = new AbsoluteLayout(getContext());
-            row.setBackground(MuiUi.solid(entry.read ? 0x2204101F : 0x332168FF, d(10)));
+            int rowBg = entry.read ? 0x14071222 : 0x2E2168FF;
+            row.setBackground(MuiUi.solid(rowBg, d(10)));
             row.setClickable(true);
             row.setOnClickListener(v -> {
                 UiSounds.click();
@@ -133,24 +134,34 @@ public final class NotificationsPanel extends AbsoluteLayout {
             });
             row.setOnHoverListener((v, event) -> {
                 boolean in = event.getActionMasked() != MotionEvent.ACTION_HOVER_EXIT;
-                v.setBackground(MuiUi.solid(in ? 0x442168FF
-                        : (entry.read ? 0x2204101F : 0x332168FF), d(10)));
+                v.setBackground(MuiUi.solid(in ? 0x442168FF : (entry.read ? 0x1C0E2038 : 0x3A2168FF),
+                        d(10)));
                 return false;
             });
 
+            // Left accent: saturated for unread, muted for history.
+            View accent = new View(getContext());
+            accent.setBackground(MuiUi.solid(entry.read ? 0xFF243B63 : color(entry.kind), d(2)));
+            row.addView(accent, at(3F, ROW_H - 10F, 0F, 2F));
+
             View dot = new View(getContext());
-            dot.setBackground(MuiUi.solid(color(entry.kind), d(4)));
-            row.addView(dot, at(8F, 8F, 14F, (ROW_H - 8F) / 2F));
+            dot.setBackground(MuiUi.solid(entry.read ? 0xFF3A557F : color(entry.kind), d(4)));
+            row.addView(dot, at(8F, 8F, 16F, (ROW_H - 8F) / 2F));
+
+            // Hairline separator so neighbouring history rows never blend together.
+            View sep = new View(getContext());
+            sep.setBackground(MuiUi.solid(0xFF16284A, 0F));
+            row.addView(sep, at(CARD_W - 48F - 26F, 1F, 14F, ROW_H - 7F));
 
             TextView text = MuiUi.text(getContext(), McText.format(entry.text), 14F * s,
-                    entry.read ? MUTED : WHITE, MuiUi.alumni());
+                    entry.read ? MUTED : WHITE, entry.read ? MuiUi.alumni() : MuiUi.alumniBold());
             text.setSingleLine(false);
             text.setMaxLines(2);
             text.setGravity(Gravity.START | Gravity.TOP);
             row.addView(text, at(630F, 42F, 30F, 7F));
 
-            addText(row, time(entry.time), 12F, MuiUi.alumni(), MUTED,
-                    672F, 6F, 76F, 18F, Gravity.END);
+            addText(row, time(entry.time), 12F, MuiUi.alumniBold(),
+                    entry.read ? MUTED : 0xFFBFD4F5, 672F, 6F, 76F, 18F, Gravity.END);
             addText(row, kindLabel(entry.kind), 10F, MuiUi.alumniBold(), color(entry.kind),
                     672F, 26F, 76F, 16F, Gravity.END);
 

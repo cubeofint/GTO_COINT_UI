@@ -137,6 +137,7 @@
   "coint_ui.settings.sound.clicks": "Interface clicks",
   "coint_ui.settings.ui.animation": "Page animation",
   "coint_ui.settings.ui.hud": "HUD toasts",
+  "coint_ui.settings.ui.trade_notify": "Trade terminal notifications",
   "coint_ui.settings.ui.dnd": "Do not disturb",
   "coint_ui.settings.ui.hide_cosmetics": "Hide other players' cosmetics",
   "coint_ui.settings.ui.motion": "Interface effects",

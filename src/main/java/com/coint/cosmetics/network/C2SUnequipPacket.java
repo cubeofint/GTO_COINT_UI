@@ -27,7 +27,6 @@ public record C2SUnequipPacket(String categoryId) {
     }
 
     public static void handle(C2SUnequipPacket packet, Supplier<NetworkEvent.Context> ctx) {
-        com.coint.ui.CointUiMod.LOGGER.info("[COS] server got unequip packet");
 
         NetworkEvent.Context context = ctx.get();
         ServerPlayer player = context.getSender();

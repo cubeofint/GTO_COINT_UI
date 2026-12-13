@@ -64,6 +64,8 @@ public final class ClientPrefs {
         int radioCustomRevision = 0;
         // ---- UI quality of life ----
         boolean hudDnd = false;           // do not disturb: suppress HUD toasts
+        /** Inbox notifications produced by the trade terminal (bought/sold lots). */
+        boolean tradeNotifications = true;
         boolean hideOtherCosmetics = false; // do not render cosmetics worn by other players
         boolean hideGtoWings = true;        // hide GTOCore/GTORenders bionic wing visuals
         List<String> tradeRecent = new ArrayList<>();
@@ -198,6 +200,18 @@ public final class ClientPrefs {
     public static boolean hudToasts() {
         ensure();
         return data.hudToasts;
+    }
+
+    public static boolean tradeNotifications() {
+        ensure();
+        return data.tradeNotifications;
+    }
+
+    public static void setTradeNotifications(boolean value) {
+        ensure();
+        if (data.tradeNotifications == value) return;
+        data.tradeNotifications = value;
+        save();
     }
 
     public static void setHudToasts(boolean on) {

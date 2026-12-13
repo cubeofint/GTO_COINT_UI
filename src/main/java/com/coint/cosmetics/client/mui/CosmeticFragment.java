@@ -619,16 +619,10 @@ public final class CosmeticFragment extends Fragment {
         }
         primary.setOnClickListener(v -> {
             click();
-            com.coint.ui.CointUiMod.LOGGER.info("[COS] equip click id={} equipped={} canUse={}",
-                    itemId(selected), equipped, canUse);
             if (equipped) {
                 return;
             }
             if (canUse) {
-                var mc = net.minecraft.client.Minecraft.getInstance();
-                com.coint.ui.CointUiMod.LOGGER.info(
-                        "[COS] sending select: singleplayer={} paused={} screen={}",
-                        mc.hasSingleplayerServer(), mc.isPaused(), mc.screen);
                 try {
                     CosmeticNetwork.sendSelectCosmeticFromClient(
                             new C2SSelectCosmeticPacket(itemId(selected), previewVariantId()));
@@ -645,8 +639,6 @@ public final class CosmeticFragment extends Fragment {
         AbsoluteLayout secondary = action(tr("coint_cosmetics.menu.unequip"), btnW, BTN_H, !equipped);
         secondary.setOnClickListener(v -> {
             click();
-            com.coint.ui.CointUiMod.LOGGER.info("[COS] unequip click id={} equipped={}",
-                    itemId(selected), equipped);
             if (!equipped || !(selected instanceof CosmeticItem cosmetic)) {
                 return;
             }

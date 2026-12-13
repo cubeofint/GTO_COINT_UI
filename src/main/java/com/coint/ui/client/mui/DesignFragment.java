@@ -1615,7 +1615,6 @@ public final class DesignFragment extends Fragment {
         label.setOnHoverListener(hover);
 
         Runnable open = () -> {
-            com.coint.ui.CointUiMod.LOGGER.info("[COS] customization button pressed");
             UiSounds.click();
             // Open the ModernUI cosmetics screen directly. The server-driven request packet
             // was not reaching the integrated server, and the screen itself is client-side.
@@ -1665,7 +1664,6 @@ public final class DesignFragment extends Fragment {
         hit.setOnClickListener(v -> open.run());
         hit.setOnTouchListener((v, event) -> {
             if (event.getActionMasked() == MotionEvent.ACTION_DOWN) {
-                com.coint.ui.CointUiMod.LOGGER.info("[COS] customization touch down");
                 return true;
             }
             if (event.getActionMasked() == MotionEvent.ACTION_UP) {

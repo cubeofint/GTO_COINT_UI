@@ -39,8 +39,6 @@ public final class CosmeticsBridge {
             return false;
         }
         lastRequest = now;
-        com.coint.ui.CointUiMod.LOGGER.info("[COS] click -> request cosmetics menu (available={})",
-                available());
         mc.execute(() -> {
             // Their client handler bails out when a screen is open, so free the screen first.
             mc.setScreen(null);
