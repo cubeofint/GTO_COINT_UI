@@ -142,31 +142,32 @@ public final class CointMultiblockRecipes {
         return lines;
     }
 
-    private static final java.lang.reflect.Method INIT_DB = findInitDb();
+    private static final java.lang.reflect.Field DB_FIELD = findDbField();
 
-    private static java.lang.reflect.Method findInitDb() {
+    private static java.lang.reflect.Field findDbField() {
         try {
-            var method = com.gregtechceu.gtceu.api.recipe.GTRecipeType.class.getDeclaredMethod("initDB");
-            method.setAccessible(true);
-            return method;
+            var field = com.gregtechceu.gtceu.api.recipe.GTRecipeType.class.getDeclaredField("db");
+            field.setAccessible(true);
+            return field;
         } catch (Throwable t) {
             return null;
         }
     }
 
     /**
-     * GTRecipeType keeps a cached RecipeDB and builds it lazily from {@code recipes.values()}.
-     * GTOCore builds that DB during finish() while our definitions are absent, so after the
-     * post-bake restore the cached DB would still answer "No Recipe found". Rebuild it.
+     * GTRecipeType caches a RecipeDB built from {@code recipes.values()}. GTOCore builds it
+     * during finish() while our definitions are absent, and building it early ourselves
+     * (before ingredient converters are ready) yields entries with empty contents. Instead
+     * drop the cache: {@code GTRecipeType.search()} rebuilds it lazily on first use.
      */
-    private static void rebuildSearchDb(String name, GTRecipeType type) {
-        if (type == null || INIT_DB == null) return;
+    private static void invalidateSearchDb(String name, GTRecipeType type) {
+        if (type == null || DB_FIELD == null) return;
         try {
-            INIT_DB.invoke(type);
-            debug("search db rebuilt: " + name + " recipes=" + type.recipes.size());
+            DB_FIELD.set(type, null);
+            debug("search db invalidated: " + name);
         } catch (Throwable t) {
             com.coint.ui.CointUiMod.LOGGER.warn(
-                    "[COINT] search db rebuild failed for {}: {}", name, t.toString());
+                    "[COINT] search db invalidate failed for {}: {}", name, t.toString());
         }
     }
 
@@ -209,9 +210,9 @@ public final class CointMultiblockRecipes {
                     countGlobal());
             debug("post-bake restore: restored=" + restored
                     + " registered=" + countRegistered());
-            rebuildSearchDb("photonic_weaving", CointRecipeTypes.PHOTONIC_WEAVING);
-            rebuildSearchDb("spacetime_compression", CointRecipeTypes.SPACETIME_COMPRESSION);
-            rebuildSearchDb("stargate_assembly", CointRecipeTypes.STARGATE_ASSEMBLY);
+            invalidateSearchDb("photonic_weaving", CointRecipeTypes.PHOTONIC_WEAVING);
+            invalidateSearchDb("spacetime_compression", CointRecipeTypes.SPACETIME_COMPRESSION);
+            invalidateSearchDb("stargate_assembly", CointRecipeTypes.STARGATE_ASSEMBLY);
         } catch (Throwable t) {
             com.coint.ui.CointUiMod.LOGGER.warn("[COINT] post-bake restore failed: {}", t.toString());
         }
