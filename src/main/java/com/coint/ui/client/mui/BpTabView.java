@@ -203,6 +203,20 @@ public final class BpTabView extends AbsoluteLayout {
         xpLabel.setGravity(Gravity.START | Gravity.CENTER_VERTICAL);
         addView(xpLabel, new AbsoluteLayout.LayoutParams(d(502), d(18), d(328), d(30)));
 
+        String capNote = null;
+        if (com.coint.ui.client.ClientBpCache.getWeekXp()
+                >= com.coint.ui.client.ClientBpCache.getWeekCap()) {
+            capNote = "Недельный лимит XP достигнут — прогресс приостановлен";
+        } else if (com.coint.ui.client.ClientBpCache.getPassiveXp()
+                >= com.coint.ui.client.ClientBpCache.getPassiveCap()) {
+            capNote = "Дневной лимит пассивного XP достигнут — XP за онлайн больше не начисляется";
+        }
+        if (capNote != null) {
+            TextView cap = MuiUi.text(getContext(), capNote, 14F * s, 0xFFFFA53A, MuiUi.alumniBold());
+            cap.setGravity(Gravity.START | Gravity.CENTER_VERTICAL);
+            addView(cap, new AbsoluteLayout.LayoutParams(d(700), d(20), d(328), d(50)));
+        }
+
         // Own clipped container: cards slide inside it and never fly over the pass column.
         gridLayer = new AbsoluteLayout(getContext());
         gridLayer.setClipChildren(true);

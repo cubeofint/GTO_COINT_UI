@@ -18,8 +18,8 @@ import java.util.UUID;
 @Mod.EventBusSubscriber(modid = "coint_ui")
 public final class BpServerEvents {
     /** Passive XP: +XP_PER_INTERVAL every XP_INTERVAL_TICKS. */
-    private static final int XP_INTERVAL_TICKS = 600;   // 30 seconds
-    private static final int XP_PER_INTERVAL = 1;   // 120 XP/hour, capped per day in BpData
+    private static final int XP_INTERVAL_TICKS = 600;   // unused: passive XP is paid hourly
+    private static final int XP_PER_INTERVAL = 0;   // see PlayRewards.creditHour (120 XP/h)
 
     /** Quest snapshots are pushed once a second; a full resync lands every 10 s. */
     private static final int SECOND_TICKS = 20;

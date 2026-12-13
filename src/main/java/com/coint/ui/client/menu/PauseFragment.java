@@ -194,8 +194,8 @@ public final class PauseFragment extends Fragment {
         gluon.setScaleType(ImageView.ScaleType.FIT_CENTER);
         gluon.setImageDrawable(gluonArt());
         rewards.addView(gluon, lp(44F, 44F, 14F, 15F));
-        addLabel(rewards, "15 G", 26F, GOLD, tekturBold(),
-                66F, 20F, 140F, 34F, Gravity.START);
+        addLabel(rewards, "15 G + 120 XP", 22F, GOLD, tekturBold(),
+                66F, 20F, 176F, 34F, Gravity.START);
         hourRemain = addLabel(rewards, "Осталось 60 мин", 15.5F, DIM, tektur(),
                 14F, 62F, 236F, 20F, Gravity.START);
         AbsoluteLayout hourTrack = new AbsoluteLayout(ctx);
@@ -208,6 +208,27 @@ public final class PauseFragment extends Fragment {
         View divider = new View(ctx);
         divider.setBackground(MuiUi.solid(0x331E3E78, d(1)));
         rewards.addView(divider, lp(1F, 92F, 244F, 10F));
+
+        // Cap notice: passive XP is paid hourly and capped per day; quests/contracts have a
+        // weekly soft cap. Tell the player why progress stopped instead of letting them guess.
+        String capNote = null;
+        if (com.coint.ui.client.ClientBpCache.getWeekXp()
+                >= com.coint.ui.client.ClientBpCache.getWeekCap()) {
+            capNote = "Недельный лимит XP достигнут (" 
+                    + com.coint.ui.client.ClientBpCache.getWeekXp() + " XP) — прогресс приостановлен";
+        } else if (com.coint.ui.client.ClientBpCache.getPassiveXp()
+                >= com.coint.ui.client.ClientBpCache.getPassiveCap()) {
+            capNote = "Дневной лимит пассивного XP достигнут ("
+                    + com.coint.ui.client.ClientBpCache.getPassiveCap() + " XP)";
+        }
+        if (capNote != null) {
+            TextView capText = MuiUi.text(ctx, capNote, 11.5F * s, 0xFFFFA53A, tektur());
+            FrameLayout.LayoutParams capParams =
+                    new FrameLayout.LayoutParams(d(inner), d(16));
+            capParams.leftMargin = d(24F);
+            capParams.topMargin = d(rewardsY + rewardsH + 2F);
+            card.addView(capText, capParams);
+        }
 
         // Gold "ready to claim" frame around the daily case; pulses while the reward waits.
         claimGlow = new AbsoluteLayout(ctx);

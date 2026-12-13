@@ -9,6 +9,7 @@ public final class ClientBpCache {
     private static int rawLevel = 1;
     private static int xp = 0;
     private static boolean premium = false;
+    private static int passiveXp, passiveCap = 480, weekXp, weekCap = 22000;
     private static boolean[] claimedFree = new boolean[BpRewards.MAX_TIER + 1];
     private static boolean[] claimedPrem = new boolean[BpRewards.MAX_TIER + 1];
     private static final java.util.List<Runnable> LISTENERS =
@@ -18,6 +19,12 @@ public final class ClientBpCache {
 
     public static void update(int level, int xp, boolean premium,
                               int[] claimedFree, int[] claimedPrem) {
+        update(level, xp, premium, claimedFree, claimedPrem, 0, 480, 0, 22000);
+    }
+
+    public static void update(int level, int xp, boolean premium,
+                              int[] claimedFree, int[] claimedPrem,
+                              int passiveXp, int passiveCap, int weekXp, int weekCap) {
         int previousRaw = rawLevel;
         int previousDisplayed = ClientBpCache.level;
         int cap = Math.max(1, ClientRewards.maxTier());
@@ -28,6 +35,10 @@ public final class ClientBpCache {
         ClientBpCache.premium = premium;
         ClientBpCache.claimedFree = toArray(claimedFree);
         ClientBpCache.claimedPrem = toArray(claimedPrem);
+        ClientBpCache.passiveXp = Math.max(0, passiveXp);
+        ClientBpCache.passiveCap = Math.max(1, passiveCap);
+        ClientBpCache.weekXp = Math.max(0, weekXp);
+        ClientBpCache.weekCap = Math.max(1, weekCap);
         // Only a real level gain pops the toast. A cap change (e.g. a new 50-level pass) may reveal
         // a higher stored level, but that is not a level-up and must stay silent.
         if (rawLevel > previousRaw && clamped > previousDisplayed) {
@@ -52,6 +63,10 @@ public final class ClientBpCache {
     public static void removeListener(Runnable listener) { LISTENERS.remove(listener); }
 
     public static int getLevel() { return level; }
+    public static int getPassiveXp() { return passiveXp; }
+    public static int getPassiveCap() { return passiveCap; }
+    public static int getWeekXp() { return weekXp; }
+    public static int getWeekCap() { return weekCap; }
     public static int getXp() { return xp; }
     public static boolean isPremium() { return premium; }
 

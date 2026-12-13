@@ -250,6 +250,22 @@ public final class BpData {
         save(player, t);
     }
 
+    /** Passive (hourly) XP earned today, 0 after the daily rollover. */
+    public static int passiveXpToday(Player player) {
+        CompoundTag t = root(player);
+        String day = java.time.LocalDate.now().toString();
+        return day.equals(t.getString(DAY_KEY)) ? t.getInt(PASSIVE_XP) : 0;
+    }
+
+    /** Quest/contract XP earned this ISO week, 0 after the weekly rollover. */
+    public static int weekXp(Player player) {
+        CompoundTag t = root(player);
+        java.time.LocalDate today = java.time.LocalDate.now();
+        String week = today.getYear() + "-"
+                + today.get(java.time.temporal.WeekFields.ISO.weekOfWeekBasedYear());
+        return week.equals(t.getString(WEEK_KEY)) ? t.getInt(WEEK_XP) : 0;
+    }
+
     public static boolean isPremium(Player player) {
         return root(player).getBoolean(PREMIUM);
     }

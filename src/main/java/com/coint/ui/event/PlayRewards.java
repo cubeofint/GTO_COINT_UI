@@ -25,6 +25,8 @@ public final class PlayRewards extends SavedData {
     private static final int VERSION = 1;
     public static final int HOURLY_SECONDS = 3600;
     public static final int HOURLY_GLUONS = 15;
+    /** Battle-pass XP paid together with the hourly gluons (daily cap lives in BpData). */
+    public static final int HOURLY_XP = 120;
     public static final int CASE_SECONDS = 3 * 3600;
     public static final int MAX_CASES = 1;
     private static final String DEFAULT_CASE = "scrap";
@@ -202,7 +204,9 @@ public final class PlayRewards extends SavedData {
     private static void creditHour(ServerPlayer player) {
         long units = HOURLY_GLUONS * GluonMath.UNITS_PER_GLUON;
         if (GluonApi.credit(player.getUUID(), units, "online hour")) {
-            BpNetwork.notify(player, "Онлайн-награда: +" + HOURLY_GLUONS + " G");
+            // Passive pass XP rides along with the hourly gluons; BpData caps it per day.
+            com.coint.ui.data.BpData.addXp(player, HOURLY_XP, com.coint.ui.data.BpData.Source.PASSIVE);
+            BpNetwork.notify(player, "Онлайн-награда: +" + HOURLY_GLUONS + " G, +" + HOURLY_XP + " XP");
         }
     }
 }

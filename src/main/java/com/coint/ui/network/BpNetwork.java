@@ -20,7 +20,7 @@ import java.util.function.Supplier;
 
 /** Forge network channel for battle-pass sync and reward claiming. */
 public final class BpNetwork {
-    private static final String PROTOCOL = "13";  // client-side structure hiding (state-carrying)
+    private static final String PROTOCOL = "14";  // client-side structure hiding (state-carrying)
     public static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(
             new ResourceLocation(CointUiMod.MOD_ID, "main"),
             () -> PROTOCOL, PROTOCOL::equals, PROTOCOL::equals);
@@ -1748,7 +1748,9 @@ public final class BpNetwork {
                 new SyncPacket(BpData.getLevel(player), BpData.getXp(player),
                         BpData.isPremium(player),
                         BpData.getClaimedTiers(player, false),
-                        BpData.getClaimedTiers(player, true)));
+                        BpData.getClaimedTiers(player, true),
+                        BpData.passiveXpToday(player), BpData.PASSIVE_DAY_CAP,
+                        BpData.weekXp(player), BpData.WEEKLY_XP_SOFT_CAP));
     }
 
     // ---- S2C: full progress snapshot --------------------------------------
@@ -1756,11 +1758,15 @@ public final class BpNetwork {
         private final int level, xp;
         private final boolean premium;
         private final int[] claimedFree, claimedPrem;
+        private final int passiveXp, passiveCap, weekXp, weekCap;
 
         public SyncPacket(int level, int xp, boolean premium,
-                          int[] claimedFree, int[] claimedPrem) {
+                          int[] claimedFree, int[] claimedPrem,
+                          int passiveXp, int passiveCap, int weekXp, int weekCap) {
             this.level = level; this.xp = xp; this.premium = premium;
             this.claimedFree = claimedFree; this.claimedPrem = claimedPrem;
+            this.passiveXp = passiveXp; this.passiveCap = passiveCap;
+            this.weekXp = weekXp; this.weekCap = weekCap;
         }
 
         static void encode(SyncPacket m, FriendlyByteBuf buf) {
@@ -1768,6 +1774,8 @@ public final class BpNetwork {
             buf.writeBoolean(m.premium);
             writeTiers(buf, m.claimedFree);
             writeTiers(buf, m.claimedPrem);
+            buf.writeInt(m.passiveXp); buf.writeInt(m.passiveCap);
+            buf.writeInt(m.weekXp); buf.writeInt(m.weekCap);
         }
 
         private static void writeTiers(FriendlyByteBuf buf, int[] tiers) {
@@ -1788,12 +1796,14 @@ public final class BpNetwork {
 
         static SyncPacket decode(FriendlyByteBuf buf) {
             return new SyncPacket(buf.readInt(), buf.readInt(), buf.readBoolean(),
-                    readTiers(buf), readTiers(buf));
+                    readTiers(buf), readTiers(buf),
+                    buf.readInt(), buf.readInt(), buf.readInt(), buf.readInt());
         }
 
         static void handle(SyncPacket m, Supplier<NetworkEvent.Context> ctx) {
             if (!clientbound(ctx.get())) return;
-            ClientBpCache.update(m.level, m.xp, m.premium, m.claimedFree, m.claimedPrem);
+            ClientBpCache.update(m.level, m.xp, m.premium, m.claimedFree, m.claimedPrem,
+                    m.passiveXp, m.passiveCap, m.weekXp, m.weekCap);
             ctx.get().setPacketHandled(true);
         }
     }
