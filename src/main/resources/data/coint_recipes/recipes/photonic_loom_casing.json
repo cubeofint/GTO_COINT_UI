@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "TMT",
+    "MHM",
+    "TMT"
+  ],
+  "key": {
+    "T": {
+      "item": "gtceu:titanium_ingot"
+    },
+    "M": {
+      "item": "gtceu:hv_electric_motor"
+    },
+    "H": {
+      "item": "gtceu:mv_machine_hull"
+    }
+  },
+  "result": {
+    "item": "coint_recipes:photonic_loom_casing",
+    "count": 2
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "TGT",
+    "GMG",
+    "TGT"
+  ],
+  "key": {
+    "T": {
+      "item": "gtceu:tungsten_ingot"
+    },
+    "G": {
+      "item": "gtceu:graphene_ingot"
+    },
+    "M": {
+      "item": "gtceu:mv_machine_hull"
+    }
+  },
+  "result": {
+    "item": "coint_recipes:stargate_foundry_casing",
+    "count": 2
+  }
+}
