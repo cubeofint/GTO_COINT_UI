@@ -142,6 +142,34 @@ public final class CointMultiblockRecipes {
         return lines;
     }
 
+    private static final java.lang.reflect.Method INIT_DB = findInitDb();
+
+    private static java.lang.reflect.Method findInitDb() {
+        try {
+            var method = com.gregtechceu.gtceu.api.recipe.GTRecipeType.class.getDeclaredMethod("initDB");
+            method.setAccessible(true);
+            return method;
+        } catch (Throwable t) {
+            return null;
+        }
+    }
+
+    /**
+     * GTRecipeType keeps a cached RecipeDB and builds it lazily from {@code recipes.values()}.
+     * GTOCore builds that DB during finish() while our definitions are absent, so after the
+     * post-bake restore the cached DB would still answer "No Recipe found". Rebuild it.
+     */
+    private static void rebuildSearchDb(String name, GTRecipeType type) {
+        if (type == null || INIT_DB == null) return;
+        try {
+            INIT_DB.invoke(type);
+            debug("search db rebuilt: " + name + " recipes=" + type.recipes.size());
+        } catch (Throwable t) {
+            com.coint.ui.CointUiMod.LOGGER.warn(
+                    "[COINT] search db rebuild failed for {}: {}", name, t.toString());
+        }
+    }
+
     /**
      * GTOCore rebuilds the per-type recipe maps inside finish(), dropping definitions
      * that were saved too late. Put them back and clear the cached search DB so the
@@ -181,6 +209,9 @@ public final class CointMultiblockRecipes {
                     countGlobal());
             debug("post-bake restore: restored=" + restored
                     + " registered=" + countRegistered());
+            rebuildSearchDb("photonic_weaving", CointRecipeTypes.PHOTONIC_WEAVING);
+            rebuildSearchDb("spacetime_compression", CointRecipeTypes.SPACETIME_COMPRESSION);
+            rebuildSearchDb("stargate_assembly", CointRecipeTypes.STARGATE_ASSEMBLY);
         } catch (Throwable t) {
             com.coint.ui.CointUiMod.LOGGER.warn("[COINT] post-bake restore failed: {}", t.toString());
         }
