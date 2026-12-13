@@ -21,7 +21,7 @@ import java.util.function.Supplier;
 
 /** Network channel for virtual cases: list sync, open request, result and errors. */
 public final class CaseNetwork {
-    private static final String PROTOCOL = "4";
+    private static final String PROTOCOL = "5";
     private static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(
             new ResourceLocation(CointUiMod.MOD_ID, "cases"),
             () -> PROTOCOL, PROTOCOL::equals, PROTOCOL::equals);
@@ -56,8 +56,19 @@ public final class CaseNetwork {
     /** Pushes the full case catalog (pools included) so the client showcase matches the server. */
     public static void syncCatalog(ServerPlayer player) {
         if (player == null) return;
-        CHANNEL.send(PacketDistributor.PLAYER.with(() -> player),
-                new CaseCatalogPacket(CaseCatalog.toJson()));
+        String json = CaseCatalog.toJson();
+        int total = Math.max(1, (json.length() + CaseCatalogPacket.CHUNK - 1) / CaseCatalogPacket.CHUNK);
+        if (total > 64) {
+            CointUiMod.LOGGER.warn("[Cases] catalog too large to sync: {} chars", json.length());
+            total = 64;
+        }
+        for (int i = 0; i < total; i++) {
+            int from = i * CaseCatalogPacket.CHUNK;
+            int to = Math.min(json.length(), from + CaseCatalogPacket.CHUNK);
+            if (from >= json.length()) break;
+            CHANNEL.send(PacketDistributor.PLAYER.with(() -> player),
+                    new CaseCatalogPacket(i, total, json.substring(from, to)));
+        }
     }
 
     public static void sync(ServerPlayer player) {
@@ -101,24 +112,55 @@ public final class CaseNetwork {
     }
 
     public static final class CaseCatalogPacket {
-        private final String json;
+        /** Characters per packet: writeUtf limits the string to 32767 characters. */
+        static final int CHUNK = 16000;
 
-        public CaseCatalogPacket(String json) {
-            this.json = json == null ? "" : json;
+        /** Client-side reassembly buffer. */
+        private static final StringBuilder BUFFER = new StringBuilder();
+        private static int expectedParts;
+        private static int receivedParts;
+
+        private final int index;
+        private final int total;
+        private final String chunk;
+
+        public CaseCatalogPacket(int index, int total, String chunk) {
+            this.index = Math.max(0, index);
+            this.total = Math.max(1, total);
+            this.chunk = chunk == null ? "" : chunk;
         }
 
         static void encode(CaseCatalogPacket packet, FriendlyByteBuf buf) {
-            buf.writeUtf(packet.json, 32767);
+            buf.writeVarInt(packet.index);
+            buf.writeVarInt(packet.total);
+            buf.writeUtf(packet.chunk, CHUNK);
         }
 
         static CaseCatalogPacket decode(FriendlyByteBuf buf) {
-            return new CaseCatalogPacket(buf.readUtf(32767));
+            return new CaseCatalogPacket(buf.readVarInt(), buf.readVarInt(), buf.readUtf(CHUNK));
         }
 
         static void handle(CaseCatalogPacket packet, Supplier<NetworkEvent.Context> ctx) {
             NetworkEvent.Context context = ctx.get();
-            context.enqueueWork(() -> CaseCatalog.applyJson(packet.json));
+            context.enqueueWork(() -> acceptPart(packet.index, packet.total, packet.chunk));
             context.setPacketHandled(true);
+        }
+
+        private static synchronized void acceptPart(int index, int total, String chunk) {
+            if (index == 0 || total != expectedParts) {
+                BUFFER.setLength(0);
+                expectedParts = total;
+                receivedParts = 0;
+            }
+            BUFFER.append(chunk);
+            receivedParts++;
+            if (receivedParts >= expectedParts) {
+                String json = BUFFER.toString();
+                BUFFER.setLength(0);
+                expectedParts = 0;
+                receivedParts = 0;
+                CaseCatalog.applyJson(json);
+            }
         }
     }
 
