@@ -62,9 +62,28 @@ public final class CointMultiblockRecipes {
         return FMLPaths.CONFIGDIR.get().resolve("coint_ui").resolve("multiblock_recipes");
     }
 
+    /** Diagnostic that survives Forge dropping early INFO logs from the data-gen phase. */
+    private static void debug(String message) {
+        try {
+            Path path = FMLPaths.CONFIGDIR.get().resolve("coint_ui").resolve("recipe_debug.txt");
+            Files.createDirectories(path.getParent());
+            Files.writeString(path,
+                    "[" + java.time.LocalDateTime.now() + "] " + message + System.lineSeparator(),
+                    StandardCharsets.UTF_8,
+                    java.nio.file.StandardOpenOption.CREATE,
+                    java.nio.file.StandardOpenOption.APPEND);
+        } catch (Throwable ignored) {
+            // diagnostics must never break recipe loading
+        }
+    }
+
     /** Called by the coremod right after {@code RecipeBuilder.finish()}. */
     public static void markBaked() {
         baked = true;
+        debug("markBaked: baked=true registered=" + countRegistered()
+                + " types=" + count(CointRecipeTypes.PHOTONIC_WEAVING) + "/"
+                + count(CointRecipeTypes.SPACETIME_COMPRESSION) + "/"
+                + count(CointRecipeTypes.STARGATE_ASSEMBLY));
         try {
             logType("photonic_weaving", CointRecipeTypes.PHOTONIC_WEAVING);
             logType("spacetime_compression", CointRecipeTypes.SPACETIME_COMPRESSION);
@@ -147,7 +166,7 @@ public final class CointMultiblockRecipes {
                     restored++;
                 }
             }
-            com.coint.ui.CointUiMod.LOGGER.info(
+            com.coint.ui.CointUiMod.LOGGER.warn(
                     "[COINT] post-bake restore: {} definition(s) re-added, "
                             + "photonic_weaving={} spacetime_compression={} stargate_assembly={} global={}",
                     restored,
@@ -155,6 +174,8 @@ public final class CointMultiblockRecipes {
                     count(CointRecipeTypes.SPACETIME_COMPRESSION),
                     count(CointRecipeTypes.STARGATE_ASSEMBLY),
                     countGlobal());
+            debug("post-bake restore: restored=" + restored
+                    + " registered=" + countRegistered());
         } catch (Throwable t) {
             com.coint.ui.CointUiMod.LOGGER.warn("[COINT] post-bake restore failed: {}", t.toString());
         }
@@ -305,6 +326,7 @@ public final class CointMultiblockRecipes {
 
     /** Rebuilds every recipe from the current JSON sources. */
     public static synchronized int reload() {
+        debug("reload start: baked=" + baked + " applied=" + APPLIED.size());
         ERRORS.clear();
         if (baked) {
             // The GT search index is immutable after startup: machines only see recipes
@@ -336,9 +358,11 @@ public final class CointMultiblockRecipes {
                 ERRORS.add(entry.getKey() + ": " + t.getMessage());
             }
         }
-        com.coint.ui.CointUiMod.LOGGER.info(
+        com.coint.ui.CointUiMod.LOGGER.warn(
                 "[COINT] multiblock recipes loaded: {} ({} error(s), global={}, registered={})",
                 added, ERRORS.size(), countGlobal(), countRegistered());
+        debug("reload done: added=" + added + " errors=" + ERRORS.size()
+                + " global=" + countGlobal() + " registered=" + countRegistered());
         for (String error : ERRORS) {
             com.coint.ui.CointUiMod.LOGGER.warn("[COINT] recipe error: {}", error);
         }
