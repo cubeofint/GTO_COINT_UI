@@ -424,11 +424,11 @@ public final class CointMultiblockRecipes {
             builder.outputFluids(fluid(output.get("fluid").getAsString(), amount));
         }
 
-        // build(true) registers the definition; save() returns the gtceu:default placeholder.
-        // GTOCore installs its own RecipeBuilder on the type, and its build(boolean) may
-        // ignore the flag, leaving a definition that the search index never indexes.
-        // Rebuild such a definition as a registered copy so machines can find it.
-        var definition = builder.build(true);
+        // GTOCore installs its own RecipeBuilder on the type. build(true) only creates the
+        // definition and skips onSave, so finish() never stages it into the search index
+        // (machines then report "No Recipe found"). save() runs onSave and stores the
+        // definition, which is what the GT/GTOCore pipeline expects.
+        var definition = builder.save();
         if (definition == null) {
             throw new IllegalStateException("builder returned no definition");
         }
