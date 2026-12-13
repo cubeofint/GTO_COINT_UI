@@ -74,10 +74,10 @@ public final class BpTabView extends AbsoluteLayout {
 
     private static final String PREMIUM_URL = "https://cubeofinterest.ru/shop/catalog/servers/4/battlepass";
     private static final java.time.LocalDateTime SEASON_END =
-            java.time.LocalDateTime.of(2026, 12, 31, 23, 59, 59);
+            java.time.LocalDateTime.of(2027, 2, 28, 23, 59, 59);
     /** Season start: used only for the header progress line. */
     private static final java.time.LocalDateTime SEASON_START =
-            java.time.LocalDateTime.of(2026, 9, 1, 0, 0);
+            java.time.LocalDateTime.of(2026, 12, 18, 0, 0);
     private static final Map<String, ImageDrawable> COSMETIC_CARDS = new HashMap<>();
 
     private final float s;

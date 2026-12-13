@@ -714,14 +714,21 @@ public final class CaseOpenFragment extends Fragment {
     }
 
     /**
-     * Reward names can carry characters outside the printable ranges (legacy SNBT/encoding
-     * leftovers). Keep only Cyrillic/Latin letters, digits and basic punctuation.
+     * Reward names can carry legacy colour codes ({@code §bHV§r}) plus characters outside the
+     * printable ranges (encoding leftovers). Keep colour codes, drop the garbage, and let
+     * McText turn the codes into coloured spans so "(§bHV§r)" renders as a coloured HV.
      */
-    private static String cleanRewardName(net.minecraft.world.item.ItemStack stack) {
+    private static CharSequence cleanRewardName(net.minecraft.world.item.ItemStack stack) {
         String raw = stack.getHoverName().getString();
         StringBuilder out = new StringBuilder(raw.length());
         for (int i = 0; i < raw.length(); i++) {
             char c = raw.charAt(i);
+            if ((c == '§' || c == '&') && i + 1 < raw.length()
+                    && Character.isLetterOrDigit(raw.charAt(i + 1))) {
+                out.append(c).append(raw.charAt(i + 1));
+                i++;
+                continue;
+            }
             boolean ok = (c >= 'А' && c <= 'я') || c == 'Ё' || c == 'ё'
                     || (c >= 'A' && c <= 'Z') || (c >= 'a' && c <= 'z')
                     || (c >= '0' && c <= '9')
@@ -732,11 +739,10 @@ public final class CaseOpenFragment extends Fragment {
         if (cleaned.isEmpty()) {
             return stack.getItem().getDescription().getString();
         }
-        // Too much was dropped: the string was garbage, fall back to the plain item name.
-        if (cleaned.length() * 100 / Math.max(1, raw.length()) < 60) {
+        if (cleaned.length() * 100 / Math.max(1, raw.length()) < 55) {
             return stack.getItem().getDescription().getString();
         }
-        return cleaned;
+        return McText.format(cleaned);
     }
 
     private String rarityLabel(String rarity) {
@@ -824,8 +830,11 @@ public final class CaseOpenFragment extends Fragment {
         icon.setShowCount(false);
         card.addView(icon, at(168F, 168F, 126F, 42F));
 
-        addText(card, cleanRewardName(result.reward()), 18F, MuiUi.alumniBold(), WHITE,
-                20F, 216F, 380F, 30F, Gravity.CENTER);
+        TextView rewardName = MuiUi.text(ctx, cleanRewardName(result.reward()),
+                18F, WHITE, MuiUi.alumniBold());
+        rewardName.setGravity(Gravity.CENTER);
+        rewardName.setMaxLines(1);
+        card.addView(rewardName, at(380F, 30F, 20F, 216F));
 
         AbsoluteLayout again = button(result.remaining() > 0 ? "ПРОДОЛЖИТЬ" : "ЗАКРЫТЬ",
                 200F, 44F, 0xFF175CFF);

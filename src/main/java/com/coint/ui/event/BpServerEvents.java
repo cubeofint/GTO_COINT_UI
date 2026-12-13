@@ -18,8 +18,8 @@ import java.util.UUID;
 @Mod.EventBusSubscriber(modid = "coint_ui")
 public final class BpServerEvents {
     /** Passive XP: +XP_PER_INTERVAL every XP_INTERVAL_TICKS. */
-    private static final int XP_INTERVAL_TICKS = 60;    // 3 seconds
-    private static final int XP_PER_INTERVAL = 100;
+    private static final int XP_INTERVAL_TICKS = 600;   // 30 seconds
+    private static final int XP_PER_INTERVAL = 1;   // 120 XP/hour, capped per day in BpData
 
     /** Quest snapshots are pushed once a second; a full resync lands every 10 s. */
     private static final int SECOND_TICKS = 20;
@@ -131,7 +131,7 @@ public final class BpServerEvents {
 
         if (ticker % XP_INTERVAL_TICKS == 0) {
             for (ServerPlayer player : server.getPlayerList().getPlayers()) {
-                int gained = BpData.addXp(player, XP_PER_INTERVAL);
+                int gained = BpData.addXp(player, XP_PER_INTERVAL, BpData.Source.PASSIVE);
                 BpNetwork.sync(player);
                 if (gained > 0) {
                     BpNetwork.fx(player, BpNetwork.FX_LEVEL_UP);

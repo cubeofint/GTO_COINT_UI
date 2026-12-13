@@ -51,12 +51,12 @@ public final class RewardPools {
      * goes past it: no empty placeholder tiers and no XP after the last reward.
      */
     public static int maxTier() {
-        if (!configured) return 50;   // untouched pools keep the old default pass length
+        if (!configured) return 100;  // season of 100 levels until the pools are filled
         int max = 0;
         for (int i = 0; i < SIZE; i++) {
             if (!FREE[i].isEmpty() || !PREM[i].isEmpty()) max = i + 1;
         }
-        return max < 1 ? 50 : max;
+        return max < 1 ? 100 : max;
     }
 
     public static BpReward free(int tier) {

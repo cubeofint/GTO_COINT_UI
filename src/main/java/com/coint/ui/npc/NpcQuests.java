@@ -211,7 +211,7 @@ public final class NpcQuests {
         }
 
         if (xp > 0) {
-            int gained = BpData.addXp(player, xp);
+            int gained = BpData.addXp(player, xp, BpData.Source.CONTRACT);
             com.coint.ui.network.BpNetwork.sync(player);
             if (gained > 0) {
                 com.coint.ui.network.BpNetwork.fx(player, com.coint.ui.network.BpNetwork.FX_LEVEL_UP);

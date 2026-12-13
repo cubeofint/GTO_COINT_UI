@@ -130,8 +130,11 @@ public final class CasesTabView extends AbsoluteLayout {
         final int cols = 5;
         final float areaW = 1086F;
         final float areaH = 408F;
+        // The first row lifts on hover (translationY -6); keep a small inset so the
+        // ScrollView viewport does not clip the top of the hovered card.
+        final float topPad = 14F;
         int rows = (cases.size() + cols - 1) / cols;
-        float gridH = rows * CARD_H + Math.max(0, rows - 1) * GAP_Y;
+        float gridH = topPad + rows * CARD_H + Math.max(0, rows - 1) * GAP_Y;
 
         ScrollView scroll = new ScrollView(getContext());
         scroll.setVerticalScrollBarEnabled(false);
@@ -142,7 +145,7 @@ public final class CasesTabView extends AbsoluteLayout {
             int col = i % cols;
             int row = i / cols;
             float x = col * (CARD_W + GAP_X);
-            float y = row * (CARD_H + GAP_Y);
+            float y = topPad + row * (CARD_H + GAP_Y);
             View card = card(cases.get(i), i);
             grid.addView(card, at(CARD_W, CARD_H, x, y));
             MuiAnim.staggerIn(card, i, d(10F));

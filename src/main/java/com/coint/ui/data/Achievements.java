@@ -149,7 +149,7 @@ public final class Achievements {
                 if (contains(done, flag)) continue;
                 done.add(StringTag.valueOf(flag));
                 int xp = def.oneShot() ? def.oneShotXp() : XP[tier - 1];
-                if (xp > 0) BpData.addXp(player, xp);
+                if (xp > 0) BpData.addXp(player, xp, BpData.Source.ACHIEVEMENT);
                 com.coint.ui.network.BpNetwork.achievement(player, def.id(), tier);
                 changed = true;
             }

@@ -21,6 +21,12 @@ public final class BpData {
     private static final String CLAIMED_PREM_LIST = "claimed_prem_list";
     private static final String VERSION = "ver";
     private static final String FIRST_JOIN = "first_join";
+    private static final String SEASON = "season";
+    private static final String WEEK_KEY = "week";
+    private static final String WEEK_XP = "week_xp";
+    private static final String DAY_KEY = "day";
+    private static final String CONTRACT_XP = "contract_xp";
+    private static final String PASSIVE_XP = "passive_xp";
     private static final int CURRENT_VERSION = 2;
 
     private BpData() {}
@@ -36,6 +42,20 @@ public final class BpData {
             t.putLong(CLAIMED_FREE, 0L);
             t.putLong(CLAIMED_PREM, 0L);
             t.putInt(VERSION, CURRENT_VERSION);
+            all.put(KEY, t);
+        }
+        // New season: wipe progress and claims, keep the first-join stamp.
+        if (!SEASON_ID.equals(t.getString(SEASON))) {
+            t.putString(SEASON, SEASON_ID);
+            t.putInt(LEVEL, 1);
+            t.putInt(XP, 0);
+            t.putLong(CLAIMED_FREE, 0L);
+            t.putLong(CLAIMED_PREM, 0L);
+            t.remove(CLAIMED_FREE_LIST);
+            t.remove(CLAIMED_PREM_LIST);
+            t.putInt(WEEK_XP, 0);
+            t.putInt(CONTRACT_XP, 0);
+            t.putInt(PASSIVE_XP, 0);
             all.put(KEY, t);
         }
         return t;
@@ -95,24 +115,51 @@ public final class BpData {
         return Math.max(0, root(player).getInt(XP));
     }
 
-    /** Level N requires N * XP_STEP XP: 1 -> 250, 2 -> 500, 3 -> 750 ... */
-    public static final int XP_STEP = 250;
+    /**
+     * Season 18.12.2026 - 28.02.2027 (62 days). XP curve: min(12 000, 500 + 0.44 * L^2);
+     * full pass = 193 974 XP. Guardrails keep an over-active player from finishing in a week.
+     */
+    public static final String SEASON_ID = "2026-12";
+    public static final int TOTAL_XP = 193_974;
+    public static final int XP_BASE = 500;
+    public static final double XP_GROWTH = 0.44;
+    public static final int XP_SOFT_CAP = 12_000;
+    public static final int WEEKLY_XP_SOFT_CAP = 22_000;
+    public static final double WEEKLY_CAP_TAIL = 0.25;
+    public static final int CONTRACT_DAY_SOFT_CAP = 800;
+    public static final double CONTRACT_TAIL = 0.15;
+    public static final int PASSIVE_DAY_CAP = 480;
+    private static final java.time.LocalDate SEASON_START = java.time.LocalDate.of(2026, 12, 18);
+    private static final int SEASON_DAYS = 62;
+
+    /** Where the XP came from: passive time, quests, contracts or one-off achievements. */
+    public enum Source { QUEST, CONTRACT, PASSIVE, ACHIEVEMENT, GENERIC }
 
     public static int xpForLevel(int level) {
-        return Math.max(1, level) * XP_STEP;
+        int l = Math.max(1, level);
+        return Math.min(XP_SOFT_CAP, (int) Math.round(XP_BASE + XP_GROWTH * l * l));
+    }
+
+    /** Total XP needed to stand on {@code level} (sum of the costs of the previous levels). */
+    public static int xpAtLevel(int level) {
+        int total = 0;
+        for (int l = 1; l < Math.max(1, level); l++) total += xpForLevel(l);
+        return total;
+    }
+
+    public static int addXp(Player player, int amount) {
+        return addXp(player, amount, Source.GENERIC);
     }
 
     /**
-     * Adds XP, rolling over into levels.
-     *
-     * @return how many levels were gained (0 if none)
+     * Adds XP, rolling over into levels, applying the season guardrails:
+     * passive daily cap, contract daily soft cap, weekly soft cap and a small catch-up bonus.
      */
-    public static int addXp(Player player, int amount) {
+    public static int addXp(Player player, int amount, Source source) {
         if (amount <= 0) return 0;
         int cap = maxLevel();
         int level = getLevel(player);
         if (level >= cap) {
-            // No rewards past the cap, so the XP bar simply stops filling.
             if (root(player).getInt(XP) != 0) {
                 CompoundTag t = root(player);
                 t.putInt(XP, 0);
@@ -120,7 +167,65 @@ public final class BpData {
             }
             return 0;
         }
-        int xp = getXp(player) + amount;
+
+        CompoundTag tag = root(player);
+        java.time.LocalDate today = java.time.LocalDate.now();
+        String day = today.toString();
+        String week = today.getYear() + "-" + today.get(java.time.temporal.WeekFields.ISO.weekOfWeekBasedYear());
+        if (!day.equals(tag.getString(DAY_KEY))) {
+            tag.putString(DAY_KEY, day);
+            tag.putInt(CONTRACT_XP, 0);
+            tag.putInt(PASSIVE_XP, 0);
+        }
+        if (!week.equals(tag.getString(WEEK_KEY))) {
+            tag.putString(WEEK_KEY, week);
+            tag.putInt(WEEK_XP, 0);
+        }
+
+        int effective = amount;
+        if (source == Source.PASSIVE) {
+            int used = tag.getInt(PASSIVE_XP);
+            effective = Math.max(0, Math.min(effective, PASSIVE_DAY_CAP - used));
+            tag.putInt(PASSIVE_XP, used + effective);
+        }
+
+        if (source == Source.CONTRACT) {
+            int used = tag.getInt(CONTRACT_XP);
+            if (used >= CONTRACT_DAY_SOFT_CAP) {
+                effective = (int) Math.floor(effective * CONTRACT_TAIL);
+            } else if (used + amount > CONTRACT_DAY_SOFT_CAP) {
+                int full = CONTRACT_DAY_SOFT_CAP - used;
+                effective = full + (int) Math.floor((amount - full) * CONTRACT_TAIL);
+            }
+            tag.putInt(CONTRACT_XP, used + amount);
+        }
+
+        if (source == Source.QUEST || source == Source.CONTRACT) {
+            // catch-up: falling behind the expected pace grants a small bonus
+            int dayIndex = (int) Math.max(1,
+                    Math.min(SEASON_DAYS, java.time.temporal.ChronoUnit.DAYS.between(SEASON_START, today) + 1));
+            double expected = TOTAL_XP * (dayIndex / (double) SEASON_DAYS);
+            double actual = xpAtLevel(level) + getXp(player);
+            double share = expected <= 0 ? 1 : actual / expected;
+            if (share < 0.75) effective = (int) Math.round(effective * 1.25);
+            else if (share < 0.90) effective = (int) Math.round(effective * 1.15);
+
+            int used = tag.getInt(WEEK_XP);
+            if (used >= WEEKLY_XP_SOFT_CAP) {
+                effective = (int) Math.floor(effective * WEEKLY_CAP_TAIL);
+            } else if (used + amount > WEEKLY_XP_SOFT_CAP) {
+                int full = WEEKLY_XP_SOFT_CAP - used;
+                effective = full + (int) Math.floor((effective - full) * WEEKLY_CAP_TAIL);
+            }
+            tag.putInt(WEEK_XP, used + amount);
+        }
+
+        if (effective <= 0) {
+            save(player, tag);
+            return 0;
+        }
+
+        int xp = getXp(player) + effective;
         int gained = 0;
         while (level < cap && xp >= xpForLevel(level)) {
             xp -= xpForLevel(level);
@@ -131,10 +236,9 @@ public final class BpData {
             level = cap;
             xp = 0;
         }
-        CompoundTag t = root(player);
-        t.putInt(XP, Math.max(0, xp));
-        t.putInt(LEVEL, Math.max(1, Math.min(cap, level)));
-        save(player, t);
+        tag.putInt(XP, Math.max(0, xp));
+        tag.putInt(LEVEL, Math.max(1, Math.min(cap, level)));
+        save(player, tag);
         return gained;
     }
 
@@ -238,6 +342,9 @@ public final class BpData {
         t.putLong(CLAIMED_PREM, 0L);
         t.remove(CLAIMED_FREE_LIST);
         t.remove(CLAIMED_PREM_LIST);
+        t.putInt(WEEK_XP, 0);
+        t.putInt(CONTRACT_XP, 0);
+        t.putInt(PASSIVE_XP, 0);
         save(player, t);
     }
 }

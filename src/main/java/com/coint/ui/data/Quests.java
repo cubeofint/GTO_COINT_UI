@@ -393,7 +393,7 @@ public final class Quests {
         t.put("queue", new ListTag());
         save(player, t);
         if (total > 0) {
-            BpData.addXp(player, total);
+            BpData.addXp(player, total, BpData.Source.QUEST);
             markDirty(player);
             StringBuilder text = new StringBuilder();
             text.append("Игрок: **").append(player.getGameProfile().getName()).append("**\n");
