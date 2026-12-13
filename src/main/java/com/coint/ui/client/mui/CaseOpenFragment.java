@@ -237,19 +237,6 @@ public final class CaseOpenFragment extends Fragment {
         spinButton.setOnClickListener(v -> beginSpin());
         panel.addView(spinButton, at(260F, 54F, 586F, 98F));
 
-        TextView buy = MuiUi.text(ctx, "Купить кейсы на сайте →", 10.5F * s, CYAN, MuiUi.alumniBold());
-        buy.setGravity(Gravity.CENTER);
-        buy.setOnClickListener(v -> {
-            UiSounds.click();
-            String url = com.coint.ui.client.ClientPrefs.link("site");
-            if (url == null || url.isBlank()) url = "https://cubeofinterest.ru";
-            try {
-                net.minecraft.Util.getPlatform().openUri(url);
-            } catch (Throwable ignored) {
-            }
-        });
-        panel.addView(buy, at(260F, 22F, 586F, 158F));
-        buyLink = buy;
         updateSpinButton();
 
         AbsoluteLayout close = button("✕", 44F, 34F, 0xFF14233D);
@@ -842,8 +829,7 @@ public final class CaseOpenFragment extends Fragment {
         card.addView(again, at(200F, 44F, 110F, 256F));
         resultButton = again;
 
-        addText(resultCard, "НАЖМИ, ЧТОБЫ ПРОДОЛЖИТЬ", 12F, MuiUi.alumniBold(),
-                withAlpha(color, 0xCC), 0F, 420F, 640F, 22F, Gravity.CENTER);
+
 
         // Grant only after the reel has finished, not on the initial click.
         CaseNetwork.claim(caseId);
