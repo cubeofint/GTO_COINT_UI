@@ -3,7 +3,7 @@
   "cases": [
     {
       "id": "scrap",
-      "name": "Фотонная пыль",
+      "name": "Базовый кейс",
       "grade": "common",
       "icon": "gtceu:lv_electric_motor",
       "rolls": 1,
@@ -332,7 +332,7 @@
     },
     {
       "id": "industrial",
-      "name": "Плазменный вихрь",
+      "name": "Промышленный кейс",
       "grade": "uncommon",
       "icon": "gtceu:mv_electric_motor",
       "rolls": 1,
@@ -653,7 +653,7 @@
     },
     {
       "id": "advanced",
-      "name": "Тессеракт запутывания",
+      "name": "Продвинутый кейс",
       "grade": "rare",
       "icon": "gtceu:hv_electric_motor",
       "rolls": 1,
@@ -758,7 +758,7 @@
     },
     {
       "id": "elite",
-      "name": "Кварковый конденсат",
+      "name": "Элитный кейс",
       "grade": "epic",
       "icon": "gtceu:ev_electric_motor",
       "rolls": 1,
@@ -863,7 +863,7 @@
     },
     {
       "id": "legendary",
-      "name": "Горизонт событий",
+      "name": "Легендарный кейс",
       "grade": "legendary",
       "icon": "gtceu:luv_electric_motor",
       "rolls": 1,
