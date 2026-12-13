@@ -1219,7 +1219,11 @@ public final class DesignFragment extends Fragment {
     /* ------------------------------------------------------------- profile */
 
     private void buildProfileInto(AbsoluteLayout layer) {
-        layer.addView(buildAvatarCard(), at(210F, 300F, 30F, 165F));
+        // The avatar is a MinecraftSurfaceView: surfaces are drawn in their own pass and
+        // would sit on top of modal overlays (notifications, poll builder). Skip it there.
+        if (!notificationsOpen && !pollBuilderOpen) {
+            layer.addView(buildAvatarCard(), at(210F, 300F, 30F, 165F));
+        }
         layer.addView(buildMembership(), at(210F, 42F, 30F, 482F));
 
         String nick = Minecraft.getInstance().player != null

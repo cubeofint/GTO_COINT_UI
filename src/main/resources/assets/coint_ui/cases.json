@@ -329,7 +329,7 @@
           "rarity": "uncommon"
         }
       ],
-      "hidden": true,
+      "hidden": false,
       "order": -1,
       "image": ""
     },

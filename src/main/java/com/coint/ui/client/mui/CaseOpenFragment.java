@@ -258,7 +258,7 @@ public final class CaseOpenFragment extends Fragment {
 
         resultCard = new AbsoluteLayout(ctx);
         resultCard.setVisibility(View.GONE);
-        panel.addView(resultCard, at(500F, 400F, (PANEL_W - 500F) / 2F, (panelH - 400F) / 2F));
+        panel.addView(resultCard, at(640F, 470F, (PANEL_W - 640F) / 2F, (panelH - 470F) / 2F));
 
         skipHint = addText(panel, "ПРОБЕЛ — пропустить анимацию", 10.5F, MuiUi.alumniBold(), MUTED,
                 0F, panelH - 34F, PANEL_W, 20F, Gravity.CENTER);
@@ -705,6 +705,40 @@ public final class CaseOpenFragment extends Fragment {
         return true;
     }
 
+    /** Running orbit animations of the reveal screen. */
+    private final java.util.List<ValueAnimator> orbitAnims = new java.util.ArrayList<>();
+
+    private void stopOrbits() {
+        for (ValueAnimator anim : orbitAnims) anim.cancel();
+        orbitAnims.clear();
+    }
+
+    /**
+     * Reward names can carry characters outside the printable ranges (legacy SNBT/encoding
+     * leftovers). Keep only Cyrillic/Latin letters, digits and basic punctuation.
+     */
+    private static String cleanRewardName(net.minecraft.world.item.ItemStack stack) {
+        String raw = stack.getHoverName().getString();
+        StringBuilder out = new StringBuilder(raw.length());
+        for (int i = 0; i < raw.length(); i++) {
+            char c = raw.charAt(i);
+            boolean ok = (c >= 'А' && c <= 'я') || c == 'Ё' || c == 'ё'
+                    || (c >= 'A' && c <= 'Z') || (c >= 'a' && c <= 'z')
+                    || (c >= '0' && c <= '9')
+                    || " .,:;!?()[]{}«»\"'%-—–/+&*#№_".indexOf(c) >= 0;
+            if (ok) out.append(c);
+        }
+        String cleaned = out.toString().replaceAll("\\s{2,}", " ").trim();
+        if (cleaned.isEmpty()) {
+            return stack.getItem().getDescription().getString();
+        }
+        // Too much was dropped: the string was garbage, fall back to the plain item name.
+        if (cleaned.length() * 100 / Math.max(1, raw.length()) < 60) {
+            return stack.getItem().getDescription().getString();
+        }
+        return cleaned;
+    }
+
     private String rarityLabel(String rarity) {
         if (rarity == null) return "обычный";
         return switch (rarity.toLowerCase(java.util.Locale.ROOT)) {
@@ -744,17 +778,35 @@ public final class CaseOpenFragment extends Fragment {
         String rarity = rarityOf(def, result.reward());
         int color = CaseCatalog.rewardColor(rarity);
 
-        // Soft rarity bloom behind the card (the "rays" of the reference screen).
+        // Soft rarity bloom behind the card (the "event horizon" glow).
         View bloom = new View(ctx);
-        GradientDrawable bloomBg = MuiUi.gradient(withAlpha(color, 0x66), 0x00000000, d(90));
+        GradientDrawable bloomBg = MuiUi.gradient(withAlpha(color, 0x77), 0x00000000, d(120));
         bloom.setBackground(bloomBg);
-        resultCard.addView(bloom, at(500F, 400F, 0F, 0F));
+        resultCard.addView(bloom, at(640F, 470F, 0F, 0F));
 
-        addText(resultCard, "ПОЛУЧЕНО:", 30F, MuiUi.alumniBold(), WHITE,
-                0F, 4F, 500F, 44F, Gravity.CENTER);
+        // Quantum-style orbits: two thin rotated rings around the reward card.
+        AbsoluteLayout orbits = new AbsoluteLayout(ctx);
+        resultCard.addView(orbits, at(640F, 470F, 0F, 0F));
+        for (int i = 0; i < 3; i++) {
+            View line = new View(ctx);
+            line.setBackground(MuiUi.solid(withAlpha(color, i == 0 ? 0x88 : 0x55), d(1)));
+            float width = 470F + i * 70F;
+            orbits.addView(line, at(width, 1.5F, (640F - width) / 2F, 234F + i * 2F));
+
+            ValueAnimator spin = ValueAnimator.ofFloat(0F, 360F);
+            spin.setDuration(16000L + i * 6000L);
+            spin.setRepeatCount(ValueAnimator.INFINITE);
+            final float speed = i % 2 == 0 ? 1F : -1F;
+            spin.addUpdateListener(a -> line.setRotation((float) a.getAnimatedValue() * speed));
+            orbitAnims.add(spin);
+            spin.start();
+        }
+
+        addText(resultCard, "ПОЛУЧЕНО:", 34F, MuiUi.alumniBold(), WHITE,
+                0F, 6F, 640F, 50F, Gravity.CENTER);
 
         AbsoluteLayout card = new AbsoluteLayout(ctx);
-        resultCard.addView(card, at(360F, 280F, 70F, 62F));
+        resultCard.addView(card, at(420F, 320F, 110F, 70F));
         GradientDrawable resultBg = MuiUi.gradient(
                 mix(color, 0xFF0A1424, 0.80F), 0xFF05080F, d(18));
         resultBg.setStroke(Math.max(1, d(2)), withAlpha(color, 0xCC));
@@ -766,23 +818,23 @@ public final class CaseOpenFragment extends Fragment {
         pill.setBackground(pillBg);
         addText(pill, rarityLabel(rarity).toUpperCase(java.util.Locale.ROOT), 11.5F,
                 MuiUi.alumniBold(), 0xFF0A0F18, 0F, 0F, 150F, 22F, Gravity.CENTER);
-        card.addView(pill, at(150F, 22F, 105F, 10F));
+        card.addView(pill, at(170F, 24F, 125F, 10F));
 
         ItemSurface icon = new ItemSurface(ctx, result.reward());
         icon.setShowCount(false);
-        card.addView(icon, at(140F, 140F, 110F, 40F));
+        card.addView(icon, at(168F, 168F, 126F, 42F));
 
-        addText(card, result.reward().getHoverName().getString(), 17F, MuiUi.alumniBold(), WHITE,
-                20F, 182F, 320F, 30F, Gravity.CENTER);
+        addText(card, cleanRewardName(result.reward()), 18F, MuiUi.alumniBold(), WHITE,
+                20F, 216F, 380F, 30F, Gravity.CENTER);
 
         AbsoluteLayout again = button(result.remaining() > 0 ? "ПРОДОЛЖИТЬ" : "ЗАКРЫТЬ",
-                180F, 40F, 0xFF175CFF);
+                200F, 44F, 0xFF175CFF);
         again.setOnClickListener(v -> finishResult());
-        card.addView(again, at(180F, 40F, 90F, 224F));
+        card.addView(again, at(200F, 44F, 110F, 256F));
         resultButton = again;
 
-        addText(resultCard, "НАЖМИ, ЧТОБЫ ПРОДОЛЖИТЬ", 11F, MuiUi.alumniBold(),
-                withAlpha(color, 0xCC), 0F, 356F, 500F, 20F, Gravity.CENTER);
+        addText(resultCard, "НАЖМИ, ЧТОБЫ ПРОДОЛЖИТЬ", 12F, MuiUi.alumniBold(),
+                withAlpha(color, 0xCC), 0F, 420F, 640F, 22F, Gravity.CENTER);
 
         // Grant only after the reel has finished, not on the initial click.
         CaseNetwork.claim(caseId);
@@ -842,6 +894,7 @@ public final class CaseOpenFragment extends Fragment {
 
     /** After a reward: stay on this screen when the player still has cases, else go to the tab. */
     private void finishResult() {
+        stopOrbits();
         if (closed) return;
         int remaining = lastRemaining >= 0 ? lastRemaining : ClientCases.count(caseId);
         if (remaining > 0) resetToPreSpin();
