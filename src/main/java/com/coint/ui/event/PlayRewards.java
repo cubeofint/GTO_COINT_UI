@@ -26,7 +26,7 @@ public final class PlayRewards extends SavedData {
     public static final int HOURLY_SECONDS = 3600;
     public static final int HOURLY_GLUONS = 15;
     /** Battle-pass XP paid together with the hourly gluons (daily cap lives in BpData). */
-    public static final int HOURLY_XP = 120;
+    public static final int HOURLY_XP = 30;
     public static final int CASE_SECONDS = 3 * 3600;
     public static final int MAX_CASES = 1;
     private static final String DEFAULT_CASE = "scrap";

@@ -194,7 +194,8 @@ public final class PauseFragment extends Fragment {
         gluon.setScaleType(ImageView.ScaleType.FIT_CENTER);
         gluon.setImageDrawable(gluonArt());
         rewards.addView(gluon, lp(44F, 44F, 14F, 15F));
-        addLabel(rewards, "15 G + 120 XP", 22F, GOLD, tekturBold(),
+        addLabel(rewards, "15 G + " + com.coint.ui.event.PlayRewards.HOURLY_XP + " XP",
+                22F, GOLD, tekturBold(),
                 66F, 20F, 176F, 34F, Gravity.START);
         hourRemain = addLabel(rewards, "Осталось 60 мин", 15.5F, DIM, tektur(),
                 14F, 62F, 236F, 20F, Gravity.START);
