@@ -430,7 +430,24 @@ public final class PauseFragment extends Fragment {
         return chip;
     }
 
+    /**
+     * Menu buttons open vanilla sub-screens (options, stats, LAN). When such a screen closes,
+     * the release of the closing click is delivered to the pause menu below it, which looks
+     * like a double click (settings -> back -> settings again). Ignore clicks for a moment
+     * after the fragment resumes.
+     */
+    private static long suppressClicksUntil;
+
+    @Override
+    public void onResume() {
+        super.onResume();
+        suppressClicksUntil = System.currentTimeMillis() + 350L;
+    }
+
     private void openLater(java.util.function.Supplier<net.minecraft.client.gui.screens.Screen> factory) {
+        if (System.currentTimeMillis() < suppressClicksUntil) {
+            return;
+        }
         Minecraft mc = Minecraft.getInstance();
         mc.execute(() -> {
             try {
