@@ -1022,6 +1022,14 @@ public final class BpNetwork {
                     continue;
                 }
 
+                if (reward.isCase()) {
+                    com.coint.ui.cases.CaseInventory.add(player, reward.caseId(), reward.caseCount());
+                    com.coint.ui.network.CaseNetwork.sync(player);
+                    BpData.setClaimed(player, tier, premium);
+                    claimed++;
+                    continue;
+                }
+
                 ItemStack stack = reward.stack();
                 String cosmeticId = com.coint.integration.CosmeticGrants.available()
                         ? com.coint.integration.CosmeticGrants.cosmeticIdOf(stack) : null;
@@ -1117,6 +1125,18 @@ public final class BpNetwork {
             player.sendSystemMessage(net.minecraft.network.chat.Component
                     .literal("[COINT] Начислено на кошелёк: " + BpReward.money(reward.units()))
                     .withStyle(net.minecraft.ChatFormatting.GREEN));
+            BpData.setClaimed(player, tier, premium);
+            player.playSound(net.minecraft.sounds.SoundEvents.EXPERIENCE_ORB_PICKUP, 1.0F, 1.0F);
+            sync(player);
+            return AwardResult.OK;
+        }
+
+        if (reward.isCase()) {
+            com.coint.ui.cases.CaseInventory.add(player, reward.caseId(), reward.caseCount());
+            com.coint.ui.network.CaseNetwork.sync(player);
+            player.sendSystemMessage(net.minecraft.network.chat.Component
+                    .literal("[COINT] Получены кейсы: " + reward.display())
+                    .withStyle(net.minecraft.ChatFormatting.GOLD));
             BpData.setClaimed(player, tier, premium);
             player.playSound(net.minecraft.sounds.SoundEvents.EXPERIENCE_ORB_PICKUP, 1.0F, 1.0F);
             sync(player);

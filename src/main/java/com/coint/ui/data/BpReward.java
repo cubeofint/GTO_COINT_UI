@@ -1,5 +1,7 @@
 package com.coint.ui.data;
 
+import com.coint.ui.cases.CaseCatalog;
+import com.coint.ui.cases.CaseDefinition;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.TagParser;
 import net.minecraft.world.item.ItemStack;
@@ -18,6 +20,8 @@ import java.util.Locale;
 public final class BpReward {
     /** Sentinel registry id that marks a virtual money slot. */
     public static final String GLUONS_ID = "coint_ui:gluons";
+    /** Sentinel registry id that marks a virtual case slot (id + count live in the tag). */
+    public static final String CASE_ID = "coint_ui:case";
     /** Fixed-point units per gluon; must match {@code WalletFormat}/{@code GluonMath}. */
     public static final long UNITS_PER_GLUON = 1000L;
 
@@ -26,10 +30,18 @@ public final class BpReward {
 
     private final ItemStack stack;
     private final long units;
+    private final String caseId;
+    private final int caseCount;
 
     private BpReward(ItemStack stack, long units) {
+        this(stack, units, "", 0);
+    }
+
+    private BpReward(ItemStack stack, long units, String caseId, int caseCount) {
         this.stack = stack;
         this.units = units;
+        this.caseId = caseId == null ? "" : caseId;
+        this.caseCount = Math.max(0, caseCount);
     }
 
     public static BpReward empty() {
@@ -45,8 +57,26 @@ public final class BpReward {
         return units <= 0L ? EMPTY : new BpReward(ItemStack.EMPTY, units);
     }
 
+    /** Virtual case reward; {@code count} cases of {@code id} (scrap/industrial/...). */
+    public static BpReward caseReward(String id, int count) {
+        return (id == null || id.isBlank() || count <= 0)
+                ? EMPTY : new BpReward(ItemStack.EMPTY, 0L, id, count);
+    }
+
     public boolean isEmpty() {
-        return !isGluons() && (stack == null || stack.isEmpty());
+        return !isGluons() && !isCase() && (stack == null || stack.isEmpty());
+    }
+
+    public boolean isCase() {
+        return !caseId.isEmpty() && caseCount > 0;
+    }
+
+    public String caseId() {
+        return caseId;
+    }
+
+    public int caseCount() {
+        return caseCount;
     }
 
     public boolean isGluons() {
@@ -67,6 +97,10 @@ public final class BpReward {
     public boolean sameAs(BpReward other) {
         if (other == null) return false;
         if (isGluons() || other.isGluons()) return isGluons() && other.isGluons() && units == other.units;
+        if (isCase() || other.isCase()) {
+            return isCase() && other.isCase() && caseId.equals(other.caseId)
+                    && caseCount == other.caseCount;
+        }
         return ItemStack.isSameItemSameTags(stack, other.stack);
     }
 
@@ -82,6 +116,16 @@ public final class BpReward {
             tag.put("tag", inner);
             return tag.toString();
         }
+        if (isCase()) {
+            CompoundTag tag = new CompoundTag();
+            tag.putString("id", CASE_ID);
+            tag.putByte("Count", (byte) 1);
+            CompoundTag inner = new CompoundTag();
+            inner.putString("case", caseId);
+            inner.putInt("count", caseCount);
+            tag.put("tag", inner);
+            return tag.toString();
+        }
         return stack.serializeNBT().toString();
     }
 
@@ -91,6 +135,11 @@ public final class BpReward {
             CompoundTag tag = TagParser.parseTag(snbt);
             if (GLUONS_ID.equals(tag.getString("id"))) {
                 return gluons(tag.getCompound("tag").getLong("amount"));
+            }
+            if (CASE_ID.equals(tag.getString("id"))) {
+                CompoundTag inner = tag.getCompound("tag");
+                int count = inner.contains("count") ? inner.getInt("count") : 1;
+                return caseReward(inner.getString("case"), count);
             }
             return item(ItemStack.of(tag));
         } catch (Throwable t) {
@@ -105,6 +154,11 @@ public final class BpReward {
     public String display() {
         if (isEmpty()) return "-";
         if (isGluons()) return money(units);
+        if (isCase()) {
+            CaseDefinition def = CaseCatalog.find(caseId);
+            String name = def == null ? caseId : def.name;
+            return caseCount + "x Кейс: " + name;
+        }
         return stack.getCount() + "x " + stack.getHoverName().getString();
     }
 
