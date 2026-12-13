@@ -29,14 +29,18 @@ public final class CosmeticsBridge {
         }
     }
 
+    private static long lastRequest;
+
     /** Swaps our menu for the cosmetics one (via the server). */
     public static boolean request() {
         Minecraft mc = Minecraft.getInstance();
-        if (!available()) {
-            message(mc);
+        long now = System.currentTimeMillis();
+        if (now - lastRequest < 400L) {
             return false;
         }
-        com.coint.ui.CointUiMod.LOGGER.info("[COS] client requests cosmetics menu");
+        lastRequest = now;
+        com.coint.ui.CointUiMod.LOGGER.info("[COS] click -> request cosmetics menu (available={})",
+                available());
         mc.execute(() -> {
             // Their client handler bails out when a screen is open, so free the screen first.
             mc.setScreen(null);

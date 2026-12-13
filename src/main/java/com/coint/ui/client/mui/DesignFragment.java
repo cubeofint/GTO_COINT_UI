@@ -1618,6 +1618,24 @@ public final class DesignFragment extends Fragment {
         shimmer.setOnClickListener(v -> open.run());
         border.setOnClickListener(v -> open.run());
         label.setOnClickListener(v -> open.run());
+
+        // Some ModernUI builds do not deliver the click here (the shimmer child swallows the
+        // gesture), so treat a completed touch inside the card as a click as well.
+        View.OnTouchListener touch = (v, event) -> {
+            switch (event.getActionMasked()) {
+                case MotionEvent.ACTION_DOWN:
+                    return true;
+                case MotionEvent.ACTION_UP:
+                    open.run();
+                    return true;
+                default:
+                    return true;
+            }
+        };
+        card.setOnTouchListener(touch);
+        shimmer.setOnTouchListener(touch);
+        border.setOnTouchListener(touch);
+        label.setOnTouchListener(touch);
         return card;
     }
 
