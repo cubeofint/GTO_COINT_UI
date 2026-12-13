@@ -3,7 +3,7 @@
   "cases": [
     {
       "id": "scrap",
-      "name": "Базовый кейс",
+      "name": "Фотонная пыль",
       "grade": "common",
       "icon": "gtceu:lv_electric_motor",
       "rolls": 1,
@@ -106,7 +106,7 @@
         },
         {
           "item": "minecraft:light_gray_shulker_box",
-          "nbt": "{BlockEntityTag:{Items:[{Count:1b,Slot:0b,id:\"gtceu:primitive_blast_furnace\"},{Count:2b,Slot:1b,id:\"gtocore:primitive_blast_furnace_hatch\"},{Count:32b,Slot:2b,id:\"gtceu:firebricks\"},{Count:1b,Slot:3b,id:\"gtmthings:advanced_terminal\"},{Count:2b,Slot:4b,id:\"minecraft:hopper\"}],id:\"minecraft:shulker_box\"},RepairCost:0,display:{Name:\u0027{\"text\":\"Набор \\\\\"Примитивная доменная печь\\\\\"\"}\u0027}}",
+          "nbt": "{BlockEntityTag:{Items:[{Count:1b,Slot:0b,id:\"gtceu:primitive_blast_furnace\"},{Count:2b,Slot:1b,id:\"gtocore:primitive_blast_furnace_hatch\"},{Count:32b,Slot:2b,id:\"gtceu:firebricks\"},{Count:1b,Slot:3b,id:\"gtmthings:advanced_terminal\"},{Count:2b,Slot:4b,id:\"minecraft:hopper\"}],id:\"minecraft:shulker_box\"},RepairCost:0,display:{Name:'{\"text\":\"Набор \\\\\"Примитивная доменная печь\\\\\"\"}'}}",
           "min": 1,
           "max": 1,
           "weight": 1,
@@ -154,7 +154,7 @@
         },
         {
           "item": "minecraft:shulker_box",
-          "nbt": "{BlockEntityTag:{Items:[{Count:1b,Slot:0b,id:\"gtocore:large_coke_oven\"},{Count:3b,Slot:1b,id:\"gtceu:coke_oven_hatch\"},{Count:64b,Slot:2b,id:\"gtceu:coke_oven_bricks\"},{Count:31b,Slot:3b,id:\"gtceu:coke_oven_bricks\"},{Count:1b,Slot:4b,id:\"gtmthings:advanced_terminal\"}],id:\"minecraft:shulker_box\"},RepairCost:0,display:{Name:\u0027{\"text\":\"Набор \\\\\"Коксовая печь\\\\\"\"}\u0027}}",
+          "nbt": "{BlockEntityTag:{Items:[{Count:1b,Slot:0b,id:\"gtocore:large_coke_oven\"},{Count:3b,Slot:1b,id:\"gtceu:coke_oven_hatch\"},{Count:64b,Slot:2b,id:\"gtceu:coke_oven_bricks\"},{Count:31b,Slot:3b,id:\"gtceu:coke_oven_bricks\"},{Count:1b,Slot:4b,id:\"gtmthings:advanced_terminal\"}],id:\"minecraft:shulker_box\"},RepairCost:0,display:{Name:'{\"text\":\"Набор \\\\\"Коксовая печь\\\\\"\"}'}}",
           "min": 1,
           "max": 1,
           "weight": 1,
@@ -194,7 +194,7 @@
         },
         {
           "item": "minecraft:brown_shulker_box",
-          "nbt": "{BlockEntityTag:{Items:[{Count:1b,Slot:0b,id:\"gtceu:primitive_pump\"},{Count:1b,Slot:1b,id:\"gtceu:pump_hatch\"},{Count:10b,Slot:2b,id:\"gtceu:pump_deck\"},{Count:10b,Slot:3b,id:\"gtceu:treated_wood_frame\"},{Count:1b,Slot:4b,id:\"gtmthings:advanced_terminal\"},{Count:32b,Slot:5b,id:\"gtceu:bronze_large_fluid_pipe\"}],id:\"minecraft:shulker_box\"},RepairCost:0,display:{Name:\u0027{\"text\":\"Набор \\\\\"Примитивная помпа\\\\\"\"}\u0027}}",
+          "nbt": "{BlockEntityTag:{Items:[{Count:1b,Slot:0b,id:\"gtceu:primitive_pump\"},{Count:1b,Slot:1b,id:\"gtceu:pump_hatch\"},{Count:10b,Slot:2b,id:\"gtceu:pump_deck\"},{Count:10b,Slot:3b,id:\"gtceu:treated_wood_frame\"},{Count:1b,Slot:4b,id:\"gtmthings:advanced_terminal\"},{Count:32b,Slot:5b,id:\"gtceu:bronze_large_fluid_pipe\"}],id:\"minecraft:shulker_box\"},RepairCost:0,display:{Name:'{\"text\":\"Набор \\\\\"Примитивная помпа\\\\\"\"}'}}",
           "min": 1,
           "max": 1,
           "weight": 1,
@@ -332,14 +332,14 @@
     },
     {
       "id": "industrial",
-      "name": "Промышленный кейс",
+      "name": "Плазменный вихрь",
       "grade": "uncommon",
       "icon": "gtceu:mv_electric_motor",
       "rolls": 1,
       "pool": [
         {
           "item": "minecraft:brown_shulker_box",
-          "nbt": "{BlockEntityTag:{Items:[{Count:1b,Slot:0b,id:\"ae2:controller\"},{Count:1b,Slot:1b,id:\"ae2:crafting_terminal\"},{Count:1b,Slot:2b,id:\"ae2:drive\"},{Count:1b,Slot:3b,id:\"ae2:fluid_storage_cell_16k\",tag:{}},{Count:1b,Slot:4b,id:\"ae2:fluid_storage_cell_16k\"},{Count:16b,Slot:5b,id:\"ae2:fluix_smart_cable\"},{Count:1b,Slot:6b,id:\"ae2:item_storage_cell_64k\",tag:{}},{Count:1b,Slot:7b,id:\"ae2:item_storage_cell_64k\",tag:{}},{Count:1b,Slot:8b,id:\"ae2:item_storage_cell_64k\",tag:{}},{Count:1b,Slot:9b,id:\"ae2:item_storage_cell_64k\",tag:{}},{Count:1b,Slot:10b,id:\"ae2:item_storage_cell_64k\",tag:{}},{Count:1b,Slot:11b,id:\"ae2:item_storage_cell_64k\",tag:{}},{Count:1b,Slot:12b,id:\"ae2:item_storage_cell_64k\",tag:{}},{Count:1b,Slot:13b,id:\"appbot:mana_storage_cell_16k\",tag:{}},{Count:1b,Slot:14b,id:\"ae2:portable_item_cell_16k\",tag:{internalCurrentPower:20000.0d}},{Count:1b,Slot:15b,id:\"ae2:storage_bus\"}],id:\"minecraft:shulker_box\"},display:{Name:\u0027{\"text\":\"Стартовый набор АЕ2\"}\u0027}}",
+          "nbt": "{BlockEntityTag:{Items:[{Count:1b,Slot:0b,id:\"ae2:controller\"},{Count:1b,Slot:1b,id:\"ae2:crafting_terminal\"},{Count:1b,Slot:2b,id:\"ae2:drive\"},{Count:1b,Slot:3b,id:\"ae2:fluid_storage_cell_16k\",tag:{}},{Count:1b,Slot:4b,id:\"ae2:fluid_storage_cell_16k\"},{Count:16b,Slot:5b,id:\"ae2:fluix_smart_cable\"},{Count:1b,Slot:6b,id:\"ae2:item_storage_cell_64k\",tag:{}},{Count:1b,Slot:7b,id:\"ae2:item_storage_cell_64k\",tag:{}},{Count:1b,Slot:8b,id:\"ae2:item_storage_cell_64k\",tag:{}},{Count:1b,Slot:9b,id:\"ae2:item_storage_cell_64k\",tag:{}},{Count:1b,Slot:10b,id:\"ae2:item_storage_cell_64k\",tag:{}},{Count:1b,Slot:11b,id:\"ae2:item_storage_cell_64k\",tag:{}},{Count:1b,Slot:12b,id:\"ae2:item_storage_cell_64k\",tag:{}},{Count:1b,Slot:13b,id:\"appbot:mana_storage_cell_16k\",tag:{}},{Count:1b,Slot:14b,id:\"ae2:portable_item_cell_16k\",tag:{internalCurrentPower:20000.0d}},{Count:1b,Slot:15b,id:\"ae2:storage_bus\"}],id:\"minecraft:shulker_box\"},display:{Name:'{\"text\":\"Стартовый набор АЕ2\"}'}}",
           "min": 1,
           "max": 1,
           "weight": 1,
@@ -435,7 +435,7 @@
         },
         {
           "item": "minecraft:white_shulker_box",
-          "nbt": "{BlockEntityTag:{Items:[{Count:16b,Slot:0b,id:\"minecraft:diamond\"},{Count:64b,Slot:1b,id:\"gtceu:bronze_ingot\"},{Count:64b,Slot:2b,id:\"minecraft:iron_ingot\"},{Count:64b,Slot:3b,id:\"minecraft:gold_ingot\"},{Count:64b,Slot:4b,id:\"gtceu:silver_ingot\"},{Count:16b,Slot:5b,id:\"gtceu:red_alloy_ingot\"},{Count:64b,Slot:6b,id:\"gtceu:wrought_iron_ingot\"},{Count:64b,Slot:7b,id:\"minecraft:redstone\"},{Count:64b,Slot:8b,id:\"minecraft:coal_block\"},{Count:64b,Slot:9b,id:\"gtceu:tin_alloy_ingot\"},{Count:64b,Slot:10b,id:\"gtceu:potin_ingot\"},{Count:64b,Slot:11b,id:\"gtceu:damascus_steel_ingot\"},{Count:64b,Slot:12b,id:\"ad_astra:steel_ingot\"},{Count:64b,Slot:13b,id:\"minecraft:copper_ingot\"},{Count:64b,Slot:14b,id:\"gtceu:tin_ingot\"},{Count:64b,Slot:15b,id:\"gtceu:lead_ingot\"},{Count:64b,Slot:16b,id:\"minecraft:lapis_lazuli\"},{Count:64b,Slot:17b,id:\"minecraft:coal_block\"}],id:\"minecraft:shulker_box\"},RepairCost:0,display:{Name:\u0027{\"text\":\"Набор ресурсов \\\\\"Uranium\\\\\"\"}\u0027}}",
+          "nbt": "{BlockEntityTag:{Items:[{Count:16b,Slot:0b,id:\"minecraft:diamond\"},{Count:64b,Slot:1b,id:\"gtceu:bronze_ingot\"},{Count:64b,Slot:2b,id:\"minecraft:iron_ingot\"},{Count:64b,Slot:3b,id:\"minecraft:gold_ingot\"},{Count:64b,Slot:4b,id:\"gtceu:silver_ingot\"},{Count:16b,Slot:5b,id:\"gtceu:red_alloy_ingot\"},{Count:64b,Slot:6b,id:\"gtceu:wrought_iron_ingot\"},{Count:64b,Slot:7b,id:\"minecraft:redstone\"},{Count:64b,Slot:8b,id:\"minecraft:coal_block\"},{Count:64b,Slot:9b,id:\"gtceu:tin_alloy_ingot\"},{Count:64b,Slot:10b,id:\"gtceu:potin_ingot\"},{Count:64b,Slot:11b,id:\"gtceu:damascus_steel_ingot\"},{Count:64b,Slot:12b,id:\"ad_astra:steel_ingot\"},{Count:64b,Slot:13b,id:\"minecraft:copper_ingot\"},{Count:64b,Slot:14b,id:\"gtceu:tin_ingot\"},{Count:64b,Slot:15b,id:\"gtceu:lead_ingot\"},{Count:64b,Slot:16b,id:\"minecraft:lapis_lazuli\"},{Count:64b,Slot:17b,id:\"minecraft:coal_block\"}],id:\"minecraft:shulker_box\"},RepairCost:0,display:{Name:'{\"text\":\"Набор ресурсов \\\\\"Uranium\\\\\"\"}'}}",
           "min": 1,
           "max": 1,
           "weight": 1,
@@ -451,7 +451,7 @@
         },
         {
           "item": "minecraft:yellow_shulker_box",
-          "nbt": "{BlockEntityTag:{Items:[{Count:1b,Slot:0b,id:\"gtceu:pyrolyse_oven\"},{Count:10b,Slot:1b,id:\"gtceu:ulv_machine_casing\"},{Count:16b,Slot:2b,id:\"gtceu:cupronickel_coil_block\"},{Count:1b,Slot:3b,id:\"gtceu:auto_maintenance_hatch\"},{Count:1b,Slot:4b,id:\"gtceu:lv_muffler_hatch\"},{Count:1b,Slot:5b,id:\"gtceu:lv_energy_input_hatch\"},{Count:1b,Slot:6b,id:\"gtceu:mv_input_bus\"},{Count:1b,Slot:7b,id:\"gtceu:mv_input_hatch\"},{Count:1b,Slot:8b,id:\"gtceu:mv_output_bus\"},{Count:1b,Slot:9b,id:\"gtceu:mv_output_hatch\"},{Count:1b,Slot:10b,id:\"gtceu:lv_battery_buffer_4x\"},{Count:1b,Slot:11b,id:\"gtceu:lv_solar_panel\"},{Count:1b,Slot:12b,id:\"gtceu:lv_lithium_battery\"},{Count:1b,Slot:13b,id:\"gtmthings:advanced_terminal\"}],id:\"minecraft:shulker_box\"},RepairCost:0,display:{Name:\u0027{\"text\":\"Набор \\\\\"Пиролизная печь\\\\\"\"}\u0027}}",
+          "nbt": "{BlockEntityTag:{Items:[{Count:1b,Slot:0b,id:\"gtceu:pyrolyse_oven\"},{Count:10b,Slot:1b,id:\"gtceu:ulv_machine_casing\"},{Count:16b,Slot:2b,id:\"gtceu:cupronickel_coil_block\"},{Count:1b,Slot:3b,id:\"gtceu:auto_maintenance_hatch\"},{Count:1b,Slot:4b,id:\"gtceu:lv_muffler_hatch\"},{Count:1b,Slot:5b,id:\"gtceu:lv_energy_input_hatch\"},{Count:1b,Slot:6b,id:\"gtceu:mv_input_bus\"},{Count:1b,Slot:7b,id:\"gtceu:mv_input_hatch\"},{Count:1b,Slot:8b,id:\"gtceu:mv_output_bus\"},{Count:1b,Slot:9b,id:\"gtceu:mv_output_hatch\"},{Count:1b,Slot:10b,id:\"gtceu:lv_battery_buffer_4x\"},{Count:1b,Slot:11b,id:\"gtceu:lv_solar_panel\"},{Count:1b,Slot:12b,id:\"gtceu:lv_lithium_battery\"},{Count:1b,Slot:13b,id:\"gtmthings:advanced_terminal\"}],id:\"minecraft:shulker_box\"},RepairCost:0,display:{Name:'{\"text\":\"Набор \\\\\"Пиролизная печь\\\\\"\"}'}}",
           "min": 1,
           "max": 1,
           "weight": 1,
@@ -459,7 +459,7 @@
         },
         {
           "item": "minecraft:cyan_shulker_box",
-          "nbt": "{BlockEntityTag:{Items:[{Count:1b,Slot:0b,id:\"gtceu:electric_blast_furnace\"},{Count:16b,Slot:1b,id:\"gtceu:cupronickel_coil_block\"},{Count:16b,Slot:2b,id:\"gtceu:heatproof_machine_casing\"},{Count:2b,Slot:3b,id:\"gtceu:lv_energy_input_hatch\"},{Count:1b,Slot:4b,id:\"gtceu:auto_maintenance_hatch\"},{Count:1b,Slot:5b,id:\"gtceu:lv_muffler_hatch\"},{Count:1b,Slot:6b,id:\"gtceu:mv_output_hatch\"},{Count:2b,Slot:7b,id:\"gtceu:lv_solar_panel\"},{Count:1b,Slot:8b,id:\"gtceu:lv_battery_buffer_4x\"},{Count:2b,Slot:9b,id:\"gtceu:lv_lithium_battery\"},{Count:1b,Slot:10b,id:\"gtceu:mv_input_hatch\"},{Count:1b,Slot:11b,id:\"gtceu:mv_input_bus\"},{Count:1b,Slot:12b,id:\"gtmthings:advanced_terminal\"}],id:\"minecraft:shulker_box\"},RepairCost:0,display:{Name:\u0027{\"text\":\"Набор \\\\\"Электрическая доменная печь\\\\\"\"}\u0027}}",
+          "nbt": "{BlockEntityTag:{Items:[{Count:1b,Slot:0b,id:\"gtceu:electric_blast_furnace\"},{Count:16b,Slot:1b,id:\"gtceu:cupronickel_coil_block\"},{Count:16b,Slot:2b,id:\"gtceu:heatproof_machine_casing\"},{Count:2b,Slot:3b,id:\"gtceu:lv_energy_input_hatch\"},{Count:1b,Slot:4b,id:\"gtceu:auto_maintenance_hatch\"},{Count:1b,Slot:5b,id:\"gtceu:lv_muffler_hatch\"},{Count:1b,Slot:6b,id:\"gtceu:mv_output_hatch\"},{Count:2b,Slot:7b,id:\"gtceu:lv_solar_panel\"},{Count:1b,Slot:8b,id:\"gtceu:lv_battery_buffer_4x\"},{Count:2b,Slot:9b,id:\"gtceu:lv_lithium_battery\"},{Count:1b,Slot:10b,id:\"gtceu:mv_input_hatch\"},{Count:1b,Slot:11b,id:\"gtceu:mv_input_bus\"},{Count:1b,Slot:12b,id:\"gtmthings:advanced_terminal\"}],id:\"minecraft:shulker_box\"},RepairCost:0,display:{Name:'{\"text\":\"Набор \\\\\"Электрическая доменная печь\\\\\"\"}'}}",
           "min": 1,
           "max": 1,
           "weight": 1,
@@ -491,7 +491,7 @@
         },
         {
           "item": "minecraft:orange_shulker_box",
-          "nbt": "{BlockEntityTag:{Items:[{Count:1b,Slot:0b,id:\"gtocore:steam_crusher\"},{Count:6b,Slot:1b,id:\"gtceu:bronze_pipe_casing\"},{Count:64b,Slot:2b,id:\"gtceu:steam_machine_casing\"},{Count:16b,Slot:3b,id:\"gtceu:bronze_gearbox\"},{Count:1b,Slot:4b,id:\"gtocore:steam_vent_hatch\"},{Count:1b,Slot:5b,id:\"gtceu:steam_input_bus\"},{Count:1b,Slot:6b,id:\"gtceu:steam_input_hatch\"},{Count:1b,Slot:7b,id:\"gtceu:steam_output_bus\"},{Count:13b,Slot:8b,id:\"gtceu:bronze_frame\"}],id:\"minecraft:shulker_box\"},RepairCost:0,display:{Name:\u0027{\"text\":\"Набор \\\\\"Паровой рудодробитель\\\\\"\"}\u0027}}",
+          "nbt": "{BlockEntityTag:{Items:[{Count:1b,Slot:0b,id:\"gtocore:steam_crusher\"},{Count:6b,Slot:1b,id:\"gtceu:bronze_pipe_casing\"},{Count:64b,Slot:2b,id:\"gtceu:steam_machine_casing\"},{Count:16b,Slot:3b,id:\"gtceu:bronze_gearbox\"},{Count:1b,Slot:4b,id:\"gtocore:steam_vent_hatch\"},{Count:1b,Slot:5b,id:\"gtceu:steam_input_bus\"},{Count:1b,Slot:6b,id:\"gtceu:steam_input_hatch\"},{Count:1b,Slot:7b,id:\"gtceu:steam_output_bus\"},{Count:13b,Slot:8b,id:\"gtceu:bronze_frame\"}],id:\"minecraft:shulker_box\"},RepairCost:0,display:{Name:'{\"text\":\"Набор \\\\\"Паровой рудодробитель\\\\\"\"}'}}",
           "min": 1,
           "max": 1,
           "weight": 1,
@@ -653,7 +653,7 @@
     },
     {
       "id": "advanced",
-      "name": "Продвинутый кейс",
+      "name": "Тессеракт запутывания",
       "grade": "rare",
       "icon": "gtceu:hv_electric_motor",
       "rolls": 1,
@@ -758,7 +758,7 @@
     },
     {
       "id": "elite",
-      "name": "Элитный кейс",
+      "name": "Кварковый конденсат",
       "grade": "epic",
       "icon": "gtceu:ev_electric_motor",
       "rolls": 1,
@@ -863,7 +863,7 @@
     },
     {
       "id": "legendary",
-      "name": "Легендарный кейс",
+      "name": "Горизонт событий",
       "grade": "legendary",
       "icon": "gtceu:luv_electric_motor",
       "rolls": 1,
