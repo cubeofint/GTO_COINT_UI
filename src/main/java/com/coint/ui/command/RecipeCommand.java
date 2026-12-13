@@ -153,7 +153,7 @@ public final class RecipeCommand {
             return 0;
         }
         DistExecutor.unsafeRunWhenOn(Dist.CLIENT,
-                () -> () -> com.coint.blocks.crafting.client.GtRecipeEditorClient.open());
+                () -> () -> com.coint.ui.client.editor.GtRecipeEditorClient.open());
         return 1;
     }
 
@@ -163,7 +163,7 @@ public final class RecipeCommand {
             return 0;
         }
         DistExecutor.unsafeRunWhenOn(Dist.CLIENT,
-                () -> () -> com.coint.blocks.crafting.client.RecipeEditorClient.open());
+                () -> () -> com.coint.ui.client.editor.RecipeEditorClient.open());
         return 1;
     }
 

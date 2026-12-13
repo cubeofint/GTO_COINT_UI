@@ -1,7 +1,7 @@
 package com.coint.ui.command;
 
 import com.coint.ui.data.BpData;
-import com.coint.ui.integration.EconomyBridge;
+import com.coint.integration.EconomyBridge;
 import com.coint.ui.npc.NpcEntity;
 import com.coint.ui.npc.NpcQuests;
 import com.coint.ui.npc.NpcTiers;

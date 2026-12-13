@@ -1,4 +1,4 @@
-package com.coint.blocks.crafting.client;
+package com.coint.ui.client.editor;
 
 import com.coint.recipes.CointMultiblockRecipes;
 import com.google.gson.JsonArray;

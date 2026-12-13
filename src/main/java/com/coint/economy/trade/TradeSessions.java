@@ -1,4 +1,4 @@
-package com.coint.ui.data;
+package com.coint.economy.trade;
 
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
@@ -343,8 +343,8 @@ public final class TradeSessions {
 
         String aToB = describeTrade(forB, s.aCoins);
         String bToA = describeTrade(forA, s.bCoins);
-        com.coint.ui.risk.TradeRisk.Report risk =
-                com.coint.ui.risk.TradeRisk.evaluate(a, b, forA, forB, s.aCoins, s.bCoins);
+        com.coint.economy.risk.TradeRisk.Report risk =
+                com.coint.economy.risk.TradeRisk.evaluate(a, b, forA, forB, s.aCoins, s.bCoins);
         if (risk.score() > 0 || risk.unpriced() > 0) {
             com.coint.ui.CointUiMod.LOGGER.info("[Risk] {} <-> {} score={} unpriced={} {}",
                     s.aName, s.bName, risk.score(), risk.unpriced(), risk.reasons());
@@ -363,8 +363,8 @@ public final class TradeSessions {
         a.containerMenu.broadcastChanges();
         b.containerMenu.broadcastChanges();
         // coins moved: refresh the wallet chips without waiting for the 10 s heartbeat
-        com.coint.ui.data.Wallet.pushBalance(a);
-        com.coint.ui.data.Wallet.pushBalance(b);
+        com.coint.economy.trade.Wallet.pushBalance(a);
+        com.coint.economy.trade.Wallet.pushBalance(b);
 
         com.coint.ui.discord.DiscordLog.trade("Обмен завершён",
                 "**" + s.aName + " → " + s.bName + "**\n"
@@ -532,11 +532,11 @@ public final class TradeSessions {
     /* ---------------------------------------------------- gluons (optional mod) */
 
     public static long balanceOf(ServerPlayer player) {
-        return com.coint.ui.integration.EconomyBridge.balance(player.getUUID());
+        return com.coint.integration.EconomyBridge.balance(player.getUUID());
     }
 
     private static boolean transfer(ServerPlayer from, ServerPlayer to, long amount) {
-        return com.coint.ui.integration.EconomyBridge.transfer(
+        return com.coint.integration.EconomyBridge.transfer(
                 from.getUUID(), to.getUUID(), amount, "trade");
     }
 

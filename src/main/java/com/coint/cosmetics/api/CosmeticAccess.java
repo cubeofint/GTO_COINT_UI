@@ -180,13 +180,13 @@ public final class CosmeticAccess {
         int bestPriority = Integer.MIN_VALUE;
         try {
             Set<String> groups = new HashSet<>(
-                    com.coint.ui.integration.LuckPermsBridge.groups(id));
-            groups.addAll(com.coint.ui.integration.LuckPermsBridge.inheritedGroups(id));
+                    com.coint.integration.LuckPermsBridge.groups(id));
+            groups.addAll(com.coint.integration.LuckPermsBridge.inheritedGroups(id));
             for (String group : groups) {
                 if (group == null) continue;
                 String key = group.toLowerCase(java.util.Locale.ROOT);
                 if (!STAFF_GROUPS.contains(key)) continue;
-                int weight = com.coint.ui.integration.LuckPermsBridge.groupWeight(id, group);
+                int weight = com.coint.integration.LuckPermsBridge.groupWeight(id, group);
                 int priority = rankPriority(key);
                 if (weight > bestWeight || (weight == bestWeight && priority > bestPriority)) {
                     bestWeight = weight;

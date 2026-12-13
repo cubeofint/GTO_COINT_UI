@@ -1,4 +1,4 @@
-package com.coint.ui.data;
+package com.coint.economy.trade;
 
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;

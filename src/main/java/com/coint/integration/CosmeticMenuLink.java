@@ -1,4 +1,4 @@
-package com.coint.ui.integration;
+package com.coint.integration;
 
 import net.minecraft.server.level.ServerPlayer;
 

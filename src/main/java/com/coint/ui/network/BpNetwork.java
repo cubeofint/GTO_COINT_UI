@@ -579,7 +579,7 @@ public final class BpNetwork {
 
         static void handle(WalletRequestPacket m, Supplier<NetworkEvent.Context> ctx) {
             ServerPlayer player = ctx.get().getSender();
-            if (player != null) com.coint.ui.data.Wallet.request(player);
+            if (player != null) com.coint.economy.trade.Wallet.request(player);
             ctx.get().setPacketHandled(true);
         }
     }
@@ -604,7 +604,7 @@ public final class BpNetwork {
 
         static void handle(WalletTransferPacket m, Supplier<NetworkEvent.Context> ctx) {
             ServerPlayer player = ctx.get().getSender();
-            if (player != null) com.coint.ui.data.Wallet.transfer(player, m.target, m.units);
+            if (player != null) com.coint.economy.trade.Wallet.transfer(player, m.target, m.units);
             ctx.get().setPacketHandled(true);
         }
     }
@@ -625,7 +625,7 @@ public final class BpNetwork {
         static void encode(WalletStatePacket m, FriendlyByteBuf buf) {
             buf.writeLong(m.balance);
             buf.writeBoolean(m.available);
-            int size = m.rows == null ? 0 : Math.min(m.rows.size(), com.coint.ui.data.Wallet.HISTORY_LIMIT);
+            int size = m.rows == null ? 0 : Math.min(m.rows.size(), com.coint.economy.trade.Wallet.HISTORY_LIMIT);
             buf.writeVarInt(size);
             for (int i = 0; i < size; i++) {
                 com.coint.ui.client.ClientWallet.Entry row = m.rows.get(i);
@@ -641,7 +641,7 @@ public final class BpNetwork {
         static WalletStatePacket decode(FriendlyByteBuf buf) {
             long balance = buf.readLong();
             boolean available = buf.readBoolean();
-            int size = Math.min(buf.readVarInt(), com.coint.ui.data.Wallet.HISTORY_LIMIT);
+            int size = Math.min(buf.readVarInt(), com.coint.economy.trade.Wallet.HISTORY_LIMIT);
             java.util.List<com.coint.ui.client.ClientWallet.Entry> rows = new java.util.ArrayList<>(size);
             for (int i = 0; i < size; i++) {
                 rows.add(new com.coint.ui.client.ClientWallet.Entry(
@@ -755,7 +755,7 @@ public final class BpNetwork {
         static TradeOfferPacket decode(FriendlyByteBuf buf) {
             int n = buf.readVarInt();
             // never trust a length from the wire: a huge n would allocate before any read fails
-            if (n < 0 || n > com.coint.ui.data.TradeSessions.OFFER_SLOTS) {
+            if (n < 0 || n > com.coint.economy.trade.TradeSessions.OFFER_SLOTS) {
                 throw new IllegalArgumentException("bad trade offer size: " + n);
             }
             int[] slots = new int[n];
@@ -770,7 +770,7 @@ public final class BpNetwork {
         static void handle(TradeOfferPacket m, Supplier<NetworkEvent.Context> ctx) {
             ServerPlayer player = ctx.get().getSender();
             if (player != null) {
-                com.coint.ui.data.TradeSessions.offer(player, m.slots, m.counts, m.coins, m.rev);
+                com.coint.economy.trade.TradeSessions.offer(player, m.slots, m.counts, m.coins, m.rev);
             }
             ctx.get().setPacketHandled(true);
         }
@@ -785,7 +785,7 @@ public final class BpNetwork {
 
         static void handle(TradeConfirmPacket m, Supplier<NetworkEvent.Context> ctx) {
             ServerPlayer player = ctx.get().getSender();
-            if (player != null) com.coint.ui.data.TradeSessions.confirm(player);
+            if (player != null) com.coint.economy.trade.TradeSessions.confirm(player);
             ctx.get().setPacketHandled(true);
         }
     }
@@ -799,7 +799,7 @@ public final class BpNetwork {
 
         static void handle(TradeCancelPacket m, Supplier<NetworkEvent.Context> ctx) {
             ServerPlayer player = ctx.get().getSender();
-            if (player != null) com.coint.ui.data.TradeSessions.cancel(player);
+            if (player != null) com.coint.economy.trade.TradeSessions.cancel(player);
             ctx.get().setPacketHandled(true);
         }
     }
@@ -863,7 +863,7 @@ public final class BpNetwork {
             buf.writeVarLong(m.myCoins);
             buf.writeVarLong(m.theirCoins);
             buf.writeVarLong(m.myRev);
-            for (int i = 0; i < com.coint.ui.data.TradeSessions.OFFER_SLOTS; i++) {
+            for (int i = 0; i < com.coint.economy.trade.TradeSessions.OFFER_SLOTS; i++) {
                 buf.writeByte(m.mySlots != null && i < m.mySlots.length ? m.mySlots[i] : -1);
                 buf.writeVarInt(m.myCounts != null && i < m.myCounts.length ? m.myCounts[i] : 1);
             }
@@ -871,8 +871,8 @@ public final class BpNetwork {
 
         static TradeStatePacket decode(FriendlyByteBuf buf) {
             String opponent = buf.readUtf(64);
-            ItemStack[] mine = new ItemStack[com.coint.ui.data.TradeSessions.OFFER_SLOTS];
-            ItemStack[] theirs = new ItemStack[com.coint.ui.data.TradeSessions.OFFER_SLOTS];
+            ItemStack[] mine = new ItemStack[com.coint.economy.trade.TradeSessions.OFFER_SLOTS];
+            ItemStack[] theirs = new ItemStack[com.coint.economy.trade.TradeSessions.OFFER_SLOTS];
             for (int i = 0; i < mine.length; i++) mine[i] = buf.readItem();
             for (int i = 0; i < theirs.length; i++) theirs[i] = buf.readItem();
             boolean myConfirm = buf.readBoolean();
@@ -881,8 +881,8 @@ public final class BpNetwork {
             long myCoins = buf.readVarLong();
             long theirCoins = buf.readVarLong();
             long myRev = buf.readVarLong();
-            int[] mySlots = new int[com.coint.ui.data.TradeSessions.OFFER_SLOTS];
-            int[] myCounts = new int[com.coint.ui.data.TradeSessions.OFFER_SLOTS];
+            int[] mySlots = new int[com.coint.economy.trade.TradeSessions.OFFER_SLOTS];
+            int[] myCounts = new int[com.coint.economy.trade.TradeSessions.OFFER_SLOTS];
             for (int i = 0; i < mySlots.length; i++) {
                 mySlots[i] = buf.readByte();
                 myCounts[i] = buf.readVarInt();
@@ -951,7 +951,7 @@ public final class BpNetwork {
 
         static void handle(TradeChatSendPacket m, Supplier<NetworkEvent.Context> ctx) {
             ServerPlayer player = ctx.get().getSender();
-            if (player != null) com.coint.ui.data.TradeSessions.chat(player, m.text);
+            if (player != null) com.coint.economy.trade.TradeSessions.chat(player, m.text);
             ctx.get().setPacketHandled(true);
         }
     }
@@ -1023,10 +1023,10 @@ public final class BpNetwork {
                 }
 
                 ItemStack stack = reward.stack();
-                String cosmeticId = com.coint.ui.integration.CosmeticGrants.available()
-                        ? com.coint.ui.integration.CosmeticGrants.cosmeticIdOf(stack) : null;
+                String cosmeticId = com.coint.integration.CosmeticGrants.available()
+                        ? com.coint.integration.CosmeticGrants.cosmeticIdOf(stack) : null;
                 if (cosmeticId != null) {
-                    com.coint.ui.integration.CosmeticGrants.unlock(player, cosmeticId, "Боевой пропуск");
+                    com.coint.integration.CosmeticGrants.unlock(player, cosmeticId, "Боевой пропуск");
                     BpData.setClaimed(player, tier, premium);
                     claimed++;
                     continue;
@@ -1071,9 +1071,9 @@ public final class BpNetwork {
      */
     private static boolean creditGluons(ServerPlayer player, int tier, boolean premium, long units) {
         String reason = "Боевой пропуск: " + tier + " ур." + (premium ? " (premium)" : " (free)");
-        boolean ok = com.coint.ui.integration.EconomyBridge.credit(player.getUUID(), units, reason);
+        boolean ok = com.coint.integration.EconomyBridge.credit(player.getUUID(), units, reason);
         // Refresh the wallet chip and the history row right away, the player is still in the pass.
-        if (ok) com.coint.ui.data.Wallet.sendState(player);
+        if (ok) com.coint.economy.trade.Wallet.sendState(player);
         return ok;
     }
 
@@ -1124,10 +1124,10 @@ public final class BpNetwork {
         }
 
         ItemStack item = reward.stack();
-        String cosmeticId = com.coint.ui.integration.CosmeticGrants.available()
-                ? com.coint.ui.integration.CosmeticGrants.cosmeticIdOf(item) : null;
+        String cosmeticId = com.coint.integration.CosmeticGrants.available()
+                ? com.coint.integration.CosmeticGrants.cosmeticIdOf(item) : null;
         if (cosmeticId != null) {
-            com.coint.ui.integration.CosmeticGrants.unlock(player, cosmeticId, "Боевой пропуск");
+            com.coint.integration.CosmeticGrants.unlock(player, cosmeticId, "Боевой пропуск");
             player.sendSystemMessage(net.minecraft.network.chat.Component
                     .literal("[COINT] Косметика разблокирована: " + cosmeticId)
                     .withStyle(net.minecraft.ChatFormatting.GOLD));
@@ -1180,7 +1180,7 @@ public final class BpNetwork {
 
         static void handle(TradeRequestPacket m, Supplier<NetworkEvent.Context> ctx) {
             ServerPlayer player = ctx.get().getSender();
-            if (player != null) com.coint.ui.data.TradeRequests.request(player, m.target);
+            if (player != null) com.coint.economy.trade.TradeRequests.request(player, m.target);
             ctx.get().setPacketHandled(true);
         }
     }
@@ -1205,7 +1205,7 @@ public final class BpNetwork {
 
         static void handle(TradeAnswerPacket m, Supplier<NetworkEvent.Context> ctx) {
             ServerPlayer player = ctx.get().getSender();
-            if (player != null) com.coint.ui.data.TradeRequests.answer(player, m.from, m.accept);
+            if (player != null) com.coint.economy.trade.TradeRequests.answer(player, m.from, m.accept);
             ctx.get().setPacketHandled(true);
         }
     }
@@ -1578,7 +1578,7 @@ public final class BpNetwork {
             // C2S packet: it is handled on the server, so no clientbound guard here.
             ServerPlayer player = ctx.get().getSender();
             if (player != null) {
-                com.coint.ui.integration.CosmeticMenuLink.open(player);
+                com.coint.integration.CosmeticMenuLink.open(player);
             }
             ctx.get().setPacketHandled(true);
         }

@@ -6,7 +6,7 @@ import com.coint.ui.client.ClientWallet;
 import com.coint.ui.client.L10n;
 import com.coint.ui.client.UiSounds;
 import com.coint.ui.client.WalletFormat;
-import com.coint.ui.integration.EconomyBridge;
+import com.coint.integration.EconomyBridge;
 import com.coint.ui.network.BpNetwork;
 import icyllis.modernui.core.Context;
 import icyllis.modernui.animation.ValueAnimator;

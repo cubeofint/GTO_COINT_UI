@@ -1,4 +1,4 @@
-package com.coint.ui.risk;
+package com.coint.economy.risk;
 
 import com.coint.economy.economy.GluonMath;
 import com.coint.economy.economy.PriceRegistry;

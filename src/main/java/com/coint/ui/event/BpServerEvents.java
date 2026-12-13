@@ -47,10 +47,10 @@ public final class BpServerEvents {
             BpNetwork.sendHolograms(sp);
             com.coint.ui.network.PollNetwork.sendList(sp);
             if (sp.getServer() != null) {
-                BpNetwork.sendOnline(sp, com.coint.ui.data.TradeRequests.onlineNames(sp.getServer()));
+                BpNetwork.sendOnline(sp, com.coint.economy.trade.TradeRequests.onlineNames(sp.getServer()));
             }
-            com.coint.ui.data.Wallet.pushBalance(sp);
-            com.coint.ui.data.TradeRequests.tick(sp.getServer());
+            com.coint.economy.trade.Wallet.pushBalance(sp);
+            com.coint.economy.trade.TradeRequests.tick(sp.getServer());
         }
     }
 
@@ -67,7 +67,7 @@ public final class BpServerEvents {
     @SubscribeEvent
     public static void onLivingDeath(LivingDeathEvent event) {
         if (event.getEntity() instanceof ServerPlayer sp) {
-            com.coint.ui.data.TradeSessions.abort(sp, "Игрок погиб — обмен отменён");
+            com.coint.economy.trade.TradeSessions.abort(sp, "Игрок погиб — обмен отменён");
             com.coint.ui.data.Achievements.death(sp, event.getSource());
         }
     }
@@ -81,7 +81,7 @@ public final class BpServerEvents {
         ticker++;
 
         // trades need a per-tick loop: offers and their broadcasts are coalesced there
-        com.coint.ui.data.TradeSessions.tick(server);
+        com.coint.economy.trade.TradeSessions.tick(server);
 
         if (ticker % SECOND_TICKS == 0) {
             // Screens: refresh when the online roster changes, plus a slow periodic rebuild.
@@ -105,7 +105,7 @@ public final class BpServerEvents {
                 ServerPlayer player = server.getPlayerList().getPlayer(id);
                 if (player != null) BpNetwork.sendQuests(player);
             }
-            com.coint.ui.data.TradeRequests.tick(server);
+            com.coint.economy.trade.TradeRequests.tick(server);
             com.coint.ui.polls.Polls.tick(server);
             com.coint.ui.leaderboard.LeaderboardData.tick(server);
             com.coint.ui.leaderboard.TechRaceService.tick(server);
@@ -118,13 +118,13 @@ public final class BpServerEvents {
             // guaranteed resync so a client can never drift
             if (++beat >= HEARTBEAT_SECONDS) {
                 beat = 0;
-                var online = com.coint.ui.data.TradeRequests.onlineNames(server);
+                var online = com.coint.economy.trade.TradeRequests.onlineNames(server);
                 for (ServerPlayer player : server.getPlayerList().getPlayers()) {
                     BpNetwork.sendQuests(player);
                     BpNetwork.sendStats(player);
                     BpNetwork.sendAchievements(player);
                     BpNetwork.sendOnline(player, online);
-                    com.coint.ui.data.Wallet.pushBalance(player);
+                    com.coint.economy.trade.Wallet.pushBalance(player);
                 }
             }
         }

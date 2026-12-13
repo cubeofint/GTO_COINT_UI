@@ -1,6 +1,6 @@
 package com.coint.ui.client.mui;
 
-import com.coint.ui.integration.CosmeticPreview;
+import com.coint.integration.CosmeticPreview;
 import com.mojang.blaze3d.systems.RenderSystem;
 import icyllis.modernui.core.Context;
 import icyllis.modernui.mc.MinecraftSurfaceView;

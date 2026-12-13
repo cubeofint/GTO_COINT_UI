@@ -1,7 +1,7 @@
-package com.coint.ui.data;
+package com.coint.economy.trade;
 
 import com.coint.ui.client.ClientWallet;
-import com.coint.ui.integration.EconomyBridge;
+import com.coint.integration.EconomyBridge;
 import com.coint.ui.network.BpNetwork;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;

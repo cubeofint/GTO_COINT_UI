@@ -1,7 +1,7 @@
 package com.coint.ui.leaderboard;
 
 import com.coint.economy.economy.EconomyConfig;
-import com.coint.ui.integration.LuckPermsBridge;
+import com.coint.integration.LuckPermsBridge;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 

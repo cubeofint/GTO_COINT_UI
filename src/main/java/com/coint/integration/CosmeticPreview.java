@@ -1,4 +1,4 @@
-package com.coint.ui.integration;
+package com.coint.integration;
 
 import java.lang.reflect.Method;
 import java.util.Map;

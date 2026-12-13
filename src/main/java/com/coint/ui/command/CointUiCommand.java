@@ -109,7 +109,7 @@ public final class CointUiCommand {
             ctx.getSource().sendFailure(Component.literal("Нельзя обменяться с собой."));
             return 0;
         }
-        com.coint.ui.data.TradeRequests.request(player, target.getScoreboardName());
+        com.coint.economy.trade.TradeRequests.request(player, target.getScoreboardName());
         return 1;
     }
 
@@ -118,7 +118,7 @@ public final class CointUiCommand {
         ServerPlayer player = ctx.getSource().getPlayer();
         if (player == null) return 0;
         String from = com.mojang.brigadier.arguments.StringArgumentType.getString(ctx, "from");
-        com.coint.ui.data.TradeRequests.answer(player, from, accept);
+        com.coint.economy.trade.TradeRequests.answer(player, from, accept);
         return 1;
     }
 

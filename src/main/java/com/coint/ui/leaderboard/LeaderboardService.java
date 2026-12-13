@@ -195,8 +195,8 @@ public final class LeaderboardService {
     /** True when the player belongs to a staff group that must be hidden from all boards. */
     public static boolean isStaffHidden(UUID id) {
         Set<String> groups = new HashSet<>(
-                com.coint.ui.integration.LuckPermsBridge.groups(id));
-        groups.addAll(com.coint.ui.integration.LuckPermsBridge.inheritedGroups(id));
+                com.coint.integration.LuckPermsBridge.groups(id));
+        groups.addAll(com.coint.integration.LuckPermsBridge.inheritedGroups(id));
         for (String group : groups) {
             if (group != null && HIDDEN_GROUPS.contains(group.toLowerCase(Locale.ROOT))) {
                 return true;

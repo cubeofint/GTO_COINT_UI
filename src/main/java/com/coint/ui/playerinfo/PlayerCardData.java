@@ -100,7 +100,7 @@ public final class PlayerCardData {
         String override = PrivilegeOverrides.get(server).group(id);
         Privilege privilege = override != null && !override.isBlank()
                 ? Privilege.of(override)
-                : Privilege.best(com.coint.ui.integration.LuckPermsBridge.groups(id));
+                : Privilege.best(com.coint.integration.LuckPermsBridge.groups(id));
 
         if (online != null) {
             card.level = BpData.getLevel(online);

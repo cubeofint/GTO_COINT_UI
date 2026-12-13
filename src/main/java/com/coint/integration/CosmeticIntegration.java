@@ -1,4 +1,4 @@
-package com.coint.ui.integration;
+package com.coint.integration;
 
 import net.minecraftforge.event.server.ServerStartedEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;

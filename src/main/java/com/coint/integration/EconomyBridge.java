@@ -1,4 +1,4 @@
-package com.coint.ui.integration;
+package com.coint.integration;
 
 import com.coint.ui.client.ClientWallet;
 import net.minecraft.server.level.ServerPlayer;

@@ -1,8 +1,8 @@
 package com.coint.ui.npc;
 
 import com.coint.ui.data.BpData;
-import com.coint.ui.data.Wallet;
-import com.coint.ui.integration.EconomyBridge;
+import com.coint.economy.trade.Wallet;
+import com.coint.integration.EconomyBridge;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.StringTag;
