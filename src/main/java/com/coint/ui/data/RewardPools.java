@@ -86,6 +86,14 @@ public final class RewardPools {
         }
     }
 
+    /** Writes one reward straight into a tier (cases and gluons included). */
+    public static void setReward(boolean premium, int tier, BpReward reward) {
+        if (tier < 1 || tier > SIZE) return;
+        BpReward[] pool = premium ? PREM : FREE;
+        pool[tier - 1] = reward == null ? BpReward.empty() : reward;
+        configured = true;
+    }
+
     /**
      * Sets (or clears, with {@code units <= 0}) a virtual money slot.
      *

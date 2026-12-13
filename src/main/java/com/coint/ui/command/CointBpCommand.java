@@ -87,6 +87,15 @@ public final class CointBpCommand {
                 .then(Commands.literal("free").executes(ctx -> createPool(ctx, false)))
                 .then(Commands.literal("prem").executes(ctx -> createPool(ctx, true))));
 
+        bp.then(Commands.literal("dump")
+                .then(Commands.literal("free").executes(ctx -> dumpPool(ctx, false)))
+                .then(Commands.literal("prem").executes(ctx -> dumpPool(ctx, true)))
+                .then(Commands.argument("players", EntityArgument.players())
+                        .then(Commands.literal("free")
+                                .executes(ctx -> dumpPoolFor(ctx, false)))
+                        .then(Commands.literal("prem")
+                                .executes(ctx -> dumpPoolFor(ctx, true)))));
+
         bp.then(Commands.literal("create_json").executes(CointBpCommand::createJson));
         bp.then(Commands.literal("export").executes(CointBpCommand::exportTracks));
 
@@ -338,6 +347,125 @@ public final class CointBpCommand {
     }
 
     /** Raytrace the chest the player looks at and read slots 0..143 as tiers 1..144. */
+    /** Tag markers used to keep virtual rewards editable inside a chest. */
+    private static final String TAG_KIND = "coint_bp";
+    private static final String TAG_TIER = "coint_bp_tier";
+    private static final String TAG_UNITS = "coint_bp_units";
+    private static final String TAG_CASE = "coint_bp_case";
+    private static final String TAG_COUNT = "coint_bp_count";
+
+    /** Reads/writes a container the player is looking at (vanilla or GT crate). */
+    private static final class EditTarget {
+        int size;
+        java.util.function.IntFunction<ItemStack> read;
+        java.util.function.BiConsumer<Integer, ItemStack> write;
+    }
+
+    private static EditTarget target(CommandContext<CommandSourceStack> ctx) {
+        ServerPlayer player = ctx.getSource().getPlayer();
+        if (player == null) {
+            ctx.getSource().sendFailure(Component.literal("Только игрок может работать с ящиком."));
+            return null;
+        }
+        net.minecraft.world.phys.HitResult hit = player.pick(6.0D, 0.0F, false);
+        if (!(hit instanceof net.minecraft.world.phys.BlockHitResult bhr)
+                || bhr.getType() != net.minecraft.world.phys.HitResult.Type.BLOCK) {
+            ctx.getSource().sendFailure(Component.literal("Посмотрите на сундук/ящик."));
+            return null;
+        }
+        net.minecraft.world.level.block.entity.BlockEntity be =
+                player.level().getBlockEntity(bhr.getBlockPos());
+        EditTarget t = new EditTarget();
+        if (be instanceof net.minecraft.world.Container container) {
+            t.size = container.getContainerSize();
+            t.read = container::getItem;
+            t.write = container::setItem;
+            return t;
+        }
+        if (be != null) {
+            var cap = be.getCapability(net.minecraftforge.common.capabilities.ForgeCapabilities.ITEM_HANDLER, null);
+            var handler = cap.orElse(null);
+            if (handler != null) {
+                t.size = handler.getSlots();
+                t.read = handler::getStackInSlot;
+                if (handler instanceof net.minecraftforge.items.IItemHandlerModifiable modifiable) {
+                    t.write = modifiable::setStackInSlot;
+                } else {
+                    t.write = (slot, stack) -> {
+                        handler.extractItem(slot, 64, false);
+                        handler.insertItem(slot, stack, false);
+                    };
+                }
+                return t;
+            }
+        }
+        ctx.getSource().sendFailure(Component.literal("Это не контейнер."));
+        return null;
+    }
+
+    private static ItemStack placeholder(com.coint.ui.data.BpReward reward, int tier) {
+        ItemStack stack;
+        if (reward.isCase()) {
+            // Inert placeholder: a book (not a real case item, cannot be used).
+            stack = new ItemStack(net.minecraft.world.item.Items.BOOK);
+            stack.setCount(1);
+            stack.getOrCreateTag().putString(TAG_KIND, "case");
+            stack.getOrCreateTag().putString(TAG_CASE, reward.caseId());
+            stack.getOrCreateTag().putInt(TAG_COUNT, reward.caseCount());
+            stack.setHoverName(Component.literal("Кейс БП: " + reward.caseId() + " ×" + reward.caseCount()));
+        } else if (reward.isGluons()) {
+            stack = new ItemStack(net.minecraft.world.item.Items.PAPER);
+            stack.getOrCreateTag().putString(TAG_KIND, "gluons");
+            stack.getOrCreateTag().putLong(TAG_UNITS, reward.units());
+            stack.setHoverName(Component.literal("Глюоны БП: " + com.coint.ui.data.BpReward.money(reward.units())));
+        } else {
+            stack = reward.stack().copy();
+            stack.getOrCreateTag().putString(TAG_KIND, "item");
+        }
+        stack.getOrCreateTag().putInt(TAG_TIER, tier);
+        return stack;
+    }
+
+    private static com.coint.ui.data.BpReward decode(ItemStack stack) {
+        if (stack == null || stack.isEmpty()) return com.coint.ui.data.BpReward.empty();
+        var tag = stack.getTag();
+        if (tag == null || !tag.contains(TAG_KIND)) {
+            return com.coint.ui.data.BpReward.item(stack);
+        }
+        return switch (tag.getString(TAG_KIND)) {
+            case "gluons" -> com.coint.ui.data.BpReward.gluons(tag.getLong(TAG_UNITS));
+            case "case" -> com.coint.ui.data.BpReward.caseReward(tag.getString(TAG_CASE),
+                    Math.max(1, tag.getInt(TAG_COUNT)));
+            default -> com.coint.ui.data.BpReward.item(stack);
+        };
+    }
+
+    /** Dumps a whole track into the chest the player looks at (one slot per tier). */
+    private static int dumpPool(CommandContext<CommandSourceStack> ctx, boolean premium) {
+        EditTarget target = target(ctx);
+        if (target == null) return 0;
+        int written = 0;
+        int limit = Math.min(com.coint.ui.data.RewardPools.SIZE, target.size);
+        for (int tier = 1; tier <= limit; tier++) {
+            com.coint.ui.data.BpReward reward = com.coint.ui.data.RewardPools.isConfigured()
+                    ? (premium ? com.coint.ui.data.RewardPools.premium(tier)
+                        : com.coint.ui.data.RewardPools.free(tier))
+                    : com.coint.ui.data.BpReward.empty();
+            target.write.accept(tier - 1, reward.isEmpty()
+                    ? ItemStack.EMPTY : placeholder(reward, tier));
+            if (!reward.isEmpty()) written++;
+        }
+        final int count = written;
+        ctx.getSource().sendSuccess(() -> Component.literal(
+                (premium ? "Премиум" : "Бесплатный") + " трек выгружен в ящик: "
+                        + count + " наград, слот = уровень. Редактируй и делай /coint bp pool."), true);
+        return 1;
+    }
+
+    private static int dumpPoolFor(CommandContext<CommandSourceStack> ctx, boolean premium) {
+        return dumpPool(ctx, premium);
+    }
+
     private static int createPool(CommandContext<CommandSourceStack> ctx, boolean premium) {
         ServerPlayer player = ctx.getSource().getPlayer();
         if (player == null) {
@@ -378,9 +506,17 @@ public final class CointBpCommand {
         ItemStack[] slots = new ItemStack[com.coint.ui.data.RewardPools.SIZE];
         int filled = 0;
         int limit = Math.min(com.coint.ui.data.RewardPools.SIZE, size);
+        java.util.Map<Integer, com.coint.ui.data.BpReward> decoded = new java.util.HashMap<>();
         for (int i = 0; i < limit; i++) {
             ItemStack st = read.apply(i);
-            if (!st.isEmpty()) {
+            if (st.isEmpty()) continue;
+            if (st.getTag() != null && st.getTag().contains(TAG_KIND)) {
+                int tier = st.getTag().contains(TAG_TIER) ? st.getTag().getInt(TAG_TIER) : i + 1;
+                if (tier >= 1 && tier <= com.coint.ui.data.RewardPools.SIZE) {
+                    decoded.put(tier, decode(st));
+                    filled++;
+                }
+            } else {
                 slots[i] = st.copy();
                 filled++;
             }
@@ -395,6 +531,10 @@ public final class CointBpCommand {
         } else {
             com.coint.ui.data.RewardPools.setFree(slots);
         }
+        for (var e : decoded.entrySet()) {
+            com.coint.ui.data.RewardPools.setReward(premium, e.getKey(), e.getValue());
+        }
+        com.coint.ui.data.RewardPools.save();
         BpNetwork.broadcastRewards();
 
         final int count = filled;
