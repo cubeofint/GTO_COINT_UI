@@ -334,11 +334,27 @@ public final class CointMultiblockRecipes {
 
     @SubscribeEvent
     public static void onCommonSetup(FMLCommonSetupEvent event) {
-        // The coremod hook already loads the recipes inside Data#commonInit before
-        // RecipeBuilder.finish() bakes the search index. Only fall back when it did not run.
+        // All mods are constructed here. On a dedicated server this is the first safe
+        // moment to register recipes: GTOCore's commonInit() ran inside its constructor.
         event.enqueueWork(() -> {
-            if (LOADED.isEmpty()) reload();
+            latePhase = true;
+            if (LOADED.isEmpty()) {
+                reload();
+                reapplyToTypeMaps();
+                invalidateSearchDb("photonic_weaving", CointRecipeTypes.PHOTONIC_WEAVING);
+                invalidateSearchDb("spacetime_compression", CointRecipeTypes.SPACETIME_COMPRESSION);
+                invalidateSearchDb("stargate_assembly", CointRecipeTypes.STARGATE_ASSEMBLY);
+            }
         });
+    }
+
+    private static boolean isDedicated() {
+        try {
+            return net.minecraftforge.fml.loading.FMLEnvironment.dist
+                    == net.minecraftforge.api.distmarker.Dist.DEDICATED_SERVER;
+        } catch (Throwable t) {
+            return false;
+        }
     }
 
     /**
@@ -362,10 +378,24 @@ public final class CointMultiblockRecipes {
     }
 
     /** Rebuilds every recipe from the current JSON sources. */
+    /** Set once the mod-loading phase finished; on a dedicated server we load recipes then. */
+    private static volatile boolean latePhase;
+    /** True while a deferred (dedicated-server) load is pending; bypasses the baked guard. */
+    private static volatile boolean deferredLoad;
+
     public static synchronized int reload() {
-        debug("reload start: baked=" + baked + " applied=" + APPLIED.size());
+        debug("reload start: baked=" + baked + " applied=" + APPLIED.size()
+                + " latePhase=" + latePhase + " dedicated=" + isDedicated());
+        if (isDedicated() && !latePhase) {
+            // GTOCore runs commonInit() synchronously inside its mod constructor on a
+            // dedicated server, before the other mods (and their ingredient converters)
+            // are ready. Loading here would bake an empty search database.
+            debug("reload deferred: dedicated server, waiting for the mod-loading phase");
+            deferredLoad = true;
+            return 0;
+        }
         ERRORS.clear();
-        if (baked) {
+        if (baked && !deferredLoad) {
             // The GT search index is immutable after startup: machines only see recipes
             // that were registered before RecipeBuilder.finish(). Keep the already baked
             // recipes untouched so a reload cannot break working machines.
@@ -400,6 +430,7 @@ public final class CointMultiblockRecipes {
                 added, ERRORS.size(), countGlobal(), countRegistered());
         debug("reload done: added=" + added + " errors=" + ERRORS.size()
                 + " global=" + countGlobal() + " registered=" + countRegistered());
+        deferredLoad = false;
         for (String error : ERRORS) {
             com.coint.ui.CointUiMod.LOGGER.warn("[COINT] recipe error: {}", error);
         }
@@ -456,11 +487,10 @@ public final class CointMultiblockRecipes {
             builder.outputFluids(fluid(output.get("fluid").getAsString(), amount));
         }
 
-        // GTOCore installs its own RecipeBuilder on the type. build(true) only creates the
-        // definition and skips onSave, so finish() never stages it into the search index
-        // (machines then report "No Recipe found"). save() runs onSave and stores the
-        // definition, which is what the GT/GTOCore pipeline expects.
-        var definition = builder.save();
+        // Before the bake GTOCore's staging session is open: save() feeds the search index.
+        // After it (deferred dedicated-server load) the session is closed, so build the
+        // definition directly and register it ourselves.
+        var definition = baked ? builder.build(true) : builder.save();
         if (definition == null) {
             throw new IllegalStateException("builder returned no definition");
         }
