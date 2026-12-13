@@ -80,10 +80,15 @@ public final class CointMultiblockRecipes {
     /** Called by the coremod right after {@code RecipeBuilder.finish()}. */
     public static void markBaked() {
         baked = true;
-        debug("markBaked: baked=true registered=" + countRegistered()
+        debug("markBaked before restore: baked=true registered=" + countRegistered()
                 + " types=" + count(CointRecipeTypes.PHOTONIC_WEAVING) + "/"
                 + count(CointRecipeTypes.SPACETIME_COMPRESSION) + "/"
                 + count(CointRecipeTypes.STARGATE_ASSEMBLY));
+        // finish() rebuilds the per-type maps from its own staging list and drops the
+        // definitions an addon registered. ServerAboutToStartEvent never fires on a pure
+        // client, so restore here as well - otherwise a client connected to a dedicated
+        // server keeps empty maps and EMI shows no recipes.
+        reapplyToTypeMaps();
         try {
             logType("photonic_weaving", CointRecipeTypes.PHOTONIC_WEAVING);
             logType("spacetime_compression", CointRecipeTypes.SPACETIME_COMPRESSION);
