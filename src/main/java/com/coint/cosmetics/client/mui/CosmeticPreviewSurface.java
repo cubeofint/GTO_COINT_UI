@@ -85,30 +85,6 @@ public final class CosmeticPreviewSurface extends MinecraftSurfaceView {
         invalidate();
     }
 
-    private static final java.lang.reflect.Field F_LEFT = field("mWindowSpaceLeft");
-    private static final java.lang.reflect.Field F_TOP = field("mWindowSpaceTop");
-    private static final java.lang.reflect.Field F_WIDTH = field("mSurfaceWidth");
-    private static final java.lang.reflect.Field F_HEIGHT = field("mSurfaceHeight");
-
-    private static java.lang.reflect.Field field(String name) {
-        try {
-            var f = MinecraftSurfaceView.class.getDeclaredField(name);
-            f.setAccessible(true);
-            return f;
-        } catch (Throwable t) {
-            return null;
-        }
-    }
-
-    private int readInt(java.lang.reflect.Field field, int fallback) {
-        if (field == null) return fallback;
-        try {
-            return field.getInt(this);
-        } catch (Throwable t) {
-            return fallback;
-        }
-    }
-
     private void renderPlayer(GuiGraphics g, double guiScale, float alpha) {
         LivingEntity player = Minecraft.getInstance().player;
         if (player == null) {
@@ -121,20 +97,6 @@ public final class CosmeticPreviewSurface extends MinecraftSurfaceView {
         int feet = Math.round(h * 0.95F);
         float base = Math.min(w / 2.1F, h / 2.0F);
         int model = Math.max(16, Math.round(base * zoom));
-
-        // Clip to the surface rect: wings and other wide cosmetics must not spill over
-        // the surrounding GUI (they are drawn on top of the frame otherwise).
-        int[] location = new int[2];
-        getLocationInWindow(location);
-        int winLeft = readInt(F_LEFT, location[0]);
-        int winTop = readInt(F_TOP, location[1]);
-        int winW = readInt(F_WIDTH, surfaceW);
-        int winH = readInt(F_HEIGHT, surfaceH);
-        int sx1 = (int) Math.floor(winLeft / gs);
-        int sy1 = (int) Math.floor(winTop / gs);
-        int sx2 = (int) Math.ceil((winLeft + winW) / gs);
-        int sy2 = (int) Math.ceil((winTop + winH) / gs);
-        g.enableScissor(sx1, sy1, sx2, sy2);
 
         ItemStack preview = CosmeticFragment.previewStack;
         CosmeticLayer.PREVIEW_ITEM = preview == null || preview.isEmpty() ? null : preview;
@@ -154,7 +116,6 @@ public final class CosmeticPreviewSurface extends MinecraftSurfaceView {
             CosmeticLayer.PREVIEW_ITEM = null;
             com.coint.cosmetics.api.CosmeticPreviewState.PREVIEWING = false;
             com.mojang.blaze3d.systems.RenderSystem.setShaderColor(1F, 1F, 1F, 1F);
-            g.disableScissor();
         }
     }
 
