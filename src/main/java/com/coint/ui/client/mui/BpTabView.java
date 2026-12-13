@@ -821,6 +821,9 @@ public final class BpTabView extends AbsoluteLayout {
         BpReward reward = ClientRewards.get(tier, premium);
         boolean empty = reward.isEmpty();
         boolean money = reward.isGluons();
+        boolean caseReward = reward.isCase();
+        com.coint.ui.cases.CaseDefinition caseDef = caseReward
+                ? com.coint.ui.cases.CaseCatalog.find(reward.caseId()) : null;
         ItemStack stack = reward.stack();
         boolean levelOk = tier <= ClientBpCache.getLevel();
         boolean passOk = !premium || ClientBpCache.isPremium();
@@ -892,7 +895,20 @@ public final class BpTabView extends AbsoluteLayout {
         }
 
         if (!empty) {
-            if (money) {
+            if (caseReward) {
+                ImageDrawable art = caseDef == null ? null
+                        : CasesTabView.caseArt(com.coint.ui.cases.CaseCatalog.artFile(caseDef));
+                if (art != null) {
+                    ImageView view = new ImageView(getContext());
+                    view.setImageDrawable(art);
+                    view.setScaleType(ImageView.ScaleType.FIT_CENTER);
+                    card.addView(view, at(86F, 86F, (CARD_W - 86F) / 2F, 20F));
+                    fadeIn(view, 140 + column * 18L);
+                } else {
+                    card.addView(new VectorIcon(getContext(), VectorIcon.CROWN, GOLD, d(56F)),
+                            at(56F, 56F, (CARD_W - 56F) / 2F, 34F));
+                }
+            } else if (money) {
                 // Gluons are not an item: draw the wallet crystal instead of an item model.
                 ImageView view = new ImageView(getContext());
                 view.setImageDrawable(gluonArt());
@@ -925,7 +941,9 @@ public final class BpTabView extends AbsoluteLayout {
         }
 
         CharSequence name = empty ? "—"
-                : money ? L10n.tr("coint_ui.bp.gluons") : McText.of(stack.getHoverName());
+                : money ? L10n.tr("coint_ui.bp.gluons")
+                : caseReward ? (caseDef != null ? caseDef.name : reward.caseId())
+                : McText.of(stack.getHoverName());
         TextView title = MuiUi.text(getContext(), name, 18F * s, WHITE, MuiUi.alumni());
         title.setMaxLines(2);
         title.setEllipsize(TextUtils.TruncateAt.END);
@@ -936,10 +954,11 @@ public final class BpTabView extends AbsoluteLayout {
         if (money) {
             addText(card, "+" + BpReward.money(reward.units()), 18F, MuiUi.alumniBold(),
                     premium || jubilee ? GOLD : CYAN, d(0), d(124), d(CARD_W), d(22), Gravity.CENTER);
-        } else if (!empty && stack.getCount() > 1) {
+        } else if (!empty && (caseReward ? reward.caseCount() : stack.getCount()) > 1) {
             // Stack count: vanilla slot placement, hugging the bottom-right corner of the preview.
             // Width comes from the measured text, so any font family/size keeps it in the corner.
-            TextView count = MuiUi.text(getContext(), String.valueOf(stack.getCount()), 16F * s,
+            int shown = caseReward ? reward.caseCount() : stack.getCount();
+            TextView count = MuiUi.text(getContext(), String.valueOf(shown), 16F * s,
                     0xFFFFFFFF, MuiUi.alumniBold());
             count.setGravity(Gravity.END | Gravity.CENTER_VERTICAL);
             int countW = Math.max(d(18F), MuiUi.textWidth(count) + d(4F));
@@ -972,6 +991,8 @@ public final class BpTabView extends AbsoluteLayout {
                 if (tooltipSurface != null) {
                     if (money) {
                         tooltipSurface.setText(in ? moneyTooltip(reward) : null);
+                    } else if (caseReward) {
+                        tooltipSurface.setText(in ? caseTooltip(reward, caseDef) : null);
                     } else {
                         tooltipSurface.setStack(in ? stack : ItemStack.EMPTY);
                     }
@@ -1100,6 +1121,17 @@ public final class BpTabView extends AbsoluteLayout {
             }
         }
         return GLUON_ART;
+    }
+
+    /** Tooltip for a case reward: the case is virtual, so the lines are built by hand. */
+    private java.util.List<net.minecraft.network.chat.Component> caseTooltip(
+            BpReward reward, com.coint.ui.cases.CaseDefinition def) {
+        String name = def != null ? def.name : reward.caseId();
+        return java.util.List.of(
+                net.minecraft.network.chat.Component.literal(name)
+                        .withStyle(net.minecraft.ChatFormatting.GOLD),
+                net.minecraft.network.chat.Component.literal("Кейс боевого пропуска ×" + reward.caseCount())
+                        .withStyle(net.minecraft.ChatFormatting.GRAY));
     }
 
     /** Tooltip for a money reward: no item stack exists, so the lines are built by hand. */
