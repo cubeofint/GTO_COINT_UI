@@ -4,6 +4,10 @@ import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
+import com.gregtechceu.gtceu.api.recipe.GTRecipeDefinition;
+import com.gregtechceu.gtceu.api.recipe.content.Content;
+import com.gregtechceu.gtceu.api.recipe.ingredient.ItemIngredient;
+import com.gregtechceu.gtceu.api.recipe.ingredient.FluidIngredient;
 import com.gregtechceu.gtceu.api.recipe.GTRecipeBuilder;
 import com.gregtechceu.gtceu.api.recipe.GTRecipeType;
 import com.gregtechceu.gtceu.api.registry.GTRegistries;
@@ -461,64 +465,73 @@ public final class CointMultiblockRecipes {
         GTRecipeType type = type(typeName);
         if (type == null) throw new IllegalArgumentException("unknown recipe type " + typeName);
 
-        GTRecipeBuilder builder = type.recipeBuilder(id);
-        builder.duration(json.has("duration") ? json.get("duration").getAsInt() : 100);
-        builder.EUt(json.has("eut") ? json.get("eut").getAsLong() : 0L);
+        int duration = json.has("duration") ? json.get("duration").getAsInt() : 100;
+        long eut = json.has("eut") ? json.get("eut").getAsLong() : 0L;
+
+        List<Content<ItemIngredient>> itemInputs = new ArrayList<>();
+        List<Content<ItemIngredient>> itemOutputs = new ArrayList<>();
+        List<Content<FluidIngredient>> fluidInputs = new ArrayList<>();
+        List<Content<FluidIngredient>> fluidOutputs = new ArrayList<>();
 
         for (JsonObject input : objects(json, "item_inputs")) {
             int count = input.has("count") ? input.get("count").getAsInt() : 1;
+            boolean notConsumable = input.has("not_consumable")
+                    && input.get("not_consumable").getAsBoolean();
+            ItemIngredient inner = null;
             if (input.has("tag")) {
                 TagKey<Item> tag = TagKey.create(Registries.ITEM,
                         new ResourceLocation(input.get("tag").getAsString()));
-                if (input.has("not_consumable") && input.get("not_consumable").getAsBoolean()) {
-                    throw new IllegalArgumentException("not_consumable tags are not supported");
-                }
-                builder.inputItems(Ingredient.of(tag), count);
+                inner = ItemIngredient.of(tag, count);
             } else if (input.has("item")) {
-                ItemStack stack = item(input.get("item").getAsString(), count);
-                Ingredient ingredient = Ingredient.of(stack);
-                if (input.has("not_consumable") && input.get("not_consumable").getAsBoolean()) {
-                    builder.notConsumable(ingredient);
-                } else {
-                    builder.inputItems(ingredient, count);
-                }
+                inner = ItemIngredient.of(item(input.get("item").getAsString(), count));
             }
+            if (inner == null) continue;
+            // GT uses chance 0 for catalysts (never consumed), MAX_CHANCE for a normal input.
+            itemInputs.add(new Content<>(inner, notConsumable ? 0 : Content.MAX_CHANCE, 0));
         }
 
         for (JsonObject output : objects(json, "item_outputs")) {
             int count = output.has("count") ? output.get("count").getAsInt() : 1;
             ItemStack stack = item(output.get("item").getAsString(), count);
-            if (output.has("chance")) {
-                builder.chancedOutput(stack, count, output.get("chance").getAsInt());
-            } else {
-                builder.outputItems(stack);
-            }
+            int chance = output.has("chance") ? output.get("chance").getAsInt() : Content.MAX_CHANCE;
+            itemOutputs.add(new Content<>(ItemIngredient.of(stack), chance, 0));
         }
 
         for (JsonObject input : objects(json, "fluid_inputs")) {
             int amount = input.has("amount") ? input.get("amount").getAsInt() : 1000;
-            builder.inputFluids(fluid(input.get("fluid").getAsString(), amount));
+            fluidInputs.add(new Content<>(FluidIngredient.of(fluid(input.get("fluid").getAsString(), amount)),
+                    Content.MAX_CHANCE, 0));
         }
 
         for (JsonObject output : objects(json, "fluid_outputs")) {
             int amount = output.has("amount") ? output.get("amount").getAsInt() : 1000;
-            builder.outputFluids(fluid(output.get("fluid").getAsString(), amount));
+            fluidOutputs.add(new Content<>(FluidIngredient.of(fluid(output.get("fluid").getAsString(), amount)),
+                    Content.MAX_CHANCE, 0));
         }
 
-        // Before the bake GTOCore's staging session is open: save() feeds the search index.
-        // After it (deferred dedicated-server load) the session is closed, so build the
-        // definition directly and register it ourselves.
-        var definition = baked ? builder.build(true) : builder.save();
-        if (definition == null) {
-            throw new IllegalStateException("builder returned no definition");
-        }
-        if (!definition.registered) {
-            definition = registeredCopy(definition);
-        }
-        // commonInit can run twice in one JVM (client thread + integrated server); a plain
-        // put would keep stale definitions around. Always replace our own id.
+        // Build the definition directly: GTOCore's RecipeBuilder returns a gtceu:dummy
+        // placeholder here (duration 100, no contents), so save()/build() cannot be used.
+        GTRecipeDefinition definition = new GTRecipeDefinition(
+                true, type, type.getCategory(), id,
+                itemInputs, itemOutputs, fluidInputs, fluidOutputs,
+                java.util.List.of(), java.util.List.of(), java.util.List.of(),
+                new com.gto.datasynclib.datasream.DataComponentMap(),
+                com.gregtechceu.gtceu.api.recipe.content.ChanceBoostFunction.NONE,
+                eut, 0, duration, 0);
+
         type.recipes.remove(id);
         type.recipes.put(id, definition);
+        // Machines resolve recipes through the per-category map, not only through
+        // type.recipes; CointCoreGTO registers its own recipes the same way.
+        try {
+            type.addToMainCategory(definition);
+        } catch (Throwable t) {
+            com.coint.ui.CointUiMod.LOGGER.warn("[COINT] addToMainCategory failed for {}: {}",
+                    id, t.toString());
+        }
+        APPLIED.put(id, definition);
+        APPLIED_TYPES.put(id, type);
+        LOADED.add(id);
         if (debugSamples < 4) {
             debugSamples++;
             debug("def " + id + " in=" + definition.itemInputs.size()
@@ -528,9 +541,6 @@ public final class CointMultiblockRecipes {
                     + " eut=" + definition.eut
                     + " type=" + definition.recipeType);
         }
-        APPLIED.put(id, definition);
-        APPLIED_TYPES.put(id, type);
-        LOADED.add(id);
         return true;
     }
 
