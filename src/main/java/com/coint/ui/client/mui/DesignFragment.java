@@ -1613,7 +1613,17 @@ public final class DesignFragment extends Fragment {
         Runnable open = () -> {
             com.coint.ui.CointUiMod.LOGGER.info("[COS] customization button pressed");
             UiSounds.click();
-            com.coint.ui.client.CosmeticsBridge.request();
+            // Open the ModernUI cosmetics screen directly. The server-driven request packet
+            // was not reaching the integrated server, and the screen itself is client-side.
+            boolean opened = false;
+            try {
+                opened = com.coint.cosmetics.client.mui.CosmeticMui.open(false);
+            } catch (Throwable t) {
+                com.coint.ui.CointUiMod.LOGGER.warn("[COS] direct open failed: {}", t.toString());
+            }
+            if (!opened) {
+                com.coint.ui.client.CosmeticsBridge.request();
+            }
         };
         card.setOnClickListener(v -> open.run());
         shimmer.setOnClickListener(v -> open.run());
