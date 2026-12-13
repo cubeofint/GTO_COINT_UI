@@ -468,26 +468,57 @@ public final class CointMultiblockRecipes {
         int duration = json.has("duration") ? json.get("duration").getAsInt() : 100;
         long eut = json.has("eut") ? json.get("eut").getAsLong() : 0L;
 
+        // Same pipeline CointCoreGTO uses: build through the addon builder returned by
+        // type.builder(...), then attach into the recipe map and the category map.
+        com.gtolib.api.recipe.RecipeBuilder builder = null;
+        try {
+            if (type instanceof com.gtolib.api.recipe.RecipeType recipeType) {
+                builder = recipeType.builder(id.getPath(), new Object[0]);
+                if (builder != null) {
+                    builder.duration(duration);
+                    builder.EUt(eut);
+                }
+            }
+        } catch (Throwable t) {
+            com.coint.ui.CointUiMod.LOGGER.warn("[COINT] builder unavailable for {}: {}",
+                    id, t.toString());
+            builder = null;
+        }
+
         List<Content<ItemIngredient>> itemInputs = new ArrayList<>();
         List<Content<ItemIngredient>> itemOutputs = new ArrayList<>();
         List<Content<FluidIngredient>> fluidInputs = new ArrayList<>();
         List<Content<FluidIngredient>> fluidOutputs = new ArrayList<>();
+        int parsedItemInputs = 0;
+        int parsedFluidInputs = 0;
 
         for (JsonObject input : objects(json, "item_inputs")) {
             int count = input.has("count") ? input.get("count").getAsInt() : 1;
             boolean notConsumable = input.has("not_consumable")
                     && input.get("not_consumable").getAsBoolean();
-            ItemIngredient inner = null;
+            Ingredient ingredient = null;
+            ItemStack stack = null;
             if (input.has("tag")) {
                 TagKey<Item> tag = TagKey.create(Registries.ITEM,
                         new ResourceLocation(input.get("tag").getAsString()));
-                inner = ItemIngredient.of(tag, count);
+                ingredient = Ingredient.of(tag);
             } else if (input.has("item")) {
-                inner = ItemIngredient.of(item(input.get("item").getAsString(), count));
+                stack = item(input.get("item").getAsString(), count);
+                ingredient = Ingredient.of(stack);
             }
-            if (inner == null) continue;
-            // GT uses chance 0 for catalysts (never consumed), MAX_CHANCE for a normal input.
-            itemInputs.add(new Content<>(inner, notConsumable ? 0 : Content.MAX_CHANCE, 0));
+            if (ingredient == null) continue;
+            parsedItemInputs++;
+            itemInputs.add(new Content<>(
+                    stack != null ? ItemIngredient.of(stack) : ItemIngredient.of(ingredient, count),
+                    notConsumable ? 0 : Content.MAX_CHANCE, 0));
+            if (builder != null) {
+                try {
+                    if (notConsumable) builder.notConsumable(ingredient);
+                    else builder.inputItems(ingredient, count);
+                } catch (Throwable ignored) {
+                    builder = null;
+                }
+            }
         }
 
         for (JsonObject output : objects(json, "item_outputs")) {
@@ -495,29 +526,71 @@ public final class CointMultiblockRecipes {
             ItemStack stack = item(output.get("item").getAsString(), count);
             int chance = output.has("chance") ? output.get("chance").getAsInt() : Content.MAX_CHANCE;
             itemOutputs.add(new Content<>(ItemIngredient.of(stack), chance, 0));
+            if (builder != null) {
+                try {
+                    if (output.has("chance")) builder.chancedOutput(stack, count, chance);
+                    else builder.outputItems(stack);
+                } catch (Throwable ignored) {
+                    builder = null;
+                }
+            }
         }
 
         for (JsonObject input : objects(json, "fluid_inputs")) {
             int amount = input.has("amount") ? input.get("amount").getAsInt() : 1000;
-            fluidInputs.add(new Content<>(FluidIngredient.of(fluid(input.get("fluid").getAsString(), amount)),
-                    Content.MAX_CHANCE, 0));
+            FluidStack stack = fluid(input.get("fluid").getAsString(), amount);
+            parsedFluidInputs++;
+            fluidInputs.add(new Content<>(FluidIngredient.of(stack), Content.MAX_CHANCE, 0));
+            if (builder != null) {
+                try {
+                    builder.inputFluids(stack);
+                } catch (Throwable ignored) {
+                    builder = null;
+                }
+            }
         }
 
         for (JsonObject output : objects(json, "fluid_outputs")) {
             int amount = output.has("amount") ? output.get("amount").getAsInt() : 1000;
-            fluidOutputs.add(new Content<>(FluidIngredient.of(fluid(output.get("fluid").getAsString(), amount)),
-                    Content.MAX_CHANCE, 0));
+            FluidStack stack = fluid(output.get("fluid").getAsString(), amount);
+            fluidOutputs.add(new Content<>(FluidIngredient.of(stack), Content.MAX_CHANCE, 0));
+            if (builder != null) {
+                try {
+                    builder.outputFluids(stack);
+                } catch (Throwable ignored) {
+                    builder = null;
+                }
+            }
         }
 
-        // Build the definition directly: GTOCore's RecipeBuilder returns a gtceu:dummy
-        // placeholder here (duration 100, no contents), so save()/build() cannot be used.
-        GTRecipeDefinition definition = new GTRecipeDefinition(
-                true, type, type.getCategory(), id,
-                itemInputs, itemOutputs, fluidInputs, fluidOutputs,
-                java.util.List.of(), java.util.List.of(), java.util.List.of(),
-                new com.gto.datasynclib.datasream.DataComponentMap(),
-                com.gregtechceu.gtceu.api.recipe.content.ChanceBoostFunction.NONE,
-                eut, 0, duration, 0);
+        GTRecipeDefinition definition = null;
+        if (builder != null) {
+            try {
+                GTRecipeDefinition built = builder.build(true);
+                if (built != null && built.duration == duration
+                        && built.itemInputs.size() == parsedItemInputs
+                        && built.fluidInputs.size() == parsedFluidInputs) {
+                    definition = built;
+                } else if (built != null) {
+                    debug("builder returned a placeholder for " + id
+                            + " (dur=" + built.duration + " in=" + built.itemInputs.size()
+                            + "), building directly");
+                }
+            } catch (Throwable t) {
+                debug("builder failed for " + id + ": " + t);
+            }
+        }
+        if (definition == null) {
+            // Direct construction: GTOCore's builder sometimes returns a gtceu:dummy
+            // placeholder with duration 100 and no contents.
+            definition = new GTRecipeDefinition(
+                    true, type, type.getCategory(), id,
+                    itemInputs, itemOutputs, fluidInputs, fluidOutputs,
+                    java.util.List.of(), java.util.List.of(), java.util.List.of(),
+                    new com.gto.datasynclib.datasream.DataComponentMap(),
+                    com.gregtechceu.gtceu.api.recipe.content.ChanceBoostFunction.NONE,
+                    eut, 0, duration, 0);
+        }
 
         type.recipes.remove(id);
         type.recipes.put(id, definition);
