@@ -31,7 +31,7 @@ import org.slf4j.LoggerFactory;
 
 public final class CosmeticMod {
     public static final String MOD_ID = "coint_cosmetics";
-    public static final Logger LOGGER = LoggerFactory.getLogger("COINT Cosmetics");
+    public static final Logger LOGGER = LoggerFactory.getLogger("COINT:Cosmetics");
 
     public static final DeferredRegister<Item> ITEMS = DeferredRegister.create(ForgeRegistries.ITEMS, MOD_ID);
     public static final DeferredRegister<CreativeModeTab> TABS = DeferredRegister.create(Registries.CREATIVE_MODE_TAB, MOD_ID);

@@ -17,7 +17,7 @@ import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
 public final class PriceCalcEnergyResolver {
-   private static final Logger LOGGER = LogManager.getLogger("COINT Economy:PriceCalcEnergy");
+   private static final Logger LOGGER = LogManager.getLogger("COINT:Economy:PriceCalcEnergy");
    private static final String PREFIX = "server_sync/gto/";
    private static final String GT_RECIPE_CLASS = "com.gregtechceu.gtceu.api.recipe.GTRecipe";
    private static final Set<String> LOGGED = ConcurrentHashMap.newKeySet();

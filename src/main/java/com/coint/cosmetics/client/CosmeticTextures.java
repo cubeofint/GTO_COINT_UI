@@ -17,7 +17,7 @@ import java.io.InputStream;
  * which makes them render as black/magenta. Registering them here guarantees they are available.
  */
 public final class CosmeticTextures {
-    private static final Logger LOGGER = LoggerFactory.getLogger("COINT Cosmetics");
+    private static final Logger LOGGER = LoggerFactory.getLogger("COINT:Cosmetics");
 
     private CosmeticTextures() {
     }

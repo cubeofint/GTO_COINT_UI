@@ -18,7 +18,7 @@ import java.util.function.Predicate;
 
 @Mod.EventBusSubscriber(modid = "coint_ui", bus = Mod.EventBusSubscriber.Bus.MOD, value = Dist.CLIENT)
 public final class CosmeticModClient {
-    private static final Logger LOGGER = LoggerFactory.getLogger(CosmeticModClient.class);
+    private static final Logger LOGGER = LoggerFactory.getLogger("COINT:Cosmetics");
 
     @SubscribeEvent
     public static void onClientSetup(FMLClientSetupEvent event) {

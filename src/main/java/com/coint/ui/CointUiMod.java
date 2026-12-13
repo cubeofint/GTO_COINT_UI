@@ -9,7 +9,7 @@ import org.slf4j.LoggerFactory;
 @Mod(CointUiMod.MOD_ID)
 public class CointUiMod {
     public static final String MOD_ID = "coint_ui";
-    public static final Logger LOGGER = LoggerFactory.getLogger("COINT UI");
+    public static final Logger LOGGER = LoggerFactory.getLogger("COINT:UI");
 
     public CointUiMod() {
         IEventBus modBus = FMLJavaModLoadingContext.get().getModEventBus();

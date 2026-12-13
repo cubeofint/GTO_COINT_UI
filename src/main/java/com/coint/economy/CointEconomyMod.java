@@ -13,7 +13,7 @@ import org.slf4j.LoggerFactory;
  */
 public final class CointEconomyMod {
     public static final String MOD_ID = "coint_economy";
-    public static final Logger LOGGER = LoggerFactory.getLogger("COINT Economy");
+    public static final Logger LOGGER = LoggerFactory.getLogger("COINT:Economy");
 
     private CointEconomyMod() {}
 

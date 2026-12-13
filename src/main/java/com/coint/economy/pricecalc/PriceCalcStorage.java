@@ -28,7 +28,7 @@ import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
 public final class PriceCalcStorage {
-   private static final Logger LOGGER = LogManager.getLogger("COINT Economy:PriceCalc");
+   private static final Logger LOGGER = LogManager.getLogger("COINT:Economy:PriceCalc");
    private static final Gson GSON = (new GsonBuilder()).setPrettyPrinting().disableHtmlEscaping().create();
    private static final Type DOUBLE_MAP_TYPE = (new TypeToken<LinkedHashMap<String, Double>>() {
    }).getType();
