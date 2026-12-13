@@ -621,8 +621,16 @@ public final class CosmeticFragment extends Fragment {
                 return;
             }
             if (canUse) {
-                CosmeticNetwork.sendSelectCosmeticFromClient(
-                        new C2SSelectCosmeticPacket(itemId(selected), previewVariantId()));
+                var mc = net.minecraft.client.Minecraft.getInstance();
+                com.coint.ui.CointUiMod.LOGGER.info(
+                        "[COS] sending select: singleplayer={} paused={} screen={}",
+                        mc.hasSingleplayerServer(), mc.isPaused(), mc.screen);
+                try {
+                    CosmeticNetwork.sendSelectCosmeticFromClient(
+                            new C2SSelectCosmeticPacket(itemId(selected), previewVariantId()));
+                } catch (Throwable t) {
+                    com.coint.ui.CointUiMod.LOGGER.warn("[COS] send select failed: {}", t.toString());
+                }
             } else {
                 openShop();
             }
@@ -638,7 +646,11 @@ public final class CosmeticFragment extends Fragment {
             if (!equipped || !(selected instanceof CosmeticItem cosmetic)) {
                 return;
             }
-            CosmeticNetwork.requestUnequip(cosmetic.category());
+            try {
+                CosmeticNetwork.requestUnequip(cosmetic.category());
+            } catch (Throwable t) {
+                com.coint.ui.CointUiMod.LOGGER.warn("[COS] send unequip failed: {}", t.toString());
+            }
             refreshLater();
         });
         detail.addView(secondary, at(btnW, BTN_H, btnX + btnW + btnGap, DETAIL_H - BTN_H - 8F));

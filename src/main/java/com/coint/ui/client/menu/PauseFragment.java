@@ -68,7 +68,20 @@ public final class PauseFragment extends Fragment {
     @Override
     public View onCreateView(LayoutInflater inflater, ViewGroup container, DataSet savedInstanceState) {
         this.ctx = requireContext();
-        this.root = new FrameLayout(ctx);
+        this.root = new FrameLayout(ctx) {
+            @Override
+            public boolean dispatchTouchEvent(icyllis.modernui.view.MotionEvent event) {
+                // A sub-screen (options, stats, LAN) closes on mouse release; that release is
+                // delivered to this menu right after resume and looks like a second click.
+                if (System.currentTimeMillis() < suppressClicksUntil) {
+                    com.coint.ui.CointUiMod.LOGGER.info(
+                            "[MENU] swallowing click after sub-screen (action={})",
+                            event.getActionMasked());
+                    return true;
+                }
+                return super.dispatchTouchEvent(event);
+            }
+        };
         this.root.setBackground(MuiUi.solid(0xD9050912, 0F));
         rebuild();
         root.addOnLayoutChangeListener((v, l, t, r, b, ol, ot, or, ob) -> {
@@ -441,7 +454,8 @@ public final class PauseFragment extends Fragment {
     @Override
     public void onResume() {
         super.onResume();
-        suppressClicksUntil = System.currentTimeMillis() + 350L;
+        suppressClicksUntil = System.currentTimeMillis() + 500L;
+        com.coint.ui.CointUiMod.LOGGER.info("[MENU] resumed: click gate active for 500ms");
     }
 
     private void openLater(java.util.function.Supplier<net.minecraft.client.gui.screens.Screen> factory) {
