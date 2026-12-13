@@ -328,7 +328,10 @@
           "weight": 2,
           "rarity": "uncommon"
         }
-      ]
+      ],
+      "hidden": true,
+      "order": -1,
+      "image": ""
     },
     {
       "id": "industrial",
@@ -649,7 +652,10 @@
           "weight": 2,
           "rarity": "uncommon"
         }
-      ]
+      ],
+      "hidden": false,
+      "order": -1,
+      "image": ""
     },
     {
       "id": "advanced",
@@ -754,7 +760,10 @@
           "weight": 2,
           "rarity": "rare"
         }
-      ]
+      ],
+      "hidden": false,
+      "order": -1,
+      "image": ""
     },
     {
       "id": "elite",
@@ -1219,7 +1228,10 @@
           "weight": 4,
           "rarity": "common"
         }
-      ]
+      ],
+      "hidden": false,
+      "order": -1,
+      "image": ""
     },
     {
       "id": "legendary",
@@ -1324,7 +1336,10 @@
           "weight": 4,
           "rarity": "legendary"
         }
-      ]
+      ],
+      "hidden": false,
+      "order": -1,
+      "image": ""
     }
   ]
 }

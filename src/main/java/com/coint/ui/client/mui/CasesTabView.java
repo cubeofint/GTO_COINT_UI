@@ -14,8 +14,10 @@ import icyllis.modernui.graphics.drawable.ImageDrawable;
 import icyllis.modernui.view.Gravity;
 import icyllis.modernui.view.MotionEvent;
 import icyllis.modernui.view.View;
+import icyllis.modernui.view.ViewGroup;
 import icyllis.modernui.widget.AbsoluteLayout;
 import icyllis.modernui.widget.ImageView;
+import icyllis.modernui.widget.ScrollView;
 import icyllis.modernui.widget.TextView;
 
 import java.io.ByteArrayInputStream;
@@ -117,19 +119,35 @@ public final class CasesTabView extends AbsoluteLayout {
         // Keep the header, drop only the cards.
         while (getChildCount() > 2) removeViewAt(getChildCount() - 1);
         cardsFx.clear();
-        List<CaseDefinition> cases = CaseCatalog.all();
+        List<CaseDefinition> cases = CaseCatalog.visible();
         if (cases.isEmpty()) {
             addText(this, "Кейсы не загружены.", 18F, MuiUi.alumni(), MUTED,
                     d(0), d(90), d(600), d(30), Gravity.START);
             return;
         }
-        for (int i = 0; i < cases.size() && i < 5; i++) {
-            float x = i * (CARD_W + GAP_X);
-            float y = 82F;
+
+        // Five cards per row; extra cases go to new rows inside a vertical scroll.
+        final int cols = 5;
+        final float areaW = 1086F;
+        final float areaH = 408F;
+        int rows = (cases.size() + cols - 1) / cols;
+        float gridH = rows * CARD_H + Math.max(0, rows - 1) * GAP_Y;
+
+        ScrollView scroll = new ScrollView(getContext());
+        scroll.setVerticalScrollBarEnabled(false);
+        AbsoluteLayout grid = new AbsoluteLayout(getContext());
+        scroll.addView(grid, new ViewGroup.LayoutParams(d(areaW), d(gridH)));
+
+        for (int i = 0; i < cases.size(); i++) {
+            int col = i % cols;
+            int row = i / cols;
+            float x = col * (CARD_W + GAP_X);
+            float y = row * (CARD_H + GAP_Y);
             View card = card(cases.get(i), i);
-            addView(card, at(CARD_W, CARD_H, x, y));
+            grid.addView(card, at(CARD_W, CARD_H, x, y));
             MuiAnim.staggerIn(card, i, d(10F));
         }
+        addView(scroll, at(areaW, areaH, 0F, 82F));
     }
 
     private View card(CaseDefinition def, int index) {

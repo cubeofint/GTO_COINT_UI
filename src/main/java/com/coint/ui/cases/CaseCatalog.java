@@ -301,6 +301,15 @@ public final class CaseCatalog {
         return ItemStack.EMPTY;
     }
 
+    /** Live case by id (case-insensitive), or null. */
+    public static CaseDefinition find(String id) {
+        if (id == null || id.isBlank()) return null;
+        for (CaseDefinition def : all()) {
+            if (def.id.equalsIgnoreCase(id)) return def;
+        }
+        return null;
+    }
+
     public static int gradeColor(String grade) {
         if (grade == null) return 0xFF8FA4C8;
         return switch (grade.toLowerCase(Locale.ROOT)) {
@@ -393,6 +402,11 @@ public final class CaseCatalog {
     /** PNG name under textures/gui/cases for the case card art. */
     public static String artFile(CaseDefinition def) {
         if (def == null) return "basic";
+        if (def.image != null && !def.image.isBlank()) {
+            String image = def.image.trim();
+            if (image.endsWith(".png")) image = image.substring(0, image.length() - 4);
+            return image;
+        }
         return switch (def.id) {
             case "scrap" -> "basic";
             case "industrial" -> "prom";

@@ -333,7 +333,7 @@ public final class SettingsTabView extends AbsoluteLayout {
         GradientDrawable bg = MuiUi.solid(0xFF0D1E38, d(9));
         bg.setStroke(Math.max(1, d(1)), 0xFF2F6BD8);
         pill.setBackground(bg);
-        TextView value = MuiUi.text(getContext(), MuiFonts.currentLabel(), 15F, CYAN, MuiUi.alumniBold());
+        TextView value = MuiUi.text(getContext(), MuiFonts.currentLabel(), 15F * s, CYAN, MuiUi.alumniBold());
         value.setGravity(Gravity.CENTER);
         pill.addView(value, at(FONT_W, 28F, 0F, 0F));
         card.addView(pill, at(FONT_W, 28F, COL_W - FONT_W - 16F, 6F));
@@ -371,7 +371,7 @@ public final class SettingsTabView extends AbsoluteLayout {
         for (int i = 0; i < options.size(); i++) {
             MuiFonts.Option option = options.get(i);
             boolean selected = option.id().equals(current);
-            TextView item = MuiUi.text(getContext(), option.label(), 16F,
+            TextView item = MuiUi.text(getContext(), option.label(), 16F * s,
                     selected ? GOLD : WHITE, MuiFonts.preview(option.id()));
             item.setGravity(Gravity.START | Gravity.CENTER_VERTICAL);
             item.setPadding(d(14), 0, d(10), 0);
@@ -408,7 +408,7 @@ public final class SettingsTabView extends AbsoluteLayout {
         GradientDrawable bg = MuiUi.solid(0xFF0D1E38, d(9));
         bg.setStroke(Math.max(1, d(1)), 0xFF2F6BD8);
         pill.setBackground(bg);
-        TextView value = MuiUi.text(getContext(), skinLabel(), 15F, CYAN, MuiUi.alumniBold());
+        TextView value = MuiUi.text(getContext(), skinLabel(), 15F * s, CYAN, MuiUi.alumniBold());
         value.setGravity(Gravity.CENTER);
         pill.addView(value, at(FONT_W, 28F, 0F, 0F));
         card.addView(pill, at(FONT_W, 28F, COL_W - FONT_W - 16F, 6F));
@@ -461,7 +461,7 @@ public final class SettingsTabView extends AbsoluteLayout {
         boolean vanilla = ClientPrefs.vanillaWidgets();
         for (int i = 0; i < labels.length; i++) {
             boolean selected = (i == 1) == vanilla;
-            TextView item = MuiUi.text(getContext(), labels[i], 16F,
+            TextView item = MuiUi.text(getContext(), labels[i], 16F * s,
                     selected ? GOLD : WHITE, MuiUi.alumniBold());
             item.setGravity(Gravity.START | Gravity.CENTER_VERTICAL);
             item.setPadding(d(14), 0, d(10), 0);

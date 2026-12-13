@@ -258,7 +258,7 @@ public final class CaseOpenFragment extends Fragment {
 
         resultCard = new AbsoluteLayout(ctx);
         resultCard.setVisibility(View.GONE);
-        panel.addView(resultCard, at(360F, 280F, (PANEL_W - 360F) / 2F, (panelH - 280F) / 2F));
+        panel.addView(resultCard, at(500F, 400F, (PANEL_W - 500F) / 2F, (panelH - 400F) / 2F));
 
         skipHint = addText(panel, "ПРОБЕЛ — пропустить анимацию", 10.5F, MuiUi.alumniBold(), MUTED,
                 0F, panelH - 34F, PANEL_W, 20F, Gravity.CENTER);
@@ -705,6 +705,18 @@ public final class CaseOpenFragment extends Fragment {
         return true;
     }
 
+    private String rarityLabel(String rarity) {
+        if (rarity == null) return "обычный";
+        return switch (rarity.toLowerCase(java.util.Locale.ROOT)) {
+            case "mystical" -> "мифический";
+            case "legendary" -> "легендарный";
+            case "epic" -> "эпический";
+            case "rare" -> "редкий";
+            case "uncommon" -> "необычный";
+            default -> "обычный";
+        };
+    }
+
     private void showResult(ClientCases.Result result) {
         cancelPending();
         if (resultShown || root == null || closed) return;
@@ -724,29 +736,53 @@ public final class CaseOpenFragment extends Fragment {
         status.setVisibility(View.GONE);
 
         resultCard.removeAllViews();
-        AbsoluteLayout card = new AbsoluteLayout(ctx);
-        resultCard.addView(card, at(360F, 280F, 0F, 0F));
+        resultCard.setBackground(null);
+        resultCard.setClickable(true);
+        resultCard.setOnClickListener(v -> finishResult());
 
         CaseDefinition def = CaseCatalog.byId(result.caseId());
         String rarity = rarityOf(def, result.reward());
         int color = CaseCatalog.rewardColor(rarity);
+
+        // Soft rarity bloom behind the card (the "rays" of the reference screen).
+        View bloom = new View(ctx);
+        GradientDrawable bloomBg = MuiUi.gradient(withAlpha(color, 0x66), 0x00000000, d(90));
+        bloom.setBackground(bloomBg);
+        resultCard.addView(bloom, at(500F, 400F, 0F, 0F));
+
+        addText(resultCard, "ПОЛУЧЕНО:", 30F, MuiUi.alumniBold(), WHITE,
+                0F, 4F, 500F, 44F, Gravity.CENTER);
+
+        AbsoluteLayout card = new AbsoluteLayout(ctx);
+        resultCard.addView(card, at(360F, 280F, 70F, 62F));
         GradientDrawable resultBg = MuiUi.gradient(
                 mix(color, 0xFF0A1424, 0.80F), 0xFF05080F, d(18));
         resultBg.setStroke(Math.max(1, d(2)), withAlpha(color, 0xCC));
-        resultCard.setBackground(resultBg);
+        card.setBackground(resultBg);
+
+        // Rarity banner, like the "Обычный / Мифический" pill in the reference.
+        AbsoluteLayout pill = new AbsoluteLayout(ctx);
+        GradientDrawable pillBg = MuiUi.solid(withAlpha(color, 0xE6), d(8));
+        pill.setBackground(pillBg);
+        addText(pill, rarityLabel(rarity).toUpperCase(java.util.Locale.ROOT), 11.5F,
+                MuiUi.alumniBold(), 0xFF0A0F18, 0F, 0F, 150F, 22F, Gravity.CENTER);
+        card.addView(pill, at(150F, 22F, 105F, 10F));
 
         ItemSurface icon = new ItemSurface(ctx, result.reward());
         icon.setShowCount(false);
-        card.addView(icon, at(140F, 140F, 110F, 16F));
+        card.addView(icon, at(140F, 140F, 110F, 40F));
 
         addText(card, result.reward().getHoverName().getString(), 17F, MuiUi.alumniBold(), WHITE,
-                20F, 160F, 320F, 30F, Gravity.CENTER);
+                20F, 182F, 320F, 30F, Gravity.CENTER);
 
         AbsoluteLayout again = button(result.remaining() > 0 ? "ПРОДОЛЖИТЬ" : "ЗАКРЫТЬ",
                 180F, 40F, 0xFF175CFF);
         again.setOnClickListener(v -> finishResult());
-        card.addView(again, at(180F, 40F, 90F, 204F));
+        card.addView(again, at(180F, 40F, 90F, 224F));
         resultButton = again;
+
+        addText(resultCard, "НАЖМИ, ЧТОБЫ ПРОДОЛЖИТЬ", 11F, MuiUi.alumniBold(),
+                withAlpha(color, 0xCC), 0F, 356F, 500F, 20F, Gravity.CENTER);
 
         // Grant only after the reel has finished, not on the initial click.
         CaseNetwork.claim(caseId);

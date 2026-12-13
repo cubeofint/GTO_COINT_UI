@@ -71,6 +71,10 @@ public final class CaseCommands {
                                 .executes(ctx -> remove(ctx,
                                         StringArgumentType.getString(ctx, "case")))))
                 .then(Commands.literal("create")
+                        .then(Commands.argument("name", StringArgumentType.string())
+                                .then(Commands.argument("image", StringArgumentType.word())
+                                        .executes(CaseCommands::createCard))))
+                .then(Commands.literal("import")
                         .then(Commands.literal("new")
                                 .then(Commands.argument("case", StringArgumentType.word())
                                         .executes(ctx -> create(ctx, null, true))
@@ -88,7 +92,30 @@ public final class CaseCommands {
                                         .suggests((ctx, builder) ->
                                                 SharedSuggestionProvider.suggest(GRADES.stream(), builder))
                                         .executes(ctx -> create(ctx,
-                                                StringArgumentType.getString(ctx, "grade"), false)))));
+                                                StringArgumentType.getString(ctx, "grade"), false)))))
+                .then(Commands.literal("hide")
+                        .then(Commands.argument("case", StringArgumentType.word())
+                                .suggests((ctx, builder) ->
+                                        SharedSuggestionProvider.suggest(
+                                                CaseCatalog.all().stream()
+                                                        .map(def -> def.id).toList(), builder))
+                                .executes(ctx -> setHidden(ctx, true))))
+                .then(Commands.literal("show")
+                        .then(Commands.argument("case", StringArgumentType.word())
+                                .suggests((ctx, builder) ->
+                                        SharedSuggestionProvider.suggest(
+                                                CaseCatalog.all().stream()
+                                                        .map(def -> def.id).toList(), builder))
+                                .executes(ctx -> setHidden(ctx, false))))
+                .then(Commands.literal("order")
+                        .then(Commands.argument("case", StringArgumentType.word())
+                                .suggests((ctx, builder) ->
+                                        SharedSuggestionProvider.suggest(
+                                                CaseCatalog.all().stream()
+                                                        .map(def -> def.id).toList(), builder))
+                                .then(Commands.argument("order",
+                                                IntegerArgumentType.integer(0, 9999))
+                                        .executes(CaseCommands::setOrder))));
     }
 
     /** {@code /coint case ...} alias for the online-reward testing commands. */
@@ -145,6 +172,117 @@ public final class CaseCommands {
 
     private static java.util.List<String> canonicalIds() {
         return CaseCatalog.CANONICAL_ORDER;
+    }
+
+    /* ------------------------------------------------------- dynamic cards */
+
+    private static int createCard(CommandContext<CommandSourceStack> ctx) {
+        String name = StringArgumentType.getString(ctx, "name").trim();
+        String image = StringArgumentType.getString(ctx, "image").trim();
+        if (name.isEmpty()) {
+            ctx.getSource().sendFailure(Component.literal("Укажи название кейса."));
+            return 0;
+        }
+        if (image.endsWith(".png")) image = image.substring(0, image.length() - 4);
+        String id = slug(name);
+        String base = id;
+        int suffix = 2;
+        while (CaseCatalog.find(id) != null) {
+            id = base + "-" + suffix++;
+        }
+        int order = 10;
+        for (CaseDefinition existing : CaseCatalog.all()) {
+            order = Math.max(order, existing.order + 1);
+        }
+        CaseDefinition def = new CaseDefinition();
+        def.id = id;
+        def.name = name;
+        def.image = image;
+        def.grade = "common";
+        def.icon = "minecraft:chest";
+        def.rolls = 1;
+        def.order = order;
+        CaseCatalog.put(def);
+        CaseCatalog.save();
+        broadcast(ctx);
+        final String newId = id;
+        final String newName = name;
+        final String newImage = image;
+        ctx.getSource().sendSuccess(() -> Component.literal(
+                "Кейс создан: " + newId + " («" + newName + "», картинка " + newImage + ".png). "
+                        + "Наполнение добавляй через import/конфиг."), true);
+        return 1;
+    }
+
+    private static int setHidden(CommandContext<CommandSourceStack> ctx, boolean hidden) {
+        String id = StringArgumentType.getString(ctx, "case");
+        CaseDefinition def = CaseCatalog.find(id);
+        if (def == null) {
+            ctx.getSource().sendFailure(Component.literal("Кейс не найден: " + id));
+            return 0;
+        }
+        def.hidden = hidden;
+        CaseCatalog.put(def);
+        CaseCatalog.save();
+        broadcast(ctx);
+        final String caseId = def.id;
+        ctx.getSource().sendSuccess(() -> Component.literal((hidden ? "Скрыт" : "Показан")
+                + " кейс " + caseId), true);
+        return 1;
+    }
+
+    private static int setOrder(CommandContext<CommandSourceStack> ctx) {
+        String id = StringArgumentType.getString(ctx, "case");
+        int order = IntegerArgumentType.getInteger(ctx, "order");
+        CaseDefinition def = CaseCatalog.find(id);
+        if (def == null) {
+            ctx.getSource().sendFailure(Component.literal("Кейс не найден: " + id));
+            return 0;
+        }
+        def.order = order;
+        CaseCatalog.put(def);
+        CaseCatalog.save();
+        broadcast(ctx);
+        final String caseId = def.id;
+        ctx.getSource().sendSuccess(() -> Component.literal(
+                "Порядок " + caseId + " = " + order), true);
+        return 1;
+    }
+
+    private static void broadcast(CommandContext<CommandSourceStack> ctx) {
+        var server = ctx.getSource().getServer();
+        if (server == null) return;
+        for (var player : server.getPlayerList().getPlayers()) {
+            com.coint.ui.network.CaseNetwork.syncCatalog(player);
+        }
+    }
+
+    /** Latin id from a display name: "Тессеракт" -> "tesserakt", spaces/punct -> '-'. */
+    private static String slug(String name) {
+        String[] from = {"а","б","в","г","д","е","ё","ж","з","и","й","к","л","м","н","о","п",
+                "р","с","т","у","ф","х","ц","ч","ш","щ","ъ","ы","ь","э","ю","я"};
+        String[] to = {"a","b","v","g","d","e","e","zh","z","i","y","k","l","m","n","o","p",
+                "r","s","t","u","f","h","c","ch","sh","sch","","y","","e","yu","ya"};
+        String lower = name.toLowerCase(Locale.ROOT);
+        StringBuilder out = new StringBuilder();
+        for (int i = 0; i < lower.length(); i++) {
+            char c = lower.charAt(i);
+            int idx = -1;
+            for (int k = 0; k < from.length; k++) {
+                if (lower.startsWith(from[k], i)) { idx = k; break; }
+            }
+            if (idx >= 0) {
+                out.append(to[idx]);
+                i += from[idx].length() - 1;
+            } else if (c < 128) {
+                out.append(c);
+            }
+        }
+        String id = out.toString().replaceAll("[^a-z0-9]+", "-")
+                .replaceAll("^-+|-+$", "");
+        if (id.length() > 24) id = id.substring(0, 24);
+        if (id.length() < 2) id = "case";
+        return id.replaceAll("-+$", "");
     }
 
     private static int create(CommandContext<CommandSourceStack> ctx, String gradeArg,
