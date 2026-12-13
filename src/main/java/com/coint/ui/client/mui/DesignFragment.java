@@ -94,7 +94,11 @@ public final class DesignFragment extends Fragment {
     };
 
     private final MuiModApi.OnWindowResizeListener resizeListener =
-            (width, height, oldWidth, oldHeight) -> MuiModApi.postToUiThread(this::rebuild);
+            (width, height, oldWidth, oldHeight) -> {
+            var view = getView();
+            if (view != null) view.post(this::rebuild);
+            else MuiModApi.postToUiThread(this::rebuild);
+        };
 
     private Context ctx;
     private FrameLayout root;

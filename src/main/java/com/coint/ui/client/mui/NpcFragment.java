@@ -86,7 +86,11 @@ public final class NpcFragment extends Fragment {
     private float s = 1F;
 
     private final MuiModApi.OnWindowResizeListener resizeListener =
-            (width, height, oldWidth, oldHeight) -> MuiModApi.postToUiThread(this::rebuild);
+            (width, height, oldWidth, oldHeight) -> {
+            var view = getView();
+            if (view != null) view.post(this::rebuild);
+            else MuiModApi.postToUiThread(this::rebuild);
+        };
 
     public NpcFragment(NpcMenuData data) {
         this.data = data;

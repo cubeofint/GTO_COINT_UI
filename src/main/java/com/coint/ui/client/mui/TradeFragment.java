@@ -114,8 +114,11 @@ public final class TradeFragment extends Fragment {
 
     /** The scale is derived from the window size, so a resize has to rebuild every view. */
     private final icyllis.modernui.mc.MuiModApi.OnWindowResizeListener resizeListener =
-            (width, height, oldWidth, oldHeight) ->
-                    icyllis.modernui.mc.MuiModApi.postToUiThread(this::rebuild);
+            (width, height, oldWidth, oldHeight) -> {
+                var view = getView();
+                if (view != null) view.post(this::rebuild);
+                else icyllis.modernui.mc.MuiModApi.postToUiThread(this::rebuild);
+            };
 
     private int idleTicks;
 

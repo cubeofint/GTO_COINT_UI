@@ -112,7 +112,11 @@ public final class TerminalFragment extends Fragment {
     };
 
     private final MuiModApi.OnWindowResizeListener resize =
-            (w, h, ow, oh) -> MuiModApi.postToUiThread(this::rebuild);
+            (w, h, ow, oh) -> {
+            var view = getView();
+            if (view != null) view.post(this::rebuild);
+            else MuiModApi.postToUiThread(this::rebuild);
+        };
     private final Runnable refresh = () -> {
         if (this.root != null) {
             this.buyPending = false;
