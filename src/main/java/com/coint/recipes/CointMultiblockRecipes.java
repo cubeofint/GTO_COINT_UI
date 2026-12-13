@@ -110,6 +110,33 @@ public final class CointMultiblockRecipes {
         }
     }
 
+    /** Human-readable dump of what the live recipe maps actually contain. */
+    public static List<String> dbReport() {
+        List<String> lines = new ArrayList<>();
+        record TypeEntry(String name, GTRecipeType type) {}
+        List<TypeEntry> types = List.of(
+                new TypeEntry("photonic_weaving", CointRecipeTypes.PHOTONIC_WEAVING),
+                new TypeEntry("spacetime_compression", CointRecipeTypes.SPACETIME_COMPRESSION),
+                new TypeEntry("stargate_assembly", CointRecipeTypes.STARGATE_ASSEMBLY));
+        for (TypeEntry entry : types) {
+            GTRecipeType type = entry.type();
+            lines.add("COINT db " + entry.name() + "=" + (type == null ? "null" : type.recipes.size()));
+            if (type == null) continue;
+            int shown = 0;
+            for (var def : type.recipes.values()) {
+                if (shown++ >= 5) {
+                    lines.add("  ...");
+                    break;
+                }
+                lines.add("  " + def.id + " in=" + def.itemInputs.size()
+                        + " fin=" + def.fluidInputs.size()
+                        + " out=" + def.itemOutputs.size()
+                        + " dur=" + def.duration + " reg=" + def.registered);
+            }
+        }
+        return lines;
+    }
+
     /** Human-readable live state for {@code /coint recipe types}. */
     public static List<String> typeReport() {
         List<String> lines = new ArrayList<>();

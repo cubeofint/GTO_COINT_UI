@@ -31,6 +31,7 @@ public final class RecipeCommand {
                 .then(Commands.literal("list").executes(RecipeCommand::list))
                 .then(Commands.literal("check").executes(RecipeCommand::check))
                 .then(Commands.literal("types").executes(RecipeCommand::types))
+                .then(Commands.literal("db").executes(RecipeCommand::db))
                 .then(Commands.literal("editor").executes(ctx -> openEditor(ctx)))
                 .then(Commands.literal("gteditor").executes(ctx -> openGtEditor(ctx)))
                 .then(Commands.literal("dump")
@@ -117,6 +118,14 @@ public final class RecipeCommand {
 
     private static int types(CommandContext<CommandSourceStack> ctx) {
         var lines = com.coint.recipes.CointMultiblockRecipes.typeReport();
+        for (String line : lines) {
+            ctx.getSource().sendSuccess(() -> Component.literal(line), false);
+        }
+        return lines.size();
+    }
+
+    private static int db(CommandContext<CommandSourceStack> ctx) {
+        var lines = com.coint.recipes.CointMultiblockRecipes.dbReport();
         for (String line : lines) {
             ctx.getSource().sendSuccess(() -> Component.literal(line), false);
         }
