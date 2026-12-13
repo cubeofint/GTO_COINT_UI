@@ -140,6 +140,11 @@ public final class CointMultiblockRecipes {
                 if (!type.recipes.containsKey(entry.getKey())) {
                     type.recipes.put(entry.getKey(), stored);
                     restored++;
+                } else if (!type.recipes.get(entry.getKey()).registered) {
+                    // The entry is present but invisible to the search index; swap it
+                    // for the registered copy without touching the recipe contents.
+                    type.recipes.put(entry.getKey(), stored);
+                    restored++;
                 }
             }
             com.coint.ui.CointUiMod.LOGGER.info(
@@ -332,8 +337,8 @@ public final class CointMultiblockRecipes {
             }
         }
         com.coint.ui.CointUiMod.LOGGER.info(
-                "[COINT] multiblock recipes loaded: {} ({} error(s), global={})",
-                added, ERRORS.size(), countGlobal());
+                "[COINT] multiblock recipes loaded: {} ({} error(s), global={}, registered={})",
+                added, ERRORS.size(), countGlobal(), countRegistered());
         for (String error : ERRORS) {
             com.coint.ui.CointUiMod.LOGGER.warn("[COINT] recipe error: {}", error);
         }
@@ -391,7 +396,16 @@ public final class CointMultiblockRecipes {
         }
 
         // build(true) registers the definition; save() returns the gtceu:default placeholder.
+        // GTOCore installs its own RecipeBuilder on the type, and its build(boolean) may
+        // ignore the flag, leaving a definition that the search index never indexes.
+        // Rebuild such a definition as a registered copy so machines can find it.
         var definition = builder.build(true);
+        if (definition == null) {
+            throw new IllegalStateException("builder returned no definition");
+        }
+        if (!definition.registered) {
+            definition = registeredCopy(definition);
+        }
         type.recipes.put(id, definition);
         APPLIED.put(id, definition);
         APPLIED_TYPES.put(id, type);
