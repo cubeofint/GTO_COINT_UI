@@ -615,6 +615,8 @@ public final class CosmeticFragment extends Fragment {
         }
         primary.setOnClickListener(v -> {
             click();
+            com.coint.ui.CointUiMod.LOGGER.info("[COS] equip click id={} equipped={} canUse={}",
+                    itemId(selected), equipped, canUse);
             if (equipped) {
                 return;
             }
@@ -631,6 +633,8 @@ public final class CosmeticFragment extends Fragment {
         AbsoluteLayout secondary = action(tr("coint_cosmetics.menu.unequip"), btnW, BTN_H, !equipped);
         secondary.setOnClickListener(v -> {
             click();
+            com.coint.ui.CointUiMod.LOGGER.info("[COS] unequip click id={} equipped={}",
+                    itemId(selected), equipped);
             if (!equipped || !(selected instanceof CosmeticItem cosmetic)) {
                 return;
             }

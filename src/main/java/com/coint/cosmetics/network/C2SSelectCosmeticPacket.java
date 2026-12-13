@@ -35,6 +35,8 @@ public record C2SSelectCosmeticPacket(String itemId, String variant) {
     public static void handle(C2SSelectCosmeticPacket packet, Supplier<NetworkEvent.Context> ctx) {
         NetworkEvent.Context context = ctx.get();
         ServerPlayer player = context.getSender();
+        com.coint.ui.CointUiMod.LOGGER.info("[COS] server got select id={} from {}",
+                packet.itemId(), player);
         if (player != null) {
             Item item = CosmeticMod.getCosmeticById(packet.itemId()).orElse(null);
             if (item instanceof CosmeticItem cosmetic) {
