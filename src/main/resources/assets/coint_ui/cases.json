@@ -664,7 +664,7 @@
           "min": 4,
           "max": 8,
           "weight": 18,
-          "rarity": ""
+          "rarity": "rare"
         },
         {
           "item": "gtceu:hv_electric_motor",
@@ -672,7 +672,7 @@
           "min": 1,
           "max": 2,
           "weight": 15,
-          "rarity": ""
+          "rarity": "rare"
         },
         {
           "item": "gtceu:hv_conveyor_module",
@@ -680,7 +680,7 @@
           "min": 1,
           "max": 2,
           "weight": 12,
-          "rarity": ""
+          "rarity": "rare"
         },
         {
           "item": "gtceu:hv_robot_arm",
@@ -688,7 +688,7 @@
           "min": 1,
           "max": 2,
           "weight": 10,
-          "rarity": ""
+          "rarity": "rare"
         },
         {
           "item": "gtocore:universal_circuit_hv",
@@ -696,7 +696,7 @@
           "min": 1,
           "max": 2,
           "weight": 8,
-          "rarity": ""
+          "rarity": "rare"
         },
         {
           "item": "gtceu:micro_processor_assembly",
@@ -704,7 +704,7 @@
           "min": 1,
           "max": 2,
           "weight": 8,
-          "rarity": ""
+          "rarity": "rare"
         },
         {
           "item": "gtceu:microchip_processor",
@@ -712,7 +712,7 @@
           "min": 4,
           "max": 8,
           "weight": 8,
-          "rarity": ""
+          "rarity": "rare"
         },
         {
           "item": "gtceu:polyphenylene_sulfide_ingot",
@@ -720,7 +720,7 @@
           "min": 4,
           "max": 8,
           "weight": 8,
-          "rarity": ""
+          "rarity": "rare"
         },
         {
           "item": "gtceu:tungsten_ingot",
@@ -728,7 +728,7 @@
           "min": 2,
           "max": 4,
           "weight": 5,
-          "rarity": ""
+          "rarity": "rare"
         },
         {
           "item": "gtceu:platinum_ingot",
@@ -736,7 +736,7 @@
           "min": 2,
           "max": 4,
           "weight": 5,
-          "rarity": ""
+          "rarity": "rare"
         },
         {
           "item": "gtceu:polybenzimidazole_ingot",
@@ -744,7 +744,7 @@
           "min": 2,
           "max": 4,
           "weight": 3,
-          "rarity": ""
+          "rarity": "rare"
         },
         {
           "item": "gtceu:iridium_dust",
@@ -752,7 +752,7 @@
           "min": 1,
           "max": 2,
           "weight": 2,
-          "rarity": ""
+          "rarity": "rare"
         }
       ]
     },
@@ -764,100 +764,460 @@
       "rolls": 1,
       "pool": [
         {
-          "item": "gtceu:platinum_ingot",
+          "item": "botania:gaia_pylon",
           "nbt": "",
           "min": 4,
-          "max": 8,
-          "weight": 15,
-          "rarity": ""
-        },
-        {
-          "item": "gtceu:ev_electric_motor",
-          "nbt": "",
-          "min": 1,
-          "max": 2,
-          "weight": 14,
-          "rarity": ""
-        },
-        {
-          "item": "gtceu:ev_conveyor_module",
-          "nbt": "",
-          "min": 1,
-          "max": 2,
-          "weight": 11,
-          "rarity": ""
-        },
-        {
-          "item": "gtceu:ev_robot_arm",
-          "nbt": "",
-          "min": 1,
-          "max": 2,
-          "weight": 9,
-          "rarity": ""
-        },
-        {
-          "item": "gtceu:iv_conveyor_module",
-          "nbt": "",
-          "min": 1,
-          "max": 2,
-          "weight": 7,
-          "rarity": ""
-        },
-        {
-          "item": "gtceu:nano_processor",
-          "nbt": "",
-          "min": 2,
           "max": 4,
-          "weight": 9,
-          "rarity": ""
+          "weight": 1,
+          "rarity": "mystical"
         },
         {
-          "item": "gtceu:nano_processor_computer",
+          "item": "appbot:mana_storage_cell_256k",
+          "nbt": "{amount:128000000L}",
+          "min": 1,
+          "max": 1,
+          "weight": 1,
+          "rarity": "mystical"
+        },
+        {
+          "item": "mythicbotany:kvasir_mead",
           "nbt": "",
           "min": 1,
-          "max": 2,
-          "weight": 4,
-          "rarity": ""
+          "max": 1,
+          "weight": 1,
+          "rarity": "mystical"
         },
         {
-          "item": "gtceu:tungsten_ingot",
+          "item": "minecraft:yellow_shulker_box",
+          "nbt": "{BlockEntityTag:{Items:[{Count:1b,Slot:0b,id:\"mythicbotany:alfsteel_helmet\",tag:{Damage:0}},{Count:1b,Slot:1b,id:\"mythicbotany:alfsteel_chestplate\",tag:{Damage:0}},{Count:1b,Slot:2b,id:\"mythicbotany:alfsteel_leggings\",tag:{Damage:0}},{Count:1b,Slot:3b,id:\"mythicbotany:alfsteel_boots\",tag:{Damage:0}}],id:\"minecraft:shulker_box\"},RepairCost:0,display:{Name:'{\"text\":\"Набор \\\\\"Броня из альфстали\\\\\"\"}'}}",
+          "min": 1,
+          "max": 1,
+          "weight": 1,
+          "rarity": "mystical"
+        },
+        {
+          "item": "botania:gaia_ingot",
+          "nbt": "",
+          "min": 64,
+          "max": 64,
+          "weight": 1,
+          "rarity": "mystical"
+        },
+        {
+          "item": "botania:bifrost_perm",
+          "nbt": "",
+          "min": 16,
+          "max": 16,
+          "weight": 1,
+          "rarity": "legendary"
+        },
+        {
+          "item": "botania:terra_sword",
+          "nbt": "{Damage:0}",
+          "min": 1,
+          "max": 1,
+          "weight": 1,
+          "rarity": "legendary"
+        },
+        {
+          "item": "mythicbotany:alfsteel_pylon",
           "nbt": "",
           "min": 4,
-          "max": 8,
-          "weight": 9,
-          "rarity": ""
-        },
-        {
-          "item": "gtceu:iridium_ingot",
-          "nbt": "",
-          "min": 2,
           "max": 4,
-          "weight": 5,
-          "rarity": ""
+          "weight": 1,
+          "rarity": "legendary"
         },
         {
-          "item": "gtceu:rhodium_dust",
+          "item": "botania:terra_plate",
           "nbt": "",
           "min": 1,
-          "max": 2,
-          "weight": 3,
-          "rarity": ""
+          "max": 1,
+          "weight": 1,
+          "rarity": "legendary"
         },
         {
-          "item": "gtceu:polybenzimidazole_ingot",
+          "item": "minecraft:lime_shulker_box",
+          "nbt": "{BlockEntityTag:{Items:[{Count:1b,Slot:0b,id:\"botania:terrasteel_helmet\",tag:{Damage:0}},{Count:1b,Slot:1b,id:\"botania:terrasteel_chestplate\",tag:{Damage:0}},{Count:1b,Slot:2b,id:\"botania:terrasteel_leggings\",tag:{Damage:0}},{Count:1b,Slot:3b,id:\"botania:terrasteel_boots\",tag:{Damage:0}}],id:\"minecraft:shulker_box\"},RepairCost:0,display:{Name:'{\"text\":\"Набор \\\\\"Броня из террастали\\\\\"\"}'}}",
+          "min": 1,
+          "max": 1,
+          "weight": 1,
+          "rarity": "legendary"
+        },
+        {
+          "item": "botania:life_essence",
+          "nbt": "",
+          "min": 16,
+          "max": 16,
+          "weight": 1,
+          "rarity": "legendary"
+        },
+        {
+          "item": "mythicbotany:mana_ring_greatest",
+          "nbt": "{mana:4000000}",
+          "min": 1,
+          "max": 1,
+          "weight": 1,
+          "rarity": "legendary"
+        },
+        {
+          "item": "appbot:fluix_mana_pool",
+          "nbt": "",
+          "min": 1,
+          "max": 1,
+          "weight": 1,
+          "rarity": "legendary"
+        },
+        {
+          "item": "botania:natura_pylon",
           "nbt": "",
           "min": 4,
-          "max": 8,
-          "weight": 6,
-          "rarity": ""
+          "max": 4,
+          "weight": 1,
+          "rarity": "epic"
         },
         {
-          "item": "gtceu:europium_ingot",
+          "item": "botania:entropinnyum",
+          "nbt": "",
+          "min": 16,
+          "max": 16,
+          "weight": 1,
+          "rarity": "epic"
+        },
+        {
+          "item": "botania:gourmaryllis",
+          "nbt": "",
+          "min": 16,
+          "max": 16,
+          "weight": 1,
+          "rarity": "epic"
+        },
+        {
+          "item": "botania:corporea_spark_master",
+          "nbt": "",
+          "min": 16,
+          "max": 16,
+          "weight": 1,
+          "rarity": "epic"
+        },
+        {
+          "item": "appbot:portable_mana_storage_cell_64k",
+          "nbt": "{amount:32000000L,internalCurrentPower:20000.0d}",
+          "min": 1,
+          "max": 1,
+          "weight": 1,
+          "rarity": "epic"
+        },
+        {
+          "item": "botania:gaia_spreader",
+          "nbt": "",
+          "min": 4,
+          "max": 4,
+          "weight": 1,
+          "rarity": "epic"
+        },
+        {
+          "item": "botania:overgrowth_seed",
+          "nbt": "",
+          "min": 16,
+          "max": 16,
+          "weight": 1,
+          "rarity": "epic"
+        },
+        {
+          "item": "botania:terrasteel_ingot",
+          "nbt": "",
+          "min": 64,
+          "max": 64,
+          "weight": 1,
+          "rarity": "epic"
+        },
+        {
+          "item": "mythicbotany:alfsteel_ingot",
+          "nbt": "",
+          "min": 4,
+          "max": 4,
+          "weight": 1,
+          "rarity": "epic"
+        },
+        {
+          "item": "botania:dragonstone",
+          "nbt": "",
+          "min": 16,
+          "max": 16,
+          "weight": 1,
+          "rarity": "epic"
+        },
+        {
+          "item": "botania:fabulous_pool",
           "nbt": "",
           "min": 1,
-          "max": 2,
+          "max": 1,
+          "weight": 1,
+          "rarity": "epic"
+        },
+        {
+          "item": "minecraft:orange_shulker_box",
+          "nbt": "{BlockEntityTag:{Items:[{Count:1b,Slot:0b,id:\"gtocore:energetic_photovoltaic_power_station\"},{Count:32b,Slot:1b,id:\"gtceu:aluminium_frame\"},{Count:28b,Slot:2b,id:\"gtocore:energetic_photovoltaic_block\"},{Count:1b,Slot:3b,id:\"botania:mana_pool\"},{Count:1b,Slot:4b,id:\"gtceu:control_hatch\"},{Count:1b,Slot:5b,id:\"gtocore:mv_mana_output_hatch\"},{Count:1b,Slot:6b,id:\"gtocore:mv_energy_output_hatch_16a\"},{Count:12b,Slot:7b,id:\"gtceu:solid_machine_casing\"},{Count:1b,Slot:8b,id:\"gtceu:auto_maintenance_hatch\"}],id:\"minecraft:shulker_box\"},RepairCost:0,display:{Name:'{\"text\":\"Набор \\\\\"Энергетическая солнечная электростанция\\\\\"\"}'}}",
+          "min": 1,
+          "max": 1,
+          "weight": 1,
+          "rarity": "rare"
+        },
+        {
+          "item": "botania:spark_upgrade_dispersive",
+          "nbt": "",
+          "min": 4,
+          "max": 4,
+          "weight": 1,
+          "rarity": "rare"
+        },
+        {
+          "item": "botania:spark_upgrade_dominant",
+          "nbt": "",
+          "min": 4,
+          "max": 4,
+          "weight": 1,
+          "rarity": "rare"
+        },
+        {
+          "item": "botania:elven_spreader",
+          "nbt": "",
+          "min": 4,
+          "max": 4,
+          "weight": 1,
+          "rarity": "rare"
+        },
+        {
+          "item": "ars_nouveau:manipulation_essence",
+          "nbt": "",
+          "min": 8,
+          "max": 8,
+          "weight": 1,
+          "rarity": "rare"
+        },
+        {
+          "item": "minecraft:purple_shulker_box",
+          "nbt": "{BlockEntityTag:{Items:[{Count:1b,Slot:0b,id:\"ars_nouveau:battlemage_hood\",tag:{Damage:0}},{Count:1b,Slot:1b,id:\"ars_nouveau:battlemage_robes\",tag:{Damage:0}},{Count:1b,Slot:2b,id:\"ars_nouveau:battlemage_leggings\",tag:{Damage:0}},{Count:1b,Slot:3b,id:\"ars_nouveau:battlemage_boots\",tag:{Damage:0}}],id:\"minecraft:shulker_box\"},RepairCost:0,display:{Name:'{\"text\":\"Набор \\\\\"Броня боевого мага\\\\\"\"}'}}",
+          "min": 1,
+          "max": 1,
+          "weight": 1,
+          "rarity": "rare"
+        },
+        {
+          "item": "botania:enchanter",
+          "nbt": "",
+          "min": 1,
+          "max": 1,
+          "weight": 1,
+          "rarity": "rare"
+        },
+        {
+          "item": "botania:conjuration_catalyst",
+          "nbt": "",
+          "min": 1,
+          "max": 1,
+          "weight": 1,
+          "rarity": "rare"
+        },
+        {
+          "item": "botania:pixie_dust",
+          "nbt": "",
+          "min": 64,
+          "max": 64,
+          "weight": 1,
+          "rarity": "rare"
+        },
+        {
+          "item": "botania:elementium_block",
+          "nbt": "",
+          "min": 16,
+          "max": 16,
+          "weight": 1,
+          "rarity": "rare"
+        },
+        {
+          "item": "mythicbotany:alfsteel_sword",
+          "nbt": "{Damage:0}",
+          "min": 1,
+          "max": 1,
+          "weight": 1,
+          "rarity": "rare"
+        },
+        {
+          "item": "botania:mana_pylon",
+          "nbt": "",
+          "min": 4,
+          "max": 4,
+          "weight": 1,
+          "rarity": "rare"
+        },
+        {
+          "item": "ars_nouveau:jar_of_light",
+          "nbt": "",
+          "min": 1,
+          "max": 1,
           "weight": 2,
-          "rarity": ""
+          "rarity": "uncommon"
+        },
+        {
+          "item": "ars_nouveau:belt_of_levitation",
+          "nbt": "",
+          "min": 1,
+          "max": 1,
+          "weight": 2,
+          "rarity": "uncommon"
+        },
+        {
+          "item": "ars_nouveau:amulet_of_mana_regen",
+          "nbt": "",
+          "min": 1,
+          "max": 1,
+          "weight": 2,
+          "rarity": "uncommon"
+        },
+        {
+          "item": "botania:alchemy_catalyst",
+          "nbt": "",
+          "min": 1,
+          "max": 1,
+          "weight": 2,
+          "rarity": "uncommon"
+        },
+        {
+          "item": "botania:mana_pearl",
+          "nbt": "",
+          "min": 64,
+          "max": 64,
+          "weight": 2,
+          "rarity": "uncommon"
+        },
+        {
+          "item": "botania:mana_diamond_block",
+          "nbt": "",
+          "min": 16,
+          "max": 16,
+          "weight": 2,
+          "rarity": "uncommon"
+        },
+        {
+          "item": "botania:manasteel_block",
+          "nbt": "",
+          "min": 32,
+          "max": 32,
+          "weight": 2,
+          "rarity": "uncommon"
+        },
+        {
+          "item": "minecraft:green_shulker_box",
+          "nbt": "{BlockEntityTag:{Items:[{Count:1b,Slot:0b,id:\"botania:ancient_will_karil\"},{Count:1b,Slot:1b,id:\"botania:ancient_will_ahrim\"},{Count:1b,Slot:2b,id:\"botania:ancient_will_dharok\"},{Count:1b,Slot:3b,id:\"botania:ancient_will_guthan\"},{Count:1b,Slot:4b,id:\"botania:ancient_will_torag\"},{Count:1b,Slot:5b,id:\"botania:ancient_will_verac\"}],id:\"minecraft:shulker_box\"},RepairCost:0,display:{Name:'{\"text\":\"Набор усилений терра-брони\"}'}}",
+          "min": 1,
+          "max": 1,
+          "weight": 2,
+          "rarity": "uncommon"
+        },
+        {
+          "item": "botania:endoflame",
+          "nbt": "",
+          "min": 16,
+          "max": 16,
+          "weight": 2,
+          "rarity": "uncommon"
+        },
+        {
+          "item": "botania:super_travel_belt",
+          "nbt": "",
+          "min": 1,
+          "max": 1,
+          "weight": 2,
+          "rarity": "uncommon"
+        },
+        {
+          "item": "ars_nouveau:archmage_spell_book",
+          "nbt": "",
+          "min": 1,
+          "max": 1,
+          "weight": 2,
+          "rarity": "uncommon"
+        },
+        {
+          "item": "botania:hourglass",
+          "nbt": "",
+          "min": 1,
+          "max": 1,
+          "weight": 4,
+          "rarity": "common"
+        },
+        {
+          "item": "botania:mana_string",
+          "nbt": "",
+          "min": 64,
+          "max": 64,
+          "weight": 4,
+          "rarity": "common"
+        },
+        {
+          "item": "botania:mana_powder",
+          "nbt": "",
+          "min": 64,
+          "max": 64,
+          "weight": 4,
+          "rarity": "common"
+        },
+        {
+          "item": "botania:lens_speed",
+          "nbt": "{compositeLens:{Count:1b,id:\"botania:lens_power\"}}",
+          "min": 4,
+          "max": 4,
+          "weight": 4,
+          "rarity": "common"
+        },
+        {
+          "item": "botania:mana_spreader",
+          "nbt": "",
+          "min": 4,
+          "max": 4,
+          "weight": 4,
+          "rarity": "common"
+        },
+        {
+          "item": "botania:fertilizer",
+          "nbt": "",
+          "min": 64,
+          "max": 64,
+          "weight": 4,
+          "rarity": "common"
+        },
+        {
+          "item": "botania:ender_air_bottle",
+          "nbt": "",
+          "min": 16,
+          "max": 16,
+          "weight": 4,
+          "rarity": "common"
+        },
+        {
+          "item": "botania:pure_daisy",
+          "nbt": "",
+          "min": 16,
+          "max": 16,
+          "weight": 4,
+          "rarity": "common"
+        },
+        {
+          "item": "ars_nouveau:belt_of_unstable_gifts",
+          "nbt": "",
+          "min": 1,
+          "max": 1,
+          "weight": 4,
+          "rarity": "common"
+        },
+        {
+          "item": "ars_nouveau:ring_of_greater_discount",
+          "nbt": "",
+          "min": 1,
+          "max": 1,
+          "weight": 4,
+          "rarity": "common"
         }
       ]
     },
@@ -874,7 +1234,7 @@
           "min": 1,
           "max": 2,
           "weight": 16,
-          "rarity": ""
+          "rarity": "legendary"
         },
         {
           "item": "gtceu:luv_conveyor_module",
@@ -882,7 +1242,7 @@
           "min": 1,
           "max": 2,
           "weight": 11,
-          "rarity": ""
+          "rarity": "legendary"
         },
         {
           "item": "gtceu:ruridit_ingot",
@@ -890,7 +1250,7 @@
           "min": 2,
           "max": 4,
           "weight": 12,
-          "rarity": ""
+          "rarity": "legendary"
         },
         {
           "item": "gtceu:europium_ingot",
@@ -898,7 +1258,7 @@
           "min": 2,
           "max": 4,
           "weight": 9,
-          "rarity": ""
+          "rarity": "legendary"
         },
         {
           "item": "gtceu:iridium_ingot",
@@ -906,7 +1266,7 @@
           "min": 4,
           "max": 8,
           "weight": 8,
-          "rarity": ""
+          "rarity": "legendary"
         },
         {
           "item": "gtceu:rhodium_dust",
@@ -914,7 +1274,7 @@
           "min": 2,
           "max": 4,
           "weight": 6,
-          "rarity": ""
+          "rarity": "legendary"
         },
         {
           "item": "gtceu:samarium_dust",
@@ -922,7 +1282,7 @@
           "min": 2,
           "max": 4,
           "weight": 6,
-          "rarity": ""
+          "rarity": "legendary"
         },
         {
           "item": "gtceu:polybenzimidazole_ingot",
@@ -930,7 +1290,7 @@
           "min": 8,
           "max": 16,
           "weight": 7,
-          "rarity": ""
+          "rarity": "legendary"
         },
         {
           "item": "gtceu:nano_processor_computer",
@@ -938,7 +1298,7 @@
           "min": 2,
           "max": 4,
           "weight": 6,
-          "rarity": ""
+          "rarity": "legendary"
         },
         {
           "item": "gtceu:micro_processor_mainframe",
@@ -946,7 +1306,7 @@
           "min": 1,
           "max": 2,
           "weight": 4,
-          "rarity": ""
+          "rarity": "legendary"
         },
         {
           "item": "gtceu:graphene_ingot",
@@ -954,7 +1314,7 @@
           "min": 2,
           "max": 4,
           "weight": 5,
-          "rarity": ""
+          "rarity": "legendary"
         },
         {
           "item": "minecraft:netherite_ingot",
@@ -962,7 +1322,7 @@
           "min": 1,
           "max": 2,
           "weight": 4,
-          "rarity": ""
+          "rarity": "legendary"
         }
       ]
     }
