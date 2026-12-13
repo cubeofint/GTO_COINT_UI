@@ -107,6 +107,16 @@ public final class MuiUi {
         return MuiFonts.bodyBold();
     }
 
+    /** Tektur (regular) from this mod's assets: stable tech display face for other COINT modules. */
+    public static Typeface tektur() {
+        return MuiFonts.load("/assets/coint_ui/fonts/Tektur-Regular.ttf");
+    }
+
+    /** Tektur SemiBold: headings, numbers, badges. */
+    public static Typeface tekturBold() {
+        return MuiFonts.load("/assets/coint_ui/fonts/Tektur-SemiBold.ttf");
+    }
+
     private static Typeface load(String path, int weight) {
         return MuiFonts.load(path);
     }
