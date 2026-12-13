@@ -53,6 +53,7 @@ public final class CointMultiblockRecipes {
             new LinkedHashMap<>();
     private static final Map<ResourceLocation, GTRecipeType> APPLIED_TYPES = new LinkedHashMap<>();
     private static final List<String> ERRORS = new ArrayList<>();
+    private static int debugSamples;
     /** True once GTOCore baked the search index; runtime re-registration would be invisible to machines. */
     private static volatile boolean baked;
     private static final String[] JAR_FILES = {"expansion.json", "stargate.json"};
@@ -514,7 +515,19 @@ public final class CointMultiblockRecipes {
         if (!definition.registered) {
             definition = registeredCopy(definition);
         }
+        // commonInit can run twice in one JVM (client thread + integrated server); a plain
+        // put would keep stale definitions around. Always replace our own id.
+        type.recipes.remove(id);
         type.recipes.put(id, definition);
+        if (debugSamples < 4) {
+            debugSamples++;
+            debug("def " + id + " in=" + definition.itemInputs.size()
+                    + " fin=" + definition.fluidInputs.size()
+                    + " out=" + definition.itemOutputs.size()
+                    + " dur=" + definition.duration
+                    + " eut=" + definition.eut
+                    + " type=" + definition.recipeType);
+        }
         APPLIED.put(id, definition);
         APPLIED_TYPES.put(id, type);
         LOADED.add(id);
