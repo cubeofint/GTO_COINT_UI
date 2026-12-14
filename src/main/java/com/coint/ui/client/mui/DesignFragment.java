@@ -809,6 +809,7 @@ public final class DesignFragment extends Fragment {
             panel.addView(badge, new AbsoluteLayout.LayoutParams(
                     d(86), d(24), d(360), d(31)));
         }
+        addProjectEditor(panel);
         bellButton = buildBell();
         panel.addView(bellButton, new AbsoluteLayout.LayoutParams(d(46), d(46),
                 d(PANEL_W - 70F), d(22)));
@@ -1006,6 +1007,34 @@ public final class DesignFragment extends Fragment {
 
         tab.setOnClickListener(v -> switchTab(index));
         return tab;
+    }
+
+    // Optional CointCoreGTO bridge. The server sends access only to authorized staff.
+    private void addProjectEditor(AbsoluteLayout panel) {
+        try {
+            Class<?> editor = Class.forName("Crazer.cubeofinterest.cointcoregto.client.ClientHubReactorAdmin");
+            if (!Boolean.TRUE.equals(editor.getMethod("available").invoke(null))) return;
+        } catch (ReflectiveOperationException | LinkageError unavailable) {
+            return;
+        }
+        TextView button = MuiUi.textFixed(ctx, "Мировые проекты", 19F * s, 0xFF75E2FF, MuiUi.alumniBold());
+        button.setGravity(Gravity.CENTER);
+        GradientDrawable bg = MuiUi.solid(0xFF0A2145, d(14));
+        bg.setStroke(Math.max(1, d(1)), 0xFF347399);
+        button.setBackground(bg);
+        button.setOnHoverListener((v, event) -> {
+            boolean hover = event.getActionMasked() != MotionEvent.ACTION_HOVER_EXIT;
+            button.setTextColor(hover ? WHITE : 0xFF75E2FF);
+            return false;
+        });
+        button.setOnClickListener(v -> {
+            UiSounds.click();
+            Minecraft mc = Minecraft.getInstance();
+            mc.execute(() -> {
+                if (mc.getConnection() != null) mc.getConnection().sendCommand("project admin");
+            });
+        });
+        panel.addView(button, new AbsoluteLayout.LayoutParams(d(202), d(44), d(PANEL_W - 288F), d(23)));
     }
 
     /** Bell in the top-right corner: opens the notification inbox and shows the unread count. */
