@@ -1,9 +1,9 @@
 package com.coint.ui.client.menu;
 
-import com.coint.ui.client.L10n;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
+import net.minecraft.SharedConstants;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.ConnectScreen;
 import net.minecraft.client.gui.screens.Screen;
@@ -72,7 +72,7 @@ public final class CointServerStatus {
     /** Called from the client tick: refresh the status at most every 30 seconds. */
     public static void tick() {
         Minecraft mc = Minecraft.getInstance();
-        if (mc.level != null) return;
+        if (mc.level != null || mc.screen instanceof ConnectScreen) return;
         String address = primaryAddress();
         if (address.isBlank()) {
             known = false;
@@ -86,21 +86,16 @@ public final class CointServerStatus {
         nextPing = now + 30_000L;
         inFlight = true;
         attempted = true;
-        Thread thread = new Thread(CointServerStatus::pingPrimary, "COINT-ServerPing");
+        Thread thread = new Thread(() -> pingPrimary(address), "COINT-ServerPing");
         thread.setDaemon(true);
         thread.start();
     }
 
-    private static void pingPrimary() {
+    private static void pingPrimary(String address) {
         try {
-            String host = primaryAddress();
-            int port = 25565;
-            int colon = host.lastIndexOf(':');
-            if (colon > 0) {
-                port = Integer.parseInt(host.substring(colon + 1));
-                host = host.substring(0, colon);
-            }
-
+            ServerAddress target = ServerAddress.parseString(address);
+            String host = target.getHost();
+            int port = target.getPort();
             long start = System.nanoTime();
             try (Socket socket = new Socket()) {
                 socket.connect(new InetSocketAddress(host, port), 5000);
@@ -109,10 +104,12 @@ public final class CointServerStatus {
                 DataInputStream in = new DataInputStream(socket.getInputStream());
 
                 byte[] hostBytes = host.getBytes(StandardCharsets.UTF_8);
-                byte[] handshake = new byte[3 + varIntSize(hostBytes.length) + hostBytes.length + 2 + 1];
+                int protocol = SharedConstants.getCurrentVersion().getProtocolVersion();
+                byte[] handshake = new byte[1 + varIntSize(protocol) + varIntSize(hostBytes.length)
+                        + hostBytes.length + 2 + 1];
                 int i = 0;
                 handshake[i++] = 0x00;                       // packet id
-                i = writeVarInt(handshake, i, 761);          // 1.20.1 protocol
+                i = writeVarInt(handshake, i, protocol);
                 i = writeVarInt(handshake, i, hostBytes.length);
                 System.arraycopy(hostBytes, 0, handshake, i, hostBytes.length);
                 i += hostBytes.length;

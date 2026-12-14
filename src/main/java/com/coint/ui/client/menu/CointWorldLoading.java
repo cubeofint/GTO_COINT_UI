@@ -1,6 +1,8 @@
 package com.coint.ui.client.menu;
 
+import com.coint.ui.CointUiMod;
 import com.coint.ui.client.ClientPrefs;
+import io.netty.channel.Channel;
 import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
@@ -12,15 +14,25 @@ import net.minecraft.client.gui.screens.ProgressScreen;
 import net.minecraft.client.gui.screens.ReceivingLevelScreen;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.TitleScreen;
+import net.minecraft.client.multiplayer.ClientHandshakePacketListenerImpl;
+import net.minecraft.network.Connection;
+import net.minecraft.network.ConnectionProtocol;
+import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.progress.StoringChunkProgressListener;
 import net.minecraft.util.Mth;
+import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.client.event.ScreenEvent;
+import net.minecraftforge.event.TickEvent;
+import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.fml.common.Mod;
+import org.lwjgl.glfw.GLFW;
 
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
 import java.lang.reflect.Modifier;
 import java.util.Locale;
+import java.util.concurrent.RejectedExecutionException;
 
 /**
  * COINT-styled replacement for the vanilla world/server loading screens.
@@ -31,10 +43,15 @@ import java.util.Locale;
  * loading screen would stay forever. Subclasses inherit that lifecycle and only override
  * {@code render}.</p>
  *
- * <p>{@link ConnectScreen} has no level-completion check, so a thin shell with its own cancel
- * button is enough there.</p>
+ * <p>Keep the original {@link ConnectScreen} installed. Vanilla checks its identity before
+ * starting a connection, and owns the pending channel and cancellation callback.</p>
  */
+@Mod.EventBusSubscriber(modid = CointUiMod.MOD_ID, value = Dist.CLIENT)
 public final class CointWorldLoading {
+    private static final Field CONNECTION = connectField(Connection.class);
+    private static final Field STATUS = connectField(Component.class);
+    private static int connectTicks;
+
     private CointWorldLoading() {}
 
     public static void onOpening(ScreenEvent.Opening event) {
@@ -57,8 +74,6 @@ public final class CointWorldLoading {
             event.setNewScreen(new CointProgressScreen(progress));
         } else if (next instanceof DisconnectedScreen disconnected) {
             event.setNewScreen(new CointDisconnectedScreen(disconnected));
-        } else {
-            event.setNewScreen(new CointConnectScreen((ConnectScreen) next));
         }
     }
 
@@ -121,89 +136,76 @@ public final class CointWorldLoading {
         }
     }
 
-    /** ConnectScreen has no level-complete callback; the vanilla instance keeps ticking. */
-    private static final class CointConnectScreen extends Screen {
-        private final ConnectScreen original;
-        private boolean cancelHover;
-        private int bx;
-        private int by;
-        private static final int BW = 240;
-        private static final int BH = 30;
-
-        private CointConnectScreen(ConnectScreen original) {
-            super(Component.empty());
-            this.original = original;
+    // A login protocol switch can leave Netty with auto-read enabled but OP_READ cleared.
+    // Re-arm the same channel once per second, even when custom loading visuals are disabled.
+    @SubscribeEvent
+    public static void onConnectTick(TickEvent.ClientTickEvent event) {
+        if (event.phase != TickEvent.Phase.END) return;
+        if (!(Minecraft.getInstance().screen instanceof ConnectScreen screen)) {
+            connectTicks = 0;
+            return;
         }
-
-        @Override
-        protected void init() {
-            try {
-                original.init(minecraft, width, height);
-            } catch (Throwable ignored) {
-                // the status field is set in the constructor, tick/render still work
-            }
-            super.init();
-            bx = (width - BW) / 2;
-            by = height - 62;
+        if (++connectTicks < 20) return;
+        connectTicks = 0;
+        if (!(connectValue(screen, CONNECTION) instanceof Connection connection) || !connection.isConnected()) return;
+        Channel channel = connection.channel();
+        try {
+            channel.eventLoop().execute(() -> {
+                // Check on the event loop so we never override a deliberate pause or read in PLAY.
+                if (channel.isActive() && channel.config().isAutoRead()
+                        && channel.attr(Connection.ATTRIBUTE_PROTOCOL).get() == ConnectionProtocol.LOGIN
+                        && connection.getPacketListener() instanceof ClientHandshakePacketListenerImpl) {
+                    channel.read();
+                }
+            });
+        } catch (RejectedExecutionException ignored) {
+            // The client is shutting down.
         }
+    }
 
-        @Override
-        public void render(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
-            CointSplash.render(g, g.guiWidth(), g.guiHeight(), -1F, 1F, Util.getMillis(),
-                    connectStatus(original));
-            drawStyledButton(g, bx, by, BW, BH,
-                    Component.translatable("gui.cancel").getString(), cancelHover);
+    // Only restyle the existing button. Its callback also cancels a connection still in progress.
+    private static Button cancelButton(Screen screen) {
+        if (!(screen instanceof ConnectScreen) || !ClientPrefs.customLoading() || !CointSplash.available()) {
+            return null;
         }
-
-        @Override
-        public void renderBackground(GuiGraphics g) {
-            // the COINT splash already painted an opaque backdrop
-        }
-
-        @Override
-        public void mouseMoved(double mouseX, double mouseY) {
-            cancelHover = inside(mouseX, mouseY, bx, by, BW, BH);
-        }
-
-        @Override
-        public boolean mouseClicked(double mouseX, double mouseY, int button) {
-            if (button == 0 && inside(mouseX, mouseY, bx, by, BW, BH)) {
-                close();
-                return true;
-            }
-            return super.mouseClicked(mouseX, mouseY, button);
-        }
-
-        @Override
-        public void onClose() {
-            close();
-        }
-
-        private void close() {
-            try {
-                original.onClose();
-            } catch (Throwable ignored) {
-                minecraft.setScreen(null);
+        for (var child : screen.children()) {
+            if (child instanceof Button button && CommonComponents.GUI_CANCEL.equals(button.getMessage())) {
+                return button;
             }
         }
+        return null;
+    }
 
-        @Override
-        public void tick() {
-            try {
-                original.tick();
-            } catch (Throwable ignored) {
-                // never let the vanilla screen break the shell
-            }
-        }
+    @SubscribeEvent
+    public static void onConnectInit(ScreenEvent.Init.Post event) {
+        Screen screen = event.getScreen();
+        Button cancel = cancelButton(screen);
+        if (cancel == null) return;
+        cancel.setWidth(Mth.clamp(screen.width - 16, 1, 240));
+        cancel.setHeight(30);
+        cancel.setX((screen.width - cancel.getWidth()) / 2);
+        cancel.setY(screen.height - 62);
+    }
 
-        @Override
-        public boolean isPauseScreen() {
-            return false;
-        }
+    @SubscribeEvent
+    public static void onConnectRender(ScreenEvent.Render.Pre event) {
+        if (!(event.getScreen() instanceof ConnectScreen screen)) return;
+        Button cancel = cancelButton(screen);
+        if (cancel == null || !cancel.visible) return;
+        GuiGraphics g = event.getGuiGraphics();
+        CointSplash.render(g, g.guiWidth(), g.guiHeight(), -1F, 1F, Util.getMillis(), connectStatus(screen));
+        drawStyledButton(g, cancel.getX(), cancel.getY(), cancel.getWidth(), cancel.getHeight(),
+                cancel.getMessage().getString(), cancel.isFocused() || cancel.isMouseOver(event.getMouseX(), event.getMouseY()));
+        if (CointSplash.available()) event.setCanceled(true);
+    }
 
-        @Override
-        public boolean shouldCloseOnEsc() {
-            return true;
+    @SubscribeEvent
+    public static void onConnectKey(ScreenEvent.KeyPressed.Pre event) {
+        if (event.getKeyCode() != GLFW.GLFW_KEY_ESCAPE) return;
+        Button cancel = cancelButton(event.getScreen());
+        if (cancel != null && cancel.active && cancel.visible) {
+            event.setCanceled(true);
+            cancel.onPress();
         }
     }
 
@@ -404,18 +406,28 @@ public final class CointWorldLoading {
         return "";
     }
 
-    private static String connectStatus(ConnectScreen screen) {        try {
-            for (Field field : ConnectScreen.class.getDeclaredFields()) {
-                if (field.getType() != Component.class || Modifier.isStatic(field.getModifiers())) {
-                    continue;
-                }
-                field.setAccessible(true);
-                Object value = field.get(screen);
-                if (value instanceof Component component) return component.getString();
-            }
-        } catch (Throwable ignored) {
-            // fall through to the translation key
+    // The mutable fields are unique by type in 1.20.1. Exclude the final failure title.
+    private static Field connectField(Class<?> type) {
+        for (Field field : ConnectScreen.class.getDeclaredFields()) {
+            int modifiers = field.getModifiers();
+            if (field.getType() == type && !Modifier.isStatic(modifiers) && !Modifier.isFinal(modifiers)
+                    && field.trySetAccessible()) return field;
         }
-        return Component.translatable("connect.connecting").getString();
+        CointUiMod.LOGGER.warn("Could not access ConnectScreen field of type {}", type.getSimpleName());
+        return null;
+    }
+
+    private static Object connectValue(ConnectScreen screen, Field field) {
+        if (field == null) return null;
+        try {
+            return field.get(screen);
+        } catch (IllegalAccessException ignored) {
+            return null;
+        }
+    }
+
+    private static String connectStatus(ConnectScreen screen) {
+        return connectValue(screen, STATUS) instanceof Component status ? status.getString()
+                : Component.translatable("connect.connecting").getString();
     }
 }
