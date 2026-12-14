@@ -810,7 +810,7 @@ public final class CaseOpenFragment extends Fragment {
         GradientDrawable pillBg = MuiUi.solid(withAlpha(color, 0xE6), d(8));
         pill.setBackground(pillBg);
         addText(pill, rarityLabel(rarity).toUpperCase(java.util.Locale.ROOT), 11.5F,
-                MuiUi.alumniBold(), 0xFF0A0F18, 0F, 0F, 150F, 22F, Gravity.CENTER);
+                MuiUi.alumniBold(), 0xFF0A0F18, 0F, 0F, 170F, 24F, Gravity.CENTER);
         card.addView(pill, at(170F, 24F, 125F, 10F));
 
         ItemSurface icon = new ItemSurface(ctx, result.reward());

@@ -67,6 +67,7 @@ public final class CointCommand {
                         .then(admin(com.coint.ui.command.BoardCommand.subtree()))
                         .then(admin(com.coint.ui.command.CardCommand.subtree()))
                         .then(admin(com.coint.ui.command.PrivilegeCommand.subtree()))
+                        .then(admin(com.coint.ui.metrics.MetricsCommand.subtree()))
                         .then(admin(com.coint.ui.discord.WebhookCommand.subtree()))
         );
         attach(root, "com.coint.economy.command.EconomyCommands", "cointSubtree");
@@ -213,11 +214,15 @@ public final class CointCommand {
                 line(ctx, "/coint cases — список кейсов", "/coint cases");
                 line(ctx, "/coint cases give <игрок> <id> [кол-во] — выдать", "/coint cases give Steve scrap");
                 line(ctx, "/coint cases take <игрок> <id> [кол-во] — забрать", "/coint cases take Steve scrap");
-                line(ctx, "/coint cases create <id> — создать из сундука перед тобой", "/coint cases create mycase");
+                line(ctx, "/coint cases create <название> <арт> — новая карточка", "/coint cases create Мой куб mycase");
                 line(ctx, "/coint cases remove <id> — удалить", "/coint cases remove mycase");
                 line(ctx, "/coint cases inspect <id> — NBT и содержимое", "/coint cases inspect scrap");
+                line(ctx, "/coint cases dump <id> — выложить пул в сундук перед тобой",
+                        "/coint cases dump scrap");
+                line(ctx, "/coint cases import <id> — собрать пул из сундука", "/coint cases import scrap");
                 line(ctx, "/coint cases export [all|<id>] — выгрузить JSON", "/coint cases export all");
                 line(ctx, "/coint cases reload — перечитать cases.json", "/coint cases reload");
+                line(ctx, "/coint metrics — статистика покупок BP и кейсов (OP)", "/coint metrics");
                 line(ctx, "/coint case give_daily|reset_daily <игрок> — ежедневный кейс",
                         "/coint case give_daily Steve");
             }

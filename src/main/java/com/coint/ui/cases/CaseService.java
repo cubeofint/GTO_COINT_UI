@@ -19,7 +19,7 @@ public final class CaseService {
     /** Opens without a legendary before the next one is guaranteed. */
     public static final int GUARANTEE_OPENS = 10;
 
-    private record Pending(String caseId, ItemStack reward) {
+    private record Pending(String caseId, ItemStack reward, boolean mystical) {
     }
 
     private static final Map<UUID, Pending> PENDING = new ConcurrentHashMap<>();
@@ -70,8 +70,9 @@ public final class CaseService {
         }
 
         // The reward is reserved until the client finishes the reel and asks for it.
-        PENDING.put(player.getUUID(), new Pending(def.id, reward.copy()));
         String rarity = CaseCatalog.rewardRarity(picked, def.totalWeight());
+        boolean mystical = "mystical".equalsIgnoreCase(rarity);
+        PENDING.put(player.getUUID(), new Pending(def.id, reward.copy(), mystical));
         if (hasLegendary(def)) {
             // Only the forced guarantee consumes the counter: a natural mystical drop
             // does not "burn" the progress the player already earned.
@@ -83,6 +84,7 @@ public final class CaseService {
         int remaining = CaseInventory.count(player, def.id);
         CaseNetwork.result(player, def.id, reward, RESULT_INDEX, reel, remaining);
         CaseNetwork.sync(player);
+        com.coint.ui.metrics.MetricsData.caseOpened(player);
 
         CointUiMod.LOGGER.info(
                 "[Cases] {} opening {} -> {} x{} nbt={} (left {}, pity {}{})",
@@ -109,6 +111,10 @@ public final class CaseService {
         PENDING.remove(player.getUUID());
         CaseNetwork.claimed(player, caseId);
         CaseNetwork.sync(player);
+        if (pending.mystical()) {
+            // Use the stored stack: inventory.add() consumed the copy above down to x0.
+            announceMystical(player, pending.caseId(), pending.reward());
+        }
         CointUiMod.LOGGER.info("[Cases] {} claimed {} x{}",
                 player.getGameProfile().getName(), pending.caseId(), granted.getCount());
     }
@@ -121,6 +127,47 @@ public final class CaseService {
         if (!player.getInventory().add(granted)) {
             player.drop(granted, false);
         }
+        if (pending.mystical()) {
+            announceMystical(player, pending.caseId(), pending.reward());
+        }
+    }
+
+    /**
+     * Chat-only announcement for a mystical drop (no sound). Colours use exact RGB values from the
+     * case UI: the mystical tier accent ({@link CaseCatalog#rewardColor}) and the case card tint
+     * ({@link CaseCatalog#gradeColor}) so the chat line matches the card and the item tile.
+     */
+    private static void announceMystical(ServerPlayer player, String caseId, ItemStack reward) {
+        try {
+            if (player.getServer() == null || reward == null || reward.isEmpty()) return;
+            CaseDefinition def = CaseCatalog.byId(caseId);
+            String caseName = def == null ? caseId : def.name;
+            int mystical = CaseCatalog.rewardColor("mystical") & 0xFFFFFF;
+            int caseTint = CaseCatalog.gradeColor(def == null ? null : def.grade) & 0xFFFFFF;
+            // Empty root with default style so the reward's hover name does not inherit bold.
+            net.minecraft.network.chat.MutableComponent line = net.minecraft.network.chat.Component.empty();
+            line.append(chatPart("✦ ", mystical, true));
+            line.append(chatPart("Игрок ", 0xFFFFFF, false));
+            line.append(chatPart(player.getScoreboardName(), 0x55FFFF, true));
+            line.append(chatPart(" выбил ", 0xFFFFFF, false));
+            line.append(chatPart("МИФИЧЕСКИЙ", mystical, true));
+            line.append(chatPart(" предмет из кейса ", 0xFFFFFF, false));
+            line.append(chatPart(caseName, caseTint, true));
+            line.append(chatPart(": ", 0xFFFFFF, false));
+            line.append(reward.getHoverName().copy());
+            line.append(chatPart(" x" + reward.getCount(), 0xAAAAAA, false));
+            player.getServer().getPlayerList().broadcastSystemMessage(line, false);
+        } catch (Throwable ignored) {
+            // announcement must never break the opening flow
+        }
+    }
+
+    private static net.minecraft.network.chat.MutableComponent chatPart(String text, int rgb, boolean bold) {
+        net.minecraft.network.chat.MutableComponent part = net.minecraft.network.chat.Component.literal(text);
+        part.setStyle(net.minecraft.network.chat.Style.EMPTY
+                .withColor(net.minecraft.network.chat.TextColor.fromRgb(rgb & 0xFFFFFF))
+                .withBold(bold));
+        return part;
     }
 
     /** True when the whole stack can be merged into an existing stack or an empty slot. */

@@ -34,7 +34,10 @@ public final class FTBTeamsBridge {
             if (!(optional instanceof Optional<?> opt) || opt.isEmpty()) return null;
             Object team = opt.get();
             Object owner = ownerMethod.invoke(team);
-            return owner instanceof UUID id ? id : null;
+            if (!(owner instanceof UUID id)) return null;
+            // FTB Teams hands out an all-zero UUID for "no owner" (solo/personal team);
+            // treating that as a foreign owner hid every solo player from the boards.
+            return id.getMostSignificantBits() == 0L && id.getLeastSignificantBits() == 0L ? null : id;
         } catch (Throwable ignored) {
             return null;
         }

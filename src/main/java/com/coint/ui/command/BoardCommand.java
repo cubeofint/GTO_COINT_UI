@@ -44,7 +44,63 @@ public final class BoardCommand {
                 .then(Commands.literal("remove").executes(BoardCommand::remove))
                 .then(Commands.literal("clear").executes(BoardCommand::clear))
                 .then(Commands.literal("refresh").executes(BoardCommand::refresh))
-                .then(Commands.literal("list").executes(BoardCommand::list));
+                .then(Commands.literal("list").executes(BoardCommand::list))
+                .then(Commands.literal("tech")
+                        .executes(BoardCommand::techInfo)
+                        .then(Commands.argument("player",
+                                        net.minecraft.commands.arguments.EntityArgument.player())
+                                .executes(BoardCommand::techInfo)));
+    }
+
+    /** Prints everything the tech-race pipeline sees for a player (why they are or are not on the board). */
+    private static int techInfo(CommandContext<CommandSourceStack> ctx) {
+        ServerPlayer target = ctx.getSource().getPlayer();
+        try {
+            target = net.minecraft.commands.arguments.EntityArgument.getPlayer(ctx, "player");
+        } catch (Throwable ignored) {
+            // no argument: inspect the sender
+        }
+        if (target == null) {
+            ctx.getSource().sendFailure(Component.literal("Укажи игрока: /coint board tech <игрок>"));
+            return 0;
+        }
+        final net.minecraft.server.MinecraftServer server = ctx.getSource().getServer();
+        final java.util.UUID id = target.getUUID();
+        StringBuilder out = new StringBuilder();
+        out.append("[TechRace] coint_ui ")
+                .append(net.minecraftforge.fml.ModList.get().getModContainerById("coint_ui")
+                        .map(container -> container.getModInfo().getVersion().toString())
+                        .orElse("?"))
+                .append(" | ").append(target.getScoreboardName()).append('\n');
+        out.append("  lp groups: ")
+                .append(com.coint.integration.LuckPermsBridge.groups(id)).append('\n');
+        out.append("  lp inherited: ")
+                .append(com.coint.integration.LuckPermsBridge.inheritedGroups(id)).append('\n');
+        out.append("  ftb ranks: ")
+                .append(com.coint.ui.leaderboard.FtbRanksBridge.keys(target)).append('\n');
+        out.append("  tiers: ")
+                .append(com.coint.economy.economy.EconomyConfig.tradeTiers()).append('\n');
+        int epoch = com.coint.ui.leaderboard.TechRaceService.epochOf(target);
+        out.append("  epoch: ").append(epoch).append(" (")
+                .append(com.coint.ui.leaderboard.TechRaceService.epochName(epoch)).append(")\n");
+        out.append("  staff hidden: ")
+                .append(com.coint.ui.leaderboard.LeaderboardService.isStaffHidden(id))
+                .append('\n');
+        out.append("  ftb owner: ")
+                .append(com.coint.ui.leaderboard.FTBTeamsBridge.ownerOf(id)).append('\n');
+        var entry = com.coint.ui.leaderboard.TechRaceData.get(server).entry(id);
+        out.append("  recorded: ").append(entry == null ? "none"
+                : (entry.epochName + " (" + entry.epoch + ") @" + entry.reachedSeconds + "s")).append('\n');
+        var leaders = com.coint.ui.leaderboard.TechRaceService.leaders(server);
+        out.append("  leaders: ").append(leaders.size());
+        for (var leader : leaders) {
+            out.append(" | ").append(leader.name()).append(' ').append(leader.epochName())
+                    .append(' ').append(leader.seconds() / 3600L).append("h");
+        }
+        for (String line : out.toString().split("\n")) {
+            ctx.getSource().sendSuccess(() -> Component.literal(line), false);
+        }
+        return 1;
     }
 
     private static int place(CommandContext<CommandSourceStack> ctx) {

@@ -210,19 +210,135 @@ public final class CointSplash {
         g.fillGradient(0, 0, width, height, 0xFF03060C, 0xFF0B1626);
         drawBackdrop(g, width, height, s, t, 1F, now);
 
-        float wordW = Math.min(760F * s, width * 0.64F);
+        // Wordmark sits higher: the error card owns the centre of the screen.
+        float wordW = Math.min(620F * s, width * 0.50F);
         float wordH = wordW * WORD_H / WORD_W;
-        float wordY = height * 0.27F - wordH / 2F;
+        float wordY = height * 0.145F - wordH / 2F;
         blit(g, WORD, cx - wordW / 2F, wordY, wordW, wordH, WORD_W, WORD_H, 1F, 1F);
 
-        float fontW = width * 0.84F;
-        drawCentered(g, title, cx, height * 0.55F, fit(title, fontW, 2.2F * s), 0xFFFF8A9A, 1F);
-        drawCentered(g, reason, cx, height * 0.62F, fit(reason, fontW, 1.45F * s), INK, 1F);
-        drawCentered(g, details, cx, height * 0.67F, fit(details, fontW, 1.1F * s), MUTED, 1F);
+        // One readable block instead of three far-apart lines.
+        float cardW = Math.min(940F * s, width * 0.80F);
+        float cardH = Math.min(340F * s, height * 0.48F);
+        float cardX = cx - cardW / 2F;
+        float cardY = height * 0.315F;
+        drawErrorCard(g, cardX, cardY, cardW, cardH, s);
+
+        // Scales have a floor: on small windows the vanilla 8 px font stays unreadable.
+        float titleScale = Math.max(1.8F, 3.0F * s);
+        float reasonScale = Math.max(1.25F, 2.0F * s);
+        float detailScale = Math.max(0.95F, 1.35F * s);
+
+        String detail = details == null ? "" : details.trim();
+        if (detail.equals(reason)) detail = "";
+        if (detail.length() > 140) detail = detail.substring(0, 139) + "…";
+
+        float gap1 = 12F + 6F * s;
+        float gap2 = 8F + 4F * s;
+        float block = 9F * titleScale + gap1 + 9F * reasonScale
+                + (detail.isEmpty() ? 0F : gap2 + 9F * detailScale);
+        float y = cardY + Math.max(16F * s, (cardH - block) / 2F);
+
+        // Accent rule above the headline (fades out at both ends).
+        float ruler = Math.min(150F * s, cardW * 0.22F);
+        int ruleY0 = Math.round(y - 15F * s);
+        int ruleY1 = Math.round(y - 12F * s);
+        g.fillGradient(Math.round(cx - ruler / 2F), ruleY0, Math.round(cx - ruler / 8F), ruleY1,
+                0x00FF6B6B, 0xFFFF6B6B);
+        g.fillGradient(Math.round(cx + ruler / 8F), ruleY0, Math.round(cx + ruler / 2F), ruleY1,
+                0xFFFF6B6B, 0x00FF6B6B);
+
+        drawCentered(g, title, cx, y, fit(title, cardW * 0.86F, titleScale), 0xFFFF8A9A, 1F);
+        y += 9F * titleScale + gap1;
+        drawCentered(g, reason, cx, y, fit(reason, cardW * 0.86F, reasonScale), 0xFFEAF0FF, 1F);
+        if (!detail.isEmpty()) {
+            y += 9F * reasonScale + gap2;
+            drawCentered(g, detail, cx, y, fit(detail, cardW * 0.90F, detailScale), 0xFF8FA4C8, 1F);
+        }
 
         float margin = Math.max(40F, width * 0.035F);
         drawLeft(g, L10n.tr("coint_ui.menu.legal1"), margin, height - 34F * s, 0.78F * s, DIM, 0.75F);
         drawLeft(g, L10n.tr("coint_ui.menu.legal2"), margin, height - 22F * s, 0.78F * s, MUTED, 0.75F);
+    }
+
+    /** Rounded plate in the design-system palette: 1 px border, vertical gradient, red accent. */
+    private static void drawErrorCard(GuiGraphics g, float x, float y, float w, float h, float s) {
+        int x0 = Math.round(x);
+        int y0 = Math.round(y);
+        int x1 = Math.round(x + w);
+        int y1 = Math.round(y + h);
+        int radius = Math.max(8, Math.round(14F * s));
+        fillRoundRect(g, x0, y0, x1, y1, radius, 0xCC2F6BD8);
+        fillRoundRectGradient(g, x0 + 1, y0 + 1, x1 - 1, y1 - 1, Math.max(2, radius - 1),
+                0xFF061020, 0xFF0A1A33);
+        int inset = Math.max(2, radius / 2);
+        g.fillGradient(x0 + inset, y0 + 2, x1 - inset, y0 + 4, 0x55FF6B6B, 0x00FF6B6B);
+    }
+
+    /** Rounded rectangle, solid colour, drawn as scanlines so it sits in one batch. */
+    public static void fillRoundRect(GuiGraphics g, int x0, int y0, int x1, int y1,
+                                     int radius, int color) {
+        if (x1 <= x0 || y1 <= y0) return;
+        int r = Math.max(0, Math.min(radius, Math.min((x1 - x0) / 2, (y1 - y0) / 2)));
+        if (r == 0) {
+            g.fill(x0, y0, x1, y1, color);
+            return;
+        }
+        int coreTop = y0 + r;
+        int coreBottom = y1 - r;
+        if (coreBottom > coreTop) g.fill(x0, coreTop, x1, coreBottom, color);
+        for (int y = y0; y < Math.min(coreTop, y1); y++) {
+            int inset = roundInset(y, y0, y1, r);
+            g.fill(x0 + inset, y, x1 - inset, y + 1, color);
+        }
+        for (int y = Math.max(coreBottom, y0); y < y1; y++) {
+            int inset = roundInset(y, y0, y1, r);
+            g.fill(x0 + inset, y, x1 - inset, y + 1, color);
+        }
+    }
+
+    /** Rounded rectangle with a vertical gradient. */
+    public static void fillRoundRectGradient(GuiGraphics g, int x0, int y0, int x1, int y1,
+                                             int radius, int top, int bottom) {
+        if (x1 <= x0 || y1 <= y0) return;
+        int r = Math.max(0, Math.min(radius, Math.min((x1 - x0) / 2, (y1 - y0) / 2)));
+        int height = y1 - y0;
+        if (r == 0) {
+            g.fillGradient(x0, y0, x1, y1, top, bottom);
+            return;
+        }
+        int coreTop = y0 + r;
+        int coreBottom = y1 - r;
+        float span = Math.max(1F, height - 1F);
+        if (coreBottom > coreTop) {
+            g.fillGradient(x0, coreTop, x1, coreBottom,
+                    mixColor(top, bottom, (coreTop - y0) / span),
+                    mixColor(top, bottom, (coreBottom - y0) / span));
+        }
+        for (int y = y0; y < Math.min(coreTop, y1); y++) {
+            int inset = roundInset(y, y0, y1, r);
+            g.fill(x0 + inset, y, x1 - inset, y + 1, mixColor(top, bottom, (y - y0) / span));
+        }
+        for (int y = Math.max(coreBottom, y0); y < y1; y++) {
+            int inset = roundInset(y, y0, y1, r);
+            g.fill(x0 + inset, y, x1 - inset, y + 1, mixColor(top, bottom, (y - y0) / span));
+        }
+    }
+
+    private static int roundInset(int y, int y0, int y1, int r) {
+        int fromEdge = Math.min(y - y0, y1 - 1 - y);
+        if (fromEdge >= r) return 0;
+        double dy = r - fromEdge - 0.5D;
+        return (int) Math.round(r - Math.sqrt(Math.max(0D, (double) r * r - dy * dy)));
+    }
+
+    private static int mixColor(int from, int to, float t) {
+        t = Mth.clamp(t, 0F, 1F);
+        int a = Math.round(((from >>> 24) & 255)
+                + (((to >>> 24) & 255) - ((from >>> 24) & 255)) * t);
+        int r = Math.round(((from >> 16) & 255) + (((to >> 16) & 255) - ((from >> 16) & 255)) * t);
+        int g = Math.round(((from >> 8) & 255) + (((to >> 8) & 255) - ((from >> 8) & 255)) * t);
+        int b = Math.round((from & 255) + ((to & 255) - (from & 255)) * t);
+        return (a << 24) | (r << 16) | (g << 8) | b;
     }
 
     private static float fit(String text, float maxWidth, float preferred) {

@@ -3,7 +3,7 @@
   "cases": [
     {
       "id": "scrap",
-      "name": "Базовый кейс",
+      "name": "Базовый куб",
       "grade": "common",
       "icon": "gtceu:lv_electric_motor",
       "rolls": 1,
@@ -106,7 +106,7 @@
         },
         {
           "item": "minecraft:light_gray_shulker_box",
-          "nbt": "{BlockEntityTag:{Items:[{Count:1b,Slot:0b,id:\"gtceu:primitive_blast_furnace\"},{Count:2b,Slot:1b,id:\"gtocore:primitive_blast_furnace_hatch\"},{Count:32b,Slot:2b,id:\"gtceu:firebricks\"},{Count:1b,Slot:3b,id:\"gtmthings:advanced_terminal\"},{Count:2b,Slot:4b,id:\"minecraft:hopper\"}],id:\"minecraft:shulker_box\"},RepairCost:0,display:{Name:'{\"text\":\"Набор \\\\\"Примитивная доменная печь\\\\\"\"}'}}",
+          "nbt": "{BlockEntityTag:{Items:[{Count:1b,Slot:0b,id:\"gtceu:primitive_blast_furnace\"},{Count:2b,Slot:1b,id:\"gtocore:primitive_blast_furnace_hatch\"},{Count:32b,Slot:2b,id:\"gtceu:firebricks\"},{Count:1b,Slot:3b,id:\"gtmthings:advanced_terminal\"},{Count:2b,Slot:4b,id:\"minecraft:hopper\"}],id:\"minecraft:shulker_box\"},RepairCost:0,display:{Name:\u0027{\"text\":\"Набор \\\\\"Примитивная доменная печь\\\\\"\"}\u0027}}",
           "min": 1,
           "max": 1,
           "weight": 1,
@@ -154,7 +154,7 @@
         },
         {
           "item": "minecraft:shulker_box",
-          "nbt": "{BlockEntityTag:{Items:[{Count:1b,Slot:0b,id:\"gtocore:large_coke_oven\"},{Count:3b,Slot:1b,id:\"gtceu:coke_oven_hatch\"},{Count:64b,Slot:2b,id:\"gtceu:coke_oven_bricks\"},{Count:31b,Slot:3b,id:\"gtceu:coke_oven_bricks\"},{Count:1b,Slot:4b,id:\"gtmthings:advanced_terminal\"}],id:\"minecraft:shulker_box\"},RepairCost:0,display:{Name:'{\"text\":\"Набор \\\\\"Коксовая печь\\\\\"\"}'}}",
+          "nbt": "{BlockEntityTag:{Items:[{Count:1b,Slot:0b,id:\"gtocore:large_coke_oven\"},{Count:3b,Slot:1b,id:\"gtceu:coke_oven_hatch\"},{Count:64b,Slot:2b,id:\"gtceu:coke_oven_bricks\"},{Count:31b,Slot:3b,id:\"gtceu:coke_oven_bricks\"},{Count:1b,Slot:4b,id:\"gtmthings:advanced_terminal\"}],id:\"minecraft:shulker_box\"},RepairCost:0,display:{Name:\u0027{\"text\":\"Набор \\\\\"Коксовая печь\\\\\"\"}\u0027}}",
           "min": 1,
           "max": 1,
           "weight": 1,
@@ -194,7 +194,7 @@
         },
         {
           "item": "minecraft:brown_shulker_box",
-          "nbt": "{BlockEntityTag:{Items:[{Count:1b,Slot:0b,id:\"gtceu:primitive_pump\"},{Count:1b,Slot:1b,id:\"gtceu:pump_hatch\"},{Count:10b,Slot:2b,id:\"gtceu:pump_deck\"},{Count:10b,Slot:3b,id:\"gtceu:treated_wood_frame\"},{Count:1b,Slot:4b,id:\"gtmthings:advanced_terminal\"},{Count:32b,Slot:5b,id:\"gtceu:bronze_large_fluid_pipe\"}],id:\"minecraft:shulker_box\"},RepairCost:0,display:{Name:'{\"text\":\"Набор \\\\\"Примитивная помпа\\\\\"\"}'}}",
+          "nbt": "{BlockEntityTag:{Items:[{Count:1b,Slot:0b,id:\"gtceu:primitive_pump\"},{Count:1b,Slot:1b,id:\"gtceu:pump_hatch\"},{Count:10b,Slot:2b,id:\"gtceu:pump_deck\"},{Count:10b,Slot:3b,id:\"gtceu:treated_wood_frame\"},{Count:1b,Slot:4b,id:\"gtmthings:advanced_terminal\"},{Count:32b,Slot:5b,id:\"gtceu:bronze_large_fluid_pipe\"}],id:\"minecraft:shulker_box\"},RepairCost:0,display:{Name:\u0027{\"text\":\"Набор \\\\\"Примитивная помпа\\\\\"\"}\u0027}}",
           "min": 1,
           "max": 1,
           "weight": 1,
@@ -328,446 +328,11 @@
           "weight": 2,
           "rarity": "uncommon"
         }
-      ],
-      "hidden": false,
-      "order": -1,
-      "image": ""
-    },
-    {
-      "id": "industrial",
-      "name": "Промышленный кейс",
-      "grade": "uncommon",
-      "icon": "gtceu:mv_electric_motor",
-      "rolls": 1,
-      "pool": [
-        {
-          "item": "minecraft:brown_shulker_box",
-          "nbt": "{BlockEntityTag:{Items:[{Count:1b,Slot:0b,id:\"ae2:controller\"},{Count:1b,Slot:1b,id:\"ae2:crafting_terminal\"},{Count:1b,Slot:2b,id:\"ae2:drive\"},{Count:1b,Slot:3b,id:\"ae2:fluid_storage_cell_16k\",tag:{}},{Count:1b,Slot:4b,id:\"ae2:fluid_storage_cell_16k\"},{Count:16b,Slot:5b,id:\"ae2:fluix_smart_cable\"},{Count:1b,Slot:6b,id:\"ae2:item_storage_cell_64k\",tag:{}},{Count:1b,Slot:7b,id:\"ae2:item_storage_cell_64k\",tag:{}},{Count:1b,Slot:8b,id:\"ae2:item_storage_cell_64k\",tag:{}},{Count:1b,Slot:9b,id:\"ae2:item_storage_cell_64k\",tag:{}},{Count:1b,Slot:10b,id:\"ae2:item_storage_cell_64k\",tag:{}},{Count:1b,Slot:11b,id:\"ae2:item_storage_cell_64k\",tag:{}},{Count:1b,Slot:12b,id:\"ae2:item_storage_cell_64k\",tag:{}},{Count:1b,Slot:13b,id:\"appbot:mana_storage_cell_16k\",tag:{}},{Count:1b,Slot:14b,id:\"ae2:portable_item_cell_16k\",tag:{internalCurrentPower:20000.0d}},{Count:1b,Slot:15b,id:\"ae2:storage_bus\"}],id:\"minecraft:shulker_box\"},display:{Name:'{\"text\":\"Стартовый набор АЕ2\"}'}}",
-          "min": 1,
-          "max": 1,
-          "weight": 1,
-          "rarity": "mystical"
-        },
-        {
-          "item": "gtceu:lv_super_tank",
-          "nbt": "",
-          "min": 8,
-          "max": 8,
-          "weight": 1,
-          "rarity": "mystical"
-        },
-        {
-          "item": "gtocore:dark_steel_vajra",
-          "nbt": "{Charge:1600000L,DisallowContainerItem:0b,GT.Behaviours:{Mode:2b},GT.Tool:{Damage:0},HideFlags:2,MaxCharge:1600000L}",
-          "min": 1,
-          "max": 1,
-          "weight": 1,
-          "rarity": "mystical"
-        },
-        {
-          "item": "gtceu:hv_solar_panel",
-          "nbt": "",
-          "min": 1,
-          "max": 1,
-          "weight": 1,
-          "rarity": "mystical"
-        },
-        {
-          "item": "gtocore:universal_circuit_hv",
-          "nbt": "",
-          "min": 8,
-          "max": 8,
-          "weight": 1,
-          "rarity": "mystical"
-        },
-        {
-          "item": "sophisticatedbackpacks:netherite_backpack",
-          "nbt": "{contentsUuid:[I;-2019297033,779240856,-1260507582,599100770],inventorySlots:120,renderInfo:{upgradeItems:[{Count:1b,id:\"minecraft:air\"},{Count:1b,id:\"minecraft:air\"},{Count:1b,id:\"minecraft:air\"},{Count:1b,id:\"minecraft:air\"},{Count:1b,id:\"minecraft:air\"},{Count:1b,id:\"minecraft:air\"},{Count:1b,id:\"minecraft:air\"}]},upgradeSlots:7}",
-          "min": 1,
-          "max": 1,
-          "weight": 1,
-          "rarity": "mystical"
-        },
-        {
-          "item": "gtceu:mv_vanadium_steel_drill",
-          "nbt": "{DisallowContainerItem:0b,GT.Behaviours:{AoEColumn:1,AoELayer:2,AoERow:1},GT.Tool:{Damage:0},HideFlags:2}",
-          "min": 1,
-          "max": 1,
-          "weight": 1,
-          "rarity": "legendary"
-        },
-        {
-          "item": "gtocore:universal_circuit_mv",
-          "nbt": "",
-          "min": 16,
-          "max": 16,
-          "weight": 1,
-          "rarity": "legendary"
-        },
-        {
-          "item": "gtceu:mv_solar_panel",
-          "nbt": "",
-          "min": 1,
-          "max": 1,
-          "weight": 1,
-          "rarity": "legendary"
-        },
-        {
-          "item": "gtceu:portable_scanner",
-          "nbt": "{Charge:100000L}",
-          "min": 1,
-          "max": 1,
-          "weight": 1,
-          "rarity": "legendary"
-        },
-        {
-          "item": "functionalstorage:gold_upgrade",
-          "nbt": "",
-          "min": 32,
-          "max": 32,
-          "weight": 1,
-          "rarity": "legendary"
-        },
-        {
-          "item": "botania:elven_spreader",
-          "nbt": "",
-          "min": 4,
-          "max": 4,
-          "weight": 1,
-          "rarity": "legendary"
-        },
-        {
-          "item": "minecraft:white_shulker_box",
-          "nbt": "{BlockEntityTag:{Items:[{Count:16b,Slot:0b,id:\"minecraft:diamond\"},{Count:64b,Slot:1b,id:\"gtceu:bronze_ingot\"},{Count:64b,Slot:2b,id:\"minecraft:iron_ingot\"},{Count:64b,Slot:3b,id:\"minecraft:gold_ingot\"},{Count:64b,Slot:4b,id:\"gtceu:silver_ingot\"},{Count:16b,Slot:5b,id:\"gtceu:red_alloy_ingot\"},{Count:64b,Slot:6b,id:\"gtceu:wrought_iron_ingot\"},{Count:64b,Slot:7b,id:\"minecraft:redstone\"},{Count:64b,Slot:8b,id:\"minecraft:coal_block\"},{Count:64b,Slot:9b,id:\"gtceu:tin_alloy_ingot\"},{Count:64b,Slot:10b,id:\"gtceu:potin_ingot\"},{Count:64b,Slot:11b,id:\"gtceu:damascus_steel_ingot\"},{Count:64b,Slot:12b,id:\"ad_astra:steel_ingot\"},{Count:64b,Slot:13b,id:\"minecraft:copper_ingot\"},{Count:64b,Slot:14b,id:\"gtceu:tin_ingot\"},{Count:64b,Slot:15b,id:\"gtceu:lead_ingot\"},{Count:64b,Slot:16b,id:\"minecraft:lapis_lazuli\"},{Count:64b,Slot:17b,id:\"minecraft:coal_block\"}],id:\"minecraft:shulker_box\"},RepairCost:0,display:{Name:'{\"text\":\"Набор ресурсов \\\\\"Uranium\\\\\"\"}'}}",
-          "min": 1,
-          "max": 1,
-          "weight": 1,
-          "rarity": "legendary"
-        },
-        {
-          "item": "gtceu:prospector.hv",
-          "nbt": "{Charge:1600000L}",
-          "min": 1,
-          "max": 1,
-          "weight": 1,
-          "rarity": "epic"
-        },
-        {
-          "item": "minecraft:yellow_shulker_box",
-          "nbt": "{BlockEntityTag:{Items:[{Count:1b,Slot:0b,id:\"gtceu:pyrolyse_oven\"},{Count:10b,Slot:1b,id:\"gtceu:ulv_machine_casing\"},{Count:16b,Slot:2b,id:\"gtceu:cupronickel_coil_block\"},{Count:1b,Slot:3b,id:\"gtceu:auto_maintenance_hatch\"},{Count:1b,Slot:4b,id:\"gtceu:lv_muffler_hatch\"},{Count:1b,Slot:5b,id:\"gtceu:lv_energy_input_hatch\"},{Count:1b,Slot:6b,id:\"gtceu:mv_input_bus\"},{Count:1b,Slot:7b,id:\"gtceu:mv_input_hatch\"},{Count:1b,Slot:8b,id:\"gtceu:mv_output_bus\"},{Count:1b,Slot:9b,id:\"gtceu:mv_output_hatch\"},{Count:1b,Slot:10b,id:\"gtceu:lv_battery_buffer_4x\"},{Count:1b,Slot:11b,id:\"gtceu:lv_solar_panel\"},{Count:1b,Slot:12b,id:\"gtceu:lv_lithium_battery\"},{Count:1b,Slot:13b,id:\"gtmthings:advanced_terminal\"}],id:\"minecraft:shulker_box\"},RepairCost:0,display:{Name:'{\"text\":\"Набор \\\\\"Пиролизная печь\\\\\"\"}'}}",
-          "min": 1,
-          "max": 1,
-          "weight": 1,
-          "rarity": "epic"
-        },
-        {
-          "item": "minecraft:cyan_shulker_box",
-          "nbt": "{BlockEntityTag:{Items:[{Count:1b,Slot:0b,id:\"gtceu:electric_blast_furnace\"},{Count:16b,Slot:1b,id:\"gtceu:cupronickel_coil_block\"},{Count:16b,Slot:2b,id:\"gtceu:heatproof_machine_casing\"},{Count:2b,Slot:3b,id:\"gtceu:lv_energy_input_hatch\"},{Count:1b,Slot:4b,id:\"gtceu:auto_maintenance_hatch\"},{Count:1b,Slot:5b,id:\"gtceu:lv_muffler_hatch\"},{Count:1b,Slot:6b,id:\"gtceu:mv_output_hatch\"},{Count:2b,Slot:7b,id:\"gtceu:lv_solar_panel\"},{Count:1b,Slot:8b,id:\"gtceu:lv_battery_buffer_4x\"},{Count:2b,Slot:9b,id:\"gtceu:lv_lithium_battery\"},{Count:1b,Slot:10b,id:\"gtceu:mv_input_hatch\"},{Count:1b,Slot:11b,id:\"gtceu:mv_input_bus\"},{Count:1b,Slot:12b,id:\"gtmthings:advanced_terminal\"}],id:\"minecraft:shulker_box\"},RepairCost:0,display:{Name:'{\"text\":\"Набор \\\\\"Электрическая доменная печь\\\\\"\"}'}}",
-          "min": 1,
-          "max": 1,
-          "weight": 1,
-          "rarity": "epic"
-        },
-        {
-          "item": "gtocore:mana_steel_wing",
-          "nbt": "{Damage:0}",
-          "min": 1,
-          "max": 1,
-          "weight": 1,
-          "rarity": "epic"
-        },
-        {
-          "item": "gtceu:lv_steel_drill",
-          "nbt": "{DisallowContainerItem:0b,GT.Behaviours:{AoEColumn:1,AoELayer:0,AoERow:1},GT.Tool:{Damage:0},HideFlags:2}",
-          "min": 1,
-          "max": 1,
-          "weight": 1,
-          "rarity": "epic"
-        },
-        {
-          "item": "gtceu:vacuum_tube",
-          "nbt": "",
-          "min": 64,
-          "max": 64,
-          "weight": 1,
-          "rarity": "epic"
-        },
-        {
-          "item": "minecraft:orange_shulker_box",
-          "nbt": "{BlockEntityTag:{Items:[{Count:1b,Slot:0b,id:\"gtocore:steam_crusher\"},{Count:6b,Slot:1b,id:\"gtceu:bronze_pipe_casing\"},{Count:64b,Slot:2b,id:\"gtceu:steam_machine_casing\"},{Count:16b,Slot:3b,id:\"gtceu:bronze_gearbox\"},{Count:1b,Slot:4b,id:\"gtocore:steam_vent_hatch\"},{Count:1b,Slot:5b,id:\"gtceu:steam_input_bus\"},{Count:1b,Slot:6b,id:\"gtceu:steam_input_hatch\"},{Count:1b,Slot:7b,id:\"gtceu:steam_output_bus\"},{Count:13b,Slot:8b,id:\"gtceu:bronze_frame\"}],id:\"minecraft:shulker_box\"},RepairCost:0,display:{Name:'{\"text\":\"Набор \\\\\"Паровой рудодробитель\\\\\"\"}'}}",
-          "min": 1,
-          "max": 1,
-          "weight": 1,
-          "rarity": "epic"
-        },
-        {
-          "item": "ars_nouveau:jump_ring",
-          "nbt": "",
-          "min": 1,
-          "max": 1,
-          "weight": 1,
-          "rarity": "epic"
-        },
-        {
-          "item": "gtceu:lv_solar_panel",
-          "nbt": "",
-          "min": 2,
-          "max": 2,
-          "weight": 1,
-          "rarity": "rare"
-        },
-        {
-          "item": "gtceu:duct_tape",
-          "nbt": "",
-          "min": 16,
-          "max": 16,
-          "weight": 1,
-          "rarity": "rare"
-        },
-        {
-          "item": "jumbofurnace:jumbo_furnace",
-          "nbt": "",
-          "min": 64,
-          "max": 64,
-          "weight": 1,
-          "rarity": "rare"
-        },
-        {
-          "item": "minecraft:enchanting_table",
-          "nbt": "",
-          "min": 1,
-          "max": 1,
-          "weight": 1,
-          "rarity": "rare"
-        },
-        {
-          "item": "gtmthings:wireless_fluid_transfer_cover",
-          "nbt": "",
-          "min": 4,
-          "max": 4,
-          "weight": 1,
-          "rarity": "rare"
-        },
-        {
-          "item": "gtmthings:wireless_item_transfer_cover",
-          "nbt": "",
-          "min": 4,
-          "max": 4,
-          "weight": 1,
-          "rarity": "rare"
-        },
-        {
-          "item": "gtceu:auto_maintenance_hatch",
-          "nbt": "",
-          "min": 1,
-          "max": 1,
-          "weight": 1,
-          "rarity": "rare"
-        },
-        {
-          "item": "sophisticatedbackpacks:stack_upgrade_tier_3",
-          "nbt": "",
-          "min": 4,
-          "max": 4,
-          "weight": 1,
-          "rarity": "rare"
-        },
-        {
-          "item": "torchmaster:megatorch",
-          "nbt": "",
-          "min": 1,
-          "max": 1,
-          "weight": 2,
-          "rarity": "uncommon"
-        },
-        {
-          "item": "gtocore:energetic_alloy_block",
-          "nbt": "",
-          "min": 32,
-          "max": 32,
-          "weight": 2,
-          "rarity": "uncommon"
-        },
-        {
-          "item": "gtocore:pulsating_alloy_block",
-          "nbt": "",
-          "min": 32,
-          "max": 32,
-          "weight": 2,
-          "rarity": "uncommon"
-        },
-        {
-          "item": "gtocore:dark_steel_block",
-          "nbt": "",
-          "min": 32,
-          "max": 32,
-          "weight": 2,
-          "rarity": "uncommon"
-        },
-        {
-          "item": "gtceu:coke_block",
-          "nbt": "",
-          "min": 64,
-          "max": 64,
-          "weight": 2,
-          "rarity": "uncommon"
-        },
-        {
-          "item": "gtceu:annealed_copper_block",
-          "nbt": "",
-          "min": 32,
-          "max": 32,
-          "weight": 2,
-          "rarity": "uncommon"
-        },
-        {
-          "item": "gtocore:vibrant_alloy_block",
-          "nbt": "",
-          "min": 32,
-          "max": 32,
-          "weight": 2,
-          "rarity": "uncommon"
-        },
-        {
-          "item": "gtocore:mica_insulator_foil",
-          "nbt": "",
-          "min": 64,
-          "max": 64,
-          "weight": 2,
-          "rarity": "uncommon"
-        },
-        {
-          "item": "gtceu:ulv_solar_panel",
-          "nbt": "",
-          "min": 2,
-          "max": 2,
-          "weight": 2,
-          "rarity": "uncommon"
-        },
-        {
-          "item": "toolbelt:belt",
-          "nbt": "{Size:9}",
-          "min": 1,
-          "max": 1,
-          "weight": 2,
-          "rarity": "uncommon"
-        }
-      ],
-      "hidden": false,
-      "order": -1,
-      "image": ""
-    },
-    {
-      "id": "advanced",
-      "name": "Продвинутый кейс",
-      "grade": "rare",
-      "icon": "gtceu:hv_electric_motor",
-      "rolls": 1,
-      "pool": [
-        {
-          "item": "gtceu:titanium_ingot",
-          "nbt": "",
-          "min": 4,
-          "max": 8,
-          "weight": 18,
-          "rarity": "rare"
-        },
-        {
-          "item": "gtceu:hv_electric_motor",
-          "nbt": "",
-          "min": 1,
-          "max": 2,
-          "weight": 15,
-          "rarity": "rare"
-        },
-        {
-          "item": "gtceu:hv_conveyor_module",
-          "nbt": "",
-          "min": 1,
-          "max": 2,
-          "weight": 12,
-          "rarity": "rare"
-        },
-        {
-          "item": "gtceu:hv_robot_arm",
-          "nbt": "",
-          "min": 1,
-          "max": 2,
-          "weight": 10,
-          "rarity": "rare"
-        },
-        {
-          "item": "gtocore:universal_circuit_hv",
-          "nbt": "",
-          "min": 1,
-          "max": 2,
-          "weight": 8,
-          "rarity": "rare"
-        },
-        {
-          "item": "gtceu:micro_processor_assembly",
-          "nbt": "",
-          "min": 1,
-          "max": 2,
-          "weight": 8,
-          "rarity": "rare"
-        },
-        {
-          "item": "gtceu:microchip_processor",
-          "nbt": "",
-          "min": 4,
-          "max": 8,
-          "weight": 8,
-          "rarity": "rare"
-        },
-        {
-          "item": "gtceu:polyphenylene_sulfide_ingot",
-          "nbt": "",
-          "min": 4,
-          "max": 8,
-          "weight": 8,
-          "rarity": "rare"
-        },
-        {
-          "item": "gtceu:tungsten_ingot",
-          "nbt": "",
-          "min": 2,
-          "max": 4,
-          "weight": 5,
-          "rarity": "rare"
-        },
-        {
-          "item": "gtceu:platinum_ingot",
-          "nbt": "",
-          "min": 2,
-          "max": 4,
-          "weight": 5,
-          "rarity": "rare"
-        },
-        {
-          "item": "gtceu:polybenzimidazole_ingot",
-          "nbt": "",
-          "min": 2,
-          "max": 4,
-          "weight": 3,
-          "rarity": "rare"
-        },
-        {
-          "item": "gtceu:iridium_dust",
-          "nbt": "",
-          "min": 1,
-          "max": 2,
-          "weight": 2,
-          "rarity": "rare"
-        }
-      ],
-      "hidden": false,
-      "order": -1,
-      "image": ""
+      ]
     },
     {
       "id": "elite",
-      "name": "Элитный кейс",
+      "name": "Магический куб",
       "grade": "epic",
       "icon": "gtceu:ev_electric_motor",
       "rolls": 1,
@@ -798,7 +363,7 @@
         },
         {
           "item": "minecraft:yellow_shulker_box",
-          "nbt": "{BlockEntityTag:{Items:[{Count:1b,Slot:0b,id:\"mythicbotany:alfsteel_helmet\",tag:{Damage:0}},{Count:1b,Slot:1b,id:\"mythicbotany:alfsteel_chestplate\",tag:{Damage:0}},{Count:1b,Slot:2b,id:\"mythicbotany:alfsteel_leggings\",tag:{Damage:0}},{Count:1b,Slot:3b,id:\"mythicbotany:alfsteel_boots\",tag:{Damage:0}}],id:\"minecraft:shulker_box\"},RepairCost:0,display:{Name:'{\"text\":\"Набор \\\\\"Броня из альфстали\\\\\"\"}'}}",
+          "nbt": "{BlockEntityTag:{Items:[{Count:1b,Slot:0b,id:\"mythicbotany:alfsteel_helmet\",tag:{Damage:0}},{Count:1b,Slot:1b,id:\"mythicbotany:alfsteel_chestplate\",tag:{Damage:0}},{Count:1b,Slot:2b,id:\"mythicbotany:alfsteel_leggings\",tag:{Damage:0}},{Count:1b,Slot:3b,id:\"mythicbotany:alfsteel_boots\",tag:{Damage:0}}],id:\"minecraft:shulker_box\"},RepairCost:0,display:{Name:\u0027{\"text\":\"Набор \\\\\"Броня из альфстали\\\\\"\"}\u0027}}",
           "min": 1,
           "max": 1,
           "weight": 1,
@@ -846,7 +411,7 @@
         },
         {
           "item": "minecraft:lime_shulker_box",
-          "nbt": "{BlockEntityTag:{Items:[{Count:1b,Slot:0b,id:\"botania:terrasteel_helmet\",tag:{Damage:0}},{Count:1b,Slot:1b,id:\"botania:terrasteel_chestplate\",tag:{Damage:0}},{Count:1b,Slot:2b,id:\"botania:terrasteel_leggings\",tag:{Damage:0}},{Count:1b,Slot:3b,id:\"botania:terrasteel_boots\",tag:{Damage:0}}],id:\"minecraft:shulker_box\"},RepairCost:0,display:{Name:'{\"text\":\"Набор \\\\\"Броня из террастали\\\\\"\"}'}}",
+          "nbt": "{BlockEntityTag:{Items:[{Count:1b,Slot:0b,id:\"botania:terrasteel_helmet\",tag:{Damage:0}},{Count:1b,Slot:1b,id:\"botania:terrasteel_chestplate\",tag:{Damage:0}},{Count:1b,Slot:2b,id:\"botania:terrasteel_leggings\",tag:{Damage:0}},{Count:1b,Slot:3b,id:\"botania:terrasteel_boots\",tag:{Damage:0}}],id:\"minecraft:shulker_box\"},RepairCost:0,display:{Name:\u0027{\"text\":\"Набор \\\\\"Броня из террастали\\\\\"\"}\u0027}}",
           "min": 1,
           "max": 1,
           "weight": 1,
@@ -966,7 +531,7 @@
         },
         {
           "item": "minecraft:orange_shulker_box",
-          "nbt": "{BlockEntityTag:{Items:[{Count:1b,Slot:0b,id:\"gtocore:energetic_photovoltaic_power_station\"},{Count:32b,Slot:1b,id:\"gtceu:aluminium_frame\"},{Count:28b,Slot:2b,id:\"gtocore:energetic_photovoltaic_block\"},{Count:1b,Slot:3b,id:\"botania:mana_pool\"},{Count:1b,Slot:4b,id:\"gtceu:control_hatch\"},{Count:1b,Slot:5b,id:\"gtocore:mv_mana_output_hatch\"},{Count:1b,Slot:6b,id:\"gtocore:mv_energy_output_hatch_16a\"},{Count:12b,Slot:7b,id:\"gtceu:solid_machine_casing\"},{Count:1b,Slot:8b,id:\"gtceu:auto_maintenance_hatch\"}],id:\"minecraft:shulker_box\"},RepairCost:0,display:{Name:'{\"text\":\"Набор \\\\\"Энергетическая солнечная электростанция\\\\\"\"}'}}",
+          "nbt": "{BlockEntityTag:{Items:[{Count:1b,Slot:0b,id:\"gtocore:energetic_photovoltaic_power_station\"},{Count:32b,Slot:1b,id:\"gtceu:aluminium_frame\"},{Count:28b,Slot:2b,id:\"gtocore:energetic_photovoltaic_block\"},{Count:1b,Slot:3b,id:\"botania:mana_pool\"},{Count:1b,Slot:4b,id:\"gtceu:control_hatch\"},{Count:1b,Slot:5b,id:\"gtocore:mv_mana_output_hatch\"},{Count:1b,Slot:6b,id:\"gtocore:mv_energy_output_hatch_16a\"},{Count:12b,Slot:7b,id:\"gtceu:solid_machine_casing\"},{Count:1b,Slot:8b,id:\"gtceu:auto_maintenance_hatch\"}],id:\"minecraft:shulker_box\"},RepairCost:0,display:{Name:\u0027{\"text\":\"Набор \\\\\"Энергетическая солнечная электростанция\\\\\"\"}\u0027}}",
           "min": 1,
           "max": 1,
           "weight": 1,
@@ -1006,7 +571,7 @@
         },
         {
           "item": "minecraft:purple_shulker_box",
-          "nbt": "{BlockEntityTag:{Items:[{Count:1b,Slot:0b,id:\"ars_nouveau:battlemage_hood\",tag:{Damage:0}},{Count:1b,Slot:1b,id:\"ars_nouveau:battlemage_robes\",tag:{Damage:0}},{Count:1b,Slot:2b,id:\"ars_nouveau:battlemage_leggings\",tag:{Damage:0}},{Count:1b,Slot:3b,id:\"ars_nouveau:battlemage_boots\",tag:{Damage:0}}],id:\"minecraft:shulker_box\"},RepairCost:0,display:{Name:'{\"text\":\"Набор \\\\\"Броня боевого мага\\\\\"\"}'}}",
+          "nbt": "{BlockEntityTag:{Items:[{Count:1b,Slot:0b,id:\"ars_nouveau:battlemage_hood\",tag:{Damage:0}},{Count:1b,Slot:1b,id:\"ars_nouveau:battlemage_robes\",tag:{Damage:0}},{Count:1b,Slot:2b,id:\"ars_nouveau:battlemage_leggings\",tag:{Damage:0}},{Count:1b,Slot:3b,id:\"ars_nouveau:battlemage_boots\",tag:{Damage:0}}],id:\"minecraft:shulker_box\"},RepairCost:0,display:{Name:\u0027{\"text\":\"Набор \\\\\"Броня боевого мага\\\\\"\"}\u0027}}",
           "min": 1,
           "max": 1,
           "weight": 1,
@@ -1118,7 +683,7 @@
         },
         {
           "item": "minecraft:green_shulker_box",
-          "nbt": "{BlockEntityTag:{Items:[{Count:1b,Slot:0b,id:\"botania:ancient_will_karil\"},{Count:1b,Slot:1b,id:\"botania:ancient_will_ahrim\"},{Count:1b,Slot:2b,id:\"botania:ancient_will_dharok\"},{Count:1b,Slot:3b,id:\"botania:ancient_will_guthan\"},{Count:1b,Slot:4b,id:\"botania:ancient_will_torag\"},{Count:1b,Slot:5b,id:\"botania:ancient_will_verac\"}],id:\"minecraft:shulker_box\"},RepairCost:0,display:{Name:'{\"text\":\"Набор усилений терра-брони\"}'}}",
+          "nbt": "{BlockEntityTag:{Items:[{Count:1b,Slot:0b,id:\"botania:ancient_will_karil\"},{Count:1b,Slot:1b,id:\"botania:ancient_will_ahrim\"},{Count:1b,Slot:2b,id:\"botania:ancient_will_dharok\"},{Count:1b,Slot:3b,id:\"botania:ancient_will_guthan\"},{Count:1b,Slot:4b,id:\"botania:ancient_will_torag\"},{Count:1b,Slot:5b,id:\"botania:ancient_will_verac\"}],id:\"minecraft:shulker_box\"},RepairCost:0,display:{Name:\u0027{\"text\":\"Набор усилений терра-брони\"}\u0027}}",
           "min": 1,
           "max": 1,
           "weight": 2,
@@ -1228,118 +793,1315 @@
           "weight": 4,
           "rarity": "common"
         }
-      ],
-      "hidden": false,
-      "order": -1,
-      "image": ""
+      ]
+    },
+    {
+      "id": "advanced",
+      "name": "Нанокуб",
+      "grade": "rare",
+      "icon": "gtceu:hv_electric_motor",
+      "rolls": 1,
+      "pool": [
+        {
+          "item": "ad_astra:tier_4_rocket",
+          "nbt": "{BotariumData:{StoredFluids:[{Amount:0L,Fluid:\"minecraft:empty\"}]}}",
+          "min": 1,
+          "max": 1,
+          "weight": 1,
+          "rarity": "mystical"
+        },
+        {
+          "item": "minecraft:paper",
+          "nbt": "{RepairCost:0,display:{Name:\u0027{\"text\":\"Привилегия \\\\\"Quantum\\\\\" на месяц\"}\u0027}}",
+          "min": 1,
+          "max": 1,
+          "weight": 1,
+          "rarity": "mystical"
+        },
+        {
+          "item": "gtceu:advanced_nanomuscle_chestplate",
+          "nbt": "{Charge:12800000L}",
+          "min": 1,
+          "max": 1,
+          "weight": 1,
+          "rarity": "mystical"
+        },
+        {
+          "item": "gtocore:ostrum_vajra",
+          "nbt": "{Charge:0L,DisallowContainerItem:0b,Enchantments:[{id:\"minecraft:fortune\",lvl:8s},{id:\"minecraft:efficiency\",lvl:8s},{id:\"minecraft:looting\",lvl:8s},{id:\"minecraft:sharpness\",lvl:8s},{id:\"minecraft:mending\",lvl:1s}],GT.Behaviours:{Mode:2b},GT.Tool:{Damage:0},HideFlags:2}",
+          "min": 1,
+          "max": 1,
+          "weight": 1,
+          "rarity": "mystical"
+        },
+        {
+          "item": "minecraft:white_shulker_box",
+          "nbt": "{BlockEntityTag:{Items:[{Count:1b,Slot:0b,id:\"gtocore:drone_control_center\"},{Count:1b,Slot:1b,id:\"gtocore:hv_drone_hatch\"},{Count:1b,Slot:2b,id:\"gtocore:hv_drone\",tag:{Charge:6400000L}},{Count:6b,Slot:3b,id:\"gtceu:stainless_steel_gearbox\"},{Count:64b,Slot:4b,id:\"gtceu:clean_machine_casing\"},{Count:64b,Slot:5b,id:\"gtceu:clean_machine_casing\"},{Count:14b,Slot:6b,id:\"gtceu:clean_machine_casing\"},{Count:1b,Slot:7b,id:\"gtmthings:advanced_terminal\"}],id:\"minecraft:shulker_box\"},RepairCost:0,display:{Name:\u0027{\"text\":\"Набор \\\\\"Дрон-станция\\\\\"\"}\u0027}}",
+          "min": 1,
+          "max": 1,
+          "weight": 1,
+          "rarity": "mystical"
+        },
+        {
+          "item": "gtocore:ev_drone",
+          "nbt": "{Charge:25600000L}",
+          "min": 1,
+          "max": 1,
+          "weight": 1,
+          "rarity": "mystical"
+        },
+        {
+          "item": "gtceu:ev_vanadium_steel_drill",
+          "nbt": "{Charge:0L,DisallowContainerItem:0b,GT.Behaviours:{AoEColumn:3,AoELayer:6,AoERow:3},GT.Tool:{Damage:0},HideFlags:2}",
+          "min": 1,
+          "max": 1,
+          "weight": 1,
+          "rarity": "legendary"
+        },
+        {
+          "item": "gtceu:fluid_cell",
+          "nbt": "{Fluid:{Amount:1000,FluidName:\"gtocore:rocket_fuel_cn3h7o3\"}}",
+          "min": 16,
+          "max": 16,
+          "weight": 1,
+          "rarity": "legendary"
+        },
+        {
+          "item": "gtocore:orichalcos_turbine_rotor",
+          "nbt": "{Damage:0}",
+          "min": 1,
+          "max": 1,
+          "weight": 1,
+          "rarity": "legendary"
+        },
+        {
+          "item": "gtocore:universal_circuit_ev",
+          "nbt": "",
+          "min": 8,
+          "max": 8,
+          "weight": 1,
+          "rarity": "legendary"
+        },
+        {
+          "item": "minecraft:black_shulker_box",
+          "nbt": "{BlockEntityTag:{Items:[{Count:1b,Slot:0b,id:\"gtceu:nanomuscle_boots\",tag:{Charge:6400000L}},{Count:1b,Slot:1b,id:\"gtceu:nanomuscle_chestplate\",tag:{Charge:6400000L}},{Count:1b,Slot:2b,id:\"gtceu:nanomuscle_leggings\",tag:{Charge:6400000L}},{Count:1b,Slot:3b,id:\"gtceu:nanomuscle_helmet\",tag:{Charge:6400000L}}],id:\"minecraft:shulker_box\"},RepairCost:0,display:{Name:\u0027{\"text\":\"Набор \\\\\"Нано-броня\\\\\"\"}\u0027}}",
+          "min": 1,
+          "max": 1,
+          "weight": 1,
+          "rarity": "legendary"
+        },
+        {
+          "item": "gtceu:iv_parallel_hatch",
+          "nbt": "",
+          "min": 4,
+          "max": 4,
+          "weight": 1,
+          "rarity": "legendary"
+        },
+        {
+          "item": "gtceu:hssg_coil_block",
+          "nbt": "",
+          "min": 16,
+          "max": 16,
+          "weight": 1,
+          "rarity": "legendary"
+        },
+        {
+          "item": "gtocore:component_assembly_line_casing_mv",
+          "nbt": "",
+          "min": 18,
+          "max": 18,
+          "weight": 1,
+          "rarity": "legendary"
+        },
+        {
+          "item": "gtocore:universal_circuit_hv",
+          "nbt": "",
+          "min": 16,
+          "max": 16,
+          "weight": 1,
+          "rarity": "epic"
+        },
+        {
+          "item": "functionalstorage:gold_upgrade",
+          "nbt": "",
+          "min": 32,
+          "max": 32,
+          "weight": 1,
+          "rarity": "epic"
+        },
+        {
+          "item": "gtceu:nano_saber",
+          "nbt": "{Charge:4000000L}",
+          "min": 1,
+          "max": 1,
+          "weight": 1,
+          "rarity": "epic"
+        },
+        {
+          "item": "expatternprovider:infinity_cell",
+          "nbt": "{record:{\"#c\":\"ae2:f\",id:\"minecraft:water\"}}",
+          "min": 1,
+          "max": 1,
+          "weight": 1,
+          "rarity": "epic"
+        },
+        {
+          "item": "expatternprovider:infinity_cell",
+          "nbt": "{record:{\"#c\":\"ae2:i\",id:\"minecraft:cobblestone\"}}",
+          "min": 1,
+          "max": 1,
+          "weight": 1,
+          "rarity": "epic"
+        },
+        {
+          "item": "ae2:cell_component_16k",
+          "nbt": "",
+          "min": 8,
+          "max": 8,
+          "weight": 1,
+          "rarity": "epic"
+        },
+        {
+          "item": "minecraft:green_shulker_box",
+          "nbt": "{BlockEntityTag:{Items:[{Count:1b,Slot:0b,id:\"gtocore:slaughterhouse\"},{Count:25b,Slot:1b,id:\"gtceu:steel_gearbox\"},{Count:25b,Slot:2b,id:\"gtceu:steel_firebox_casing\"},{Count:64b,Slot:3b,id:\"gtceu:tempered_glass\"},{Count:64b,Slot:4b,id:\"gtceu:tempered_glass\"},{Count:12b,Slot:5b,id:\"gtceu:tempered_glass\"},{Count:64b,Slot:6b,id:\"minecraft:iron_bars\"},{Count:1b,Slot:7b,id:\"gtceu:mv_input_bus\"},{Count:1b,Slot:8b,id:\"gtceu:mv_output_bus\"},{Count:1b,Slot:9b,id:\"gtceu:auto_maintenance_hatch\"},{Count:1b,Slot:10b,id:\"gtceu:lv_energy_input_hatch\"},{Count:1b,Slot:11b,id:\"gtceu:lv_muffler_hatch\"},{Count:1b,Slot:12b,id:\"minecraft:salmon_spawn_egg\"},{Count:1b,Slot:13b,id:\"gtmthings:advanced_terminal\"},{Count:1b,Slot:14b,id:\"gtceu:lv_battery_buffer_4x\"},{Count:1b,Slot:15b,id:\"gtceu:lv_lithium_battery\"},{Count:1b,Slot:16b,id:\"gtceu:lv_solar_panel\"},{Count:32b,Slot:17b,id:\"minecraft:iron_bars\"},{Count:64b,Slot:18b,id:\"gtceu:solid_machine_casing\"},{Count:64b,Slot:19b,id:\"gtceu:solid_machine_casing\"},{Count:16b,Slot:20b,id:\"gtceu:solid_machine_casing\"},{Count:1b,Slot:21b,id:\"gtceu:mv_output_hatch\"},{Count:1b,Slot:22b,id:\"gtceu:mv_input_hatch\"}],id:\"minecraft:shulker_box\"},RepairCost:0,display:{Name:\u0027{\"text\":\"Набор \\\\\"Бойня\\\\\"\"}\u0027}}",
+          "min": 1,
+          "max": 1,
+          "weight": 1,
+          "rarity": "epic"
+        },
+        {
+          "item": "gtocore:tritanium_borosilicate_glass",
+          "nbt": "",
+          "min": 64,
+          "max": 64,
+          "weight": 1,
+          "rarity": "epic"
+        },
+        {
+          "item": "gtceu:auto_maintenance_hatch",
+          "nbt": "",
+          "min": 8,
+          "max": 8,
+          "weight": 1,
+          "rarity": "epic"
+        },
+        {
+          "item": "gtocore:integral_framework_hv",
+          "nbt": "",
+          "min": 4,
+          "max": 4,
+          "weight": 1,
+          "rarity": "epic"
+        },
+        {
+          "item": "gtocore:universal_circuit_mv",
+          "nbt": "",
+          "min": 32,
+          "max": 32,
+          "weight": 1,
+          "rarity": "rare"
+        },
+        {
+          "item": "gtocore:integral_framework_lv",
+          "nbt": "",
+          "min": 4,
+          "max": 4,
+          "weight": 1,
+          "rarity": "rare"
+        },
+        {
+          "item": "gtceu:duct_tape",
+          "nbt": "",
+          "min": 64,
+          "max": 64,
+          "weight": 1,
+          "rarity": "rare"
+        },
+        {
+          "item": "gtocore:speed_upgrade_module",
+          "nbt": "",
+          "min": 4,
+          "max": 4,
+          "weight": 1,
+          "rarity": "rare"
+        },
+        {
+          "item": "gtocore:energy_upgrade_module",
+          "nbt": "",
+          "min": 4,
+          "max": 4,
+          "weight": 1,
+          "rarity": "rare"
+        },
+        {
+          "item": "gtmthings:advanced_wireless_item_transfer_cover",
+          "nbt": "",
+          "min": 4,
+          "max": 4,
+          "weight": 1,
+          "rarity": "rare"
+        },
+        {
+          "item": "gtmthings:advanced_wireless_fluid_transfer_cover",
+          "nbt": "",
+          "min": 4,
+          "max": 4,
+          "weight": 1,
+          "rarity": "rare"
+        },
+        {
+          "item": "gtceu:nano_cpu_wafer",
+          "nbt": "",
+          "min": 32,
+          "max": 32,
+          "weight": 1,
+          "rarity": "rare"
+        },
+        {
+          "item": "gtocore:hv_accelerate_hatch",
+          "nbt": "",
+          "min": 1,
+          "max": 1,
+          "weight": 1,
+          "rarity": "rare"
+        },
+        {
+          "item": "gtceu:silicon_boule",
+          "nbt": "",
+          "min": 16,
+          "max": 16,
+          "weight": 1,
+          "rarity": "rare"
+        },
+        {
+          "item": "gtceu:polyvinyl_chloride_plate",
+          "nbt": "",
+          "min": 64,
+          "max": 64,
+          "weight": 1,
+          "rarity": "rare"
+        },
+        {
+          "item": "gtceu:rubber_ingot",
+          "nbt": "",
+          "min": 32,
+          "max": 32,
+          "weight": 3,
+          "rarity": "uncommon"
+        },
+        {
+          "item": "gtceu:mv_field_generator",
+          "nbt": "",
+          "min": 4,
+          "max": 4,
+          "weight": 3,
+          "rarity": "uncommon"
+        },
+        {
+          "item": "gtceu:mv_sensor",
+          "nbt": "",
+          "min": 4,
+          "max": 4,
+          "weight": 3,
+          "rarity": "uncommon"
+        },
+        {
+          "item": "gtceu:mv_electric_pump",
+          "nbt": "",
+          "min": 16,
+          "max": 16,
+          "weight": 3,
+          "rarity": "uncommon"
+        },
+        {
+          "item": "gtceu:fluid_cell",
+          "nbt": "{Fluid:{Amount:1000,FluidName:\"gtceu:lubricant\"}}",
+          "min": 16,
+          "max": 16,
+          "weight": 3,
+          "rarity": "uncommon"
+        },
+        {
+          "item": "gtceu:kanthal_ingot",
+          "nbt": "",
+          "min": 64,
+          "max": 64,
+          "weight": 3,
+          "rarity": "uncommon"
+        },
+        {
+          "item": "gtceu:mv_emitter",
+          "nbt": "",
+          "min": 4,
+          "max": 4,
+          "weight": 3,
+          "rarity": "uncommon"
+        }
+      ]
     },
     {
       "id": "legendary",
-      "name": "Легендарный кейс",
+      "name": "Квантовый куб",
       "grade": "legendary",
       "icon": "gtceu:luv_electric_motor",
       "rolls": 1,
       "pool": [
         {
-          "item": "gtceu:luv_electric_motor",
+          "item": "ad_astra_rocketed:tier_7_rocket",
           "nbt": "",
           "min": 1,
-          "max": 2,
-          "weight": 16,
-          "rarity": "legendary"
+          "max": 1,
+          "weight": 1,
+          "rarity": "mystical"
         },
         {
-          "item": "gtceu:luv_conveyor_module",
+          "item": "gtocore:infinity_coil_block",
+          "nbt": "",
+          "min": 16,
+          "max": 16,
+          "weight": 1,
+          "rarity": "mystical"
+        },
+        {
+          "item": "minecraft:red_shulker_box",
+          "nbt": "{BlockEntityTag:{ForgeCaps:{},ForgeData:{},Items:[{Count:1b,Slot:0b,id:\"gtocore:tier_3_eye\"},{Count:1b,Slot:1b,id:\"gtocore:tier_3_spine\"},{Count:1b,Slot:2b,id:\"gtocore:tier_3_lung\"},{Count:1b,Slot:3b,id:\"gtocore:tier_3_liver\"},{Count:1b,Slot:4b,id:\"gtocore:tier_3_heart\"},{Count:1b,Slot:5b,id:\"gtocore:tier_3_left_arm\"},{Count:1b,Slot:6b,id:\"gtocore:tier_3_right_leg\"},{Count:1b,Slot:7b,id:\"gtocore:tier_3_left_leg\"},{Count:1b,Slot:8b,id:\"gtocore:tier_3_right_arm\"},{Count:1b,Slot:9b,id:\"gtocore:organ_modifier\"}],id:\"minecraft:shulker_box\"},RepairCost:0,display:{Name:\u0027{\"text\":\"Набор тактических органов\"}\u0027}}",
+          "min": 1,
+          "max": 1,
+          "weight": 1,
+          "rarity": "mystical"
+        },
+        {
+          "item": "gtocore:space_advanced_quarktech_chestplate",
+          "nbt": "{BotariumData:{StoredFluids:[{Amount:128000L,Fluid:\"ad_astra:oxygen\"}]},Charge:1000000000L}",
+          "min": 1,
+          "max": 1,
+          "weight": 1,
+          "rarity": "mystical"
+        },
+        {
+          "item": "gtceu:uv_solar_panel",
           "nbt": "",
           "min": 1,
-          "max": 2,
-          "weight": 11,
-          "rarity": "legendary"
+          "max": 1,
+          "weight": 1,
+          "rarity": "mystical"
         },
         {
-          "item": "gtceu:ruridit_ingot",
+          "item": "gtocore:time_twister",
           "nbt": "",
-          "min": 2,
-          "max": 4,
-          "weight": 12,
+          "min": 1,
+          "max": 1,
+          "weight": 1,
+          "rarity": "mystical"
+        },
+        {
+          "item": "minecraft:paper",
+          "nbt": "{RepairCost:0,display:{Name:\u0027{\"text\":\"Привилегия \\\\\"Fusion\\\\\" на месяц\"}\u0027}}",
+          "min": 1,
+          "max": 1,
+          "weight": 1,
+          "rarity": "mystical"
+        },
+        {
+          "item": "minecraft:cyan_shulker_box",
+          "nbt": "{BlockEntityTag:{ForgeCaps:{},ForgeData:{},Items:[{Count:1b,Slot:0b,id:\"gtceu:quarktech_helmet\",tag:{Charge:100000000L}},{Count:1b,Slot:1b,id:\"gtceu:advanced_quarktech_chestplate\",tag:{Charge:1000000000L}},{Count:1b,Slot:2b,id:\"gtceu:quarktech_leggings\",tag:{Charge:100000000L}},{Count:1b,Slot:3b,id:\"gtceu:quarktech_boots\",tag:{Charge:100000000L}}],id:\"minecraft:shulker_box\"},RepairCost:0,display:{Name:\u0027{\"text\":\"Сет квантовой брони\"}\u0027}}",
+          "min": 1,
+          "max": 1,
+          "weight": 1,
           "rarity": "legendary"
         },
         {
-          "item": "gtceu:europium_ingot",
+          "item": "gtceu:zpm_solar_panel",
           "nbt": "",
-          "min": 2,
-          "max": 4,
-          "weight": 9,
+          "min": 1,
+          "max": 1,
+          "weight": 1,
           "rarity": "legendary"
         },
         {
-          "item": "gtceu:iridium_ingot",
+          "item": "gtocore:iv_orichalcos_drill",
+          "nbt": "{Charge:0L,DisallowContainerItem:0b,Enchantments:[{id:\"minecraft:unbreaking\",lvl:8s},{id:\"minecraft:fortune\",lvl:8s},{id:\"minecraft:mending\",lvl:1s}],GT.Behaviours:{AoEColumn:4,AoELayer:8,AoERow:4},GT.Tool:{Damage:0},HideFlags:2}",
+          "min": 1,
+          "max": 1,
+          "weight": 1,
+          "rarity": "legendary"
+        },
+        {
+          "item": "gtocore:component_assembly_line_casing_zpm",
+          "nbt": "",
+          "min": 18,
+          "max": 18,
+          "weight": 1,
+          "rarity": "legendary"
+        },
+        {
+          "item": "gtceu:uiv_parallel_hatch",
+          "nbt": "",
+          "min": 1,
+          "max": 1,
+          "weight": 1,
+          "rarity": "legendary"
+        },
+        {
+          "item": "gtocore:uiv_overclock_hatch",
+          "nbt": "",
+          "min": 1,
+          "max": 1,
+          "weight": 1,
+          "rarity": "legendary"
+        },
+        {
+          "item": "gtocore:uiv_thread_hatch",
+          "nbt": "",
+          "min": 1,
+          "max": 1,
+          "weight": 1,
+          "rarity": "legendary"
+        },
+        {
+          "item": "gtocore:enderium_vajra",
+          "nbt": "{DisallowContainerItem:0b,Enchantments:[{id:\"minecraft:fortune\",lvl:8s},{id:\"minecraft:efficiency\",lvl:8s},{id:\"minecraft:sharpness\",lvl:8s},{id:\"minecraft:looting\",lvl:8s}],GT.Behaviours:{Mode:2b},GT.Tool:{Damage:0},HideFlags:2,Unbreakable:1b}",
+          "min": 1,
+          "max": 1,
+          "weight": 1,
+          "rarity": "legendary"
+        },
+        {
+          "item": "gtceu:tritanium_coil_block",
+          "nbt": "",
+          "min": 16,
+          "max": 16,
+          "weight": 1,
+          "rarity": "legendary"
+        },
+        {
+          "item": "gtocore:infinity_glass",
+          "nbt": "",
+          "min": 64,
+          "max": 64,
+          "weight": 1,
+          "rarity": "legendary"
+        },
+        {
+          "item": "gtocore:uv_thread_hatch",
+          "nbt": "",
+          "min": 1,
+          "max": 1,
+          "weight": 1,
+          "rarity": "epic"
+        },
+        {
+          "item": "gtceu:uv_parallel_hatch",
+          "nbt": "",
+          "min": 1,
+          "max": 1,
+          "weight": 1,
+          "rarity": "epic"
+        },
+        {
+          "item": "gtocore:uv_overclock_hatch",
+          "nbt": "",
+          "min": 1,
+          "max": 1,
+          "weight": 1,
+          "rarity": "epic"
+        },
+        {
+          "item": "gtocore:integral_framework_uv",
           "nbt": "",
           "min": 4,
-          "max": 8,
-          "weight": 8,
-          "rarity": "legendary"
-        },
-        {
-          "item": "gtceu:rhodium_dust",
-          "nbt": "",
-          "min": 2,
           "max": 4,
-          "weight": 6,
-          "rarity": "legendary"
+          "weight": 1,
+          "rarity": "epic"
         },
         {
-          "item": "gtceu:samarium_dust",
+          "item": "gtocore:sterile_cleaning_maintenance_hatch",
           "nbt": "",
-          "min": 2,
+          "min": 1,
+          "max": 1,
+          "weight": 1,
+          "rarity": "epic"
+        },
+        {
+          "item": "gtocore:vacuum_hatch",
+          "nbt": "",
+          "min": 4,
           "max": 4,
-          "weight": 6,
+          "weight": 1,
+          "rarity": "epic"
+        },
+        {
+          "item": "gtceu:luv_solar_panel",
+          "nbt": "",
+          "min": 1,
+          "max": 1,
+          "weight": 1,
+          "rarity": "epic"
+        },
+        {
+          "item": "gtceu:auto_maintenance_hatch",
+          "nbt": "",
+          "min": 16,
+          "max": 16,
+          "weight": 1,
+          "rarity": "epic"
+        },
+        {
+          "item": "gtceu:fluid_cell",
+          "nbt": "{Fluid:{Amount:1000,FluidName:\"gtocore:stellar_energy_rocket_fuel\"}}",
+          "min": 4,
+          "max": 4,
+          "weight": 1,
+          "rarity": "epic"
+        }
+      ]
+    },
+    {
+      "id": "epoch",
+      "name": "epoch",
+      "grade": "common",
+      "icon": "minecraft:blue_shulker_box",
+      "rolls": 1,
+      "pool": [
+        {
+          "item": "minecraft:blue_shulker_box",
+          "nbt": "{BlockEntityTag:{ForgeCaps:{},ForgeData:{},Items:[{Count:16b,Slot:0b,id:\"gtceu:uev_robot_arm\"},{Count:4b,Slot:1b,id:\"gtceu:uev_sensor\"},{Count:4b,Slot:2b,id:\"gtceu:uev_emitter\"},{Count:4b,Slot:3b,id:\"gtceu:uev_field_generator\"},{Count:64b,Slot:4b,id:\"gtceu:uev_electric_motor\"},{Count:16b,Slot:5b,id:\"gtceu:uev_electric_pump\"},{Count:16b,Slot:6b,id:\"gtceu:uev_conveyor_module\"},{Count:4b,Slot:7b,id:\"gtceu:uev_fluid_regulator\"},{Count:16b,Slot:8b,id:\"gtceu:uev_electric_piston\"}],id:\"minecraft:shulker_box\"},RepairCost:0,display:{Name:\u0027{\"text\":\"Набор компонентов UEV эпохи\"}\u0027}}",
+          "min": 1,
+          "max": 1,
+          "weight": 1,
+          "rarity": "mystical"
+        },
+        {
+          "item": "minecraft:red_shulker_box",
+          "nbt": "{BlockEntityTag:{ForgeCaps:{},ForgeData:{},Items:[{Count:64b,Slot:0b,id:\"gtceu:uv_electric_motor\"},{Count:16b,Slot:1b,id:\"gtceu:uv_conveyor_module\"},{Count:16b,Slot:2b,id:\"gtceu:uv_electric_piston\"},{Count:4b,Slot:3b,id:\"gtceu:uv_sensor\"},{Count:16b,Slot:4b,id:\"gtceu:uv_electric_pump\"},{Count:16b,Slot:5b,id:\"gtceu:uv_robot_arm\"},{Count:4b,Slot:6b,id:\"gtceu:uv_fluid_regulator\"},{Count:4b,Slot:7b,id:\"gtceu:uv_emitter\"},{Count:4b,Slot:8b,id:\"gtceu:uv_field_generator\"}],id:\"minecraft:shulker_box\"},RepairCost:0,display:{Name:\u0027{\"text\":\"Набор компонентов UV эпохи\"}\u0027}}",
+          "min": 1,
+          "max": 1,
+          "weight": 1,
+          "rarity": "mystical"
+        },
+        {
+          "item": "minecraft:magenta_shulker_box",
+          "nbt": "{BlockEntityTag:{ForgeCaps:{},ForgeData:{},Items:[{Count:64b,Slot:0b,id:\"gtceu:uhv_electric_motor\"},{Count:16b,Slot:1b,id:\"gtceu:uhv_electric_pump\"},{Count:16b,Slot:2b,id:\"gtceu:uhv_conveyor_module\"},{Count:16b,Slot:3b,id:\"gtceu:uhv_electric_piston\"},{Count:16b,Slot:4b,id:\"gtceu:uhv_robot_arm\"},{Count:4b,Slot:5b,id:\"gtceu:uhv_fluid_regulator\"},{Count:4b,Slot:6b,id:\"gtceu:uhv_sensor\"},{Count:4b,Slot:7b,id:\"gtceu:uhv_emitter\"},{Count:4b,Slot:8b,id:\"gtceu:uhv_field_generator\"}],id:\"minecraft:shulker_box\"},RepairCost:0,display:{Name:\u0027{\"text\":\"Набор компонентов UHV эпохи\"}\u0027}}",
+          "min": 1,
+          "max": 1,
+          "weight": 1,
+          "rarity": "mystical"
+        },
+        {
+          "item": "minecraft:pink_shulker_box",
+          "nbt": "{BlockEntityTag:{ForgeCaps:{},ForgeData:{},Items:[{Count:4b,Slot:0b,id:\"gtceu:zpm_field_generator\"},{Count:4b,Slot:1b,id:\"gtceu:zpm_sensor\"},{Count:16b,Slot:2b,id:\"gtceu:zpm_electric_pump\"},{Count:64b,Slot:3b,id:\"gtceu:zpm_electric_motor\"},{Count:16b,Slot:4b,id:\"gtceu:zpm_robot_arm\"},{Count:4b,Slot:5b,id:\"gtceu:zpm_emitter\"},{Count:16b,Slot:6b,id:\"gtceu:zpm_conveyor_module\"},{Count:16b,Slot:7b,id:\"gtceu:zpm_electric_piston\"},{Count:4b,Slot:8b,id:\"gtceu:zpm_fluid_regulator\"}],id:\"minecraft:shulker_box\"},RepairCost:0,display:{Name:\u0027{\"text\":\"Набор  компонентов ZPM эпохи\"}\u0027}}",
+          "min": 1,
+          "max": 1,
+          "weight": 1,
+          "rarity": "mystical"
+        },
+        {
+          "item": "minecraft:light_blue_shulker_box",
+          "nbt": "{BlockEntityTag:{ForgeCaps:{},ForgeData:{},Items:[{Count:16b,Slot:0b,id:\"gtceu:luv_electric_pump\"},{Count:64b,Slot:1b,id:\"gtceu:luv_electric_motor\"},{Count:4b,Slot:2b,id:\"gtceu:luv_field_generator\"},{Count:16b,Slot:3b,id:\"gtceu:luv_electric_piston\"},{Count:4b,Slot:4b,id:\"gtceu:luv_sensor\"},{Count:4b,Slot:5b,id:\"gtceu:luv_emitter\"},{Count:16b,Slot:6b,id:\"gtceu:luv_conveyor_module\"},{Count:16b,Slot:7b,id:\"gtceu:luv_robot_arm\"},{Count:4b,Slot:8b,id:\"gtceu:luv_fluid_regulator\"}],id:\"minecraft:shulker_box\"},RepairCost:0,display:{Name:\u0027{\"text\":\"Набор компонентов LuV эпохи\"}\u0027}}",
+          "min": 1,
+          "max": 1,
+          "weight": 1,
+          "rarity": "mystical"
+        },
+        {
+          "item": "minecraft:gray_shulker_box",
+          "nbt": "{BlockEntityTag:{ForgeCaps:{},ForgeData:{},Items:[{Count:4b,Slot:0b,id:\"gtceu:iv_sensor\"},{Count:16b,Slot:1b,id:\"gtceu:iv_robot_arm\"},{Count:4b,Slot:2b,id:\"gtceu:iv_emitter\"},{Count:16b,Slot:3b,id:\"gtceu:iv_conveyor_module\"},{Count:16b,Slot:4b,id:\"gtceu:iv_electric_piston\"},{Count:4b,Slot:5b,id:\"gtceu:iv_fluid_regulator\"},{Count:16b,Slot:6b,id:\"gtceu:iv_electric_pump\"},{Count:64b,Slot:7b,id:\"gtceu:iv_electric_motor\"},{Count:4b,Slot:8b,id:\"gtceu:iv_field_generator\"}],id:\"minecraft:shulker_box\"},RepairCost:0,display:{Name:\u0027{\"text\":\"Набор компонентов IV эпохи\"}\u0027}}",
+          "min": 1,
+          "max": 1,
+          "weight": 1,
+          "rarity": "mystical"
+        },
+        {
+          "item": "minecraft:white_shulker_box",
+          "nbt": "{BlockEntityTag:{ForgeCaps:{},ForgeData:{},Items:[{Count:8b,Slot:0b,id:\"gtocore:universal_circuit_ev\"},{Count:8b,Slot:1b,id:\"gtocore:universal_circuit_hv\"},{Count:8b,Slot:2b,id:\"gtocore:universal_circuit_mv\"},{Count:8b,Slot:3b,id:\"gtocore:universal_circuit_lv\"},{Count:8b,Slot:4b,id:\"gtocore:universal_circuit_luv\"},{Count:8b,Slot:5b,id:\"gtocore:universal_circuit_zpm\"},{Count:8b,Slot:6b,id:\"gtocore:universal_circuit_uv\"},{Count:8b,Slot:7b,id:\"gtocore:universal_circuit_uhv\"},{Count:8b,Slot:8b,id:\"gtocore:universal_circuit_ulv\"},{Count:8b,Slot:9b,id:\"gtocore:universal_circuit_iv\"}],id:\"minecraft:shulker_box\"},RepairCost:0,display:{Name:\u0027{\"text\":\"Набор электросхем разных эпох\"}\u0027}}",
+          "min": 1,
+          "max": 1,
+          "weight": 1,
+          "rarity": "mystical"
+        },
+        {
+          "item": "gtceu:ev_electric_motor",
+          "nbt": "",
+          "min": 64,
+          "max": 64,
+          "weight": 1,
           "rarity": "legendary"
         },
         {
-          "item": "gtceu:polybenzimidazole_ingot",
+          "item": "gtceu:ev_electric_pump",
+          "nbt": "",
+          "min": 16,
+          "max": 16,
+          "weight": 1,
+          "rarity": "legendary"
+        },
+        {
+          "item": "gtocore:universal_circuit_ev",
           "nbt": "",
           "min": 8,
+          "max": 8,
+          "weight": 1,
+          "rarity": "legendary"
+        },
+        {
+          "item": "gtceu:ev_robot_arm",
+          "nbt": "",
+          "min": 16,
+          "max": 16,
+          "weight": 1,
+          "rarity": "legendary"
+        },
+        {
+          "item": "gtceu:ev_electric_piston",
+          "nbt": "",
+          "min": 16,
+          "max": 16,
+          "weight": 1,
+          "rarity": "legendary"
+        },
+        {
+          "item": "gtceu:ev_conveyor_module",
+          "nbt": "",
+          "min": 16,
+          "max": 16,
+          "weight": 1,
+          "rarity": "legendary"
+        },
+        {
+          "item": "gtceu:ev_field_generator",
+          "nbt": "",
+          "min": 4,
+          "max": 4,
+          "weight": 1,
+          "rarity": "legendary"
+        },
+        {
+          "item": "gtceu:ev_sensor",
+          "nbt": "",
+          "min": 4,
+          "max": 4,
+          "weight": 1,
+          "rarity": "legendary"
+        },
+        {
+          "item": "gtceu:ev_emitter",
+          "nbt": "",
+          "min": 4,
+          "max": 4,
+          "weight": 1,
+          "rarity": "legendary"
+        },
+        {
+          "item": "gtceu:hv_electric_motor",
+          "nbt": "",
+          "min": 64,
+          "max": 64,
+          "weight": 1,
+          "rarity": "epic"
+        },
+        {
+          "item": "gtceu:hv_electric_pump",
+          "nbt": "",
+          "min": 16,
+          "max": 16,
+          "weight": 1,
+          "rarity": "epic"
+        },
+        {
+          "item": "gtocore:universal_circuit_hv",
+          "nbt": "",
+          "min": 8,
+          "max": 8,
+          "weight": 1,
+          "rarity": "epic"
+        },
+        {
+          "item": "gtceu:hv_robot_arm",
+          "nbt": "",
+          "min": 16,
+          "max": 16,
+          "weight": 1,
+          "rarity": "epic"
+        },
+        {
+          "item": "gtceu:hv_electric_piston",
+          "nbt": "",
+          "min": 16,
+          "max": 16,
+          "weight": 1,
+          "rarity": "epic"
+        },
+        {
+          "item": "gtceu:hv_conveyor_module",
+          "nbt": "",
+          "min": 16,
+          "max": 16,
+          "weight": 1,
+          "rarity": "epic"
+        },
+        {
+          "item": "gtceu:hv_field_generator",
+          "nbt": "",
+          "min": 4,
+          "max": 4,
+          "weight": 1,
+          "rarity": "epic"
+        },
+        {
+          "item": "gtceu:hv_sensor",
+          "nbt": "",
+          "min": 4,
+          "max": 4,
+          "weight": 1,
+          "rarity": "epic"
+        },
+        {
+          "item": "gtceu:hv_emitter",
+          "nbt": "",
+          "min": 4,
+          "max": 4,
+          "weight": 1,
+          "rarity": "epic"
+        },
+        {
+          "item": "gtceu:mv_electric_motor",
+          "nbt": "",
+          "min": 64,
+          "max": 64,
+          "weight": 1,
+          "rarity": "rare"
+        },
+        {
+          "item": "gtceu:mv_electric_pump",
+          "nbt": "",
+          "min": 16,
+          "max": 16,
+          "weight": 1,
+          "rarity": "rare"
+        },
+        {
+          "item": "gtocore:universal_circuit_mv",
+          "nbt": "",
+          "min": 8,
+          "max": 8,
+          "weight": 1,
+          "rarity": "rare"
+        },
+        {
+          "item": "gtceu:mv_robot_arm",
+          "nbt": "",
+          "min": 16,
+          "max": 16,
+          "weight": 1,
+          "rarity": "rare"
+        },
+        {
+          "item": "gtceu:mv_electric_piston",
+          "nbt": "",
+          "min": 16,
+          "max": 16,
+          "weight": 1,
+          "rarity": "rare"
+        },
+        {
+          "item": "gtceu:mv_conveyor_module",
+          "nbt": "",
+          "min": 16,
+          "max": 16,
+          "weight": 1,
+          "rarity": "rare"
+        },
+        {
+          "item": "gtceu:mv_field_generator",
+          "nbt": "",
+          "min": 4,
+          "max": 4,
+          "weight": 1,
+          "rarity": "rare"
+        },
+        {
+          "item": "gtceu:mv_sensor",
+          "nbt": "",
+          "min": 4,
+          "max": 4,
+          "weight": 1,
+          "rarity": "rare"
+        },
+        {
+          "item": "gtceu:mv_emitter",
+          "nbt": "",
+          "min": 4,
+          "max": 4,
+          "weight": 1,
+          "rarity": "rare"
+        },
+        {
+          "item": "gtceu:lv_electric_motor",
+          "nbt": "",
+          "min": 64,
+          "max": 64,
+          "weight": 2,
+          "rarity": "uncommon"
+        },
+        {
+          "item": "gtceu:lv_electric_pump",
+          "nbt": "",
+          "min": 16,
+          "max": 16,
+          "weight": 2,
+          "rarity": "uncommon"
+        },
+        {
+          "item": "gtocore:universal_circuit_lv",
+          "nbt": "",
+          "min": 8,
+          "max": 8,
+          "weight": 2,
+          "rarity": "uncommon"
+        },
+        {
+          "item": "gtceu:lv_robot_arm",
+          "nbt": "",
+          "min": 16,
+          "max": 16,
+          "weight": 2,
+          "rarity": "uncommon"
+        },
+        {
+          "item": "gtceu:lv_electric_piston",
+          "nbt": "",
+          "min": 16,
+          "max": 16,
+          "weight": 2,
+          "rarity": "uncommon"
+        },
+        {
+          "item": "gtceu:lv_conveyor_module",
+          "nbt": "",
+          "min": 16,
+          "max": 16,
+          "weight": 2,
+          "rarity": "uncommon"
+        },
+        {
+          "item": "gtceu:lv_field_generator",
+          "nbt": "",
+          "min": 4,
+          "max": 4,
+          "weight": 2,
+          "rarity": "uncommon"
+        },
+        {
+          "item": "gtceu:lv_sensor",
+          "nbt": "",
+          "min": 4,
+          "max": 4,
+          "weight": 2,
+          "rarity": "uncommon"
+        },
+        {
+          "item": "gtceu:lv_emitter",
+          "nbt": "",
+          "min": 4,
+          "max": 4,
+          "weight": 2,
+          "rarity": "uncommon"
+        },
+        {
+          "item": "gtceu:lv_electric_motor",
+          "nbt": "",
+          "min": 64,
+          "max": 64,
+          "weight": 7,
+          "rarity": "common"
+        },
+        {
+          "item": "gtocore:ulv_electric_pump",
+          "nbt": "",
+          "min": 16,
           "max": 16,
           "weight": 7,
-          "rarity": "legendary"
+          "rarity": "common"
         },
         {
-          "item": "gtceu:nano_processor_computer",
+          "item": "gtceu:vacuum_tube",
           "nbt": "",
-          "min": 2,
-          "max": 4,
-          "weight": 6,
-          "rarity": "legendary"
+          "min": 8,
+          "max": 8,
+          "weight": 7,
+          "rarity": "common"
         },
         {
-          "item": "gtceu:micro_processor_mainframe",
+          "item": "gtocore:ulv_robot_arm",
           "nbt": "",
-          "min": 1,
-          "max": 2,
-          "weight": 4,
-          "rarity": "legendary"
+          "min": 16,
+          "max": 16,
+          "weight": 7,
+          "rarity": "common"
         },
         {
-          "item": "gtceu:graphene_ingot",
+          "item": "gtocore:ulv_electric_piston",
           "nbt": "",
-          "min": 2,
-          "max": 4,
-          "weight": 5,
-          "rarity": "legendary"
+          "min": 16,
+          "max": 16,
+          "weight": 7,
+          "rarity": "common"
         },
         {
-          "item": "minecraft:netherite_ingot",
+          "item": "gtocore:ulv_conveyor_module",
           "nbt": "",
-          "min": 1,
-          "max": 2,
-          "weight": 4,
-          "rarity": "legendary"
+          "min": 16,
+          "max": 16,
+          "weight": 7,
+          "rarity": "common"
         }
-      ],
-      "hidden": false,
-      "order": -1,
-      "image": ""
+      ]
+    },
+    {
+      "id": "industrial",
+      "name": "Золотой куб",
+      "grade": "uncommon",
+      "icon": "gtceu:mv_electric_motor",
+      "rolls": 1,
+      "pool": [
+        {
+          "item": "minecraft:brown_shulker_box",
+          "nbt": "{BlockEntityTag:{Items:[{Count:1b,Slot:0b,id:\"ae2:controller\"},{Count:1b,Slot:1b,id:\"ae2:crafting_terminal\"},{Count:1b,Slot:2b,id:\"ae2:drive\"},{Count:1b,Slot:3b,id:\"ae2:fluid_storage_cell_16k\",tag:{}},{Count:1b,Slot:4b,id:\"ae2:fluid_storage_cell_16k\"},{Count:16b,Slot:5b,id:\"ae2:fluix_smart_cable\"},{Count:1b,Slot:6b,id:\"ae2:item_storage_cell_64k\",tag:{}},{Count:1b,Slot:7b,id:\"ae2:item_storage_cell_64k\",tag:{}},{Count:1b,Slot:8b,id:\"ae2:item_storage_cell_64k\",tag:{}},{Count:1b,Slot:9b,id:\"ae2:item_storage_cell_64k\",tag:{}},{Count:1b,Slot:10b,id:\"ae2:item_storage_cell_64k\",tag:{}},{Count:1b,Slot:11b,id:\"ae2:item_storage_cell_64k\",tag:{}},{Count:1b,Slot:12b,id:\"ae2:item_storage_cell_64k\",tag:{}},{Count:1b,Slot:13b,id:\"appbot:mana_storage_cell_16k\",tag:{}},{Count:1b,Slot:14b,id:\"ae2:portable_item_cell_16k\",tag:{internalCurrentPower:20000.0d}},{Count:1b,Slot:15b,id:\"ae2:storage_bus\"}],id:\"minecraft:shulker_box\"},display:{Name:\u0027{\"text\":\"Стартовый набор АЕ2\"}\u0027}}",
+          "min": 1,
+          "max": 1,
+          "weight": 1,
+          "rarity": "mystical"
+        },
+        {
+          "item": "gtceu:lv_super_tank",
+          "nbt": "",
+          "min": 8,
+          "max": 8,
+          "weight": 1,
+          "rarity": "mystical"
+        },
+        {
+          "item": "gtocore:dark_steel_vajra",
+          "nbt": "{Charge:1600000L,DisallowContainerItem:0b,Enchantments:[{id:\"minecraft:fortune\",lvl:8s},{id:\"minecraft:mending\",lvl:1s},{id:\"minecraft:efficiency\",lvl:8s},{id:\"minecraft:sharpness\",lvl:8s},{id:\"minecraft:looting\",lvl:8s}],GT.Behaviours:{Mode:2b},GT.Tool:{Damage:0},HideFlags:2,MaxCharge:1600000L}",
+          "min": 1,
+          "max": 1,
+          "weight": 1,
+          "rarity": "mystical"
+        },
+        {
+          "item": "gtceu:hv_solar_panel",
+          "nbt": "",
+          "min": 2,
+          "max": 2,
+          "weight": 1,
+          "rarity": "mystical"
+        },
+        {
+          "item": "gtocore:universal_circuit_hv",
+          "nbt": "",
+          "min": 8,
+          "max": 8,
+          "weight": 1,
+          "rarity": "mystical"
+        },
+        {
+          "item": "minecraft:paper",
+          "nbt": "{RepairCost:0,display:{Name:\u0027{\"text\":\"Привилегия \\\\\"Plutonium\\\\\" на месяц\"}\u0027}}",
+          "min": 1,
+          "max": 1,
+          "weight": 1,
+          "rarity": "mystical"
+        },
+        {
+          "item": "gtceu:mv_vanadium_steel_drill",
+          "nbt": "{DisallowContainerItem:0b,GT.Behaviours:{AoEColumn:1,AoELayer:2,AoERow:1},GT.Tool:{Damage:0},HideFlags:2}",
+          "min": 1,
+          "max": 1,
+          "weight": 1,
+          "rarity": "legendary"
+        },
+        {
+          "item": "gtocore:universal_circuit_mv",
+          "nbt": "",
+          "min": 16,
+          "max": 16,
+          "weight": 1,
+          "rarity": "legendary"
+        },
+        {
+          "item": "gtceu:mv_solar_panel",
+          "nbt": "",
+          "min": 2,
+          "max": 2,
+          "weight": 1,
+          "rarity": "legendary"
+        },
+        {
+          "item": "ae2:pattern_provider",
+          "nbt": "",
+          "min": 4,
+          "max": 4,
+          "weight": 1,
+          "rarity": "legendary"
+        },
+        {
+          "item": "functionalstorage:gold_upgrade",
+          "nbt": "",
+          "min": 32,
+          "max": 32,
+          "weight": 1,
+          "rarity": "legendary"
+        },
+        {
+          "item": "botania:elven_spreader",
+          "nbt": "",
+          "min": 4,
+          "max": 4,
+          "weight": 1,
+          "rarity": "legendary"
+        },
+        {
+          "item": "minecraft:white_shulker_box",
+          "nbt": "{BlockEntityTag:{Items:[{Count:16b,Slot:0b,id:\"minecraft:diamond\"},{Count:64b,Slot:1b,id:\"gtceu:bronze_ingot\"},{Count:64b,Slot:2b,id:\"minecraft:iron_ingot\"},{Count:64b,Slot:3b,id:\"minecraft:gold_ingot\"},{Count:64b,Slot:4b,id:\"gtceu:silver_ingot\"},{Count:16b,Slot:5b,id:\"gtceu:red_alloy_ingot\"},{Count:64b,Slot:6b,id:\"gtceu:wrought_iron_ingot\"},{Count:64b,Slot:7b,id:\"minecraft:redstone\"},{Count:64b,Slot:8b,id:\"minecraft:coal_block\"},{Count:64b,Slot:9b,id:\"gtceu:tin_alloy_ingot\"},{Count:64b,Slot:10b,id:\"gtceu:potin_ingot\"},{Count:64b,Slot:11b,id:\"gtceu:damascus_steel_ingot\"},{Count:64b,Slot:12b,id:\"ad_astra:steel_ingot\"},{Count:64b,Slot:13b,id:\"minecraft:copper_ingot\"},{Count:64b,Slot:14b,id:\"gtceu:tin_ingot\"},{Count:64b,Slot:15b,id:\"gtceu:lead_ingot\"},{Count:64b,Slot:16b,id:\"minecraft:lapis_lazuli\"},{Count:64b,Slot:17b,id:\"minecraft:coal_block\"}],id:\"minecraft:shulker_box\"},RepairCost:0,display:{Name:\u0027{\"text\":\"Набор ресурсов \\\\\"Uranium\\\\\"\"}\u0027}}",
+          "min": 1,
+          "max": 1,
+          "weight": 1,
+          "rarity": "legendary"
+        },
+        {
+          "item": "sophisticatedbackpacks:netherite_backpack",
+          "nbt": "{contentsUuid:[I;-2019297033,779240856,-1260507582,599100770],inventorySlots:120,renderInfo:{upgradeItems:[{Count:1b,id:\"minecraft:air\"},{Count:1b,id:\"minecraft:air\"},{Count:1b,id:\"minecraft:air\"},{Count:1b,id:\"minecraft:air\"},{Count:1b,id:\"minecraft:air\"},{Count:1b,id:\"minecraft:air\"},{Count:1b,id:\"minecraft:air\"}]},upgradeSlots:7}",
+          "min": 1,
+          "max": 1,
+          "weight": 1,
+          "rarity": "legendary"
+        },
+        {
+          "item": "gtceu:prospector.hv",
+          "nbt": "{Charge:1600000L}",
+          "min": 1,
+          "max": 1,
+          "weight": 1,
+          "rarity": "epic"
+        },
+        {
+          "item": "minecraft:yellow_shulker_box",
+          "nbt": "{BlockEntityTag:{Items:[{Count:1b,Slot:0b,id:\"gtceu:pyrolyse_oven\"},{Count:10b,Slot:1b,id:\"gtceu:ulv_machine_casing\"},{Count:16b,Slot:2b,id:\"gtceu:cupronickel_coil_block\"},{Count:1b,Slot:3b,id:\"gtceu:auto_maintenance_hatch\"},{Count:1b,Slot:4b,id:\"gtceu:lv_muffler_hatch\"},{Count:1b,Slot:5b,id:\"gtceu:lv_energy_input_hatch\"},{Count:1b,Slot:6b,id:\"gtceu:mv_input_bus\"},{Count:1b,Slot:7b,id:\"gtceu:mv_input_hatch\"},{Count:1b,Slot:8b,id:\"gtceu:mv_output_bus\"},{Count:1b,Slot:9b,id:\"gtceu:mv_output_hatch\"},{Count:1b,Slot:10b,id:\"gtceu:lv_battery_buffer_4x\"},{Count:1b,Slot:11b,id:\"gtceu:lv_solar_panel\"},{Count:1b,Slot:12b,id:\"gtceu:lv_lithium_battery\"},{Count:1b,Slot:13b,id:\"gtmthings:advanced_terminal\"}],id:\"minecraft:shulker_box\"},RepairCost:0,display:{Name:\u0027{\"text\":\"Набор \\\\\"Пиролизная печь\\\\\"\"}\u0027}}",
+          "min": 1,
+          "max": 1,
+          "weight": 1,
+          "rarity": "epic"
+        },
+        {
+          "item": "minecraft:cyan_shulker_box",
+          "nbt": "{BlockEntityTag:{Items:[{Count:1b,Slot:0b,id:\"gtceu:electric_blast_furnace\"},{Count:16b,Slot:1b,id:\"gtceu:cupronickel_coil_block\"},{Count:16b,Slot:2b,id:\"gtceu:heatproof_machine_casing\"},{Count:2b,Slot:3b,id:\"gtceu:lv_energy_input_hatch\"},{Count:1b,Slot:4b,id:\"gtceu:auto_maintenance_hatch\"},{Count:1b,Slot:5b,id:\"gtceu:lv_muffler_hatch\"},{Count:1b,Slot:6b,id:\"gtceu:mv_output_hatch\"},{Count:2b,Slot:7b,id:\"gtceu:lv_solar_panel\"},{Count:1b,Slot:8b,id:\"gtceu:lv_battery_buffer_4x\"},{Count:2b,Slot:9b,id:\"gtceu:lv_lithium_battery\"},{Count:1b,Slot:10b,id:\"gtceu:mv_input_hatch\"},{Count:1b,Slot:11b,id:\"gtceu:mv_input_bus\"},{Count:1b,Slot:12b,id:\"gtmthings:advanced_terminal\"}],id:\"minecraft:shulker_box\"},RepairCost:0,display:{Name:\u0027{\"text\":\"Набор \\\\\"Электрическая доменная печь\\\\\"\"}\u0027}}",
+          "min": 1,
+          "max": 1,
+          "weight": 1,
+          "rarity": "epic"
+        },
+        {
+          "item": "gtocore:mana_steel_wing",
+          "nbt": "{Damage:0}",
+          "min": 1,
+          "max": 1,
+          "weight": 1,
+          "rarity": "epic"
+        },
+        {
+          "item": "gtceu:lv_steel_drill",
+          "nbt": "{DisallowContainerItem:0b,GT.Behaviours:{AoEColumn:1,AoELayer:0,AoERow:1},GT.Tool:{Damage:0},HideFlags:2}",
+          "min": 1,
+          "max": 1,
+          "weight": 1,
+          "rarity": "epic"
+        },
+        {
+          "item": "gtceu:basic_electronic_circuit",
+          "nbt": "",
+          "min": 32,
+          "max": 32,
+          "weight": 1,
+          "rarity": "epic"
+        },
+        {
+          "item": "minecraft:orange_shulker_box",
+          "nbt": "{BlockEntityTag:{Items:[{Count:1b,Slot:0b,id:\"gtocore:steam_crusher\"},{Count:6b,Slot:1b,id:\"gtceu:bronze_pipe_casing\"},{Count:64b,Slot:2b,id:\"gtceu:steam_machine_casing\"},{Count:16b,Slot:3b,id:\"gtceu:bronze_gearbox\"},{Count:1b,Slot:4b,id:\"gtocore:steam_vent_hatch\"},{Count:1b,Slot:5b,id:\"gtceu:steam_input_bus\"},{Count:1b,Slot:6b,id:\"gtceu:steam_input_hatch\"},{Count:1b,Slot:7b,id:\"gtceu:steam_output_bus\"},{Count:13b,Slot:8b,id:\"gtceu:bronze_frame\"}],id:\"minecraft:shulker_box\"},RepairCost:0,display:{Name:\u0027{\"text\":\"Набор \\\\\"Паровой рудодробитель\\\\\"\"}\u0027}}",
+          "min": 1,
+          "max": 1,
+          "weight": 1,
+          "rarity": "epic"
+        },
+        {
+          "item": "sophisticatedbackpacks:stack_upgrade_tier_3",
+          "nbt": "",
+          "min": 4,
+          "max": 4,
+          "weight": 1,
+          "rarity": "epic"
+        },
+        {
+          "item": "gtceu:lv_solar_panel",
+          "nbt": "",
+          "min": 2,
+          "max": 2,
+          "weight": 1,
+          "rarity": "rare"
+        },
+        {
+          "item": "gtceu:duct_tape",
+          "nbt": "",
+          "min": 16,
+          "max": 16,
+          "weight": 1,
+          "rarity": "rare"
+        },
+        {
+          "item": "jumbofurnace:jumbo_furnace",
+          "nbt": "",
+          "min": 64,
+          "max": 64,
+          "weight": 1,
+          "rarity": "rare"
+        },
+        {
+          "item": "minecraft:enchanting_table",
+          "nbt": "",
+          "min": 1,
+          "max": 1,
+          "weight": 1,
+          "rarity": "rare"
+        },
+        {
+          "item": "gtmthings:wireless_fluid_transfer_cover",
+          "nbt": "",
+          "min": 4,
+          "max": 4,
+          "weight": 1,
+          "rarity": "rare"
+        },
+        {
+          "item": "gtmthings:wireless_item_transfer_cover",
+          "nbt": "",
+          "min": 4,
+          "max": 4,
+          "weight": 1,
+          "rarity": "rare"
+        },
+        {
+          "item": "gtceu:auto_maintenance_hatch",
+          "nbt": "",
+          "min": 1,
+          "max": 1,
+          "weight": 1,
+          "rarity": "rare"
+        },
+        {
+          "item": "gtocore:borosilicate_glass",
+          "nbt": "",
+          "min": 64,
+          "max": 64,
+          "weight": 1,
+          "rarity": "rare"
+        },
+        {
+          "item": "gtceu:vacuum_tube",
+          "nbt": "",
+          "min": 64,
+          "max": 64,
+          "weight": 1,
+          "rarity": "rare"
+        },
+        {
+          "item": "torchmaster:megatorch",
+          "nbt": "",
+          "min": 1,
+          "max": 1,
+          "weight": 2,
+          "rarity": "uncommon"
+        },
+        {
+          "item": "gtocore:energetic_alloy_block",
+          "nbt": "",
+          "min": 32,
+          "max": 32,
+          "weight": 2,
+          "rarity": "uncommon"
+        },
+        {
+          "item": "gtocore:pulsating_alloy_block",
+          "nbt": "",
+          "min": 32,
+          "max": 32,
+          "weight": 2,
+          "rarity": "uncommon"
+        },
+        {
+          "item": "gtocore:dark_steel_block",
+          "nbt": "",
+          "min": 32,
+          "max": 32,
+          "weight": 2,
+          "rarity": "uncommon"
+        },
+        {
+          "item": "gtceu:coke_block",
+          "nbt": "",
+          "min": 64,
+          "max": 64,
+          "weight": 2,
+          "rarity": "uncommon"
+        },
+        {
+          "item": "gtceu:annealed_copper_block",
+          "nbt": "",
+          "min": 32,
+          "max": 32,
+          "weight": 2,
+          "rarity": "uncommon"
+        },
+        {
+          "item": "gtocore:vibrant_alloy_block",
+          "nbt": "",
+          "min": 32,
+          "max": 32,
+          "weight": 2,
+          "rarity": "uncommon"
+        },
+        {
+          "item": "gtocore:mica_insulator_foil",
+          "nbt": "",
+          "min": 64,
+          "max": 64,
+          "weight": 2,
+          "rarity": "uncommon"
+        },
+        {
+          "item": "gtceu:ulv_solar_panel",
+          "nbt": "",
+          "min": 2,
+          "max": 2,
+          "weight": 2,
+          "rarity": "uncommon"
+        },
+        {
+          "item": "toolbelt:belt",
+          "nbt": "{Size:9}",
+          "min": 1,
+          "max": 1,
+          "weight": 2,
+          "rarity": "uncommon"
+        },
+        {
+          "item": "ars_nouveau:jump_ring",
+          "nbt": "",
+          "min": 1,
+          "max": 1,
+          "weight": 2,
+          "rarity": "uncommon"
+        }
+      ]
     }
   ]
 }

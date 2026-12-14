@@ -55,11 +55,15 @@ public final class AmbientBlobsView extends View {
     private void tick() {
         if (!isAttachedToWindow()) return;
         if (com.coint.ui.client.ClientPrefs.ambientFx()) {
-            phase = (System.currentTimeMillis() % (long) PERIOD_MS) / PERIOD_MS
-                    * (float) (Math.PI * 2D);
-            invalidate();
+            if (isShown()) {
+                phase = (System.currentTimeMillis() % (long) PERIOD_MS) / PERIOD_MS
+                        * (float) (Math.PI * 2D);
+                invalidate();
+            }
+            postOnAnimationDelayed(tick, FRAME_MS);
+        } else {
+            postOnAnimationDelayed(tick, 250L);
         }
-        postOnAnimationDelayed(tick, FRAME_MS);
     }
 
     @Override

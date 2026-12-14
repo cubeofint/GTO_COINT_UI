@@ -43,7 +43,7 @@ public final class OrbitView extends View {
             anim.setInterpolator(t -> t);
             anim.addUpdateListener(a -> {
                 phase = System.currentTimeMillis() / 1000F;
-                invalidate();
+                if (isShown()) invalidate();
             });
         }
         if (!anim.isRunning()) anim.start();

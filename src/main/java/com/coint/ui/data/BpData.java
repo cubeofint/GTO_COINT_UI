@@ -271,9 +271,13 @@ public final class BpData {
     }
 
     public static void setPremium(Player player, boolean premium) {
+        boolean was = isPremium(player);
         CompoundTag t = root(player);
         t.putBoolean(PREMIUM, premium);
         save(player, t);
+        if (premium && !was && player instanceof net.minecraft.server.level.ServerPlayer online) {
+            com.coint.ui.metrics.MetricsData.premiumBought(online);
+        }
     }
 
     /** Claimed tiers of one track, including the legacy long mask (tiers 1..63). */

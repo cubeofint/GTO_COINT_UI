@@ -19,6 +19,10 @@ public final class ShimmerView extends View {
     private ValueAnimator anim;
     private float phase;
     private float uiOpacity = 1F;
+    private LinearGradient baseGradient;
+    private float baseW = -1F;
+    private float baseH = -1F;
+    private float baseR = -1F;
 
     public ShimmerView(Context context) {
         this(context, BLUE, 0x55FFFFFF, -1F);
@@ -50,7 +54,7 @@ public final class ShimmerView extends View {
             anim.setRepeatCount(ValueAnimator.INFINITE);
             anim.addUpdateListener(a -> {
                 phase = (float) a.getAnimatedValue();
-                invalidate();
+                if (isShown()) invalidate();
             });
         }
         if (!anim.isRunning()) anim.start();
@@ -60,6 +64,19 @@ public final class ShimmerView extends View {
     protected void onDetachedFromWindow() {
         if (anim != null) anim.cancel();
         super.onDetachedFromWindow();
+    }
+
+    private LinearGradient baseGradient(float w, float h, float r, float len,
+                                        float cx, float cy) {
+        if (baseGradient == null || w != baseW || h != baseH || r != baseR) {
+            baseW = w;
+            baseH = h;
+            baseR = r;
+            baseGradient = new LinearGradient(cx - len / 2F, cy - len / 2F,
+                    cx + len / 2F, cy + len / 2F,
+                    colors, null, Shader.TileMode.CLAMP, null);
+        }
+        return baseGradient;
     }
 
     @Override
@@ -75,9 +92,7 @@ public final class ShimmerView extends View {
         float len = w + h;
         float cx = w / 2F;
         float cy = h / 2F;
-        paint.setShader(new LinearGradient(cx - len / 2F, cy - len / 2F,
-                cx + len / 2F, cy + len / 2F,
-                colors, null, Shader.TileMode.CLAMP, null));
+        paint.setShader(baseGradient(w, h, r, len, cx, cy));
         paint.setAlpha(alpha);
         c.drawRoundRect(0F, 0F, w, h, r, paint);
 

@@ -146,7 +146,7 @@ public final class AchievementsTabView extends AbsoluteLayout {
         search.setHint(L10n.tr("coint_ui.ach.search"));
         search.setHintTextColor(MUTED);
         search.setTextColor(WHITE);
-        search.setTextSize(15F * s);
+        MuiUi.textSizePx(search, 15F * s);
         search.setTypeface(MuiUi.alumni());
         search.setSingleLine(true);
         search.addTextChangedListener(new TextWatcher() {

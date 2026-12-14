@@ -64,8 +64,126 @@ public final class CointMultiblockRecipes {
 
     private CointMultiblockRecipes() {}
 
+    /** Editor config files live in CointCoreGTO's recipe tree so its loader and ours agree. */
     public static Path configDir() {
+        return FMLPaths.CONFIGDIR.get().resolve("cointcoregto")
+                .resolve("gto_recipes").resolve("editor").resolve("cointcoregto");
+    }
+
+    private static Path ccgtDir() {
+        return FMLPaths.CONFIGDIR.get().resolve("cointcoregto").resolve("gto_recipes");
+    }
+
+    private static Path legacyDir() {
         return FMLPaths.CONFIGDIR.get().resolve("coint_ui").resolve("multiblock_recipes");
+    }
+
+    private static boolean ccgtLoaded() {
+        try {
+            return ModList.get().isLoaded("cointcoregto");
+        } catch (Throwable t) {
+            return false;
+        }
+    }
+
+    /**
+     * Ids that CointCoreGTO's GtoCustomRecipeLoader will register itself: it walks every
+     * {@code .json} under {@code config/cointcoregto/gto_recipes} (including the editor folder).
+     * Registering them here as well is what doubled the recipes in EMI.
+     */
+    private static java.util.Set<ResourceLocation> ccgtOwnedIds() {
+        java.util.Set<ResourceLocation> ids = new java.util.HashSet<>();
+        if (!ccgtLoaded()) return ids;
+        Path dir = ccgtDir();
+        if (!Files.isDirectory(dir)) return ids;
+        try (var stream = Files.walk(dir)) {
+            for (Path path : stream.filter(Files::isRegularFile).sorted().toList()) {
+                if (!path.getFileName().toString().toLowerCase(java.util.Locale.ROOT).endsWith(".json")) {
+                    continue;
+                }
+                try {
+                    JsonElement parsed = JsonParser.parseString(Files.readString(path, StandardCharsets.UTF_8));
+                    if (parsed.isJsonObject()) collectIds(parsed.getAsJsonObject(), ids);
+                } catch (Throwable ignored) {
+                    // a broken file is CointCoreGTO's problem, not ours
+                }
+            }
+        } catch (Throwable ignored) {
+            // no directory access: register everything ourselves
+        }
+        return ids;
+    }
+
+    /**
+     * CointCoreGTO's loader walks every {@code .json} under {@code config/cointcoregto/gto_recipes}
+     * recursively. Copies of our own recipes (the pack's {@code expansion.json}/{@code stargate.json}
+     * and our editor files) would be registered a second time by it, so rename those files to
+     * {@code *.json.coint_off}: its loader ignores them, ours still reads them.
+     */
+    private static void neutralizeCcgtCopies() {
+        Path dir = ccgtDir();
+        if (!Files.isDirectory(dir)) return;
+        try (var stream = Files.walk(dir)) {
+            for (Path path : stream.filter(Files::isRegularFile).sorted().toList()) {
+                String name = path.getFileName().toString().toLowerCase(java.util.Locale.ROOT);
+                if (!name.endsWith(".json")) continue;
+                try {
+                    JsonElement parsed = JsonParser.parseString(Files.readString(path, StandardCharsets.UTF_8));
+                    if (!parsed.isJsonObject()) continue;
+                    java.util.List<String> ids = new ArrayList<>();
+                    collectIdStrings(parsed.getAsJsonObject(), ids);
+                    if (ids.isEmpty()) continue;
+                    boolean allOurs = true;
+                    for (String raw : ids) {
+                        ResourceLocation rl = ResourceLocation.tryParse(raw);
+                        if (rl == null || !"coint_recipes".equals(rl.getNamespace())) {
+                            allOurs = false;
+                            break;
+                        }
+                    }
+                    if (!allOurs) continue;
+                    Path target = path.resolveSibling(path.getFileName().toString() + ".coint_off");
+                    Files.move(path, target, java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+                    debug("neutralized CointCoreGTO copy: " + dir.relativize(path));
+                } catch (Throwable ignored) {
+                    // foreign/broken file: leave it to CointCoreGTO
+                }
+            }
+        } catch (Throwable ignored) {
+            // no directory access: nothing to neutralize
+        }
+    }
+
+    private static void collectIdStrings(JsonObject root, java.util.List<String> out) {
+        if (root.has("recipes") && root.get("recipes").isJsonArray()) {
+            for (JsonElement element : root.getAsJsonArray("recipes")) {
+                if (!element.isJsonObject()) continue;
+                JsonObject recipe = element.getAsJsonObject();
+                if (recipe.has("id")) out.add(recipe.get("id").getAsString());
+            }
+        } else if (root.has("id")) {
+            out.add(root.get("id").getAsString());
+        }
+    }
+
+    private static void collectIds(JsonObject root, java.util.Set<ResourceLocation> out) {
+        if (root.has("recipes") && root.get("recipes").isJsonArray()) {
+            for (JsonElement element : root.getAsJsonArray("recipes")) {
+                if (!element.isJsonObject()) continue;
+                JsonObject recipe = element.getAsJsonObject();
+                if (recipe.has("id")) addId(out, recipe.get("id").getAsString());
+            }
+        } else if (root.has("id")) {
+            addId(out, root.get("id").getAsString());
+        }
+    }
+
+    private static void addId(java.util.Set<ResourceLocation> out, String raw) {
+        try {
+            out.add(new ResourceLocation(raw));
+        } catch (Throwable ignored) {
+            // malformed id: ignore
+        }
     }
 
     /** Diagnostic that survives Forge dropping early INFO logs from the data-gen phase. */
@@ -86,6 +204,7 @@ public final class CointMultiblockRecipes {
     /** Called by the coremod right after {@code RecipeBuilder.finish()}. */
     public static void markBaked() {
         baked = true;
+        captureIngredientMaps();
         debug("markBaked before restore: baked=true registered=" + countRegistered()
                 + " types=" + count(CointRecipeTypes.PHOTONIC_WEAVING) + "/"
                 + count(CointRecipeTypes.SPACETIME_COMPRESSION) + "/"
@@ -127,6 +246,7 @@ public final class CointMultiblockRecipes {
             GTRecipeType type = entry.type();
             lines.add("COINT db " + entry.name() + "=" + (type == null ? "null" : type.recipes.size()));
             if (type == null) continue;
+            lines.addAll(categoryReport(type));
             int shown = 0;
             for (var def : type.recipes.values()) {
                 if (shown++ >= 5) {
@@ -140,6 +260,91 @@ public final class CointMultiblockRecipes {
             }
         }
         return lines;
+    }
+
+    @SuppressWarnings({"unchecked", "rawtypes"})
+    private static List<String> categoryReport(GTRecipeType type) {
+        List<String> out = new ArrayList<>();
+        try {
+            Object map = type.getClass().getMethod("getCategoryMap").invoke(type);
+            Object categories = type.getCategories();
+            if (map == null || !(categories instanceof Iterable<?> iterable)) return out;
+            for (Object category : iterable) {
+                Object raw = null;
+                try {
+                    raw = map.getClass().getMethod("get", Object.class).invoke(map, category);
+                } catch (NoSuchMethodException noGet) {
+                    raw = map.getClass().getMethod("getOrDefault", Object.class, Object.class)
+                            .invoke(map, category, null);
+                }
+                if (!(raw instanceof java.util.Set set)) continue;
+                List<String> sample = new ArrayList<>();
+                for (Object def : set) {
+                    if (def instanceof GTRecipeDefinition definition && sample.size() < 4) {
+                        sample.add(String.valueOf(definition.id));
+                    }
+                }
+                out.add("  cat " + category + " size=" + set.size() + " sample=" + sample);
+            }
+        } catch (Throwable t) {
+            out.add("  category report failed: " + t);
+        }
+        return out;
+    }
+
+    private static int periodicTick;
+    private static int retryTick;
+
+    /** Cheap safety net: if something rewrites the category maps later, collapse duplicates again. */
+    public static void periodicDedupe() {
+        if (!baked) return;
+        if ((++retryTick % 20) == 0 && (dbRetryPending || !APPLIED.isEmpty())) {
+            int restored = ensureAppliedInMaps();
+            if (restored > 0) {
+                com.coint.ui.CointUiMod.LOGGER.warn(
+                        "[COINT] periodic restore: {} definition(s) re-added after a late map wipe",
+                        restored);
+            }
+            if (isDedicatedServer()) {
+                if (restored > 0) {
+                    injectSerialDb(CointRecipeTypes.PHOTONIC_WEAVING);
+                    injectSerialDb(CointRecipeTypes.SPACETIME_COMPRESSION);
+                    injectSerialDb(CointRecipeTypes.STARGATE_ASSEMBLY);
+                }
+            } else if (restored > 0 || dbRetryPending) {
+                rebuildAllSearchDbs();
+            }
+        }
+        if (++periodicTick < 100) return;
+        periodicTick = 0;
+        dedupeCategories(CointRecipeTypes.PHOTONIC_WEAVING);
+        dedupeCategories(CointRecipeTypes.SPACETIME_COMPRESSION);
+        dedupeCategories(CointRecipeTypes.STARGATE_ASSEMBLY);
+        for (var type : new java.util.LinkedHashSet<>(APPLIED_TYPES.values())) {
+            dedupeCategories(type);
+        }
+    }
+
+    /** Puts our definitions back into the type maps if GTOCore wiped them after our restore. */
+    private static int ensureAppliedInMaps() {
+        int restored = 0;
+        try {
+            for (var entry : APPLIED.entrySet()) {
+                var type = APPLIED_TYPES.get(entry.getKey());
+                var definition = entry.getValue();
+                if (type == null || definition == null) continue;
+                GTRecipeDefinition stored = definition.registered
+                        ? definition : registeredCopy(definition);
+                if (type.recipes.get(entry.getKey()) != stored) {
+                    type.recipes.put(entry.getKey(), stored);
+                    ensureInCategory(type, stored);
+                    restored++;
+                }
+            }
+        } catch (Throwable t) {
+            debug("ensureAppliedInMaps failed: " + t);
+        }
+        return restored;
     }
 
     /** Human-readable live state for {@code /coint recipe types}. */
@@ -193,19 +398,153 @@ public final class CointMultiblockRecipes {
      * from a map that GTOCore may have cleared again - both end with an empty database and
      * machines idling on a placeholder. Build it explicitly after our restore instead.
      */
+    private static long lastDbErrorAt;
+    private static String lastDbError = "";
+
     private static void rebuildSearchDb(String name, GTRecipeType type) {
         if (type == null) return;
-        if (INIT_DB == null) return;
+        if (INIT_DB == null) {
+            dbRetryPending = true;
+            return;
+        }
         try {
             INIT_DB.invoke(type);
+            dbRetryPending = false;
+            lastDbError = "";
             debug("search db rebuilt: " + name + " recipes=" + type.recipes.size());
-        } catch (Throwable t) {
-            com.coint.ui.CointUiMod.LOGGER.warn(
-                    "[COINT] search db rebuild failed for {}: {}", name, t.toString());
+            return;
+        } catch (Throwable first) {
+            // On dedicated servers MapIngredient's static maps can still be null at this point
+            // (the client inits them through EMI). Allocate them and try once more.
+            if (ensureIngredientMaps()) {
+                try {
+                    INIT_DB.invoke(type);
+                    dbRetryPending = false;
+                    lastDbError = "";
+                    debug("search db rebuilt after map init: " + name
+                            + " recipes=" + type.recipes.size());
+                    com.coint.ui.CointUiMod.LOGGER.warn(
+                            "[COINT] search db rebuilt for {} ({} recipes) after initializing GTO search maps",
+                            name, type.recipes.size());
+                    return;
+                } catch (Throwable second) {
+                    first = second;
+                }
+            }
+            Throwable cause = first instanceof java.lang.reflect.InvocationTargetException ite
+                    && ite.getCause() != null ? ite.getCause() : first;
+            dbRetryPending = true;
+            String message = cause.toString();
+            long now = System.currentTimeMillis();
+            if (!message.equals(lastDbError) || now - lastDbErrorAt > 30_000L) {
+                lastDbError = message;
+                lastDbErrorAt = now;
+                com.coint.ui.CointUiMod.LOGGER.warn(
+                        "[COINT] search db rebuild failed for {}: {} (will retry)",
+                        name, message);
+            }
         }
     }
 
+    private static Object savedIngredientBuilder;
+    private static Object savedCountMap;
+
+    /** Called during finish(): GTO's MapIngredient caches are still alive here. */
+    private static void captureIngredientMaps() {
+        try {
+            Class<?> ingredient = Class.forName("com.gtolib.api.recipe.lookup.MapIngredient");
+            Object builder = ingredient.getField("INGREDIENT_BUILDER").get(null);
+            Object count = ingredient.getField("COUNT_MAP").get(null);
+            if (builder != null) savedIngredientBuilder = builder;
+            if (count != null) savedCountMap = count;
+        } catch (Throwable t) {
+            debug("captureIngredientMaps failed: " + t);
+        }
+    }
+
+    private static boolean ensureIngredientMaps() {
+        try {
+            Class<?> ingredient = Class.forName("com.gtolib.api.recipe.lookup.MapIngredient");
+            boolean changed = false;
+            java.lang.reflect.Field builderField = ingredient.getField("INGREDIENT_BUILDER");
+            if (builderField.get(null) == null) {
+                if (savedIngredientBuilder != null) {
+                    builderField.set(null, savedIngredientBuilder);
+                    changed = true;
+                } else {
+                    Class<?> mapClass = Class.forName(
+                            "it.unimi.dsi.fastutil.objects.Reference2ObjectOpenHashMap");
+                    builderField.set(null, mapClass.getDeclaredConstructor().newInstance());
+                    changed = true;
+                }
+            }
+            java.lang.reflect.Field countField = ingredient.getField("COUNT_MAP");
+            if (countField.get(null) == null) {
+                if (savedCountMap != null) {
+                    countField.set(null, savedCountMap);
+                    changed = true;
+                } else {
+                    Class<?> countClass = Class.forName(
+                            "it.unimi.dsi.fastutil.objects.Reference2IntOpenHashMap");
+                    countField.set(null, countClass.getDeclaredConstructor().newInstance());
+                    changed = true;
+                }
+            }
+            return changed;
+        } catch (Throwable t) {
+            debug("ensureIngredientMaps failed: " + t);
+            return false;
+        }
+    }
+
+    /**
+     * Dedicated-server fallback: hand the machine a plain GT RecipeDB whose serialRecipes list
+     * holds our definitions. {@code RecipeDB.search} iterates that list with the same predicate
+     * when no branch index is built, so recipe matching works without MapIngredient at all.
+     */
+    private static boolean injectSerialDb(GTRecipeType type) {
+        if (type == null || type.recipes.isEmpty()) return false;
+        try {
+            Class<?> dbClass = Class.forName("com.gregtechceu.gtceu.api.recipe.RecipeDB");
+            Object db = dbClass.getDeclaredConstructor().newInstance();
+            java.lang.reflect.Field serial = null;
+            for (Class<?> c = dbClass; c != null && serial == null; c = c.getSuperclass()) {
+                try {
+                    serial = c.getDeclaredField("serialRecipes");
+                } catch (NoSuchFieldException ignored) {
+                    // keep walking up
+                }
+            }
+            if (serial == null) {
+                debug("injectSerialDb: serialRecipes field not found");
+                return false;
+            }
+            serial.setAccessible(true);
+            serial.set(db, new ArrayList<>(type.recipes.values()));
+            java.lang.reflect.Field dbField = GTRecipeType.class.getDeclaredField("db");
+            dbField.setAccessible(true);
+            dbField.set(type, db);
+            debug("injectSerialDb: " + type + " serial=" + type.recipes.size());
+            return true;
+        } catch (Throwable t) {
+            debug("injectSerialDb failed for " + type + ": " + t);
+            return false;
+        }
+    }
+
+    private static boolean isDedicatedServer() {
+        try {
+            return net.minecraftforge.fml.loading.FMLEnvironment.dist
+                    == net.minecraftforge.api.distmarker.Dist.DEDICATED_SERVER;
+        } catch (Throwable t) {
+            return false;
+        }
+    }
+
+    private static volatile boolean dbRetryPending;
+
     private static void rebuildAllSearchDbs() {
+        dbRetryPending = false;
         rebuildSearchDb("photonic_weaving", CointRecipeTypes.PHOTONIC_WEAVING);
         rebuildSearchDb("spacetime_compression", CointRecipeTypes.SPACETIME_COMPRESSION);
         rebuildSearchDb("stargate_assembly", CointRecipeTypes.STARGATE_ASSEMBLY);
@@ -232,11 +571,13 @@ public final class CointMultiblockRecipes {
                 }
                 if (!type.recipes.containsKey(entry.getKey())) {
                     type.recipes.put(entry.getKey(), stored);
+                    ensureInCategory(type, stored);
                     restored++;
                 } else if (!type.recipes.get(entry.getKey()).registered) {
                     // The entry is present but invisible to the search index; swap it
                     // for the registered copy without touching the recipe contents.
                     type.recipes.put(entry.getKey(), stored);
+                    ensureInCategory(type, stored);
                     restored++;
                 }
             }
@@ -248,11 +589,215 @@ public final class CointMultiblockRecipes {
                     count(CointRecipeTypes.SPACETIME_COMPRESSION),
                     count(CointRecipeTypes.STARGATE_ASSEMBLY),
                     countGlobal());
+            dedupeCategories(CointRecipeTypes.PHOTONIC_WEAVING);
+            dedupeCategories(CointRecipeTypes.SPACETIME_COMPRESSION);
+            dedupeCategories(CointRecipeTypes.STARGATE_ASSEMBLY);
+            for (var type : new java.util.LinkedHashSet<>(APPLIED_TYPES.values())) {
+                dedupeCategories(type);
+            }
             debug("post-bake restore: restored=" + restored
                     + " registered=" + countRegistered());
         } catch (Throwable t) {
             com.coint.ui.CointUiMod.LOGGER.warn("[COINT] post-bake restore failed: {}", t.toString());
         }
+    }
+
+    /**
+     * GT's {@code categoryMap} is a set of {@link GTRecipeDefinition} keyed by identity (the class
+     * has no equals/hashCode), while EMI lists recipes from it. When a definition is re-added as a
+     * fresh {@code registeredCopy}, the category set keeps both instances and EMI shows the recipe
+     * twice. Collapse the set to one instance per recipe id, preferring the one in {@code recipes}.
+     */
+    @SuppressWarnings({"unchecked", "rawtypes"})
+    private static void dedupeCategories(GTRecipeType type) {
+        if (type == null) return;
+        try {
+            Object map = type.getClass().getMethod("getCategoryMap").invoke(type);
+            Object category = type.getClass().getMethod("getCategory").invoke(type);
+            if (map == null || category == null) return;
+            Object raw = null;
+            try {
+                raw = map.getClass().getMethod("get", Object.class).invoke(map, category);
+            } catch (NoSuchMethodException noGet) {
+                raw = map.getClass().getMethod("getOrDefault", Object.class, Object.class)
+                        .invoke(map, category, null);
+            }
+            if (!(raw instanceof java.util.Set set) || set.size() <= 1) return;
+            // Same recipe can arrive with different ids (our namespaced id vs a builder that
+            // stamped another namespace), so collapse by content, not by id.
+            java.util.Map<String, com.gregtechceu.gtceu.api.recipe.GTRecipeDefinition> unique =
+                    new java.util.LinkedHashMap<>();
+            java.util.List<String> dropped = new ArrayList<>();
+            for (Object entry : new ArrayList<>(set)) {
+                if (!(entry instanceof com.gregtechceu.gtceu.api.recipe.GTRecipeDefinition def)) {
+                    continue;
+                }
+                String key = fingerprint(def);
+                com.gregtechceu.gtceu.api.recipe.GTRecipeDefinition kept = unique.get(key);
+                if (kept == null) {
+                    unique.put(key, def);
+                    continue;
+                }
+                boolean defCanonical = type.recipes.get(def.id) == def;
+                boolean keptCanonical = type.recipes.get(kept.id) == kept;
+                if (defCanonical && !keptCanonical) {
+                    unique.put(key, def);
+                    dropped.add(String.valueOf(kept.id));
+                } else {
+                    dropped.add(String.valueOf(def.id));
+                }
+            }
+            if (unique.size() < set.size()) {
+                int before = set.size();
+                set.clear();
+                set.addAll(unique.values());
+                com.coint.ui.CointUiMod.LOGGER.warn(
+                        "[COINT] category dedupe {}: {} -> {} (dropped ids: {})",
+                        type, before, set.size(),
+                        dropped.size() > 6 ? dropped.subList(0, 6) + "..." : dropped);
+                debug("category dedupe " + type + ": " + set.size() + " dropped=" + dropped);
+            }
+        } catch (Throwable t) {
+            com.coint.ui.CointUiMod.LOGGER.warn("[COINT] category dedupe failed: {}", t.toString());
+        }
+    }
+
+    /** Puts the definition into the main category set once (identity set, so same instance is safe). */
+    @SuppressWarnings({"unchecked", "rawtypes"})
+    private static void ensureInCategory(GTRecipeType type, GTRecipeDefinition def) {
+        if (type == null || def == null) return;
+        try {
+            Object map = type.getClass().getMethod("getCategoryMap").invoke(type);
+            Object category = type.getCategory();
+            if (map == null || category == null) return;
+            Object raw = null;
+            try {
+                raw = map.getClass().getMethod("get", Object.class).invoke(map, category);
+            } catch (NoSuchMethodException noGet) {
+                raw = map.getClass().getMethod("getOrDefault", Object.class, Object.class)
+                        .invoke(map, category, null);
+            }
+            if (!(raw instanceof java.util.Set set)) return;
+            for (Object entry : new ArrayList<>(set)) {
+                if (entry instanceof GTRecipeDefinition other && sameRecipeId(other.id, def.id)) {
+                    return;
+                }
+            }
+            try {
+                set.add(def);
+            } catch (Throwable immutable) {
+                type.addToMainCategory(def);
+            }
+        } catch (Throwable t) {
+            debug("ensureInCategory failed: " + t);
+        }
+    }
+
+    private static String fingerprint(com.gregtechceu.gtceu.api.recipe.GTRecipeDefinition def) {
+        return def.duration + "|" + def.eut + "|" + def.priority
+                + "|" + def.itemInputs + "|" + def.itemOutputs
+                + "|" + def.fluidInputs + "|" + def.fluidOutputs;
+    }
+
+    /**
+     * Copies definitions CointCoreGTO already registered (they live in the category map) into
+     * {@code type.recipes}, so machines see them after GTOCore's finish() without us creating a
+     * second definition object that would show up twice in EMI.
+     */
+    private static int adoptedCountLast;
+
+    private static void adoptFromCategories() {
+        int adopted = 0;
+        java.util.Set<GTRecipeType> types = new java.util.LinkedHashSet<>();
+        types.add(CointRecipeTypes.PHOTONIC_WEAVING);
+        types.add(CointRecipeTypes.SPACETIME_COMPRESSION);
+        types.add(CointRecipeTypes.STARGATE_ASSEMBLY);
+        for (GTRecipeType type : types) {
+            if (type == null) continue;
+            try {
+                Object map = type.getClass().getMethod("getCategoryMap").invoke(type);
+                if (map == null) continue;
+                for (Object category : type.getCategories()) {
+                    Object raw = null;
+                    try {
+                        raw = map.getClass().getMethod("get", Object.class).invoke(map, category);
+                    } catch (NoSuchMethodException noGet) {
+                        raw = map.getClass().getMethod("getOrDefault", Object.class, Object.class)
+                                .invoke(map, category, null);
+                    }
+                    if (!(raw instanceof java.util.Set<?> set)) continue;
+                    for (Object entry : new ArrayList<>(set)) {
+                        if (!(entry instanceof GTRecipeDefinition def) || def.id == null) continue;
+                        if (hasDefinition(type, def.id)) continue;
+                        GTRecipeDefinition stored = def;
+                        if (!def.registered) {
+                            try {
+                                stored = registeredCopy(def);
+                            } catch (Throwable ignored) {
+                                stored = def;
+                            }
+                        }
+                        type.recipes.put(def.id, stored);
+                        adopted++;
+                    }
+                }
+            } catch (Throwable t) {
+                debug("adopt failed for " + type + ": " + t);
+            }
+        }
+        if (adopted > 0 && adopted != adoptedCountLast) {
+            com.coint.ui.CointUiMod.LOGGER.warn(
+                    "[COINT] adopted {} CointCoreGTO definition(s) into type maps", adopted);
+            adoptedCountLast = adopted;
+        }
+    }
+
+    /** Registers our own recipe only if CointCoreGTO skipped it (e.g. one file with a bad field). */
+    private static void fillMissingFromJson() {
+        if (!ccgtLoaded()) return;
+        try {
+            int filled = 0;
+            for (var entry : entries().entrySet()) {
+                ResourceLocation id = entry.getKey();
+                JsonObject json = entry.getValue();
+                String typeName = json.has("type") ? json.get("type").getAsString() : "";
+                GTRecipeType type = type(typeName);
+                if (type == null) continue;
+                if (hasDefinition(type, id)) continue;
+                try {
+                    if (register(id, json)) filled++;
+                } catch (Throwable t) {
+                    debug("fill failed for " + id + ": " + t);
+                }
+            }
+            if (filled > 0) {
+                com.coint.ui.CointUiMod.LOGGER.warn(
+                        "[COINT] filled {} recipe(s) CointCoreGTO did not register", filled);
+            }
+        } catch (Throwable t) {
+            debug("fill missing failed: " + t);
+        }
+    }
+
+    private static boolean hasDefinition(GTRecipeType type, ResourceLocation id) {
+        if (type.recipes.containsKey(id)) return true;
+        for (GTRecipeDefinition def : type.recipes.values()) {
+            if (def != null && def.id != null && sameRecipeId(def.id, id)) return true;
+        }
+        return false;
+    }
+
+    /**
+     * Compares recipe ids ignoring the namespace and the optional {@code typePath/} prefix that
+     * GT's builder stamps: {@code coint_recipes:spacetime_weave} and
+     * {@code gtceu:photonic_weaving/coint_recipes/spacetime_weave} are the same recipe.
+     */
+    private static boolean sameRecipeId(ResourceLocation a, ResourceLocation b) {
+        if (a == null || b == null) return false;
+        if (a.equals(b)) return true;
+        String pa = a.getPath();
+        String pb = b.getPath();
+        return pa.equals(pb) || pa.endsWith("/" + pb) || pb.endsWith("/" + pa);
     }
 
     private static com.gregtechceu.gtceu.api.recipe.GTRecipeDefinition registeredCopy(
@@ -322,7 +867,19 @@ public final class CointMultiblockRecipes {
         // Build the search DB once the maps hold every definition again. Doing it earlier
         // (right after finish) bakes an index without our recipes; invalidating the cache
         // makes GT rebuild it later from a map GTOCore may already have cleared.
-        rebuildAllSearchDbs();
+        // On a dedicated server the DB built during GTOCore's finish() is already valid and
+        // rebuilding it there breaks MapIngredient (its caches are nulled after the bake).
+        if (!isDedicatedServer()) {
+            rebuildAllSearchDbs();
+        } else {
+            // Dedicated: GTO's native search index cannot be rebuilt here (MapIngredient caches
+            // are dropped after finish()). Inject a GT RecipeDB with our definitions in its
+            // serialRecipes list: RecipeDB.search falls back to scanning that list with the
+            // machine's own predicate, so recipes match even without the native index.
+            injectSerialDb(CointRecipeTypes.PHOTONIC_WEAVING);
+            injectSerialDb(CointRecipeTypes.SPACETIME_COMPRESSION);
+            injectSerialDb(CointRecipeTypes.STARGATE_ASSEMBLY);
+        }
         com.coint.ui.CointUiMod.LOGGER.info(
                 "[COINT] recipe maps after {}: photonic_weaving={} spacetime_compression={} "
                         + "stargate_assembly={}",
@@ -351,17 +908,20 @@ public final class CointMultiblockRecipes {
                 ERRORS.add("jar " + file + ": " + t.getMessage());
             }
         }
-        Path dir = configDir();
-        if (Files.isDirectory(dir)) {
+        for (Path dir : List.of(legacyDir(), configDir())) {
+            if (!Files.isDirectory(dir)) continue;
+            // The new directory is shared with CointCoreGTO's recipe editor: only take files
+            // that belong to this mod's namespaces, their loader owns the rest.
+            boolean onlyOurs = dir.equals(configDir());
             try (var stream = Files.walk(dir)) {
                 for (Path path : stream.sorted().toList()) {
                     if (!Files.isRegularFile(path)) continue;
                     String relative = dir.relativize(path).toString().replace('\\', '/');
-                    if (!relative.endsWith(".json")) continue;
+                    if (!(relative.endsWith(".json") || relative.endsWith(".json.coint_off"))) continue;
                     try {
                         JsonObject root = JsonParser.parseString(
                                 Files.readString(path, StandardCharsets.UTF_8)).getAsJsonObject();
-                        collect(root, merged);
+                        collect(root, merged, onlyOurs);
                     } catch (Throwable t) {
                         ERRORS.add(relative + ": " + t.getMessage());
                     }
@@ -390,7 +950,13 @@ public final class CointMultiblockRecipes {
     public static void onLoadComplete(FMLLoadCompleteEvent event) {
         event.enqueueWork(() -> {
             reapplyToTypeMaps();
-            rebuildAllSearchDbs();
+            if (isDedicatedServer()) {
+                injectSerialDb(CointRecipeTypes.PHOTONIC_WEAVING);
+                injectSerialDb(CointRecipeTypes.SPACETIME_COMPRESSION);
+                injectSerialDb(CointRecipeTypes.STARGATE_ASSEMBLY);
+            } else {
+                rebuildAllSearchDbs();
+            }
         });
     }
 
@@ -417,6 +983,7 @@ public final class CointMultiblockRecipes {
     /** Rebuilds every recipe from the current JSON sources. */
     public static synchronized int reload() {
         debug("reload start: baked=" + baked + " applied=" + APPLIED.size());
+        captureIngredientMaps();
         ERRORS.clear();
         if (baked) {
             // The GT search index is immutable after startup: machines only see recipes
@@ -440,8 +1007,11 @@ public final class CointMultiblockRecipes {
         APPLIED.clear();
         APPLIED_TYPES.clear();
 
+        neutralizeCcgtCopies();
+        Map<ResourceLocation, JsonObject> all = entries();
+        warnRecipeConflicts(all);
         int added = 0;
-        for (Map.Entry<ResourceLocation, JsonObject> entry : entries().entrySet()) {
+        for (Map.Entry<ResourceLocation, JsonObject> entry : all.entrySet()) {
             try {
                 if (register(entry.getKey(), entry.getValue())) added++;
             } catch (Throwable t) {
@@ -451,12 +1021,55 @@ public final class CointMultiblockRecipes {
         com.coint.ui.CointUiMod.LOGGER.warn(
                 "[COINT] multiblock recipes loaded: {} ({} error(s), global={}, registered={})",
                 added, ERRORS.size(), countGlobal(), countRegistered());
-        debug("reload done: added=" + added + " errors=" + ERRORS.size()
+        debug("reload done: added=" + added
+                + " errors=" + ERRORS.size()
                 + " global=" + countGlobal() + " registered=" + countRegistered());
         for (String error : ERRORS) {
             com.coint.ui.CointUiMod.LOGGER.warn("[COINT] recipe error: {}", error);
         }
         return added;
+    }
+
+    /**
+     * Guards against recipe-mixing bugs: two recipes of the same type that require the same set
+     * of item ingredients (only counts differ) both match the inventory when the larger count is
+     * supplied, so the machine may pick the cheaper recipe at random. Duplicate entries of the
+     * same item inside one recipe are reported too.
+     */
+    private static void warnRecipeConflicts(Map<ResourceLocation, JsonObject> all) {
+        Map<String, Map<java.util.Set<String>, List<String>>> byType = new LinkedHashMap<>();
+        for (Map.Entry<ResourceLocation, JsonObject> entry : all.entrySet()) {
+            JsonObject json = entry.getValue();
+            if (json.has("enabled") && !json.get("enabled").getAsBoolean()) continue;
+            String type = json.has("type") ? json.get("type").getAsString() : "?";
+            java.util.Set<String> keys = new java.util.TreeSet<>();
+            java.util.Set<String> duplicates = new java.util.LinkedHashSet<>();
+            for (JsonObject input : objects(json, "item_inputs")) {
+                String key;
+                if (input.has("item")) key = "item:" + input.get("item").getAsString();
+                else if (input.has("tag")) key = "tag:" + input.get("tag").getAsString();
+                else continue;
+                if (!keys.add(key)) duplicates.add(key);
+            }
+            if (!duplicates.isEmpty()) {
+                com.coint.ui.CointUiMod.LOGGER.warn(
+                        "[COINT] recipe {} lists the same item input more than once: {} - merge the counts",
+                        entry.getKey(), duplicates);
+            }
+            if (keys.isEmpty()) continue;
+            byType.computeIfAbsent(type, k -> new LinkedHashMap<>())
+                    .computeIfAbsent(keys, k -> new ArrayList<>()).add(entry.getKey().toString());
+        }
+        for (Map.Entry<String, Map<java.util.Set<String>, List<String>>> typeEntry : byType.entrySet()) {
+            for (Map.Entry<java.util.Set<String>, List<String>> group : typeEntry.getValue().entrySet()) {
+                if (group.getValue().size() > 1) {
+                    com.coint.ui.CointUiMod.LOGGER.warn(
+                            "[COINT] recipe conflict in {}: {} share the same item set {} (only counts differ) "
+                                    + "- make their components distinct",
+                            typeEntry.getKey(), group.getValue(), group.getKey());
+                }
+            }
+        }
     }
 
     private static boolean register(ResourceLocation id, JsonObject json) {
@@ -467,23 +1080,12 @@ public final class CointMultiblockRecipes {
 
         int duration = json.has("duration") ? json.get("duration").getAsInt() : 100;
         long eut = json.has("eut") ? json.get("eut").getAsLong() : 0L;
+        int voltageTier = com.gregtechceu.gtceu.utils.GTUtil.getTierByVoltage(eut);
 
-        // Same pipeline CointCoreGTO uses: build through the addon builder returned by
-        // type.builder(...), then attach into the recipe map and the category map.
+        // Build the definition directly: GT's builder stamps its own id family
+        // ("gtceu:<type>/coint_recipes:<name>") on dedicated servers, which then shows up as a
+        // second copy in EMI and marks the definition unregistered.
         com.gtolib.api.recipe.RecipeBuilder builder = null;
-        try {
-            if (type instanceof com.gtolib.api.recipe.RecipeType recipeType) {
-                builder = recipeType.builder(id.getPath(), new Object[0]);
-                if (builder != null) {
-                    builder.duration(duration);
-                    builder.EUt(eut);
-                }
-            }
-        } catch (Throwable t) {
-            com.coint.ui.CointUiMod.LOGGER.warn("[COINT] builder unavailable for {}: {}",
-                    id, t.toString());
-            builder = null;
-        }
 
         List<Content<ItemIngredient>> itemInputs = new ArrayList<>();
         List<Content<ItemIngredient>> itemOutputs = new ArrayList<>();
@@ -568,12 +1170,14 @@ public final class CointMultiblockRecipes {
             try {
                 GTRecipeDefinition built = builder.build(true);
                 if (built != null && built.duration == duration
+                        && built.tier == voltageTier
                         && built.itemInputs.size() == parsedItemInputs
                         && built.fluidInputs.size() == parsedFluidInputs) {
                     definition = built;
                 } else if (built != null) {
                     debug("builder returned a placeholder for " + id
-                            + " (dur=" + built.duration + " in=" + built.itemInputs.size()
+                            + " (dur=" + built.duration + " tier=" + built.tier
+                            + " in=" + built.itemInputs.size()
                             + "), building directly");
                 }
             } catch (Throwable t) {
@@ -589,25 +1193,30 @@ public final class CointMultiblockRecipes {
                     java.util.List.of(), java.util.List.of(), java.util.List.of(),
                     new com.gto.datasynclib.datasream.DataComponentMap(),
                     com.gregtechceu.gtceu.api.recipe.content.ChanceBoostFunction.NONE,
-                    eut, 0, duration, 0);
+                    eut, voltageTier, duration, 0);
         }
 
-        type.recipes.remove(id);
-        type.recipes.put(id, definition);
+        ResourceLocation defId = definition.id != null ? definition.id : id;
+        GTRecipeDefinition previous = type.recipes.get(defId);
+        if (previous != null && previous != definition) {
+            type.recipes.remove(defId);
+            removeFromMainCategory(type, previous);
+        }
+        type.recipes.put(defId, definition);
         // Machines resolve recipes through the per-category map, not only through
         // type.recipes; CointCoreGTO registers its own recipes the same way.
         try {
             type.addToMainCategory(definition);
         } catch (Throwable t) {
             com.coint.ui.CointUiMod.LOGGER.warn("[COINT] addToMainCategory failed for {}: {}",
-                    id, t.toString());
+                    defId, t.toString());
         }
-        APPLIED.put(id, definition);
-        APPLIED_TYPES.put(id, type);
-        LOADED.add(id);
+        APPLIED.put(defId, definition);
+        APPLIED_TYPES.put(defId, type);
+        LOADED.add(defId);
         if (debugSamples < 4) {
             debugSamples++;
-            debug("def " + id + " in=" + definition.itemInputs.size()
+            debug("def " + defId + " (json id " + id + ") in=" + definition.itemInputs.size()
                     + " fin=" + definition.fluidInputs.size()
                     + " out=" + definition.itemOutputs.size()
                     + " dur=" + definition.duration
@@ -615,6 +1224,21 @@ public final class CointMultiblockRecipes {
                     + " type=" + definition.recipeType);
         }
         return true;
+    }
+
+    /** Best-effort category cleanup used when a recipe with the same id is replaced. */
+    private static void removeFromMainCategory(GTRecipeType type, GTRecipeDefinition def) {
+        if (type == null || def == null) return;
+        try {
+            type.getClass().getMethod("removeFromMainCategory", GTRecipeDefinition.class).invoke(type, def);
+        } catch (Throwable ignored) {
+            // not present on this GT build; the category set is keyed by identity anyway
+        }
+        try {
+            type.getClass().getMethod("removeRecipe", GTRecipeDefinition.class).invoke(type, def);
+        } catch (Throwable ignored) {
+            // optional method
+        }
     }
 
     private static GTRecipeType type(String name) {
@@ -661,16 +1285,27 @@ public final class CointMultiblockRecipes {
     }
 
     private static void collect(JsonObject root, Map<ResourceLocation, JsonObject> out) {
+        collect(root, out, false);
+    }
+
+    private static void collect(JsonObject root, Map<ResourceLocation, JsonObject> out,
+                                boolean onlyOurs) {
         if (root.has("recipes")) {
             for (JsonElement element : root.getAsJsonArray("recipes")) {
                 if (!element.isJsonObject()) continue;
                 JsonObject recipe = element.getAsJsonObject();
                 if (!recipe.has("id")) continue;
-                out.put(new ResourceLocation(recipe.get("id").getAsString()), recipe);
+                put(out, new ResourceLocation(recipe.get("id").getAsString()), recipe, onlyOurs);
             }
         } else if (root.has("id")) {
-            out.put(new ResourceLocation(root.get("id").getAsString()), root);
+            put(out, new ResourceLocation(root.get("id").getAsString()), root, onlyOurs);
         }
+    }
+
+    private static void put(Map<ResourceLocation, JsonObject> out, ResourceLocation id,
+                            JsonObject recipe, boolean onlyOurs) {
+        if (onlyOurs && !"coint_recipes".equals(id.getNamespace())) return;
+        out.put(id, recipe);
     }
 
     private static JsonObject readJar(String file) throws Exception {
@@ -684,6 +1319,7 @@ public final class CointMultiblockRecipes {
     public static void write(ResourceLocation id, JsonObject recipe) throws Exception {
         JsonObject copy = recipe.deepCopy();
         copy.addProperty("id", id.toString());
+        if (!copy.has("enabled")) copy.addProperty("enabled", true);
         Path dir = configDir();
         Files.createDirectories(dir);
         Path target = dir.resolve(id.getPath().replace('/', java.io.File.separatorChar) + ".json");

@@ -182,6 +182,18 @@ public final class MuiUi {
     }
 
     /**
+     * Sets a text size in design pixels, like {@link #text} does.
+     *
+     * <p>{@code TextView#setTextSize(float)} interprets the value as SP and multiplies it by the
+     * display density, so the same field looked bigger on a 2K monitor than on 1080p. Every input
+     * box must go through this method to keep the menu scale consistent.</p>
+     */
+    public static void textSizePx(TextView tv, float px) {
+        if (tv == null) return;
+        tv.setTextSize(TypedValue.COMPLEX_UNIT_PX, Math.max(1F, px * MuiFonts.textScale()));
+    }
+
+    /**
      * Shrinks the text size until the whole string fits into {@code availPx}. Wider families
      * (Inter, Arial, ...) would otherwise run over the neighbouring blocks in fixed design boxes.
      */

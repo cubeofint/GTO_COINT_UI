@@ -93,16 +93,18 @@ public final class TechRaceData extends SavedData {
         if (entry == null) {
             entry = new Entry();
             entry.epoch = epoch;
+            entry.epochName = epochName == null ? "" : epochName;
             entry.reachedSeconds = Math.max(0L, reachedSeconds);
             entries.put(id, entry);
         } else if (epoch > entry.epoch) {
             entry.epoch = epoch;
+            entry.epochName = epochName == null ? "" : epochName;
             entry.reachedSeconds = Math.max(0L, reachedSeconds);
         } else if (epoch == entry.epoch) {
             entry.reachedSeconds = Math.min(entry.reachedSeconds, Math.max(0L, reachedSeconds));
         }
+        // A demotion must not rename the recorded peak epoch.
         entry.name = name == null ? "" : name;
-        entry.epochName = epochName == null ? "" : epochName;
         entry.updatedAt = now;
         setDirty();
     }

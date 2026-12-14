@@ -289,7 +289,7 @@ public final class WalletTabView extends AbsoluteLayout {
         targetInput.setHint(L10n.tr("coint_ui.wallet.target_hint"));
         targetInput.setHintTextColor(MUTED);
         targetInput.setTextColor(WHITE);
-        targetInput.setTextSize(17F * s);
+        MuiUi.textSizePx(targetInput, 17F * s);
         targetInput.setTypeface(MuiUi.alumni());
         targetInput.setSingleLine(true);
         targetInput.addTextChangedListener(new TextWatcher() {
@@ -323,7 +323,7 @@ public final class WalletTabView extends AbsoluteLayout {
         amountInput.setHint("0.25");
         amountInput.setHintTextColor(MUTED);
         amountInput.setTextColor(WHITE);
-        amountInput.setTextSize(17F * s);
+        MuiUi.textSizePx(amountInput, 17F * s);
         amountInput.setTypeface(MuiUi.alumni());
         amountInput.setSingleLine(true);
         // live grouping: 315000 -> "315 000 G", so the amount is readable while typing
@@ -389,7 +389,7 @@ public final class WalletTabView extends AbsoluteLayout {
         historySearch.setHint(L10n.tr("coint_ui.wallet.search"));
         historySearch.setHintTextColor(MUTED);
         historySearch.setTextColor(WHITE);
-        historySearch.setTextSize(14F * s);
+        MuiUi.textSizePx(historySearch, 14F * s);
         historySearch.setTypeface(MuiUi.alumni());
         historySearch.setSingleLine(true);
         historySearch.addTextChangedListener(new TextWatcher() {

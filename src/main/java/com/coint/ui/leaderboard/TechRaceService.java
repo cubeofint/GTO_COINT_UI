@@ -39,29 +39,36 @@ public final class TechRaceService {
         return tiers.get(epoch).toUpperCase(Locale.ROOT);
     }
 
-    /** Highest LuckPerms track position for a player; -1 when they have no tier group. */
-    public static int epochOf(UUID id) {
+    /** Highest LuckPerms/FTB Ranks track position for a player; -1 when they have no tier group. */
+    public static int epochOf(java.util.UUID id) {
         Set<String> groups = new HashSet<>(LuckPermsBridge.groups(id));
         groups.addAll(LuckPermsBridge.inheritedGroups(id));
-        if (groups.isEmpty()) return -1;
-        boolean stargate = false;
-        for (String group : groups) {
-            if (STARGATE_GROUP.equalsIgnoreCase(group)) {
-                stargate = true;
-                break;
-            }
-        }
         int best = -1;
-        List<String> tiers = EconomyConfig.tradeTiers();
         for (String group : groups) {
-            for (int i = 0; i < tiers.size(); i++) {
-                if (tiers.get(i).equalsIgnoreCase(group) && i > best) {
-                    best = i;
-                }
-            }
+            best = Math.max(best, epochIndex(group));
         }
-        if (stargate) return stargateEpoch();
         return best;
+    }
+
+    /** Same as {@link #epochOf(java.util.UUID)} but also reads FTB Ranks (proxy LuckPerms is invisible here). */
+    public static int epochOf(ServerPlayer player) {
+        if (player == null) return -1;
+        int best = epochOf(player.getUUID());
+        for (String key : FtbRanksBridge.keys(player)) {
+            best = Math.max(best, epochIndex(key));
+        }
+        return best;
+    }
+
+    /** Position of one group/rank name in the configured tier track; -1 when unknown. */
+    private static int epochIndex(String group) {
+        if (group == null || group.isBlank()) return -1;
+        if (STARGATE_GROUP.equalsIgnoreCase(group)) return stargateEpoch();
+        List<String> tiers = EconomyConfig.tradeTiers();
+        for (int i = 0; i < tiers.size(); i++) {
+            if (tiers.get(i).equalsIgnoreCase(group)) return i;
+        }
+        return -1;
     }
 
     /** Called once a second after {@link LeaderboardData#tick}; records online leaders' epochs. */
@@ -73,7 +80,7 @@ public final class TechRaceService {
         for (ServerPlayer player : server.getPlayerList().getPlayers()) {
             try {
                 UUID id = player.getUUID();
-                int epoch = epochOf(id);
+                int epoch = epochOf(player);
                 if (epoch < 0) continue;
                 TechRaceData.Entry previous = data.entry(id);
                 if (previous == null || epoch > previous.epoch) {
@@ -94,6 +101,11 @@ public final class TechRaceService {
      * Leaders at the current global maximum epoch, sorted by the least playtime taken to reach
      * it. FTB Teams owners only; if FTB Teams is absent, every player counts.
      */
+    /**
+     * Every FTB Teams leader with a tracked epoch, ranked by epoch (highest first) and then by
+     * the least playtime it took to reach it. Players below the top epoch stay on the board:
+     * the race shows the whole ladder, not only the current leader.
+     */
     public static List<Leader> leaders(MinecraftServer server) {
         if (server == null) return List.of();
         TechRaceData data = TechRaceData.get(server);
@@ -105,13 +117,11 @@ public final class TechRaceService {
             if (LeaderboardService.isStaffHidden(id)) continue;
             UUID owner = FTBTeamsBridge.ownerOf(id);
             if (owner != null && !owner.equals(id)) continue;
-            all.add(new Leader(id, entry.name, entry.epoch, entry.epochName,
+            all.add(new Leader(id, entry.name, entry.epoch, epochName(entry.epoch),
                     entry.reachedSeconds));
         }
-        if (all.isEmpty()) return all;
-        int highest = all.stream().mapToInt(Leader::epoch).max().orElse(-1);
-        all.removeIf(leader -> leader.epoch() != highest);
-        all.sort(Comparator.comparingLong(Leader::seconds)
+        all.sort(Comparator.comparingInt(Leader::epoch).reversed()
+                .thenComparingLong(Leader::seconds)
                 .thenComparing(Leader::name, String.CASE_INSENSITIVE_ORDER));
         return all;
     }

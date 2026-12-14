@@ -46,35 +46,79 @@ public final class CosmeticModClient {
         MinecraftForge.EVENT_BUS.addListener(CosmeticModClient::hideCosmeticsFromEmi);
     }
 
-    private static final Predicate<Object> EMI_HIDE = stack -> {
+    private static final Predicate<Object> EMI_HIDE = stack -> isCosmeticStack(stack);
+
+    private static boolean isCosmeticStack(Object stack) {
         try {
+            if (stack == null) return false;
             Object id = stack.getClass().getMethod("getId").invoke(stack);
             return id != null && "coint_cosmetics".equals(id.toString().split(":")[0]);
         } catch (Throwable ignored) {
             return false;
         }
-    };
+    }
+
+    private static Object lastStacksRef;
+    private static Object lastFilteredRef;
+    private static boolean installLogged;
 
     private static void hideCosmeticsFromEmi(TickEvent.ClientTickEvent event) {
         if (event.phase != TickEvent.Phase.END) {
             return;
         }
+        // 1) Plugin-level filter (survives EMI rebakes that respect EmiHidden).
         try {
             Class<?> hidden = Class.forName("dev.emi.emi.runtime.EmiHidden");
             Field field = hidden.getField("pluginDisabledFilters");
             Object value = field.get(null);
-            if (!(value instanceof List<?> raw) || raw.contains(EMI_HIDE)) {
-                return;
+            if (value instanceof List<?> raw && !raw.contains(EMI_HIDE)) {
+                ((List<Object>) raw).add(EMI_HIDE);
+                try {
+                    Class.forName("dev.emi.emi.registry.EmiStackList")
+                            .getMethod("bakeFiltered").invoke(null);
+                } catch (Throwable ignored) {
+                }
+                if (!installLogged) {
+                    installLogged = true;
+                    LOGGER.info("Installed EMI filter for coint_cosmetics items");
+                }
             }
-            ((List<Object>) raw).add(EMI_HIDE);
-            try {
-                Class.forName("dev.emi.emi.registry.EmiStackList")
-                        .getMethod("bakeFiltered").invoke(null);
-            } catch (Throwable ignored) {
-            }
-            LOGGER.info("Installed EMI filter for coint_cosmetics items");
         } catch (Throwable ignored) {
             // EMI is not installed — nothing to hide from.
         }
+        // 2) Direct belt-and-braces scrub of the EMI index lists (EMI rebakes replace the
+        //    field references, so the identity check makes this a no-op most ticks).
+        try {
+            Class<?> stackList = Class.forName("dev.emi.emi.registry.EmiStackList");
+            Field stacksField = stackList.getField("stacks");
+            Field filteredField = stackList.getField("filteredStacks");
+            Object stacks = stacksField.get(null);
+            if (stacks != null && stacks != lastStacksRef) {
+                lastStacksRef = scrubList(stacksField, stacks);
+            }
+            Object filtered = filteredField.get(null);
+            if (filtered != null && filtered != lastFilteredRef) {
+                lastFilteredRef = scrubList(filteredField, filtered);
+            }
+        } catch (Throwable ignored) {
+            // EMI variant without these fields: the plugin filter above still applies.
+        }
+    }
+
+    @SuppressWarnings("unchecked")
+    private static Object scrubList(Field field, Object value) throws Exception {
+        if (!(value instanceof List<?> list)) return value;
+        List<Object> kept = new java.util.ArrayList<>(list.size());
+        boolean removed = false;
+        for (Object stack : list) {
+            if (isCosmeticStack(stack)) {
+                removed = true;
+                continue;
+            }
+            kept.add(stack);
+        }
+        if (!removed) return list;
+        field.set(null, kept);
+        return kept;
     }
 }

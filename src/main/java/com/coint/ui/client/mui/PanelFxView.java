@@ -21,6 +21,9 @@ public final class PanelFxView extends View {
     private final Paint paint = new Paint();
     private final float[] grain = new float[GRAIN_POINTS * 2];
     private float radius = 32F;
+    private RadialGradient vignette;
+    private float vignetteW = -1F;
+    private float vignetteH = -1F;
 
     public PanelFxView(Context context) {
         super(context);
@@ -46,10 +49,15 @@ public final class PanelFxView extends View {
         float h = getHeight();
         if (w <= 0F || h <= 0F) return;
 
-        // vignette: transparent centre, dark edges
-        paint.setShader(new RadialGradient(w / 2F, h * 0.42F, Math.max(w, h) * 0.72F,
-                new int[]{0x00000000, 0x00000000, 0x5A000000},
-                new float[]{0F, 0.55F, 1F}, Shader.TileMode.CLAMP, null));
+        // vignette: transparent centre, dark edges (shader cached per size)
+        if (vignette == null || w != vignetteW || h != vignetteH) {
+            vignetteW = w;
+            vignetteH = h;
+            vignette = new RadialGradient(w / 2F, h * 0.42F, Math.max(w, h) * 0.72F,
+                    new int[]{0x00000000, 0x00000000, 0x5A000000},
+                    new float[]{0F, 0.55F, 1F}, Shader.TileMode.CLAMP, null);
+        }
+        paint.setShader(vignette);
         c.drawRoundRect(0F, 0F, w, h, radius, paint);
         paint.setShader(null);
 

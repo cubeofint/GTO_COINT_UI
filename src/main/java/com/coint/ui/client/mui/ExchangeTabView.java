@@ -125,7 +125,7 @@ public final class ExchangeTabView extends AbsoluteLayout {
         input.setHint(L10n.tr("coint_ui.exchange.hint"));
         input.setHintTextColor(MUTED);
         input.setTextColor(WHITE);
-        input.setTextSize(18F * s);
+        MuiUi.textSizePx(input, 18F * s);
         input.setTypeface(MuiUi.alumni());
         input.setSingleLine(true);
         input.addTextChangedListener(new TextWatcher() {

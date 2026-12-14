@@ -215,8 +215,8 @@ public final class CointWorldLoading {
         private boolean hover;
         private int bx;
         private int by;
-        private static final int BW = 240;
-        private static final int BH = 30;
+        private int bw = 300;
+        private int bh = 42;
 
         private CointDisconnectedScreen(DisconnectedScreen original) {
             super(Component.empty());
@@ -231,8 +231,10 @@ public final class CointWorldLoading {
                 // parent/title fields are set in the constructor
             }
             super.init();
-            bx = (width - BW) / 2;
-            by = Math.round(height * 0.76F);
+            bw = Math.min(320, width - 64);
+            bh = 42;
+            bx = (width - bw) / 2;
+            by = Math.round(height * 0.755F);
         }
 
         @Override
@@ -241,12 +243,14 @@ public final class CointWorldLoading {
             if (title.isBlank()) title = Component.translatable("disconnect.lost").getString();
             String reason = disconnectText(original, 0);
             String details = disconnectText(original, 1);
-            CointSplash.renderError(g, g.guiWidth(), g.guiHeight(), title, reason, details,
-                    Util.getMillis());
             Screen parent = disconnectParent(original);
             String label = Component.translatable(parent != null ? "gui.toMenu" : "gui.toTitle")
                     .getString();
-            drawStyledButton(g, bx, by, BW, BH, label, hover);
+            // Vanilla's second component is the button caption, not a stack-trace line.
+            if (details.equalsIgnoreCase(label) || details.equalsIgnoreCase(reason)) details = "";
+            CointSplash.renderError(g, g.guiWidth(), g.guiHeight(), title, reason, details,
+                    Util.getMillis());
+            drawStyledButton(g, bx, by, bw, bh, label, hover);
         }
 
         @Override
@@ -256,12 +260,12 @@ public final class CointWorldLoading {
 
         @Override
         public void mouseMoved(double mouseX, double mouseY) {
-            hover = inside(mouseX, mouseY, bx, by, BW, BH);
+            hover = inside(mouseX, mouseY, bx, by, bw, bh);
         }
 
         @Override
         public boolean mouseClicked(double mouseX, double mouseY, int button) {
-            if (button == 0 && inside(mouseX, mouseY, bx, by, BW, BH)) {
+            if (button == 0 && inside(mouseX, mouseY, bx, by, bw, bh)) {
                 back();
                 return true;
             }
@@ -295,14 +299,23 @@ public final class CointWorldLoading {
 
     private static void drawStyledButton(GuiGraphics g, int x, int y, int w, int h,
                                          String label, boolean hover) {
-        g.fillGradient(x, y, x + w, y + h,
-                hover ? 0xFF1F6BFF : 0xFF175CFF, 0xFF0A3E96);
-        g.fill(x, y, x + w, y + 1, 0xFF4C93FF);
-        g.fill(x, y + h - 1, x + w, y + h, 0xFF0B2F6E);
-        g.fill(x, y, x + 1, y + h, 0xFF3579E8);
-        g.fill(x + w - 1, y, x + w, y + h, 0xFF0B2F6E);
-        g.drawCenteredString(Minecraft.getInstance().font, Component.literal(label),
-                x + w / 2, y + (h - 8) / 2, 0xFFFFFFFF);
+        int radius = 10;
+        // Soft outer glow so the only action on the screen reads as one.
+        CointSplash.fillRoundRect(g, x - 2, y - 2, x + w + 2, y + h + 2, radius + 2,
+                hover ? 0x44357AE8 : 0x222F6BD8);
+        CointSplash.fillRoundRect(g, x, y, x + w, y + h, radius,
+                hover ? 0xFF9CC4FF : 0xFF2F6BD8);
+        CointSplash.fillRoundRectGradient(g, x + 1, y + 1, x + w - 1, y + h - 1,
+                Math.max(2, radius - 1),
+                hover ? 0xFF2F7BFF : 0xFF1E64FF, hover ? 0xFF1450B8 : 0xFF0C3E96);
+        var font = Minecraft.getInstance().font;
+        float scale = 1.55F;
+        float textW = font.width(label) * scale;
+        g.pose().pushPose();
+        g.pose().translate(x + (w - textW) / 2F, y + (h - 8F * scale) / 2F + 1F, 0F);
+        g.pose().scale(scale, scale, 1F);
+        g.drawString(font, label, 0, 0, 0xFFFFFFFF, false);
+        g.pose().popPose();
     }
 
     /* --------------------------------------------------------------- helpers */

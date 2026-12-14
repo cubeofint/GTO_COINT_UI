@@ -157,12 +157,13 @@ public final class RecipeCommand {
     }
 
     private static int openGtEditor(CommandContext<CommandSourceStack> ctx) {
-        if (!(ctx.getSource().getEntity() instanceof ServerPlayer)) {
+        if (!(ctx.getSource().getEntity() instanceof ServerPlayer player)) {
             ctx.getSource().sendFailure(Component.literal("Player only"));
             return 0;
         }
-        DistExecutor.unsafeRunWhenOn(Dist.CLIENT,
-                () -> () -> com.coint.ui.client.editor.GtRecipeEditorClient.open());
+        // The command runs on the server thread (possibly a remote dedicated server), so the
+        // screen has to be opened by a packet rather than DistExecutor.
+        com.coint.ui.network.EditorNetwork.openGtEditor(player);
         return 1;
     }
 
@@ -171,8 +172,7 @@ public final class RecipeCommand {
             ctx.getSource().sendFailure(Component.literal("Player only"));
             return 0;
         }
-        DistExecutor.unsafeRunWhenOn(Dist.CLIENT,
-                () -> () -> com.coint.ui.client.editor.RecipeEditorClient.open());
+        com.coint.ui.network.EditorNetwork.openWorkbenchEditor(player, 9);
         return 1;
     }
 

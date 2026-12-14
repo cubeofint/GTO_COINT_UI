@@ -277,7 +277,7 @@ public final class TradeFragment extends Fragment {
         coinsInput.setTextColor(WHITE);
         coinsInput.setHintTextColor(MUTED);
         coinsInput.setHint("0.25");
-        coinsInput.setTextSize(15F * s);
+        MuiUi.textSizePx(coinsInput, 15F * s);
         coinsInput.setTypeface(MuiUi.alumniBold());
         coinsInput.setSingleLine(true);
         coinsInput.setText(com.coint.ui.client.WalletFormat.format(ClientTradeScreen.coins()));
@@ -354,7 +354,7 @@ public final class TradeFragment extends Fragment {
         chatInput.setTextColor(WHITE);
         chatInput.setHintTextColor(MUTED);
         chatInput.setHint(L10n.tr("coint_ui.trade.chat_hint"));
-        chatInput.setTextSize(17F * s);
+        MuiUi.textSizePx(chatInput, 17F * s);
         chatInput.setTypeface(MuiUi.alumni());
         chatInput.setSingleLine(true);
         chatInput.setOnKeyListener((v, keyCode, event) -> {

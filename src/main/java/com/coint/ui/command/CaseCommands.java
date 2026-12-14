@@ -60,6 +60,13 @@ public final class CaseCommands {
                                 .executes(ctx -> inspect(ctx,
                                         StringArgumentType.getString(ctx, "case")))))
                 .then(Commands.literal("debugrows").executes(CaseCommands::debugRows))
+                .then(Commands.literal("dump")
+                        .then(Commands.argument("case", StringArgumentType.word())
+                                .suggests((ctx, builder) ->
+                                        SharedSuggestionProvider.suggest(
+                                                CaseCatalog.all().stream()
+                                                        .map(def -> def.id).toList(), builder))
+                                .executes(CaseCommands::dump)))
                 .then(Commands.literal("export")
                         .executes(ctx -> export(ctx, null))
                         .then(Commands.literal("all").executes(ctx -> export(ctx, null)))
@@ -363,7 +370,8 @@ public final class CaseCommands {
             }
         }
 
-        boolean useChest = rowView != null || (getAt != null && sourceSlots >= 54);
+        boolean useChest = rowView != null || (getAt != null
+                && (sourceSlots >= 54 || hasCaseTags(getAt, sourceSlots)));
         if (rowView == null && getAt != null && sourceSlots % 18 == 0 && sourceSlots >= 108) {
             // GT storage crates are 18 columns wide, not 9.
             rowWidth = 18;
@@ -393,31 +401,37 @@ public final class CaseCommands {
             if (rows != null) {
                 if (row < rows.size()) {
                     for (ItemStack stack : rows.get(row)) {
+                        int before = pool.size();
                         addReward(pool, stack, rarities[row]);
-                        if (!stack.isEmpty()) perRow[row]++;
+                        if (pool.size() > before && pool.get(pool.size() - 1).weight <= 0) perRow[row]++;
                     }
                 }
             } else {
                 for (int col = 0; col < 9; col++) {
                     ItemStack stack = player.getInventory().getItem(9 + row * 9 + col);
+                    int before = pool.size();
                     addReward(pool, stack, rarities[row]);
-                    if (!stack.isEmpty()) perRow[row]++;
+                    if (pool.size() > before && pool.get(pool.size() - 1).weight <= 0) perRow[row]++;
                 }
             }
             rowRange[row][1] = pool.size();
         }
         // Row weights are the whole tier's share; split evenly across the row's items.
+        // Items dumped with explicit tags keep their own weight.
         for (int row = 0; row < rarities.length; row++) {
             if (perRow[row] <= 0) continue;
             int weight = Math.max(1, Math.round(tierWeight[row] / (float) perRow[row]));
             for (int k = rowRange[row][0]; k < rowRange[row][1]; k++) {
-                pool.get(k).weight = weight;
+                if (pool.get(k).weight <= 0) pool.get(k).weight = weight;
             }
+        }
+        for (CaseDefinition.Reward reward : pool) {
+            if (reward.weight <= 0) reward.weight = 1;
         }
         if (pool.isEmpty()) {
             ctx.getSource().sendFailure(Component.literal(
-                    "Пусто. Открой сундук/ящик с 6+ рядами (или наведись на него) и разложи призы "
-                            + "сверху вниз: мифические, легендарные, эпические, редкие, необычные, обычные. "
+                    "Пусто. Открой сундук/вольфрамостальной ящик (8×18) или наведись на него и разложи призы "
+                            + "по рядам сверху вниз: мифические, легендарные, эпические, редкие, необычные, обычные. "
                             + "Либо заполни слоты инвентаря 9-35 (обычные/редкие/легендарные)."));
             return 0;
         }
@@ -533,19 +547,214 @@ public final class CaseCommands {
         return byRow.size();
     }
 
+    private static final String TAG_WEIGHT = "coint_case_weight";
+    private static final String TAG_RARITY = "coint_case_rarity";
+    private static final String TAG_MAX = "coint_case_max";
+
+    /** Writes the whole pool into the container the player looks at (tags keep it importable). */
+    private static int dump(CommandContext<CommandSourceStack> ctx) {
+        ServerPlayer player = ctx.getSource().getPlayer();
+        if (player == null) {
+            ctx.getSource().sendFailure(Component.literal("Только игрок может работать с ящиком."));
+            return 0;
+        }
+        String caseArg = StringArgumentType.getString(ctx, "case").trim();
+        CaseDefinition def = CaseCatalog.byId(caseArg);
+        if (def == null) def = CaseCatalog.find(caseArg);
+        if (def == null) {
+            ctx.getSource().sendFailure(Component.literal("Нет такого кейса: " + caseArg));
+            return 0;
+        }
+        if (def.pool.isEmpty()) {
+            ctx.getSource().sendFailure(Component.literal(
+                    "У кейса " + def.id + " пустой пул — сначала /coint cases import new <id>."));
+            return 0;
+        }
+
+        var hit = player.pick(6.0D, 0.0F, false);
+        if (!(hit instanceof net.minecraft.world.phys.BlockHitResult bhr)
+                || bhr.getType() != net.minecraft.world.phys.HitResult.Type.BLOCK) {
+            ctx.getSource().sendFailure(Component.literal("Посмотрите на сундук/ящик."));
+            return 0;
+        }
+        var be = player.level().getBlockEntity(bhr.getBlockPos());
+        int size;
+        java.util.function.BiConsumer<Integer, ItemStack> write;
+        if (be instanceof net.minecraft.world.Container container) {
+            size = container.getContainerSize();
+            write = container::setItem;
+        } else if (be != null) {
+            var handler = be.getCapability(
+                    net.minecraftforge.common.capabilities.ForgeCapabilities.ITEM_HANDLER,
+                    null).orElse(null);
+            if (handler == null) {
+                ctx.getSource().sendFailure(Component.literal("Это не контейнер."));
+                return 0;
+            }
+            size = handler.getSlots();
+            if (handler instanceof net.minecraftforge.items.IItemHandlerModifiable modifiable) {
+                write = modifiable::setStackInSlot;
+            } else {
+                write = (slot, stack) -> {
+                    handler.extractItem(slot, 64, false);
+                    handler.insertItem(slot, stack, false);
+                };
+            }
+        } else {
+            ctx.getSource().sendFailure(Component.literal("Это не контейнер."));
+            return 0;
+        }
+
+        // Crate grid (tungstensteel crate is 8 rows x 18 columns = 144 slots):
+        // row 1 = mystical, row 2 = legendary, row 3 = epic, row 4 = rare, row 5 = uncommon,
+        // row 6 = common; rows 7-8 take anything that overflows a 18-column row.
+        // Smaller containers fall back to plain sequential packing.
+        java.util.List<java.util.List<CaseDefinition.Reward>> buckets = new java.util.ArrayList<>();
+        for (int r = 0; r < CHEST_RARITY.length; r++) buckets.add(new ArrayList<>());
+        java.util.List<CaseDefinition.Reward> unknown = new ArrayList<>();
+        for (CaseDefinition.Reward reward : def.pool) {
+            int index = rarityIndex(reward.rarity);
+            if (index < 0) unknown.add(reward);
+            else buckets.get(index).add(reward);
+        }
+        boolean crateGrid = size % 18 == 0 && size >= 108;
+        int rowWidth = crateGrid ? 18 : 9;
+        int rarityRows = CHEST_RARITY.length;
+        int gridSize = rarityRows * rowWidth;
+        int maxBucket = 0;
+        for (java.util.List<CaseDefinition.Reward> bucket : buckets) {
+            maxBucket = Math.max(maxBucket, bucket.size());
+        }
+        // Row-per-rarity only when every tier fits its row without losing items.
+        boolean grid = size >= gridSize && maxBucket <= rowWidth;
+
+        for (int slot = 0; slot < size; slot++) {
+            write.accept(slot, ItemStack.EMPTY);
+        }
+        int written = 0;
+        int skipped = 0;
+        if (grid) {
+            int spill = gridSize;
+            for (int r = 0; r < rarityRows; r++) {
+                java.util.List<CaseDefinition.Reward> bucket = buckets.get(r);
+                for (int col = 0; col < bucket.size(); col++) {
+                    int slot;
+                    if (col < rowWidth) {
+                        slot = r * rowWidth + col;
+                    } else if (spill < size) {
+                        slot = spill++;
+                    } else {
+                        skipped++;
+                        continue;
+                    }
+                    ItemStack stack = stackOf(bucket.get(col));
+                    if (stack.isEmpty()) continue;
+                    write.accept(slot, stack);
+                    written++;
+                }
+            }
+            for (CaseDefinition.Reward reward : unknown) {
+                if (spill >= size) {
+                    skipped++;
+                    continue;
+                }
+                ItemStack stack = stackOf(reward);
+                if (stack.isEmpty()) continue;
+                write.accept(spill++, stack);
+                written++;
+            }
+        } else {
+            for (int i = 0; i < def.pool.size(); i++) {
+                if (i >= size) {
+                    skipped++;
+                    continue;
+                }
+                ItemStack stack = stackOf(def.pool.get(i));
+                if (stack.isEmpty()) continue;
+                write.accept(i, stack);
+                written++;
+            }
+        }
+        final int count = written;
+        final int lost = skipped;
+        final boolean laidOutAsGrid = grid;
+        final String id = def.id;
+        final String importCmd = (CaseCatalog.isCanonical(id)
+                ? "/coint cases import " : "/coint cases import new ") + id;
+        ctx.getSource().sendSuccess(() -> Component.literal(
+                        "Кейс " + id + " выгружен в ящик: " + count + " приз(ов)"
+                                + (laidOutAsGrid
+                                ? " (ряды: мифические → обычные, по 18 слотов)"
+                                : "")
+                                + (lost > 0 ? ", " + lost + " не влезло" : "")
+                                + ". Правь и делай " + importCmd + "."),
+                true);
+        return 1;
+    }
+
+    private static int rarityIndex(String rarity) {
+        if (rarity == null || rarity.isBlank()) return -1;
+        for (int i = 0; i < CHEST_RARITY.length; i++) {
+            if (CHEST_RARITY[i].equalsIgnoreCase(rarity)) return i;
+        }
+        return -1;
+    }
+
+    /** Live stack for a dump slot, tagged so {@link #addReward} can restore weight/rarity. */
+    private static ItemStack stackOf(CaseDefinition.Reward reward) {
+        int count = Math.max(1, Math.min(64, Math.min(reward.min, reward.max)));
+        ItemStack stack = CaseCatalog.stack(reward, count);
+        if (stack.isEmpty()) return stack;
+        var tag = stack.getOrCreateTag();
+        tag.putInt(TAG_WEIGHT, Math.max(1, reward.weight));
+        if (reward.rarity != null && !reward.rarity.isBlank()) {
+            tag.putString(TAG_RARITY, reward.rarity);
+        }
+        if (reward.max > reward.min) tag.putInt(TAG_MAX, reward.max);
+        return stack;
+    }
+
+    /** True when a container holds at least one stack tagged by {@code /coint cases dump}. */
+    private static boolean hasCaseTags(java.util.function.IntFunction<ItemStack> get, int slots) {
+        for (int i = 0; i < slots; i++) {
+            ItemStack stack = get.apply(i);
+            if (stack == null || stack.isEmpty()) continue;
+            var tag = stack.getTag();
+            if (tag != null && (tag.contains(TAG_WEIGHT) || tag.contains(TAG_RARITY))) return true;
+        }
+        return false;
+    }
+
     private static void addReward(List<CaseDefinition.Reward> pool, ItemStack stack, String rarity) {
         if (stack.isEmpty()) return;
         ResourceLocation itemId = ForgeRegistries.ITEMS.getKey(stack.getItem());
         if (itemId == null) return;
+        ItemStack clean = stack.copy();
+        int weight = 0;
+        int max = clean.getCount();
+        String explicitRarity = rarity;
+        var tag = clean.getTag();
+        if (tag != null) {
+            if (tag.contains(TAG_WEIGHT)) weight = Math.max(0, tag.getInt(TAG_WEIGHT));
+            if (tag.contains(TAG_RARITY)) {
+                String explicit = tag.getString(TAG_RARITY);
+                if (!explicit.isBlank()) explicitRarity = explicit;
+            }
+            if (tag.contains(TAG_MAX)) max = Math.max(clean.getCount(), tag.getInt(TAG_MAX));
+            tag.remove(TAG_WEIGHT);
+            tag.remove(TAG_RARITY);
+            tag.remove(TAG_MAX);
+            if (tag.isEmpty()) clean.setTag(null);
+        }
         CaseDefinition.Reward reward = new CaseDefinition.Reward();
         reward.item = itemId.toString();
-        if (stack.hasTag()) {
-            reward.nbt = stack.getTag().toString();
+        if (clean.hasTag()) {
+            reward.nbt = clean.getTag().toString();
         }
         reward.min = Math.max(1, Math.min(64, stack.getCount()));
-        reward.max = reward.min;
-        reward.weight = 1;
-        reward.rarity = rarity;
+        reward.max = Math.max(reward.min, max);
+        reward.weight = weight; // 0 = derive from the chest row
+        reward.rarity = explicitRarity;
         pool.add(reward);
     }
 

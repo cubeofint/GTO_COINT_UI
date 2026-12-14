@@ -17,4 +17,11 @@ public final class CointRecipeEvents {
     public static void onServerAboutToStart(ServerAboutToStartEvent event) {
         CointMultiblockRecipes.restoreAndReport("server about to start");
     }
+
+    @SubscribeEvent
+    public static void onServerTick(net.minecraftforge.event.TickEvent.ServerTickEvent event) {
+        if (event.phase == net.minecraftforge.event.TickEvent.Phase.END) {
+            CointMultiblockRecipes.periodicDedupe();
+        }
+    }
 }

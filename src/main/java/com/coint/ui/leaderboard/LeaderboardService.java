@@ -25,7 +25,7 @@ import java.util.UUID;
  */
 public final class LeaderboardService {
     public static final long POINTS_PER_HOUR = 1000L;
-    /** Per-rank gluon rewards for the top five of every board. */
+    /** Per-rank quark prizes for the top five of every board (paid on the website). */
     public static final long[] PRIZES = {5_000L, 4_000L, 3_000L, 2_000L, 1_000L};
     /** Legacy alias kept for old call sites. */
     public static final long[] QUARK_PRIZES = PRIZES;
@@ -90,14 +90,14 @@ public final class LeaderboardService {
             row.value = valueOf(type, scored.score);
             row.tier = tier(row.rank);
             row.reward = row.rank <= PRIZES.length
-                    ? group(PRIZES[row.rank - 1]) + " глюонов"
+                    ? group(PRIZES[row.rank - 1]) + " кварков"
                     : "";
             snapshot.rows.add(row);
         }
         return snapshot;
     }
 
-    /** Tech race: only FTB Teams leaders at the current maximum LuckPerms epoch. */
+    /** Tech race: FTB Teams leaders, ranked by LuckPerms/FTB Ranks epoch then by time to reach it. */
     private static LeaderboardPayload.Snapshot buildTech(MinecraftServer server, int limit) {
         LeaderboardPayload.Snapshot snapshot = new LeaderboardPayload.Snapshot();
         snapshot.type = LeaderboardPayload.COMBINED;

@@ -59,6 +59,10 @@ public final class CornerGlowView extends View {
         return false;
     }
 
+    private float cachedW = -1F, cachedH = -1F, cachedR = -1F;
+    private int cachedAccent;
+    private RadialGradient[] glows;
+
     @Override
     protected void onDraw(Canvas c) {
         float w = getWidth();
@@ -71,21 +75,30 @@ public final class CornerGlowView extends View {
         amount += (target - amount) * 0.12F;
         if (amount < 0.01F) return;
 
-        float glowRadius = Math.min(w, h) * 0.42F;
-        glow(c, w, h, 0F, 0F, glowRadius);
-        glow(c, w, h, w, 0F, glowRadius);
-        glow(c, w, h, 0F, h, glowRadius);
-        glow(c, w, h, w, h, glowRadius);
-        if (amount < 0.99F || target > 0.01F) postInvalidateOnAnimation();
-    }
-
-    /** Radial gradient centred at (cx, cy), clipped to the panel's rounded rect. */
-    private void glow(Canvas c, float w, float h, float cx, float cy, float glowRadius) {
-        int inner = (Math.round(0x1E * amount) << 24) | (accent & 0x00FFFFFF);
-        paint.setShader(new RadialGradient(cx, cy, glowRadius,
-                new int[]{inner, accent & 0x00FFFFFF}, new float[]{0F, 1F},
-                Shader.TileMode.CLAMP, null));
-        c.drawRoundRect(0F, 0F, w, h, radius, paint);
+        if (glows == null || w != cachedW || h != cachedH || radius != cachedR
+                || accent != cachedAccent) {
+            cachedW = w;
+            cachedH = h;
+            cachedR = radius;
+            cachedAccent = accent;
+            float glowRadius = Math.min(w, h) * 0.42F;
+            int inner = (0x1E << 24) | (accent & 0x00FFFFFF);
+            int[] colors = {inner, accent & 0x00FFFFFF};
+            float[] stops = {0F, 1F};
+            glows = new RadialGradient[]{
+                    new RadialGradient(0F, 0F, glowRadius, colors, stops, Shader.TileMode.CLAMP, null),
+                    new RadialGradient(w, 0F, glowRadius, colors, stops, Shader.TileMode.CLAMP, null),
+                    new RadialGradient(0F, h, glowRadius, colors, stops, Shader.TileMode.CLAMP, null),
+                    new RadialGradient(w, h, glowRadius, colors, stops, Shader.TileMode.CLAMP, null)
+            };
+        }
+        paint.setAlpha(Math.round(255F * Math.min(1F, amount)));
+        for (RadialGradient glow : glows) {
+            paint.setShader(glow);
+            c.drawRoundRect(0F, 0F, w, h, radius, paint);
+        }
         paint.setShader(null);
+        paint.setAlpha(255);
+        if (amount < 0.99F || target > 0.01F) postInvalidateOnAnimation();
     }
 }

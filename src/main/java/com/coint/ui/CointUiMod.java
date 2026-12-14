@@ -18,6 +18,8 @@ public class CointUiMod {
         com.coint.ui.network.NpcNetwork.register();
         com.coint.ui.network.CaseNetwork.register();
         com.coint.ui.network.PollNetwork.register();
+        com.coint.ui.network.MetricsNetwork.register();
+        com.coint.ui.network.EditorNetwork.register();
         com.coint.economy.CointEconomyMod.init(modBus);
         com.coint.cosmetics.CosmeticMod.init(modBus);
         com.coint.blocks.core.CointBlocksMod.init(modBus);

@@ -54,6 +54,8 @@ public final class LeaderboardRenderer extends EntityRenderer<LeaderboardScreenE
 
     private static final Map<String, ResourceLocation> CACHE = new HashMap<>();
     private static final Map<String, ResourceLocation> LAST = new HashMap<>();
+    /** Epoch name of the viewer's own row on the tech board, captured while the main texture bakes. */
+    private static final Map<String, String> SELF_EPOCH = new java.util.concurrent.ConcurrentHashMap<>();
     private static final Map<String, ResourceLocation> SELF_CACHE = new HashMap<>();
     private static final Map<String, ResourceLocation> SELF_LAST = new HashMap<>();
     private static final Map<ResourceLocation, RenderType> RENDER_TYPES = new HashMap<>();
@@ -225,7 +227,8 @@ public final class LeaderboardRenderer extends EntityRenderer<LeaderboardScreenE
         int rank = LeaderboardClient.rank(type);
         if (rank <= 0) return null;
         long score = LeaderboardClient.score(type);
-        String key = "self|" + type + "|" + rank + "|" + score;
+        String epoch = SELF_EPOCH.getOrDefault(type, "");
+        String key = "self|" + type + "|" + rank + "|" + score + "|" + epoch;
         ResourceLocation cached = SELF_CACHE.get(key);
         if (cached != null) {
             SELF_LAST.put(type, cached);
@@ -236,8 +239,9 @@ public final class LeaderboardRenderer extends EntityRenderer<LeaderboardScreenE
             final String boardType = type;
             final int place = rank;
             final long value = score;
+            final String epochLabel = epoch;
             pending = CompletableFuture.supplyAsync(
-                    () -> bakeSelf(boardType, place, value), WORKER);
+                    () -> bakeSelf(boardType, place, value, epochLabel), WORKER);
             SELF_PENDING.put(key, pending);
         }
         if (pending.isDone()) {
@@ -308,9 +312,9 @@ public final class LeaderboardRenderer extends EntityRenderer<LeaderboardScreenE
         }
     }
 
-    private static NativeImage bakeSelf(String type, int rank, long score) {
+    private static NativeImage bakeSelf(String type, int rank, long score, String epoch) {
         try {
-            return NativeImage.read(new ByteArrayInputStream(png(renderSelfImage(type, rank, score))));
+            return NativeImage.read(new ByteArrayInputStream(png(renderSelfImage(type, rank, score, epoch))));
         } catch (Throwable throwable) {
             com.coint.ui.CointUiMod.LOGGER.warn("[Board] self bake failed: {}", throwable.toString());
             return null;
@@ -331,7 +335,14 @@ public final class LeaderboardRenderer extends EntityRenderer<LeaderboardScreenE
         return switch (type) {
             case LeaderboardPayload.WEALTH -> LeaderboardService.group(score) + " G";
             case LeaderboardPayload.ONLINE -> (score / 3600L) + " ч";
-            default -> LeaderboardService.group(score) + " очков";
+            // Tech race stores seconds spent until the epoch was first reached, not points.
+            default -> {
+                long hours = score / 3600L;
+                long minutes = (score % 3600L) / 60L;
+                yield hours > 0L
+                        ? hours + " ч " + (minutes < 10L ? "0" : "") + minutes + " мин"
+                        : minutes + " мин";
+            }
         };
     }
 
@@ -340,14 +351,6 @@ public final class LeaderboardRenderer extends EntityRenderer<LeaderboardScreenE
             case LeaderboardPayload.WEALTH -> "БАЛАНС";
             case LeaderboardPayload.ONLINE -> "ЧАСЫ";
             default -> "ЭПОХА / ЧАСЫ";
-        };
-    }
-
-    private static String footer(String type) {
-        return switch (type) {
-            case LeaderboardPayload.WEALTH -> "Баланс глюонов на момент обновления";
-            case LeaderboardPayload.ONLINE -> "Суммарное время в игре";
-            default -> "ТОЛЬКО ЛИДЕРЫ КОМАНД · МАКСИМАЛЬНАЯ ЭПОХА";
         };
     }
 
@@ -424,6 +427,10 @@ public final class LeaderboardRenderer extends EntityRenderer<LeaderboardScreenE
         for (int i = 0; i < snapshot.rows.size() && i < 15; i++) {
             LeaderboardPayload.Row row = snapshot.rows.get(i);
             boolean self = selfName.equalsIgnoreCase(row.name);
+            if (self && LeaderboardPayload.COMBINED.equals(type) && row.value != null) {
+                int separator = row.value.indexOf(" · ");
+                SELF_EPOCH.put(type, separator > 0 ? row.value.substring(0, separator) : "");
+            }
             int bg;
             if (self) bg = mix(0xFF0C1422, accent, 0.24F);
             else if (i == 0) bg = mix(0xFF2C2510, accent, 0.12F);
@@ -466,15 +473,12 @@ public final class LeaderboardRenderer extends EntityRenderer<LeaderboardScreenE
             drawCentered(g, "НЕТ ДАННЫХ", TEX_W / 2, 340);
         }
 
-        g.setFont(regular().deriveFont(20F));
-        g.setColor(new Color(mix(0xFF5F7FA8, accent, 0.32F)));
-        g.drawString(footer(type), 48, TEX_H - 24);
         g.dispose();
         return image;
     }
 
     /** The slim "your place" plate under the screen. */
-    private static BufferedImage renderSelfImage(String type, int rank, long score) {
+    private static BufferedImage renderSelfImage(String type, int rank, long score, String epoch) {
         BufferedImage image = new BufferedImage(SELF_TEX_W, SELF_TEX_H, BufferedImage.TYPE_INT_RGB);
         Graphics2D g = image.createGraphics();
         g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
@@ -497,17 +501,21 @@ public final class LeaderboardRenderer extends EntityRenderer<LeaderboardScreenE
         x += fm.stringWidth(left) + 26;
 
         g.setColor(accent);
-        g.drawString("· " + scoreText(type, score), x, baseline);
+        String amount = scoreText(type, score);
+        if (epoch != null && !epoch.isBlank()) amount = epoch + " | " + amount;
+        g.drawString("· " + amount, x, baseline);
 
         g.setFont(bold().deriveFont(22F));
         g.setColor(new Color(mix(0xFF5F7FA8, accent(type), 0.32F)));
         String right = switch (type) {
             case LeaderboardPayload.WEALTH -> "баланс глюонов";
             case LeaderboardPayload.ONLINE -> "время в игре";
-            default -> "глюоны + 1000 очков/час";
+            default -> "";
         };
-        FontMetrics rf = g.getFontMetrics();
-        g.drawString(right, SELF_TEX_W - 46 - rf.stringWidth(right), baseline);
+        if (!right.isEmpty()) {
+            FontMetrics rf = g.getFontMetrics();
+            g.drawString(right, SELF_TEX_W - 46 - rf.stringWidth(right), baseline);
+        }
 
         g.dispose();
         return image;

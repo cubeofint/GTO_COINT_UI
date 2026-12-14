@@ -124,6 +124,17 @@ public final class MuiDashboard {
         }
     }
 
+    /** Admin metrics screen ({@code /coint metrics}). */
+    public static boolean openMetrics(String json) {
+        try {
+            openScreen(new MetricsFragment(json));
+            return true;
+        } catch (Throwable t) {
+            com.coint.ui.CointUiMod.LOGGER.warn("[MUI] cannot open metrics: {}", t.toString());
+            return false;
+        }
+    }
+
     private static void openScreen(icyllis.modernui.fragment.Fragment fragment) {        net.minecraft.client.Minecraft mc = net.minecraft.client.Minecraft.getInstance();
         mc.setScreen(icyllis.modernui.mc.MuiModApi.get().createScreen(fragment, CALLBACK));
     }

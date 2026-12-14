@@ -215,7 +215,7 @@ public final class PollBuilderPanel extends AbsoluteLayout {
         field.setHint(hint);
         field.setHintTextColor(0xFF5B6E90);
         field.setTextColor(WHITE);
-        field.setTextSize(13F * s);
+        MuiUi.textSizePx(field, 13F * s);
         field.setSingleLine(true);
         field.setBackground(MuiUi.solid(0x3304101F, d(7)));
         parent.addView(field, at(w, h, x, y));

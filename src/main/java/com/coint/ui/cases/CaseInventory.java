@@ -32,6 +32,9 @@ public final class CaseInventory {
         int next = Math.max(0, counts.getInt(caseId) + delta);
         if (next == 0) counts.remove(caseId);
         else counts.putInt(caseId, next);
+        if (delta > 0 && player instanceof net.minecraft.server.level.ServerPlayer online) {
+            com.coint.ui.metrics.MetricsData.caseReceived(online, delta);
+        }
     }
 
     public static boolean consume(Player player, String caseId) {

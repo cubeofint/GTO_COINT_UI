@@ -404,7 +404,7 @@ public final class ContractAdminFragment extends Fragment {
         EditText amount = new EditText(ctx);
         amount.setText(String.valueOf(req.amount));
         amount.setTextColor(WHITE);
-        amount.setTextSize(15F * s);
+        MuiUi.textSizePx(amount, 15F * s);
         amount.setSingleLine(true);
         amount.setBackground(MuiUi.solid(0x3304101F, d(5)));
         row.addView(amount, at(90F, 26F, 412F, 0F));
@@ -443,7 +443,7 @@ public final class ContractAdminFragment extends Fragment {
         EditText amount = new EditText(ctx);
         amount.setText(String.valueOf(Math.max(1, stack.getCount())));
         amount.setTextColor(WHITE);
-        amount.setTextSize(15F * s);
+        MuiUi.textSizePx(amount, 15F * s);
         amount.setSingleLine(true);
         amount.setBackground(MuiUi.solid(0x3304101F, d(5)));
         row.addView(amount, at(90F, 26F, 412F, 0F));
@@ -524,7 +524,7 @@ public final class ContractAdminFragment extends Fragment {
         search.setHint("поиск по id…");
         search.setTextColor(WHITE);
         search.setHintTextColor(MUTED);
-        search.setTextSize(15F * s);
+        MuiUi.textSizePx(search, 15F * s);
         search.setSingleLine(true);
         search.setBackground(MuiUi.solid(0x3304101F, d(6)));
         overlay.addView(search, at(300F, 30F, 180F, 70F));
@@ -650,7 +650,7 @@ public final class ContractAdminFragment extends Fragment {
         field.setText(value == null ? "" : value);
         field.setHintTextColor(MUTED);
         field.setTextColor(WHITE);
-        field.setTextSize(16F * s);
+        MuiUi.textSizePx(field, 16F * s);
         field.setSingleLine(true);
         field.setBackground(MuiUi.solid(0x3304101F, d(6)));
         parent.addView(field, at(w, 32F, x, y));
