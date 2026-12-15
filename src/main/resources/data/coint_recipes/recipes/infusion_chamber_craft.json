@@ -1,0 +1,43 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "ABC",
+    "DEF",
+    "GHI"
+  ],
+  "key": {
+    "A": {
+      "item": "gtceu:hv_machine_casing"
+    },
+    "B": {
+      "item": "mythicbotany:alfsteel_pylon"
+    },
+    "C": {
+      "item": "gtceu:hv_machine_casing"
+    },
+    "D": {
+      "item": "gtceu:hv_robot_arm"
+    },
+    "E": {
+      "item": "ars_nouveau:imbuement_chamber"
+    },
+    "F": {
+      "item": "mythicbotany:mana_collector"
+    },
+    "G": {
+      "item": "gtceu:hv_machine_casing"
+    },
+    "H": {
+      "item": "ars_nouveau:relay"
+    },
+    "I": {
+      "item": "gtceu:hv_machine_casing"
+    }
+  },
+  "show_notification": true,
+  "result": {
+    "item": "coint_recipes:infusion_chamber",
+    "count": 1
+  }
+}

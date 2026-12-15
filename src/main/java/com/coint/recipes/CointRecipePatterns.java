@@ -20,6 +20,36 @@ package com.coint.recipes;
 public final class CointRecipePatterns {
     private CointRecipePatterns() {}
 
+    /**
+     * 3x3x3 Infusion Chamber. FactoryBlockPattern order: outer index is the
+     * FRONT/BACK slice (0 = back, 2 = front/controller plane), strings are Y
+     * from bottom to top, chars are left/right. Each slice is symmetric in X.
+     *
+     * <p>World layout (top row of each drawing = back, bottom row = front):</p>
+     * <pre>
+     * layer 1 (bottom): HHH / HCH / HKH
+     * layer 2 (middle): CGC / GXG / CGC
+     * layer 3 (top):    CCC / CWC / CCC
+     * </pre>
+     */
+    public static final String[][] INFUSION_CHAMBER = {
+            { // back slice
+                    "HHH", // bottom layer
+                    "CGC", // middle layer
+                    "CCC", // top layer
+            },
+            { // middle slice
+                    "HCH",
+                    "GXG",
+                    "CWC",
+            },
+            { // front slice (controller plane)
+                    "HKH",
+                    "CGC",
+                    "CCC",
+            },
+    };
+
     public static final String[][] PHOTONIC_LOOM = {
             {
                     "AAAAAAAAA",

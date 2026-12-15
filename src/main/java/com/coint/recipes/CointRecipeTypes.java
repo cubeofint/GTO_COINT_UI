@@ -31,10 +31,13 @@ public final class CointRecipeTypes {
             new ResourceLocation(CointRecipesMod.MOD_ID, "spacetime_compression");
     public static final ResourceLocation STARGATE_ASSEMBLY_ID =
             new ResourceLocation(CointRecipesMod.MOD_ID, "stargate_assembly");
+    public static final ResourceLocation INFUSION_ID =
+            new ResourceLocation(CointRecipesMod.MOD_ID, "infusion");
 
     public static GTRecipeType PHOTONIC_WEAVING;
     public static GTRecipeType SPACETIME_COMPRESSION;
     public static GTRecipeType STARGATE_ASSEMBLY;
+    public static GTRecipeType INFUSION;
 
     private static boolean registered;
     private static boolean iconsAttached;
@@ -49,7 +52,8 @@ public final class CointRecipeTypes {
             PHOTONIC_WEAVING = register(PHOTONIC_WEAVING_ID);
             SPACETIME_COMPRESSION = register(SPACETIME_COMPRESSION_ID);
             STARGATE_ASSEMBLY = register(STARGATE_ASSEMBLY_ID);
-            CointUiMod.LOGGER.info("[COINT] registered recipe types: photonic_weaving, spacetime_compression, stargate_assembly");
+            INFUSION = registerInfusion(INFUSION_ID);
+            CointUiMod.LOGGER.info("[COINT] registered recipe types: photonic_weaving, spacetime_compression, stargate_assembly, infusion");
         } catch (Throwable t) {
             CointUiMod.LOGGER.error("[COINT] failed to register custom recipe types", t);
         }
@@ -75,6 +79,12 @@ public final class CointRecipeTypes {
                 () -> new ItemStack(CointRecipeBlocks.SPACETIME_COMPRESSION_CASING_ITEM.get()));
         STARGATE_ASSEMBLY.setIconSupplier(
                 () -> new ItemStack(CointRecipeBlocks.STARGATE_FOUNDRY_CASING_ITEM.get()));
+        if (INFUSION != null) {
+            INFUSION.setIconSupplier(() -> {
+                var definition = CointRecipeMachines.infusionChamber();
+                return definition != null ? definition.asStack() : ItemStack.EMPTY;
+            });
+        }
     }
 
     private static GTRecipeType register(ResourceLocation id) {
@@ -90,6 +100,22 @@ public final class CointRecipeTypes {
                 .setProgressBar(GuiTextures.PROGRESS_BAR_ASSEMBLER,
                         ProgressTexture.FillDirection.LEFT_TO_RIGHT)
                 .setSound(GTSoundEntries.ASSEMBLER);
+        GTRegistries.RECIPE_TYPES.register(id, type);
+        return type;
+    }
+
+    private static GTRecipeType registerInfusion(ResourceLocation id) {
+        // Mana-infusion recipes take up to four item ingredients (the Ars central
+        // input plus up to three pedestal items) and produce one item; no EU is
+        // involved. GTOCore's mana infuser uses the bath progress bar/sound.
+        GTRecipeType type = new com.gtolib.api.recipe.RecipeType(id, GTRecipeTypes.MULTIBLOCK)
+                .setMaxIOSize(9, 1, 0, 0)
+                .setMaxTooltips(9)
+                .setEUIO(IO.IN)
+                .setSlotOverlay(false, false, GuiTextures.SLOT)
+                .setProgressBar(GuiTextures.PROGRESS_BAR_BATH,
+                        ProgressTexture.FillDirection.LEFT_TO_RIGHT)
+                .setSound(GTSoundEntries.BATH);
         GTRegistries.RECIPE_TYPES.register(id, type);
         return type;
     }

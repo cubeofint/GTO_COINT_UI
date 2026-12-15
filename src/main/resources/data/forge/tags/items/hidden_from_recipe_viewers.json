@@ -11,12 +11,16 @@
     "coint_cosmetics:winter_wings",
     "coint_cosmetics:winter_wings_krasnoe_i_beloe",
     "coint_cosmetics:winter_wings_black_and_teal",
-    "coint_cosmetics:coint_visor",
-    "coint_cosmetics:coint_thermovisor",
+    "coint_cosmetics:drone_backpack",
     "coint_cosmetics:winter_fox",
+    "coint_cosmetics:fox_ears",
+    "coint_cosmetics:fox_tail",
     "coint_cosmetics:white_winter_scarf",
     "coint_cosmetics:chris_antlers",
     "coint_cosmetics:robot_valera",
-    "coint_cosmetics:wrench_legs"
+    "coint_cosmetics:wrench_legs",
+    "coint_cosmetics:coint_visor",
+    "coint_cosmetics:coint_thermovisor",
+    "coint_cosmetics:respirator_homyak"
   ]
 }

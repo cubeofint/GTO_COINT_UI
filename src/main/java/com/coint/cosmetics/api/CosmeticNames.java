@@ -25,6 +25,8 @@ public final class CosmeticNames {
             Map.entry("robot_valera", "Valera-1"),
             Map.entry("wrench_legs", "Gearwright Wrench"),
             Map.entry("winter_fox", "Winter Fox"),
+            Map.entry("fox_ears", "Fox Ears"),
+            Map.entry("fox_tail", "Fox Tail"),
             Map.entry("white_winter_scarf", "White Winter Scarf"),
             Map.entry("coint_visor", "Engineer Visor"),
             Map.entry("coint_thermovisor", "Thermal Visor"),

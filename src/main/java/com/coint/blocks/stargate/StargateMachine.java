@@ -2,8 +2,14 @@ package com.coint.blocks.stargate;
 
 import com.coint.ui.CointUiMod;
 import com.gregtechceu.gtceu.api.blockentity.MetaMachineBlockEntity;
+import com.gregtechceu.gtceu.api.gui.fancy.ConfiguratorPanel;
+import com.gregtechceu.gtceu.api.gui.fancy.IFancyConfiguratorButton;
 import com.gregtechceu.gtceu.api.machine.multiblock.WorkableElectricMultiblockMachine;
+import com.lowdragmc.lowdraglib.gui.texture.ResourceTexture;
+import com.lowdragmc.lowdraglib.gui.util.ClickData;
 import net.minecraft.core.BlockPos;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.NbtUtils;
@@ -39,6 +45,63 @@ public class StargateMachine extends WorkableElectricMultiblockMachine {
     public void attachSideTabs(com.gregtechceu.gtceu.api.gui.fancy.TabsWidget tabs) {
         super.attachSideTabs(tabs);
         tabs.attachSubTab(new com.coint.blocks.stargate.client.StargateAnimationTab(this));
+    }
+
+    /**
+     * Adds the same planet-selection button the GTOCore Space Elevator uses
+     * ({@code SpaceElevatorMachine#attachConfigurators}): clicking it on a formed gate opens
+     * Ad Astra's {@code PlanetsMenuProvider}, whose screen GTOCore extends into the solar-system
+     * map. The menu is opened server-side, exactly like the elevator does.
+     */
+    @Override
+    public void attachConfigurators(ConfiguratorPanel configuratorPanel) {
+        super.attachConfigurators(configuratorPanel);
+        if (configuratorPanel == null) return;
+        ResourceTexture planetIcon = new ResourceTexture(
+                "gtocore:textures/gui/overlay/planet_teleport.png");
+        configuratorPanel.attachConfigurators(
+                new IFancyConfiguratorButton.Toggle(
+                        planetIcon.getSubTexture(0D, 0.5D, 1D, 0.5D),
+                        planetIcon.getSubTexture(0D, 0D, 1D, 0.5D),
+                        this::isFormed,
+                        (data, pressed) -> onPlanetMenuClick(configuratorPanel, data))
+                        .setTooltipsSupplier(pressed -> java.util.List.of(
+                                Component.translatable("coint_ui.stargate.planet_menu"),
+                                Component.translatable("coint_ui.stargate.planet_menu_hint"))));
+    }
+
+    private void onPlanetMenuClick(ConfiguratorPanel configuratorPanel, ClickData data) {
+        if (data == null || data.isRemote || !isFormed()) return;
+        if (configuratorPanel.getGui() == null) return;
+        if (!(configuratorPanel.getGui().entityPlayer instanceof ServerPlayer player)) return;
+        openPlanetMenu(player);
+    }
+
+    /**
+     * Ad Astra and Botarium are optional compile-time dependencies, so call their menu API
+     * reflectively; if the mods are absent the button simply does nothing.
+     */
+    private static void openPlanetMenu(ServerPlayer player) {
+        // Barnarda C has no rocket route: it is reachable only through the Space Elevator or the
+        // Stargate, so unlock it for this player just like the elevator's planet button does.
+        try {
+            com.gtolib.api.misc.PlanetManagement.unlock(player.getUUID(),
+                    com.gtolib.api.data.GTODimensions.BARNARDA_C);
+        } catch (Throwable t) {
+            CointUiMod.LOGGER.warn("[Stargate] cannot unlock Barnarda C: {}", t.toString());
+        }
+        try {
+            Class<?> providerType = Class.forName(
+                    "earth.terrarium.adastra.common.menus.base.PlanetsMenuProvider");
+            Object provider = providerType.getDeclaredConstructor().newInstance();
+            Class<?> menuHooks = Class.forName("earth.terrarium.botarium.common.menu.MenuHooks");
+            Class<?> extraDataProvider = Class.forName(
+                    "earth.terrarium.botarium.common.menu.ExtraDataMenuProvider");
+            menuHooks.getMethod("openMenu", ServerPlayer.class, extraDataProvider)
+                    .invoke(null, player, provider);
+        } catch (Throwable t) {
+            CointUiMod.LOGGER.warn("[Stargate] cannot open planet menu: {}", t.toString());
+        }
     }
 
     @Override

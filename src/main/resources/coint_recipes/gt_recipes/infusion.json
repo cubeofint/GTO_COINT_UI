@@ -1,0 +1,748 @@
+{
+  "recipes": [
+    {
+      "enabled": true,
+      "type": "coint_recipes:infusion",
+      "id": "coint_recipes:infusion_amplify_arrow",
+      "duration": 100,
+      "mana": 25,
+      "item_inputs": [
+        {
+          "tag": "minecraft:arrows"
+        },
+        {
+          "item": "ars_nouveau:source_gem"
+        },
+        {
+          "item": "ars_nouveau:air_essence"
+        },
+        {
+          "tag": "forge:gems/diamond"
+        }
+      ],
+      "item_outputs": [
+        {
+          "item": "ars_nouveau:amplify_arrow"
+        }
+      ]
+    },
+    {
+      "enabled": true,
+      "type": "coint_recipes:infusion",
+      "id": "coint_recipes:infusion_pierce_arrow",
+      "duration": 100,
+      "mana": 25,
+      "item_inputs": [
+        {
+          "tag": "minecraft:arrows"
+        },
+        {
+          "item": "ars_nouveau:source_gem"
+        },
+        {
+          "item": "ars_nouveau:air_essence"
+        },
+        {
+          "item": "ars_nouveau:wilden_spike"
+        }
+      ],
+      "item_outputs": [
+        {
+          "item": "ars_nouveau:pierce_arrow"
+        }
+      ]
+    },
+    {
+      "enabled": true,
+      "type": "coint_recipes:infusion",
+      "id": "coint_recipes:infusion_split_arrow",
+      "duration": 100,
+      "mana": 25,
+      "item_inputs": [
+        {
+          "tag": "minecraft:arrows"
+        },
+        {
+          "item": "ars_nouveau:source_gem"
+        },
+        {
+          "item": "ars_nouveau:air_essence"
+        },
+        {
+          "item": "ars_nouveau:wilden_horn"
+        }
+      ],
+      "item_outputs": [
+        {
+          "item": "ars_nouveau:split_arrow"
+        }
+      ]
+    },
+    {
+      "enabled": true,
+      "type": "coint_recipes:infusion",
+      "id": "coint_recipes:infusion_opal_gem",
+      "duration": 100,
+      "mana": 125,
+      "item_inputs": [
+        {
+          "item": "gtceu:opal_gem"
+        }
+      ],
+      "item_outputs": [
+        {
+          "item": "ars_nouveau:source_gem"
+        }
+      ]
+    },
+    {
+      "enabled": true,
+      "type": "coint_recipes:infusion",
+      "id": "coint_recipes:infusion_olivine_gem",
+      "duration": 100,
+      "mana": 125,
+      "item_inputs": [
+        {
+          "item": "gtceu:olivine_gem"
+        }
+      ],
+      "item_outputs": [
+        {
+          "item": "ars_nouveau:source_gem"
+        }
+      ]
+    },
+    {
+      "enabled": true,
+      "type": "coint_recipes:infusion",
+      "id": "coint_recipes:infusion_opal_gem_block",
+      "duration": 100,
+      "mana": 1000,
+      "item_inputs": [
+        {
+          "item": "gtceu:opal_block"
+        }
+      ],
+      "item_outputs": [
+        {
+          "item": "ars_nouveau:source_gem_block"
+        }
+      ]
+    },
+    {
+      "enabled": true,
+      "type": "coint_recipes:infusion",
+      "id": "coint_recipes:infusion_olivine_gem_block",
+      "duration": 100,
+      "mana": 1000,
+      "item_inputs": [
+        {
+          "item": "gtceu:olivine_block"
+        }
+      ],
+      "item_outputs": [
+        {
+          "item": "ars_nouveau:source_gem_block"
+        }
+      ]
+    },
+    {
+      "enabled": true,
+      "type": "coint_recipes:infusion",
+      "id": "coint_recipes:infusion_fertilizer_dye",
+      "duration": 100,
+      "mana": 125,
+      "item_inputs": [
+        {
+          "item": "minecraft:bone_meal"
+        }
+      ],
+      "item_outputs": [
+        {
+          "item": "botania:fertilizer"
+        }
+      ]
+    },
+    {
+      "enabled": true,
+      "type": "coint_recipes:infusion",
+      "id": "coint_recipes:infusion_honey_bottle",
+      "duration": 100,
+      "mana": 1250,
+      "item_inputs": [
+        {
+          "item": "minecraft:glass_bottle"
+        },
+        {
+          "item": "minecraft:bee_spawn_egg"
+        }
+      ],
+      "item_outputs": [
+        {
+          "item": "minecraft:honey_bottle"
+        }
+      ]
+    },
+    {
+      "enabled": true,
+      "type": "coint_recipes:infusion",
+      "id": "coint_recipes:infusion_honey_comb",
+      "duration": 100,
+      "mana": 1250,
+      "item_inputs": [
+        {
+          "tag": "minecraft:small_flowers"
+        },
+        {
+          "item": "minecraft:bee_spawn_egg"
+        }
+      ],
+      "item_outputs": [
+        {
+          "item": "minecraft:honeycomb"
+        }
+      ]
+    },
+    {
+      "enabled": true,
+      "type": "coint_recipes:infusion",
+      "id": "coint_recipes:infusion_gaia_core",
+      "duration": 100,
+      "mana": 2500,
+      "item_inputs": [
+        {
+          "item": "ars_nouveau:mirrorweave"
+        },
+        {
+          "item": "botania:life_essence",
+          "count": 4
+        }
+      ],
+      "item_outputs": [
+        {
+          "item": "gtocore:gaia_core"
+        }
+      ]
+    },
+    {
+      "enabled": true,
+      "type": "coint_recipes:infusion",
+      "id": "coint_recipes:infusion_bifrost_perm",
+      "duration": 100,
+      "mana": 250,
+      "item_inputs": [
+        {
+          "item": "botania:elf_glass"
+        },
+        {
+          "item": "botania:rainbow_rod"
+        }
+      ],
+      "item_outputs": [
+        {
+          "item": "botania:bifrost_perm"
+        }
+      ]
+    },
+    {
+      "enabled": true,
+      "type": "coint_recipes:infusion",
+      "id": "coint_recipes:infusion_spirit_fuel",
+      "duration": 100,
+      "mana": 500,
+      "item_inputs": [
+        {
+          "item": "extrabotany:nightmare_fuel"
+        },
+        {
+          "item": "minecraft:player_head"
+        }
+      ],
+      "item_outputs": [
+        {
+          "item": "extrabotany:spirit_fuel"
+        }
+      ]
+    },
+    {
+      "enabled": true,
+      "type": "coint_recipes:infusion",
+      "id": "coint_recipes:infusion_botania_white_petal",
+      "duration": 100,
+      "mana": 125,
+      "item_inputs": [
+        {
+          "item": "botania:fertilizer"
+        },
+        {
+          "item": "botania:white_petal"
+        },
+        {
+          "item": "botania:white_mystical_flower"
+        },
+        {
+          "item": "botania:white_double_flower"
+        },
+        {
+          "item": "botania:white_mushroom"
+        }
+      ],
+      "item_outputs": [
+        {
+          "item": "botania:white_petal",
+          "count": 24
+        }
+      ]
+    },
+    {
+      "enabled": true,
+      "type": "coint_recipes:infusion",
+      "id": "coint_recipes:infusion_botania_orange_petal",
+      "duration": 100,
+      "mana": 125,
+      "item_inputs": [
+        {
+          "item": "botania:fertilizer"
+        },
+        {
+          "item": "botania:orange_petal"
+        },
+        {
+          "item": "botania:orange_mystical_flower"
+        },
+        {
+          "item": "botania:orange_double_flower"
+        },
+        {
+          "item": "botania:orange_mushroom"
+        }
+      ],
+      "item_outputs": [
+        {
+          "item": "botania:orange_petal",
+          "count": 24
+        }
+      ]
+    },
+    {
+      "enabled": true,
+      "type": "coint_recipes:infusion",
+      "id": "coint_recipes:infusion_botania_magenta_petal",
+      "duration": 100,
+      "mana": 125,
+      "item_inputs": [
+        {
+          "item": "botania:fertilizer"
+        },
+        {
+          "item": "botania:magenta_petal"
+        },
+        {
+          "item": "botania:magenta_mystical_flower"
+        },
+        {
+          "item": "botania:magenta_double_flower"
+        },
+        {
+          "item": "botania:magenta_mushroom"
+        }
+      ],
+      "item_outputs": [
+        {
+          "item": "botania:magenta_petal",
+          "count": 24
+        }
+      ]
+    },
+    {
+      "enabled": true,
+      "type": "coint_recipes:infusion",
+      "id": "coint_recipes:infusion_botania_light_blue_petal",
+      "duration": 100,
+      "mana": 125,
+      "item_inputs": [
+        {
+          "item": "botania:fertilizer"
+        },
+        {
+          "item": "botania:light_blue_petal"
+        },
+        {
+          "item": "botania:light_blue_mystical_flower"
+        },
+        {
+          "item": "botania:light_blue_double_flower"
+        },
+        {
+          "item": "botania:light_blue_mushroom"
+        }
+      ],
+      "item_outputs": [
+        {
+          "item": "botania:light_blue_petal",
+          "count": 24
+        }
+      ]
+    },
+    {
+      "enabled": true,
+      "type": "coint_recipes:infusion",
+      "id": "coint_recipes:infusion_botania_yellow_petal",
+      "duration": 100,
+      "mana": 125,
+      "item_inputs": [
+        {
+          "item": "botania:fertilizer"
+        },
+        {
+          "item": "botania:yellow_petal"
+        },
+        {
+          "item": "botania:yellow_mystical_flower"
+        },
+        {
+          "item": "botania:yellow_double_flower"
+        },
+        {
+          "item": "botania:yellow_mushroom"
+        }
+      ],
+      "item_outputs": [
+        {
+          "item": "botania:yellow_petal",
+          "count": 24
+        }
+      ]
+    },
+    {
+      "enabled": true,
+      "type": "coint_recipes:infusion",
+      "id": "coint_recipes:infusion_botania_lime_petal",
+      "duration": 100,
+      "mana": 125,
+      "item_inputs": [
+        {
+          "item": "botania:fertilizer"
+        },
+        {
+          "item": "botania:lime_petal"
+        },
+        {
+          "item": "botania:lime_mystical_flower"
+        },
+        {
+          "item": "botania:lime_double_flower"
+        },
+        {
+          "item": "botania:lime_mushroom"
+        }
+      ],
+      "item_outputs": [
+        {
+          "item": "botania:lime_petal",
+          "count": 24
+        }
+      ]
+    },
+    {
+      "enabled": true,
+      "type": "coint_recipes:infusion",
+      "id": "coint_recipes:infusion_botania_pink_petal",
+      "duration": 100,
+      "mana": 125,
+      "item_inputs": [
+        {
+          "item": "botania:fertilizer"
+        },
+        {
+          "item": "botania:pink_petal"
+        },
+        {
+          "item": "botania:pink_mystical_flower"
+        },
+        {
+          "item": "botania:pink_double_flower"
+        },
+        {
+          "item": "botania:pink_mushroom"
+        }
+      ],
+      "item_outputs": [
+        {
+          "item": "botania:pink_petal",
+          "count": 24
+        }
+      ]
+    },
+    {
+      "enabled": true,
+      "type": "coint_recipes:infusion",
+      "id": "coint_recipes:infusion_botania_gray_petal",
+      "duration": 100,
+      "mana": 125,
+      "item_inputs": [
+        {
+          "item": "botania:fertilizer"
+        },
+        {
+          "item": "botania:gray_petal"
+        },
+        {
+          "item": "botania:gray_mystical_flower"
+        },
+        {
+          "item": "botania:gray_double_flower"
+        },
+        {
+          "item": "botania:gray_mushroom"
+        }
+      ],
+      "item_outputs": [
+        {
+          "item": "botania:gray_petal",
+          "count": 24
+        }
+      ]
+    },
+    {
+      "enabled": true,
+      "type": "coint_recipes:infusion",
+      "id": "coint_recipes:infusion_botania_light_gray_petal",
+      "duration": 100,
+      "mana": 125,
+      "item_inputs": [
+        {
+          "item": "botania:fertilizer"
+        },
+        {
+          "item": "botania:light_gray_petal"
+        },
+        {
+          "item": "botania:light_gray_mystical_flower"
+        },
+        {
+          "item": "botania:light_gray_double_flower"
+        },
+        {
+          "item": "botania:light_gray_mushroom"
+        }
+      ],
+      "item_outputs": [
+        {
+          "item": "botania:light_gray_petal",
+          "count": 24
+        }
+      ]
+    },
+    {
+      "enabled": true,
+      "type": "coint_recipes:infusion",
+      "id": "coint_recipes:infusion_botania_cyan_petal",
+      "duration": 100,
+      "mana": 125,
+      "item_inputs": [
+        {
+          "item": "botania:fertilizer"
+        },
+        {
+          "item": "botania:cyan_petal"
+        },
+        {
+          "item": "botania:cyan_mystical_flower"
+        },
+        {
+          "item": "botania:cyan_double_flower"
+        },
+        {
+          "item": "botania:cyan_mushroom"
+        }
+      ],
+      "item_outputs": [
+        {
+          "item": "botania:cyan_petal",
+          "count": 24
+        }
+      ]
+    },
+    {
+      "enabled": true,
+      "type": "coint_recipes:infusion",
+      "id": "coint_recipes:infusion_botania_purple_petal",
+      "duration": 100,
+      "mana": 125,
+      "item_inputs": [
+        {
+          "item": "botania:fertilizer"
+        },
+        {
+          "item": "botania:purple_petal"
+        },
+        {
+          "item": "botania:purple_mystical_flower"
+        },
+        {
+          "item": "botania:purple_double_flower"
+        },
+        {
+          "item": "botania:purple_mushroom"
+        }
+      ],
+      "item_outputs": [
+        {
+          "item": "botania:purple_petal",
+          "count": 24
+        }
+      ]
+    },
+    {
+      "enabled": true,
+      "type": "coint_recipes:infusion",
+      "id": "coint_recipes:infusion_botania_blue_petal",
+      "duration": 100,
+      "mana": 125,
+      "item_inputs": [
+        {
+          "item": "botania:fertilizer"
+        },
+        {
+          "item": "botania:blue_petal"
+        },
+        {
+          "item": "botania:blue_mystical_flower"
+        },
+        {
+          "item": "botania:blue_double_flower"
+        },
+        {
+          "item": "botania:blue_mushroom"
+        }
+      ],
+      "item_outputs": [
+        {
+          "item": "botania:blue_petal",
+          "count": 24
+        }
+      ]
+    },
+    {
+      "enabled": true,
+      "type": "coint_recipes:infusion",
+      "id": "coint_recipes:infusion_botania_brown_petal",
+      "duration": 100,
+      "mana": 125,
+      "item_inputs": [
+        {
+          "item": "botania:fertilizer"
+        },
+        {
+          "item": "botania:brown_petal"
+        },
+        {
+          "item": "botania:brown_mystical_flower"
+        },
+        {
+          "item": "botania:brown_double_flower"
+        },
+        {
+          "item": "botania:brown_mushroom"
+        }
+      ],
+      "item_outputs": [
+        {
+          "item": "botania:brown_petal",
+          "count": 24
+        }
+      ]
+    },
+    {
+      "enabled": true,
+      "type": "coint_recipes:infusion",
+      "id": "coint_recipes:infusion_botania_green_petal",
+      "duration": 100,
+      "mana": 125,
+      "item_inputs": [
+        {
+          "item": "botania:fertilizer"
+        },
+        {
+          "item": "botania:green_petal"
+        },
+        {
+          "item": "botania:green_mystical_flower"
+        },
+        {
+          "item": "botania:green_double_flower"
+        },
+        {
+          "item": "botania:green_mushroom"
+        }
+      ],
+      "item_outputs": [
+        {
+          "item": "botania:green_petal",
+          "count": 24
+        }
+      ]
+    },
+    {
+      "enabled": true,
+      "type": "coint_recipes:infusion",
+      "id": "coint_recipes:infusion_botania_red_petal",
+      "duration": 100,
+      "mana": 125,
+      "item_inputs": [
+        {
+          "item": "botania:fertilizer"
+        },
+        {
+          "item": "botania:red_petal"
+        },
+        {
+          "item": "botania:red_mystical_flower"
+        },
+        {
+          "item": "botania:red_double_flower"
+        },
+        {
+          "item": "botania:red_mushroom"
+        }
+      ],
+      "item_outputs": [
+        {
+          "item": "botania:red_petal",
+          "count": 24
+        }
+      ]
+    },
+    {
+      "enabled": true,
+      "type": "coint_recipes:infusion",
+      "id": "coint_recipes:infusion_botania_black_petal",
+      "duration": 100,
+      "mana": 125,
+      "item_inputs": [
+        {
+          "item": "botania:fertilizer"
+        },
+        {
+          "item": "botania:black_petal"
+        },
+        {
+          "item": "botania:black_mystical_flower"
+        },
+        {
+          "item": "botania:black_double_flower"
+        },
+        {
+          "item": "botania:black_mushroom"
+        }
+      ],
+      "item_outputs": [
+        {
+          "item": "botania:black_petal",
+          "count": 24
+        }
+      ]
+    }
+  ]
+}

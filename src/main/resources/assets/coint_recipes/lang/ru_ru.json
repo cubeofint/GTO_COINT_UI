@@ -126,5 +126,11 @@
   "coint_recipes.tooltip.stargate_foundry.3": "§7Bootstrap-safe: никогда не требует продуктов Foundry на входе.",
   "coint_recipes.tooltip.stargate_controller.1": "§7Кольцо, которое не должно держаться. Но держится.",
   "coint_recipes.tooltip.stargate_controller.2": "§7Собрано из §bкорпусов кольца§7, §bфотонной рамы§7 и §bопор лифта§7.",
-  "coint_recipes.tooltip.stargate_controller.3": "§7Открывается только тому, у кого есть §bключ§7."
+  "coint_recipes.tooltip.stargate_controller.3": "§7Открывается только тому, у кого есть §bключ§7.",
+  "block.coint_recipes.infusion_chamber": "Улучшенная камера впитывания",
+  "item.coint_recipes.infusion_chamber": "Улучшенная камера впитывания",
+  "coint_recipes.infusion": "Улучшенное впитывание",
+  "coint_recipes.tooltip.infusion_chamber.1": "§7Насыщает предметы маной вместо источника Ars.",
+  "coint_recipes.tooltip.infusion_chamber.2": "§7Выполняет рецепты §fУлучшенного впитывания§7 за счёт маны из мана-входов.",
+  "coint_recipes.tooltip.infusion_chamber.3": "§7Нужен каркас из §bкорпуса заклинательной призмы§7, эльфийского стекла и пропитанного дерева."
 }

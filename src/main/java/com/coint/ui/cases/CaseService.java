@@ -133,20 +133,23 @@ public final class CaseService {
     }
 
     /**
-     * Chat-only announcement for a mystical drop (no sound). Colours use exact RGB values from the
-     * case UI: the mystical tier accent ({@link CaseCatalog#rewardColor}) and the case card tint
-     * ({@link CaseCatalog#gradeColor}) so the chat line matches the card and the item tile.
+     * Chat-only announcement for a mystical drop (no sound). The case name takes the exact RGB
+     * tint of its card ({@link CaseCatalog#gradeColor}); the mystical phrase uses a brighter gold
+     * than the muted card accent ({@link CaseCatalog#rewardColor}) so it stands out in chat.
      */
     private static void announceMystical(ServerPlayer player, String caseId, ItemStack reward) {
         try {
             if (player.getServer() == null || reward == null || reward.isEmpty()) return;
             CaseDefinition def = CaseCatalog.byId(caseId);
             String caseName = def == null ? caseId : def.name;
-            int mystical = CaseCatalog.rewardColor("mystical") & 0xFFFFFF;
+            // The card accent (#C9A45C) reads dull on the chat background, so the chat line uses
+            // a brighter gold with a lighter sparkle while keeping the same warm mystical hue.
+            int mystical = 0xFFD166;
+            int sparkle = 0xFFE28A;
             int caseTint = CaseCatalog.gradeColor(def == null ? null : def.grade) & 0xFFFFFF;
             // Empty root with default style so the reward's hover name does not inherit bold.
             net.minecraft.network.chat.MutableComponent line = net.minecraft.network.chat.Component.empty();
-            line.append(chatPart("✦ ", mystical, true));
+            line.append(chatPart("✦ ", sparkle, true));
             line.append(chatPart("Игрок ", 0xFFFFFF, false));
             line.append(chatPart(player.getScoreboardName(), 0x55FFFF, true));
             line.append(chatPart(" выбил ", 0xFFFFFF, false));

@@ -664,5 +664,7 @@
   "coint_ui.stargate.animation_tab": "Gate animation",
   "coint_ui.stargate.animation_play": "Play",
   "coint_ui.stargate.animation_stop": "Stop",
-  "coint_ui.stargate.animation_hint": "Test the gate activation animation."
+  "coint_ui.stargate.animation_hint": "Test the gate activation animation.",
+  "coint_ui.stargate.planet_menu": "Planet selection",
+  "coint_ui.stargate.planet_menu_hint": "Opens the solar system map."
 }

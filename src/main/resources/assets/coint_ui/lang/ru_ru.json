@@ -664,5 +664,7 @@
   "coint_ui.stargate.animation_tab": "Анимация врат",
   "coint_ui.stargate.animation_play": "Играть",
   "coint_ui.stargate.animation_stop": "Стоп",
-  "coint_ui.stargate.animation_hint": "Тест анимации активации врат."
+  "coint_ui.stargate.animation_hint": "Тест анимации активации врат.",
+  "coint_ui.stargate.planet_menu": "Выбор планеты",
+  "coint_ui.stargate.planet_menu_hint": "Открывает карту Солнечной системы."
 }

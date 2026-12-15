@@ -8,6 +8,7 @@ import com.gregtechceu.gtceu.api.recipe.GTRecipeDefinition;
 import com.gregtechceu.gtceu.api.recipe.content.Content;
 import com.gregtechceu.gtceu.api.recipe.ingredient.ItemIngredient;
 import com.gregtechceu.gtceu.api.recipe.ingredient.FluidIngredient;
+import com.gregtechceu.gtceu.api.recipe.extension.RecipeExtension;
 import com.gregtechceu.gtceu.api.recipe.GTRecipeBuilder;
 import com.gregtechceu.gtceu.api.recipe.GTRecipeType;
 import com.gregtechceu.gtceu.api.registry.GTRegistries;
@@ -60,7 +61,7 @@ public final class CointMultiblockRecipes {
     private static int debugSamples;
     /** True once GTOCore baked the search index; runtime re-registration would be invisible to machines. */
     private static volatile boolean baked;
-    private static final String[] JAR_FILES = {"expansion.json", "stargate.json"};
+    private static final String[] JAR_FILES = {"expansion.json", "stargate.json", "infusion.json"};
 
     private CointMultiblockRecipes() {}
 
@@ -208,7 +209,8 @@ public final class CointMultiblockRecipes {
         debug("markBaked before restore: baked=true registered=" + countRegistered()
                 + " types=" + count(CointRecipeTypes.PHOTONIC_WEAVING) + "/"
                 + count(CointRecipeTypes.SPACETIME_COMPRESSION) + "/"
-                + count(CointRecipeTypes.STARGATE_ASSEMBLY));
+                + count(CointRecipeTypes.STARGATE_ASSEMBLY) + "/"
+                + count(CointRecipeTypes.INFUSION));
         // finish() rebuilds the per-type maps from its own staging list and drops the
         // definitions an addon registered. ServerAboutToStartEvent never fires on a pure
         // client, so restore here as well - otherwise a client connected to a dedicated
@@ -218,10 +220,12 @@ public final class CointMultiblockRecipes {
             logType("photonic_weaving", CointRecipeTypes.PHOTONIC_WEAVING);
             logType("spacetime_compression", CointRecipeTypes.SPACETIME_COMPRESSION);
             logType("stargate_assembly", CointRecipeTypes.STARGATE_ASSEMBLY);
+            logType("infusion", CointRecipeTypes.INFUSION);
             for (var entry : new java.util.LinkedHashMap<String, com.gregtechceu.gtceu.api.machine.MachineDefinition>() {{
                 put("loom", CointRecipeMachines.photonicLoom());
                 put("chamber", CointRecipeMachines.spacetimeCompressionChamber());
                 put("foundry", CointRecipeMachines.stargateFoundry());
+                put("infusion", CointRecipeMachines.infusionChamber());
             }}.entrySet()) {
                 var def = entry.getValue();
                 if (def == null) continue;
@@ -241,7 +245,8 @@ public final class CointMultiblockRecipes {
         List<TypeEntry> types = List.of(
                 new TypeEntry("photonic_weaving", CointRecipeTypes.PHOTONIC_WEAVING),
                 new TypeEntry("spacetime_compression", CointRecipeTypes.SPACETIME_COMPRESSION),
-                new TypeEntry("stargate_assembly", CointRecipeTypes.STARGATE_ASSEMBLY));
+                new TypeEntry("stargate_assembly", CointRecipeTypes.STARGATE_ASSEMBLY),
+                new TypeEntry("infusion", CointRecipeTypes.INFUSION));
         for (TypeEntry entry : types) {
             GTRecipeType type = entry.type();
             lines.add("COINT db " + entry.name() + "=" + (type == null ? "null" : type.recipes.size()));
@@ -310,6 +315,7 @@ public final class CointMultiblockRecipes {
                     injectSerialDb(CointRecipeTypes.PHOTONIC_WEAVING);
                     injectSerialDb(CointRecipeTypes.SPACETIME_COMPRESSION);
                     injectSerialDb(CointRecipeTypes.STARGATE_ASSEMBLY);
+                    injectSerialDb(CointRecipeTypes.INFUSION);
                 }
             } else if (restored > 0 || dbRetryPending) {
                 rebuildAllSearchDbs();
@@ -320,6 +326,7 @@ public final class CointMultiblockRecipes {
         dedupeCategories(CointRecipeTypes.PHOTONIC_WEAVING);
         dedupeCategories(CointRecipeTypes.SPACETIME_COMPRESSION);
         dedupeCategories(CointRecipeTypes.STARGATE_ASSEMBLY);
+        dedupeCategories(CointRecipeTypes.INFUSION);
         for (var type : new java.util.LinkedHashSet<>(APPLIED_TYPES.values())) {
             dedupeCategories(type);
         }
@@ -353,7 +360,8 @@ public final class CointMultiblockRecipes {
         lines.add("COINT recipe types:");
         lines.add("  photonic_weaving=" + count(CointRecipeTypes.PHOTONIC_WEAVING)
                 + " spacetime_compression=" + count(CointRecipeTypes.SPACETIME_COMPRESSION)
-                + " stargate_assembly=" + count(CointRecipeTypes.STARGATE_ASSEMBLY));
+                + " stargate_assembly=" + count(CointRecipeTypes.STARGATE_ASSEMBLY)
+                + " infusion=" + count(CointRecipeTypes.INFUSION));
         lines.add("  baked=" + baked + " global=" + countGlobal()
                 + " registered=" + countRegistered());
         try {
@@ -361,6 +369,7 @@ public final class CointMultiblockRecipes {
             defs.put("loom", CointRecipeMachines.photonicLoom());
             defs.put("chamber", CointRecipeMachines.spacetimeCompressionChamber());
             defs.put("foundry", CointRecipeMachines.stargateFoundry());
+            defs.put("infusion", CointRecipeMachines.infusionChamber());
             for (var entry : defs.entrySet()) {
                 var def = entry.getValue();
                 if (def == null) {
@@ -548,6 +557,7 @@ public final class CointMultiblockRecipes {
         rebuildSearchDb("photonic_weaving", CointRecipeTypes.PHOTONIC_WEAVING);
         rebuildSearchDb("spacetime_compression", CointRecipeTypes.SPACETIME_COMPRESSION);
         rebuildSearchDb("stargate_assembly", CointRecipeTypes.STARGATE_ASSEMBLY);
+        rebuildSearchDb("infusion", CointRecipeTypes.INFUSION);
     }
 
     /**
@@ -583,15 +593,17 @@ public final class CointMultiblockRecipes {
             }
             com.coint.ui.CointUiMod.LOGGER.warn(
                     "[COINT] post-bake restore: {} definition(s) re-added, "
-                            + "photonic_weaving={} spacetime_compression={} stargate_assembly={} global={}",
+                            + "photonic_weaving={} spacetime_compression={} stargate_assembly={} infusion={} global={}",
                     restored,
                     count(CointRecipeTypes.PHOTONIC_WEAVING),
                     count(CointRecipeTypes.SPACETIME_COMPRESSION),
                     count(CointRecipeTypes.STARGATE_ASSEMBLY),
+                    count(CointRecipeTypes.INFUSION),
                     countGlobal());
             dedupeCategories(CointRecipeTypes.PHOTONIC_WEAVING);
             dedupeCategories(CointRecipeTypes.SPACETIME_COMPRESSION);
             dedupeCategories(CointRecipeTypes.STARGATE_ASSEMBLY);
+            dedupeCategories(CointRecipeTypes.INFUSION);
             for (var type : new java.util.LinkedHashSet<>(APPLIED_TYPES.values())) {
                 dedupeCategories(type);
             }
@@ -712,6 +724,7 @@ public final class CointMultiblockRecipes {
         types.add(CointRecipeTypes.PHOTONIC_WEAVING);
         types.add(CointRecipeTypes.SPACETIME_COMPRESSION);
         types.add(CointRecipeTypes.STARGATE_ASSEMBLY);
+        types.add(CointRecipeTypes.INFUSION);
         for (GTRecipeType type : types) {
             if (type == null) continue;
             try {
@@ -879,14 +892,16 @@ public final class CointMultiblockRecipes {
             injectSerialDb(CointRecipeTypes.PHOTONIC_WEAVING);
             injectSerialDb(CointRecipeTypes.SPACETIME_COMPRESSION);
             injectSerialDb(CointRecipeTypes.STARGATE_ASSEMBLY);
+            injectSerialDb(CointRecipeTypes.INFUSION);
         }
         com.coint.ui.CointUiMod.LOGGER.info(
                 "[COINT] recipe maps after {}: photonic_weaving={} spacetime_compression={} "
-                        + "stargate_assembly={}",
+                        + "stargate_assembly={} infusion={}",
                 where,
                 count(CointRecipeTypes.PHOTONIC_WEAVING),
                 count(CointRecipeTypes.SPACETIME_COMPRESSION),
-                count(CointRecipeTypes.STARGATE_ASSEMBLY));
+                count(CointRecipeTypes.STARGATE_ASSEMBLY),
+                count(CointRecipeTypes.INFUSION));
     }
 
     public static List<String> errors() {
@@ -954,6 +969,7 @@ public final class CointMultiblockRecipes {
                 injectSerialDb(CointRecipeTypes.PHOTONIC_WEAVING);
                 injectSerialDb(CointRecipeTypes.SPACETIME_COMPRESSION);
                 injectSerialDb(CointRecipeTypes.STARGATE_ASSEMBLY);
+                injectSerialDb(CointRecipeTypes.INFUSION);
             } else {
                 rebuildAllSearchDbs();
             }
@@ -1081,6 +1097,7 @@ public final class CointMultiblockRecipes {
         int duration = json.has("duration") ? json.get("duration").getAsInt() : 100;
         long eut = json.has("eut") ? json.get("eut").getAsLong() : 0L;
         int voltageTier = com.gregtechceu.gtceu.utils.GTUtil.getTierByVoltage(eut);
+        long mana = json.has("mana") ? json.get("mana").getAsLong() : 0L;
 
         // Build the definition directly: GT's builder stamps its own id family
         // ("gtceu:<type>/coint_recipes:<name>") on dedicated servers, which then shows up as a
@@ -1091,6 +1108,13 @@ public final class CointMultiblockRecipes {
         List<Content<ItemIngredient>> itemOutputs = new ArrayList<>();
         List<Content<FluidIngredient>> fluidInputs = new ArrayList<>();
         List<Content<FluidIngredient>> fluidOutputs = new ArrayList<>();
+        com.gto.datasynclib.datasream.DataComponentMap data =
+                new com.gto.datasynclib.datasream.DataComponentMap();
+        List<RecipeExtension> recipeExtensions = new ArrayList<>();
+        if (mana > 0L) {
+            data.put(com.gtolib.api.recipe.extension.MANARecipeExtension.INSTANCE, mana);
+            recipeExtensions.add(com.gtolib.api.recipe.extension.MANARecipeExtension.INSTANCE);
+        }
         int parsedItemInputs = 0;
         int parsedFluidInputs = 0;
 
@@ -1190,8 +1214,8 @@ public final class CointMultiblockRecipes {
             definition = new GTRecipeDefinition(
                     true, type, type.getCategory(), id,
                     itemInputs, itemOutputs, fluidInputs, fluidOutputs,
-                    java.util.List.of(), java.util.List.of(), java.util.List.of(),
-                    new com.gto.datasynclib.datasream.DataComponentMap(),
+                    java.util.List.of(), recipeExtensions, java.util.List.of(),
+                    data,
                     com.gregtechceu.gtceu.api.recipe.content.ChanceBoostFunction.NONE,
                     eut, voltageTier, duration, 0);
         }
@@ -1251,6 +1275,8 @@ public final class CointMultiblockRecipes {
                     return CointRecipeTypes.SPACETIME_COMPRESSION;
                 case "stargate_assembly":
                     return CointRecipeTypes.STARGATE_ASSEMBLY;
+                case "infusion":
+                    return CointRecipeTypes.INFUSION;
                 default:
                     break;
             }
