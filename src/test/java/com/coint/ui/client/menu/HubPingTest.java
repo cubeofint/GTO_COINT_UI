@@ -1,0 +1,93 @@
+package com.coint.ui.client.menu;
+
+import org.junit.jupiter.api.Test;
+
+import java.io.ByteArrayInputStream;
+import java.io.ByteArrayOutputStream;
+import java.io.IOException;
+import java.net.Socket;
+import java.nio.charset.StandardCharsets;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.TimeUnit;
+
+import static org.junit.jupiter.api.Assertions.*;
+
+class HubPingTest {
+    private static final String STATUS = """
+            {"description":{"text":"GTO","insertion":"coint:gto:1:32:165"},"players":{"online":2,"max":50}}
+            """;
+    private static final HubPing DIRECT = new HubPing(false, 40, 32, 165, true);
+    private static final HubPing RELAY = new HubPing(true, 60, 32, 165, true);
+
+    @Test void preferDirectWithoutAddingTheSameHubTwice() {
+        var route = HubPing.select(CompletableFuture.completedFuture(DIRECT),
+                CompletableFuture.completedFuture(RELAY));
+        assertEquals(DIRECT, route.join());
+        assertEquals("32 / 165", new CointServerStatus.State(route.join(), false, 0).countText());
+    }
+
+    @Test void fallbackWhenPrimaryFailsOrStalls() throws Exception {
+        var relay = CompletableFuture.completedFuture(RELAY);
+        assertEquals(RELAY, HubPing.select(CompletableFuture.completedFuture(null), relay).join());
+        var primary = new CompletableFuture<HubPing>();
+        var chosen = HubPing.select(primary, relay);
+        assertEquals(RELAY, chosen.get(2, TimeUnit.SECONDS));
+        primary.complete(DIRECT);
+        assertEquals(RELAY, chosen.join());
+    }
+
+    @Test void lateReplyAndTwoFailures() {
+        var relay = new CompletableFuture<HubPing>();
+        var primary = new CompletableFuture<HubPing>();
+        var chosen = HubPing.select(primary, relay);
+        relay.complete(null);
+        assertFalse(chosen.isDone());
+        primary.complete(DIRECT);
+        assertEquals(DIRECT, chosen.join());
+        assertNull(HubPing.select(relay, relay).join());
+    }
+
+    @Test void directWinsWhenBothRespondPromptly() {
+        var direct = new CompletableFuture<HubPing>();
+        var chosen = HubPing.select(direct, CompletableFuture.completedFuture(RELAY));
+        direct.complete(DIRECT);
+        assertEquals(DIRECT, chosen.join());
+    }
+
+    @Test void oldHubOrInvalidMarkerNeverClaimsNetworkTotals() throws IOException {
+        for (String marker : new String[]{"", "coint:gto:1:2:0", "coint:gto:1:-1:50", "coint:gto:1:9999999999:50"}) {
+            assertEquals(new HubPing(true, 20, 2, 50, false),
+                    HubPing.parse(STATUS.replace("coint:gto:1:32:165", marker), true, 20));
+        }
+        assertEquals(new HubPing(false, 35, -1, -1, false),
+                HubPing.parse("{\"description\":\"Hub\"}", false, 35));
+        assertThrows(IOException.class, () -> HubPing.parse("{}", true, 10));
+    }
+
+    @Test void readFramedMinecraftStatus() throws Exception {
+        var bytes = STATUS.getBytes(StandardCharsets.UTF_8);
+        var packet = new ByteArrayOutputStream();
+        assertTrue(bytes.length + 2 < 128);
+        packet.write(bytes.length + 2);
+        packet.write(0);
+        packet.write(bytes.length);
+        packet.write(bytes);
+        var sent = new ByteArrayOutputStream();
+        try (var socket = new Socket() {
+            @Override public ByteArrayOutputStream getOutputStream() { return sent; }
+            @Override public ByteArrayInputStream getInputStream() {
+                return new ByteArrayInputStream(packet.toByteArray());
+            }
+        }) {
+            var response = HubPing.request(socket, "localhost", 25565, 763, true, System.nanoTime());
+            assertTrue(response.network());
+            assertEquals(32, response.online());
+            assertEquals(165, response.max());
+            assertTrue(response.mirror());
+            var request = sent.toByteArray();
+            assertEquals(1, request[request.length - 3]); // STATUS
+            assertEquals(1, request[request.length - 2]); // packet length
+            assertEquals(0, request[request.length - 1]); // request id
+        }
+    }
+}

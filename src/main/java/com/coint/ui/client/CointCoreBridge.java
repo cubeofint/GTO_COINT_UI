@@ -8,9 +8,8 @@ import java.nio.file.Path;
 import java.util.Properties;
 
 /**
- * Server addresses owned by CointCoreGTO. COINT UI never stores IPs itself: it reads
- * {@code config/cointcoregto-servers.properties} (written by CointCore) and falls back to a
- * reflective CointCore API when that class is present.
+ * The lobby login hook uses the CointCoreGTO API. Prefer these same routes over
+ * stale entries in legacy {@code config/cointcoregto-servers.properties}.
  */
 public final class CointCoreBridge {
     private static final String FILE = "cointcoregto-servers.properties";
@@ -27,11 +26,13 @@ public final class CointCoreBridge {
     }
 
     public static String mirror() {
-        return value("mirror");
+        String relay = reflective("mirror");
+        return relay.isBlank() ? property("mirror") : relay;
     }
 
     public static String hub() {
-        return value("hub");
+        String lobby = reflective("hub");
+        return lobby.isBlank() ? property("hub") : lobby;
     }
 
     /** Forces a re-read (e.g. after the player edits the CointCore file). */
@@ -39,9 +40,12 @@ public final class CointCoreBridge {
         cache = null;
     }
 
+    private static String property(String key) {
+        return load().getProperty(key, "").trim();
+    }
+
     private static String value(String key) {
-        Properties props = load();
-        String fromFile = props.getProperty(key, "").trim();
+        String fromFile = property(key);
         if (!fromFile.isEmpty()) return fromFile;
         return reflective(key);
     }

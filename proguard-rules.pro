@@ -51,6 +51,10 @@
 
 # Documented integration points; other plugins load these with Class.forName.
 -keep class com.coint.ui.api.** { *; }
+# CointCoreGTO hooks this method to attach its lobby login marker.
+-keep class com.coint.ui.client.menu.CointServerStatus {
+    public static void connect(boolean, net.minecraft.client.gui.screens.Screen);
+}
 -keep class com.coint.economy.api.** { *; }
 -keep class com.coint.cosmetics.api.** { *; }
 

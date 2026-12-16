@@ -68,17 +68,15 @@ public final class TitleFragment extends Fragment {
     private String lastPingText = "";
     private int lastPingState = -1;
 
-    /**
-     * Called from the screen's render event (see ClientSetup). View-based post loops and
-     * ValueAnimators stalled in this SimpleScreen; a render hook fires every frame and cannot.
-     */
-    /** Live data refresh only; decorative animation is intentionally off in the menu. */
+    /** ClientSetup posts this to the ModernUI thread while the title screen is open. */
     public void updateStatus() {
         if (onlineView == null) return;
-        boolean online = CointServerStatus.onlineKnown();
-        boolean offline = CointServerStatus.attempted() && !online;
+        var state = CointServerStatus.state();
+        HubPing reply = state.ping();
+        boolean online = reply != null;
+        boolean offline = !online && !state.checking();
 
-        String text = CointServerStatus.countText();
+        String text = state.countText();
         if (!text.equals(lastOnline)) {
             lastOnline = text;
             onlineView.setText(text);
@@ -86,14 +84,14 @@ public final class TitleFragment extends Fragment {
         onlineView.setTextColor(online ? 0xFF2FE18A : offline ? 0xFF93A3B8 : 0xFF7FC8B0);
 
         // Chip: PING when online, retry countdown when offline, "checking" until the first answer.
-        int pingState = online ? 1 : offline ? 2 : 0;
+        int pingState = state.checking() ? 0 : online ? 1 : 2;
         String pingText;
-        if (online) {
-            pingText = L10n.tr("coint_ui.server.ping", CointServerStatus.ping());
-        } else if (offline && CointServerStatus.retrySeconds() > 0) {
-            pingText = L10n.tr("coint_ui.server.retry", CointServerStatus.retrySeconds());
-        } else {
+        if (state.checking()) {
             pingText = L10n.tr("coint_ui.server.checking");
+        } else if (online) {
+            pingText = L10n.tr("coint_ui.server.ping", reply.millis());
+        } else {
+            pingText = L10n.tr("coint_ui.server.retry", state.retrySeconds());
         }
         if (pingView != null && !pingText.equals(lastPingText)) {
             lastPingText = pingText;
@@ -112,12 +110,12 @@ public final class TitleFragment extends Fragment {
         }
 
         if (onlineRing != null) {
-            onlineRing.setOnline(CointServerStatus.online(), CointServerStatus.max(), online);
+            onlineRing.setOnline(online ? reply.online() : 0, online ? reply.max() : 0, online, offline);
         }
         if (statusView != null) {
-            String status = L10n.tr(online ? "coint_ui.server.status_online"
-                    : offline ? "coint_ui.server.status_offline"
-                    : "coint_ui.server.pinging");
+            String status = L10n.tr(online
+                    ? (reply.network() ? "coint_ui.server.status_network" : "coint_ui.server.status_hub")
+                    : offline ? "coint_ui.server.hub_no_reply" : "coint_ui.server.checking");
             if (!status.equals(lastStatus)) {
                 lastStatus = status;
                 statusView.setText(status);
@@ -233,19 +231,28 @@ public final class TitleFragment extends Fragment {
                 18F * s, expert ? 0xFFFFD166 : MUTED, MuiUi.brand());
         at(canvas, editionTag, 340F, 446F, 320F, 24F);
 
-        TextView tagline = MuiUi.textFixed(ctx, L10n.tr("coint_ui.menu.tagline"), 15F * s, MUTED,
-                tektur());
-        MuiUi.fitToWidth(tagline, 680F * s);
-        at(canvas, tagline, 340F, 482F, 700F, 24F);
+        TextView tagline = MuiUi.textFixed(ctx, L10n.tr("coint_ui.menu.tagline"), 21F * s, INK,
+                tekturBold());
+        MuiUi.fitToWidth(tagline, 650F * s);
+        at(canvas, tagline, 340F, 498F, 660F, 32F);
+
+        // ModernUI can clip wrapped lines on the title canvas. Fit each localized line.
+        String[] lines = L10n.tr("coint_ui.menu.about").split("\n");
+        for (int i = 0; i < lines.length; i++) {
+            TextView line = MuiUi.textFixed(ctx, lines[i], 17F * s, 0xFFACBFDE, tektur());
+            MuiUi.fitToWidth(line, 650F * s);
+            at(canvas, line, 340F, 542F + 27F * i, 660F, 26F);
+            if (ClientPrefs.motionFx()) entrance(line, 1, 24F * s);
+        }
 
         View rule = new View(ctx);
         rule.setBackground(MuiUi.gradient(0x004169F5, 0x554169F5, 0F));
-        at(canvas, rule, 340F, 512F, 340F, 1F);
+        at(canvas, rule, 340F, 642F, 440F, 1F);
 
         String name = Minecraft.getInstance().getUser().getName();
         TextView welcome = MuiUi.textFixed(ctx,
                 L10n.tr("coint_ui.menu.welcome", name), 15F * s, 0xFFB7C8E6, tekturBold());
-        at(canvas, welcome, 340F, 524F, 520F, 24F);
+        at(canvas, welcome, 340F, 658F, 520F, 24F);
 
         if (ClientPrefs.motionFx()) {
             entrance(wordmark, 0, 24F * s);
@@ -255,6 +262,9 @@ public final class TitleFragment extends Fragment {
     }
 
     private void buildOnlineCard(AbsoluteLayout canvas) {
+        // A resize replaces the views, even when the last ping hasn't changed.
+        lastOnline = lastStatus = lastPingText = "";
+        lastPingState = -1;
         float x = 1080F;
         float y = 300F;
         float w = 690F;
@@ -270,15 +280,14 @@ public final class TitleFragment extends Fragment {
         atFrame(card, onlineRing, 22F, 28F, 62F, 62F);
 
         TextView label = MuiUi.textFixed(ctx, L10n.tr("coint_ui.server.online_label"),
-                10.5F * s, 0xFF7FC8B0, tekturBold());
-        atFrame(card, label, 100F, 14F, 320F, 14F);
+                12F * s, 0xFF7FC8B0, tekturBold());
+        atFrame(card, label, 100F, 11F, 320F, 17F);
 
-        onlineView = MuiUi.textFixed(ctx, CointServerStatus.countText(), 30F * s,
-                CointServerStatus.onlineKnown() ? 0xFF2FE18A : 0xFFB25A6A, tekturBold());
+        onlineView = MuiUi.textFixed(ctx, "", 30F * s, MUTED, tekturBold());
         atFrame(card, onlineView, 100F, 26F, 300F, 38F);
 
-        statusView = MuiUi.textFixed(ctx, "", 10.5F * s, 0xFF2FE18A, tekturBold());
-        atFrame(card, statusView, 100F, 66F, 330F, 16F);
+        statusView = MuiUi.textFixed(ctx, "", 13F * s, 0xFF2FE18A, tekturBold());
+        atFrame(card, statusView, 100F, 64F, 340F, 20F);
 
         String serverText = com.coint.ui.client.ClientBranding.serverLine();
         if (serverText.isBlank()) serverText = com.coint.ui.config.CointLaunchArgs.serverLine();
@@ -322,21 +331,23 @@ public final class TitleFragment extends Fragment {
 
         MenuButton play = new MenuButton(ctx, s, L10n.tr("coint_ui.menu.play"), true, false,
                 com.coint.ui.client.mui.VectorIcon.PLAY, true,
-                () -> CointServerStatus.connect(false, self()));
-        if (!CointServerStatus.primaryAvailable()) {
+                () -> CointServerStatus.play(CointTitleHook.currentTitle()));
+        if (!CointServerStatus.primaryAvailable() && !CointServerStatus.mirrorAvailable()) {
             play.setAlpha(0.45F);
             play.setClickable(false);
         }
         atFrame(card, play, 20F, 20F, 650F, 80F);
 
-        MenuButton mirror = new MenuButton(ctx, s, L10n.tr("coint_ui.menu.mirror"), false, false,
-                com.coint.ui.client.mui.VectorIcon.SWAP, false,
-                () -> CointServerStatus.connect(true, self()));
-        if (!CointServerStatus.mirrorAvailable()) {
-            mirror.setAlpha(0.45F);
-            mirror.setClickable(false);
-        }
-        atFrame(card, mirror, 20F, 112F, 650F, 58F);
+        MenuButton shop = new MenuButton(ctx, s, L10n.tr("coint_ui.menu.shop"),
+                "/assets/coint_economy/textures/gui/icons/ph_cart_w.png",
+                () -> openExternal("https://cubeofinterest.ru/shop/catalog/servers/4?gto_mode="
+                        + (com.coint.ui.client.ClientEdition.expert() ? "expert" : "normal")));
+        atFrame(card, shop, 20F, 112F, 320F, 58F);
+
+        MenuButton discord = new MenuButton(ctx, s, L10n.tr("coint_ui.menu.discord"),
+                "/assets/coint_ui/textures/gui/menu/icons/icon_discord.png",
+                () -> openExternal(ClientPrefs.link("discord")));
+        atFrame(card, discord, 350F, 112F, 320F, 58F);
 
         MenuButton single = new MenuButton(ctx, s, L10n.tr("coint_ui.menu.singleplayer"),
                 false, false, com.coint.ui.client.mui.VectorIcon.USER, false,
@@ -349,20 +360,18 @@ public final class TitleFragment extends Fragment {
                 () -> openLater(() -> new OptionsScreen(self(), Minecraft.getInstance().options)));
         atFrame(card, settings, 350F, 182F, 320F, 56F);
 
-        // Square SVG buttons: site / discord / telegram / support / quit (the quit tile is wider).
-        atFrame(card, new IconButton(ctx, s, "icon_site.png", false, "Сайт",
-                () -> openExternal(ClientPrefs.link("site"))), 139F, 250F, 67F, 67F);
-        atFrame(card, new IconButton(ctx, s, "icon_discord.png", false, "Discord",
-                () -> openExternal(ClientPrefs.link("discord"))), 218F, 250F, 67F, 67F);
-        atFrame(card, new IconButton(ctx, s, "icon_telegram.png", false, "Наш чат в Telegram",
-                () -> openExternal(ClientPrefs.link("telegram"))), 297F, 250F, 67F, 67F);
-        atFrame(card, new IconButton(ctx, s, "icon_support.png", false, "Поддержка",
-                () -> openExternal(ClientPrefs.link("support"))), 376F, 250F, 67F, 67F);
-        atFrame(card, new IconButton(ctx, s, "icon_exit.png", true, "Закрыть игру",
+        // Centre the remaining shortcuts below the two columns.
+        atFrame(card, new IconButton(ctx, s, "icon_site.png", false, L10n.tr("coint_ui.menu.site"),
+                () -> openExternal(ClientPrefs.link("site"))), 179F, 250F, 67F, 67F);
+        atFrame(card, new IconButton(ctx, s, "icon_telegram.png", false, "Telegram",
+                () -> openExternal(ClientPrefs.link("telegram"))), 258F, 250F, 67F, 67F);
+        atFrame(card, new IconButton(ctx, s, "icon_support.png", false, L10n.tr("coint_ui.menu.support"),
+                () -> openExternal(ClientPrefs.link("support"))), 337F, 250F, 67F, 67F);
+        atFrame(card, new IconButton(ctx, s, "icon_exit.png", true, L10n.tr("coint_ui.menu.quit"),
                 () -> {
                     Minecraft minecraft = Minecraft.getInstance();
                     minecraft.execute(minecraft::stop);
-                }), 455F, 250F, 96F, 67F);
+                }), 416F, 250F, 96F, 67F);
 
 
 

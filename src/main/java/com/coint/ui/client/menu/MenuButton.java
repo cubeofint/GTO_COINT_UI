@@ -12,6 +12,7 @@ import icyllis.modernui.view.Gravity;
 import icyllis.modernui.view.MotionEvent;
 import icyllis.modernui.view.View;
 import icyllis.modernui.widget.FrameLayout;
+import icyllis.modernui.widget.ImageView;
 import icyllis.modernui.widget.TextView;
 
 /**
@@ -37,6 +38,15 @@ public final class MenuButton extends FrameLayout {
 
     public MenuButton(Context ctx, float scale, CharSequence text, boolean primary, boolean danger,
                       int iconKind, boolean hero, Runnable action) {
+        this(ctx, scale, text, primary, danger, iconKind, null, hero, action);
+    }
+
+    public MenuButton(Context ctx, float scale, CharSequence text, String iconPath, Runnable action) {
+        this(ctx, scale, text, false, false, VectorIcon.HEX, iconPath, false, action);
+    }
+
+    private MenuButton(Context ctx, float scale, CharSequence text, boolean primary, boolean danger,
+                       int iconKind, String iconPath, boolean hero, Runnable action) {
         super(ctx);
         this.s = scale;
         this.primary = primary;
@@ -54,8 +64,16 @@ public final class MenuButton extends FrameLayout {
         setBackground(background);
 
         float iconPx = (hero ? 28F : 23F) * scale;
-        VectorIcon icon = new VectorIcon(ctx, iconKind,
-                primary ? 0xFFFFFFFF : 0xFF8FB4FF, iconPx);
+        View icon;
+        var image = iconPath == null ? null : IconButton.load(iconPath);
+        if (image != null) {
+            ImageView glyph = new ImageView(ctx);
+            glyph.setImageDrawable(image);
+            glyph.setScaleType(ImageView.ScaleType.FIT_CENTER);
+            icon = glyph;
+        } else {
+            icon = new VectorIcon(ctx, iconKind, primary ? 0xFFFFFFFF : 0xFF8FB4FF, iconPx);
+        }
         FrameLayout.LayoutParams iconLp = new FrameLayout.LayoutParams(
                 Math.round(iconPx), Math.round(iconPx), Gravity.START | Gravity.CENTER_VERTICAL);
         iconLp.leftMargin = Math.round((hero ? 24F : 20F) * scale);

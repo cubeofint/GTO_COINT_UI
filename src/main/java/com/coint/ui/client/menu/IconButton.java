@@ -95,7 +95,7 @@ public final class IconButton extends FrameLayout {
         });
     }
 
-    private static ImageDrawable load(String path) {
+    static ImageDrawable load(String path) {
         ImageDrawable cached = CACHE.get(path);
         if (cached != null) return cached;
         try (InputStream in = IconButton.class.getResourceAsStream(path)) {

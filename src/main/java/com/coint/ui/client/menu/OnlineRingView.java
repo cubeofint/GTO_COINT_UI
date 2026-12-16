@@ -12,6 +12,7 @@ public final class OnlineRingView extends View {
     private int online;
     private int max = 50;
     private boolean known;
+    private boolean offline;
 
     public OnlineRingView(Context context) {
         super(context);
@@ -25,10 +26,11 @@ public final class OnlineRingView extends View {
         setFocusable(false);
     }
 
-    public void setOnline(int online, int max, boolean known) {
+    public void setOnline(int online, int max, boolean known, boolean offline) {
         this.online = Math.max(0, online);
         this.max = Math.max(1, max);
         this.known = known;
+        this.offline = offline;
         invalidate();
     }
 
@@ -43,11 +45,10 @@ public final class OnlineRingView extends View {
         float r = Math.min(w, h) / 2F - stroke;
 
         track.setStrokeWidth(stroke);
-        track.setColor(known ? 0x332FE18A : 0x33FF5A6E);
+        track.setColor(known ? 0x332FE18A : offline ? 0x33FF5A6E : 0x557FC8B0);
         c.drawCircle(cx, cy, r, track);
 
-        if (!known) {
-            // Offline / not checked yet: red ring with a diagonal slash, no progress arc.
+        if (offline) {
             fill.setStrokeWidth(Math.max(2F, stroke * 0.7F));
             fill.setColor(0xCCB25A6A);
             float d = r * 0.42F;
@@ -55,6 +56,7 @@ public final class OnlineRingView extends View {
             return;
         }
 
+        if (!known) return;
         float ratio = Math.min(1F, online / (float) max);
         if (ratio > 0F) {
             int color = 0xFF2FE18A;
