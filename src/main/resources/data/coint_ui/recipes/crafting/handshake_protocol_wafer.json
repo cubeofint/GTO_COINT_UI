@@ -10,13 +10,13 @@
   ],
   "key": {
     "A": {
-      "tag": "gtceu:circuits/max"
+      "item": "gtocore:suprachronal_circuit_opv"
     },
     "B": {
-      "item": "gtceu:naquadah_alloy_foil"
+      "item": "gtocore:photonium_foil"
     },
     "C": {
-      "item": "gtocore:max_sensor"
+      "item": "gtocore:optical_soc_containment_housing"
     }
   },
   "result": {

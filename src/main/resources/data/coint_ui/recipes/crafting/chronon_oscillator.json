@@ -16,10 +16,10 @@
       "item": "coint_recipes:spacetime_weave"
     },
     "C": {
-      "item": "gtocore:eternity_plate"
+      "item": "gtocore:time_dilation_containment_unit"
     },
     "D": {
-      "item": "gtocore:max_sensor"
+      "item": "gtocore:nuclear_clock"
     }
   },
   "result": {

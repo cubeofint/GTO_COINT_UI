@@ -14,6 +14,7 @@ import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.item.crafting.ShapedRecipe;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.material.MapColor;
 import net.minecraftforge.common.extensions.IForgeMenuType;
@@ -47,8 +48,11 @@ public final class CraftingRegistry {
             DeferredRegister.create(ForgeRegistries.RECIPE_TYPES, MOD_ID);
     public static final DeferredRegister<RecipeSerializer<?>> RECIPE_SERIALIZERS =
             DeferredRegister.create(ForgeRegistries.RECIPE_SERIALIZERS, MOD_ID);
+    public static final DeferredRegister<BlockEntityType<?>> BLOCK_ENTITIES =
+            DeferredRegister.create(Registries.BLOCK_ENTITY_TYPE, MOD_ID);
 
     public static final List<RegistryObject<Item>> WORKBENCH_ITEMS = new ArrayList<>();
+    public static final List<RegistryObject<Item>> AUTO_WORKBENCH_ITEMS = new ArrayList<>();
 
     public static final RegistryObject<Block> PHOTONIC_WORKBENCH =
             workbench("photonic_workbench", 9, MapColor.COLOR_CYAN, 3);
@@ -60,6 +64,29 @@ public final class CraftingRegistry {
     public static final RegistryObject<Item> PHOTONIC_WORKBENCH_ITEM = WORKBENCH_ITEMS.get(0);
     public static final RegistryObject<Item> SPACETIME_WORKBENCH_ITEM = WORKBENCH_ITEMS.get(1);
     public static final RegistryObject<Item> CONTINUUM_WORKBENCH_ITEM = WORKBENCH_ITEMS.get(2);
+
+    // AE2-connected auto-workbenches: one dedicated block per workbench tier.
+    public static final RegistryObject<Block> ME_PHOTONIC_WORKBENCH =
+            meWorkbench("me_photonic_workbench", 9, MapColor.COLOR_CYAN, 3);
+    public static final RegistryObject<Block> ME_SPACETIME_WORKBENCH =
+            meWorkbench("me_spacetime_workbench", 11, MapColor.COLOR_PURPLE, 5);
+    public static final RegistryObject<Block> ME_CONTINUUM_WORKBENCH =
+            meWorkbench("me_continuum_workbench", 13, MapColor.GOLD, 7);
+
+    public static final RegistryObject<Item> ME_PHOTONIC_WORKBENCH_ITEM = AUTO_WORKBENCH_ITEMS.get(0);
+    public static final RegistryObject<Item> ME_SPACETIME_WORKBENCH_ITEM = AUTO_WORKBENCH_ITEMS.get(1);
+    public static final RegistryObject<Item> ME_CONTINUUM_WORKBENCH_ITEM = AUTO_WORKBENCH_ITEMS.get(2);
+
+    public static final RegistryObject<Item> WORKBENCH_PATTERN_ITEM = ITEMS.register(
+            "workbench_pattern",
+            () -> new WorkbenchPatternItem(new Item.Properties().stacksTo(1)));
+
+    public static final RegistryObject<BlockEntityType<MEAtomicWorkbenchBlockEntity>> ME_WORKBENCH_BE =
+            BLOCK_ENTITIES.register("me_workbench", () -> BlockEntityType.Builder.of(
+                    MEAtomicWorkbenchBlockEntity::new,
+                    ME_PHOTONIC_WORKBENCH.get(),
+                    ME_SPACETIME_WORKBENCH.get(),
+                    ME_CONTINUUM_WORKBENCH.get()).build(null));
 
     public static final RegistryObject<MenuType<SynthesisWorkbenchMenu>> WORKBENCH_MENU =
             MENUS.register("synthesis_workbench", () -> IForgeMenuType.create(
@@ -87,6 +114,10 @@ public final class CraftingRegistry {
                         for (RegistryObject<Item> item : WORKBENCH_ITEMS) {
                             output.accept(item.get());
                         }
+                        for (RegistryObject<Item> item : AUTO_WORKBENCH_ITEMS) {
+                            output.accept(item.get());
+                        }
+                        output.accept(WORKBENCH_PATTERN_ITEM.get());
                     })
                     .build());
 
@@ -109,6 +140,7 @@ public final class CraftingRegistry {
         MENUS.register(modBus);
         RECIPE_TYPES.register(modBus);
         RECIPE_SERIALIZERS.register(modBus);
+        BLOCK_ENTITIES.register(modBus);
     }
 
     @SuppressWarnings("unchecked")
@@ -127,6 +159,20 @@ public final class CraftingRegistry {
         RegistryObject<Item> item = ITEMS.register(name,
                 () -> new BlockItem(block.get(), new Item.Properties()));
         WORKBENCH_ITEMS.add(item);
+        return block;
+    }
+
+    private static RegistryObject<Block> meWorkbench(String name, int tier, MapColor color, int light) {
+        RegistryObject<Block> block = BLOCKS.register(name,
+                () -> new MEAtomicWorkbenchBlock(tier, name,
+                        BlockBehaviour.Properties.of()
+                                .mapColor(color)
+                                .strength(8.0F, 16.0F)
+                                .sound(SoundType.METAL)
+                                .lightLevel(state -> light)));
+        RegistryObject<Item> item = ITEMS.register(name,
+                () -> new MEAtomicWorkbenchItem(block.get(), new Item.Properties(), tier));
+        AUTO_WORKBENCH_ITEMS.add(item);
         return block;
     }
 

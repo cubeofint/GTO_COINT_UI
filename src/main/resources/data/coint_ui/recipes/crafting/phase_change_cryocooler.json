@@ -10,19 +10,19 @@
   ],
   "key": {
     "A": {
-      "item": "gtceu:ev_electric_pump"
+      "item": "gtceu:opv_electric_pump"
     },
     "B": {
-      "item": "gtceu:cupronickel_coil_block"
+      "item": "gtocore:cryogenic_interface"
     },
     "C": {
-      "item": "gtceu:steel_plate"
+      "item": "gtceu:naquadah_alloy_plate"
     },
     "D": {
       "item": "gtceu:small_fluid_pipe"
     },
     "E": {
-      "item": "gtceu:rubber_ring"
+      "item": "gtocore:super_capacitor"
     }
   },
   "result": {

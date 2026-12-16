@@ -10,10 +10,10 @@
   ],
   "key": {
     "A": {
-      "item": "gtceu:naquadah_alloy_rod"
+      "item": "gtocore:naquadriatictaranium_rod"
     },
     "B": {
-      "item": "gtocore:photonium_plate"
+      "item": "gtocore:photonium_gear"
     },
     "C": {
       "item": "gtceu:tritanium_gear"

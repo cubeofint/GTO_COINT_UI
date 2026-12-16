@@ -35,6 +35,12 @@ public final class SynthesisEmiPlugin implements EmiPlugin {
                 EmiStack.of(CraftingRegistry.SPACETIME_WORKBENCH_ITEM.get()));
         registry.addWorkstation(CATEGORY,
                 EmiStack.of(CraftingRegistry.CONTINUUM_WORKBENCH_ITEM.get()));
+        registry.addWorkstation(CATEGORY,
+                EmiStack.of(CraftingRegistry.ME_PHOTONIC_WORKBENCH_ITEM.get()));
+        registry.addWorkstation(CATEGORY,
+                EmiStack.of(CraftingRegistry.ME_SPACETIME_WORKBENCH_ITEM.get()));
+        registry.addWorkstation(CATEGORY,
+                EmiStack.of(CraftingRegistry.ME_CONTINUUM_WORKBENCH_ITEM.get()));
 
         for (CraftingRecipe recipe : registry.getRecipeManager()
                 .getAllRecipesFor(CraftingRegistry.craftingType())) {

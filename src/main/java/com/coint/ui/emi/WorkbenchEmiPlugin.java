@@ -58,6 +58,9 @@ public final class WorkbenchEmiPlugin implements EmiPlugin {
         registry.addWorkstation(PHOTONIC, EmiStack.of(CraftingRegistry.PHOTONIC_WORKBENCH_ITEM.get()));
         registry.addWorkstation(SPACETIME, EmiStack.of(CraftingRegistry.SPACETIME_WORKBENCH_ITEM.get()));
         registry.addWorkstation(CONTINUUM, EmiStack.of(CraftingRegistry.CONTINUUM_WORKBENCH_ITEM.get()));
+        registry.addWorkstation(PHOTONIC, EmiStack.of(CraftingRegistry.ME_PHOTONIC_WORKBENCH_ITEM.get()));
+        registry.addWorkstation(SPACETIME, EmiStack.of(CraftingRegistry.ME_SPACETIME_WORKBENCH_ITEM.get()));
+        registry.addWorkstation(CONTINUUM, EmiStack.of(CraftingRegistry.ME_CONTINUUM_WORKBENCH_ITEM.get()));
         registry.addRecipeHandler(CraftingRegistry.WORKBENCH_MENU.get(), new WorkbenchRecipeHandler());
         registerStargatePreview(registry);
         registerWorkbenchTableRecipe(registry);

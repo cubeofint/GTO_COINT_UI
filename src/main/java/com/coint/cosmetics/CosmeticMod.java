@@ -12,6 +12,7 @@ import com.coint.cosmetics.item.MedalVariation;
 import com.coint.cosmetics.item.RespiratorHomyak;
 import com.coint.cosmetics.item.RobotValera;
 import com.coint.cosmetics.item.SnowAura;
+import com.coint.cosmetics.item.ValkyrieWings;
 import com.coint.cosmetics.item.WinterFox;
 import com.coint.cosmetics.item.WinterWings;
 import com.coint.cosmetics.item.WhiteWinterScarf;
@@ -64,6 +65,9 @@ public final class CosmeticMod {
             () -> new WinterWings(new Item.Properties().stacksTo(1)));
     public static final RegistryObject<Item> WINTER_WINGS_BLACK_TEAL = ITEMS.register("winter_wings_black_and_teal",
             () -> new WinterWings(new Item.Properties().stacksTo(1)));
+
+    public static final RegistryObject<Item> VALKYRIE_WINGS = ITEMS.register("valkyrie_wings",
+            () -> new ValkyrieWings(new Item.Properties().stacksTo(1)));
 
     // Drone pack by Weaver's Cosmetics (Weaver_66), reworked for COINT. Free cosmetic.
     public static final RegistryObject<Item> DRONE_BACKPACK = ITEMS.register("drone_backpack",

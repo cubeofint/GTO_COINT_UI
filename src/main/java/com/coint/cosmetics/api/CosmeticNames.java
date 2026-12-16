@@ -21,6 +21,7 @@ public final class CosmeticNames {
             Map.entry("winter_wings", "Winter Wings"),
             Map.entry("winter_wings_krasnoe_i_beloe", "Winter Wings — Red & White"),
             Map.entry("winter_wings_black_and_teal", "Winter Wings — Black & Teal"),
+            Map.entry("valkyrie_wings", "Valkyrie Wings"),
             Map.entry("chris_antlers", "New Year Antlers"),
             Map.entry("robot_valera", "Valera-1"),
             Map.entry("wrench_legs", "Gearwright Wrench"),

@@ -10,19 +10,19 @@
   ],
   "key": {
     "A": {
-      "item": "gtceu:tungsten_carbide_plate"
+      "item": "gtceu:naquadah_alloy_plate"
     },
     "B": {
-      "item": "gtceu:steel_plate"
+      "item": "gtceu:tungsten_carbide_plate"
     },
     "C": {
-      "item": "gtceu:carbon_dust"
+      "item": "gtocore:scintillator_crystal"
     },
     "D": {
-      "item": "gtceu:rubber_ring"
+      "item": "gtocore:super_capacitor"
     },
     "E": {
-      "item": "gtceu:small_fluid_pipe"
+      "item": "gtceu:opv_electric_pump"
     }
   },
   "result": {

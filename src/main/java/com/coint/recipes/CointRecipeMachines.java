@@ -9,8 +9,14 @@ import com.gregtechceu.gtceu.api.pattern.BlockPattern;
 import com.gregtechceu.gtceu.api.pattern.FactoryBlockPattern;
 import com.gregtechceu.gtceu.api.pattern.Predicates;
 import com.gregtechceu.gtceu.api.pattern.TraceabilityPredicate;
+import com.gregtechceu.gtceu.api.recipe.GTRecipe;
+import com.gregtechceu.gtceu.api.recipe.GTRecipeType;
+import com.gregtechceu.gtceu.api.recipe.modifier.RecipeModifier;
 import com.gregtechceu.gtceu.api.registry.registrate.GTRegistrate;
 import com.gregtechceu.gtceu.common.data.GTRecipeTypes;
+import com.gtolib.api.annotation.NewDataAttributes;
+import com.gtolib.api.recipe.GTORecipeModifiers;
+import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.block.Block;
@@ -34,6 +40,18 @@ public final class CointRecipeMachines {
     private static MultiblockMachineDefinition stargateFoundry;
     private static MultiblockMachineDefinition infusionChamber;
     private static boolean listenersRegistered;
+
+    /**
+     * Advanced Imbuement Chamber: 20% faster recipes (duration x0.8) on top of normal
+     * parallel processing. Mana consumption multiplier stays 1x (mana values are not
+     * touched by this modifier).
+     */
+    private static final RecipeModifier INFUSION_RECIPE_MODIFIER = (holder, unit, recipe) -> {
+        GTRecipe result = GTORecipeModifiers.PARALLEL.applyModifier(holder, unit, recipe);
+        if (result == null) return null;
+        result.durationMultiplier(0.8D);
+        return result;
+    };
 
     private CointRecipeMachines() {}
 
@@ -70,10 +88,11 @@ public final class CointRecipeMachines {
                         new ResourceLocation("coint_recipes", "block/photonic_loom_casing/all"),
                         new ResourceLocation("coint_recipes", "block/machines/photonic_loom"),
                         CointRecipeBlocks.PHOTONIC_LOOM_CASING))
-                .tooltips(
-                        Component.translatable("coint_recipes.tooltip.photonic_loom.1"),
-                        Component.translatable("coint_recipes.tooltip.photonic_loom.2"),
-                        Component.translatable("coint_recipes.tooltip.photonic_loom.3"))
+                .tooltipBuilder((stack, lines) -> {
+                    lines.add(Component.translatable("coint_recipes.tooltip.photonic_loom.1"));
+                    addRecipeTypeLine(lines, CointRecipeTypes.PHOTONIC_WEAVING);
+                    lines.add(Component.translatable("coint_recipes.tooltip.photonic_loom.3"));
+                })
                 .register();
 
         spacetimeCompressionChamber = REGISTRATE.multiblock("spacetime_compression_chamber",
@@ -90,10 +109,11 @@ public final class CointRecipeMachines {
                         new ResourceLocation("coint_recipes", "block/spacetime_compression_casing/all"),
                         new ResourceLocation("coint_recipes", "block/machines/spacetime_compression_chamber"),
                         CointRecipeBlocks.SPACETIME_COMPRESSION_CASING))
-                .tooltips(
-                        Component.translatable("coint_recipes.tooltip.spacetime_compression_chamber.1"),
-                        Component.translatable("coint_recipes.tooltip.spacetime_compression_chamber.2"),
-                        Component.translatable("coint_recipes.tooltip.spacetime_compression_chamber.3"))
+                .tooltipBuilder((stack, lines) -> {
+                    lines.add(Component.translatable("coint_recipes.tooltip.spacetime_compression_chamber.1"));
+                    addRecipeTypeLine(lines, CointRecipeTypes.SPACETIME_COMPRESSION);
+                    lines.add(Component.translatable("coint_recipes.tooltip.spacetime_compression_chamber.3"));
+                })
                 .register();
 
         stargateFoundry = REGISTRATE.multiblock("stargate_foundry",
@@ -110,10 +130,11 @@ public final class CointRecipeMachines {
                         new ResourceLocation("coint_recipes", "block/stargate_foundry_casing/all"),
                         new ResourceLocation("coint_recipes", "block/machines/stargate_foundry"),
                         CointRecipeBlocks.STARGATE_FOUNDRY_CASING))
-                .tooltips(
-                        Component.translatable("coint_recipes.tooltip.stargate_foundry.1"),
-                        Component.translatable("coint_recipes.tooltip.stargate_foundry.2"),
-                        Component.translatable("coint_recipes.tooltip.stargate_foundry.3"))
+                .tooltipBuilder((stack, lines) -> {
+                    lines.add(Component.translatable("coint_recipes.tooltip.stargate_foundry.1"));
+                    addRecipeTypeLine(lines, CointRecipeTypes.STARGATE_ASSEMBLY);
+                    lines.add(Component.translatable("coint_recipes.tooltip.stargate_foundry.3"));
+                })
                 .register();
 
         infusionChamber = REGISTRATE.multiblock("infusion_chamber",
@@ -130,11 +151,30 @@ public final class CointRecipeMachines {
                         new ResourceLocation("gtocore", "block/casings/spell_prism_casing"),
                         new ResourceLocation("gtceu", "block/multiblock/gcym/large_centrifuge"),
                         CointRecipeMachines::infusionCasing))
-                .tooltips(
-                        Component.translatable("coint_recipes.tooltip.infusion_chamber.1"),
-                        Component.translatable("coint_recipes.tooltip.infusion_chamber.2"),
-                        Component.translatable("coint_recipes.tooltip.infusion_chamber.3"))
+                .recipeModifier(INFUSION_RECIPE_MODIFIER)
+                .tooltipBuilder((stack, lines) -> {
+                    lines.add(Component.translatable("coint_recipes.tooltip.infusion_chamber.1"));
+                    addTimeMultiplierLine(lines, "0.8");
+                    lines.add(Component.translatable("coint_recipes.tooltip.mana_multiplier", "1"));
+                    lines.add(Component.translatable("coint_recipes.tooltip.parallel"));
+                    lines.add(Component.translatable("coint_recipes.tooltip.parallel_required"));
+                    addRecipeTypeLine(lines, CointRecipeTypes.INFUSION);
+                    lines.add(Component.translatable("coint_recipes.tooltip.infusion_chamber.3"));
+                })
                 .register();
+    }
+
+    /** GTOCore-style "- Type: ..." line, translated through the recipe type's language key. */
+    private static void addRecipeTypeLine(List<Component> lines, GTRecipeType type) {
+        if (type == null || type == GTRecipeTypes.DUMMY_RECIPES) return;
+        lines.addAll(NewDataAttributes.RECIPES_TYPE.create(
+                Component.translatable(type.registryName.toLanguageKey()).withStyle(ChatFormatting.WHITE)).get());
+    }
+
+    /** GTOCore-style recipe time multiplier line (e.g. "Processing Time Multiplier: 0.8"). */
+    private static void addTimeMultiplierLine(List<Component> lines, String value) {
+        lines.addAll(NewDataAttributes.TIME_COST_MULTIPLY.create(
+                Component.literal(value).withStyle(ChatFormatting.WHITE)).get());
     }
 
     private static Block infusionCasing() {

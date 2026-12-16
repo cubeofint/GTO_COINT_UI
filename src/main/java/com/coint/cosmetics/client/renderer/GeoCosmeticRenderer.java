@@ -150,6 +150,12 @@ public class GeoCosmeticRenderer implements GeoRenderer<CosmeticItemBase>, Cosme
     public RenderType getRenderType(CosmeticItemBase animatable, ResourceLocation texture,
                                     @Nullable MultiBufferSource bufferSource, float partialTick) {
         if (this.category == CosmeticCategory.AURA || this.category == CosmeticCategory.BACK) {
+            // Valkyrie feathers use hard cutout tips (alpha 0/255); cutoutNoCull keeps them crisp
+            // and depth-sorted without translucent overlap artefacts. Other backs (winter wings,
+            // drone pack) rely on translucent blending for their soft edges.
+            if (animatable instanceof com.coint.cosmetics.item.ValkyrieWings) {
+                return RenderType.entityCutoutNoCull(texture);
+            }
             return RenderType.entityTranslucent(texture);
         }
         return GeoRenderer.super.getRenderType(animatable, texture, bufferSource, partialTick);

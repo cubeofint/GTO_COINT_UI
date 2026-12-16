@@ -13,10 +13,10 @@
       "item": "gtceu:naquadah_alloy_plate"
     },
     "B": {
-      "item": "gtocore:infinity_plate"
+      "item": "gtocore:bose_einstein_cooling_container"
     },
     "C": {
-      "item": "gtceu:cupronickel_coil_block"
+      "item": "gtocore:cryogenic_interface"
     },
     "D": {
       "item": "coint_recipes:phase_change_cryocooler"
@@ -25,7 +25,7 @@
       "item": "coint_recipes:flux_getter_cartridge"
     },
     "F": {
-      "item": "gtceu:small_fluid_pipe"
+      "item": "gtceu:opv_electric_pump"
     }
   },
   "result": {

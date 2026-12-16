@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "coint_blocks:continuum_workbench"
+    },
+    {
+      "item": "ae2:molecular_assembler"
+    }
+  ],
+  "result": {
+    "item": "coint_blocks:me_continuum_workbench",
+    "count": 1
+  }
+}

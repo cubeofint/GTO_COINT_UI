@@ -75,19 +75,19 @@
       "item": "gtocore:spacetime_catalyst"
     },
     "T": {
-      "item": "gtocore:microwormhole_generator"
+      "item": "gtocore:macrowormhole_generator"
     },
     "U": {
-      "item": "gtocore:max_field_generator"
+      "item": "gtocore:chaos_containment_unit"
     },
     "V": {
-      "item": "gtocore:max_emitter"
+      "item": "gtocore:cosmic_mesh_containment_unit"
     },
     "W": {
-      "item": "gtocore:max_sensor"
+      "item": "gtocore:stabilized_wormhole_generator"
     },
     "X": {
-      "tag": "gtceu:circuits/max"
+      "item": "gtocore:cosmic_mainframe"
     }
   },
   "result": {

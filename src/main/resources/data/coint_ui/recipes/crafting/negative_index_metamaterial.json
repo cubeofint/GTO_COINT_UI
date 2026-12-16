@@ -10,19 +10,19 @@
   ],
   "key": {
     "A": {
-      "item": "gtocore:photonium_plate"
+      "item": "gtocore:photonium_foil"
     },
     "B": {
-      "item": "gtocore:infinity_plate"
+      "item": "gtocore:heavy_quark_degenerate_matter_plate"
     },
     "C": {
-      "item": "gtocore:infinity_singularity"
+      "item": "gtocore:quantum_anomaly"
     },
     "D": {
       "item": "gtocore:max_sensor"
     },
     "E": {
-      "tag": "gtceu:circuits/max"
+      "item": "gtocore:optical_computer"
     }
   },
   "result": {

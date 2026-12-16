@@ -106,10 +106,10 @@
       "item": "gtocore:max_emitter"
     },
     "e": {
-      "item": "gtocore:max_sensor"
+      "item": "gtocore:optical_soc_containment_housing"
     },
     "f": {
-      "tag": "gtceu:circuits/max"
+      "item": "gtocore:suprachronal_circuit_max"
     },
     "g": {
       "item": "gtocore:annihilation_constrainer"
@@ -121,16 +121,16 @@
       "item": "gtocore:photonium_frame"
     },
     "j": {
-      "item": "gtocore:infinity_plate"
+      "item": "gtocore:closed_timelike_curve_computational_unit"
     },
     "k": {
-      "item": "gtocore:eternity_plate"
+      "item": "gtocore:graviton_transducer"
     },
     "l": {
-      "item": "gtocore:spacetime_plate"
+      "item": "gtocore:quantum_chromo_dynamically_confined_matter_plate"
     },
     "m": {
-      "item": "gtocore:chaos_infinity_alloy_plate"
+      "item": "gtocore:heavy_quark_degenerate_matter_plate"
     }
   },
   "result": {

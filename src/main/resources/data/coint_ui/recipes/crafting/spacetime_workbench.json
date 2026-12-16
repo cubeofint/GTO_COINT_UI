@@ -26,7 +26,7 @@
       "item": "coint_blocks:photonic_workbench"
     },
     "F": {
-      "tag": "gtceu:circuits/max"
+      "item": "gtocore:suprachronal_circuit_max"
     }
   },
   "result": {

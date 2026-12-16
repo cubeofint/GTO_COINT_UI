@@ -12,23 +12,19 @@
           "count": 2
         },
         {
-          "item": "gtocore:photonium_plate",
+          "item": "gtocore:heavy_quark_degenerate_matter_plate",
           "count": 4
         },
         {
-          "item": "gtocore:infinity_plate",
+          "item": "gtocore:naquadriatictaranium_frame",
           "count": 2
         },
         {
-          "item": "gtocore:eternity_plate",
+          "item": "gtocore:magnetohydrodynamically_constrained_star_matter_frame",
           "count": 2
         },
         {
           "item": "gtocore:spacetime_structure_maintenance_casing",
-          "count": 1
-        },
-        {
-          "item": "gtocore:chaos_infinity_alloy_plate",
           "count": 1
         },
         {
@@ -40,7 +36,7 @@
           "count": 1
         },
         {
-          "tag": "gtceu:circuits/max",
+          "item": "gtocore:suprachronal_circuit_max",
           "count": 2
         }
       ],
@@ -98,7 +94,7 @@
           "count": 16
         },
         {
-          "tag": "gtceu:circuits/max",
+          "item": "gtocore:cosmic_computer",
           "count": 16
         },
         {
@@ -107,11 +103,27 @@
         },
         {
           "item": "gtocore:microwormhole_generator",
+          "count": 4
+        },
+        {
+          "item": "gtocore:stabilized_wormhole_generator",
+          "count": 4
+        },
+        {
+          "item": "gtocore:chaos_containment_unit",
+          "count": 4
+        },
+        {
+          "item": "gtocore:cosmic_mesh_containment_unit",
+          "count": 4
+        },
+        {
+          "item": "gtocore:closed_timelike_curve_computational_unit",
           "count": 2
         },
         {
-          "item": "gtocore:photonium_frame",
-          "count": 16
+          "item": "gtocore:hypercube",
+          "count": 2
         }
       ],
       "item_outputs": [

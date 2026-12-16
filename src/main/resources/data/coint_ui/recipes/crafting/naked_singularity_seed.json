@@ -20,13 +20,13 @@
       "item": "coint_recipes:chronon_oscillator"
     },
     "E": {
-      "item": "gtocore:infinity_singularity"
+      "item": "gtocore:cosmic_singularity"
     },
     "F": {
       "item": "gtocore:microwormhole_generator"
     },
     "G": {
-      "item": "gtocore:max_field_generator"
+      "item": "gtocore:graviton_transducer"
     }
   },
   "result": {

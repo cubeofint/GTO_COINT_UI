@@ -10,13 +10,13 @@
   ],
   "key": {
     "A": {
-      "item": "gtceu:naquadah_alloy_plate"
+      "item": "gtocore:naquadriatictaranium_frame"
     },
     "B": {
-      "tag": "gtceu:circuits/max"
+      "item": "gtocore:optical_processor"
     },
     "C": {
-      "item": "gtocore:max_sensor"
+      "item": "gtocore:scintillator_crystal"
     },
     "D": {
       "item": "coint_recipes:photonic_lattice"
