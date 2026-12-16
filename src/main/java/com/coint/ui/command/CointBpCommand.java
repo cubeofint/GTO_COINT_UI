@@ -98,6 +98,7 @@ public final class CointBpCommand {
 
         bp.then(Commands.literal("create_json").executes(CointBpCommand::createJson));
         bp.then(Commands.literal("export").executes(CointBpCommand::exportTracks));
+        bp.then(Commands.literal("editor").executes(CointBpCommand::openEditor));
 
         return bp;
     }
@@ -618,6 +619,17 @@ public final class CointBpCommand {
                                 + "\nfree: " + free + " · premium: " + prem
                                 + " · уровней: " + tiers)
                 .withStyle(ChatFormatting.GOLD), true);
+        return 1;
+    }
+
+    private static int openEditor(CommandContext<CommandSourceStack> ctx) {
+        ServerPlayer player = ctx.getSource().getPlayer();
+        if (player == null) {
+            ctx.getSource().sendFailure(Component.literal(
+                    "Только игрок может открыть графический редактор БП."));
+            return 0;
+        }
+        com.coint.ui.network.BpEditorNetwork.open(player);
         return 1;
     }
 

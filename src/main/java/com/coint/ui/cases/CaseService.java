@@ -1,7 +1,12 @@
 package com.coint.ui.cases;
 
+import com.coint.integration.CosmeticGrants;
+import com.coint.integration.PrivilegeGrants;
 import com.coint.ui.CointUiMod;
 import com.coint.ui.network.CaseNetwork;
+import com.coint.ui.playerinfo.Privilege;
+import net.minecraft.ChatFormatting;
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
 
@@ -19,7 +24,7 @@ public final class CaseService {
     /** Opens without a legendary before the next one is guaranteed. */
     public static final int GUARANTEE_OPENS = 10;
 
-    private record Pending(String caseId, ItemStack reward, boolean mystical) {
+    private record Pending(String caseId, CaseDefinition.Reward pick, ItemStack reward, boolean mystical) {
     }
 
     private static final Map<UUID, Pending> PENDING = new ConcurrentHashMap<>();
@@ -53,13 +58,14 @@ public final class CaseService {
             CaseNetwork.error(player, "У кейса пустой пул наград.");
             return;
         }
-        int amount = def.amountFor(picked, random);
+        boolean inventoryReward = CaseCatalog.KIND_ITEM.equals(CaseCatalog.rewardKind(picked));
+        int amount = inventoryReward ? def.amountFor(picked, random) : 1;
         ItemStack reward = CaseCatalog.stack(picked, amount);
         if (reward.isEmpty()) {
             CaseNetwork.error(player, "Награда недоступна в этой сборке.");
             return;
         }
-        if (!canFit(player, reward)) {
+        if (inventoryReward && !canFit(player, reward)) {
             CaseNetwork.error(player, "Инвентарь полон — освободи место и попробуй снова.");
             return;
         }
@@ -72,7 +78,7 @@ public final class CaseService {
         // The reward is reserved until the client finishes the reel and asks for it.
         String rarity = CaseCatalog.rewardRarity(picked, def.totalWeight());
         boolean mystical = "mystical".equalsIgnoreCase(rarity);
-        PENDING.put(player.getUUID(), new Pending(def.id, reward.copy(), mystical));
+        PENDING.put(player.getUUID(), new Pending(def.id, picked.copy(), reward.copy(), mystical));
         if (hasLegendary(def)) {
             // Only the forced guarantee consumes the counter: a natural mystical drop
             // does not "burn" the progress the player already earned.
@@ -87,8 +93,9 @@ public final class CaseService {
         com.coint.ui.metrics.MetricsData.caseOpened(player);
 
         CointUiMod.LOGGER.info(
-                "[Cases] {} opening {} -> {} x{} nbt={} (left {}, pity {}{})",
-                player.getGameProfile().getName(), def.id, picked.item, amount,
+                "[Cases] {} opening {} -> {} ({}) x{} nbt={} (left {}, pity {}{})",
+                player.getGameProfile().getName(), def.id, picked.item,
+                CaseCatalog.rewardKind(picked), amount,
                 reward.hasTag() ? "yes(" + reward.getTag().toString().length() + ")" : "none",
                 remaining, CaseInventory.pity(player, def.id),
                 guaranteed ? ", guaranteed" : "");
@@ -100,35 +107,73 @@ public final class CaseService {
             CaseNetwork.error(player, "Награда не найдена.");
             return;
         }
-        if (!canFit(player, pending.reward())) {
+        boolean inventoryReward = CaseCatalog.KIND_ITEM.equals(CaseCatalog.rewardKind(pending.pick()));
+        if (inventoryReward && !canFit(player, pending.reward())) {
             CaseNetwork.error(player, "Инвентарь полон — освободи место и забери награду.");
             return;
         }
-        ItemStack granted = pending.reward().copy();
-        if (!player.getInventory().add(granted)) {
-            player.drop(granted, false);
-        }
         PENDING.remove(player.getUUID());
+        deliver(player, pending.caseId(), pending.pick(), pending.reward());
         CaseNetwork.claimed(player, caseId);
         CaseNetwork.sync(player);
-        if (pending.mystical()) {
-            // Use the stored stack: inventory.add() consumed the copy above down to x0.
+        boolean privilegeReward = CaseCatalog.KIND_PRIVILEGE.equals(CaseCatalog.rewardKind(pending.pick()));
+        if (pending.mystical() && !privilegeReward) {
             announceMystical(player, pending.caseId(), pending.reward());
         }
-        CointUiMod.LOGGER.info("[Cases] {} claimed {} x{}",
-                player.getGameProfile().getName(), pending.caseId(), granted.getCount());
+        CointUiMod.LOGGER.info("[Cases] {} claimed {} -> {} ({})",
+                player.getGameProfile().getName(), pending.caseId(),
+                pending.reward().getHoverName().getString(), CaseCatalog.rewardKind(pending.pick()));
     }
 
     /** Safety net: a player who disconnects mid-reel still receives the reserved reward. */
     public static void grantPending(ServerPlayer player) {
         Pending pending = PENDING.remove(player.getUUID());
         if (pending == null) return;
-        ItemStack granted = pending.reward().copy();
+        deliver(player, pending.caseId(), pending.pick(), pending.reward());
+        boolean privilegeReward = CaseCatalog.KIND_PRIVILEGE.equals(CaseCatalog.rewardKind(pending.pick()));
+        if (pending.mystical() && !privilegeReward) {
+            announceMystical(player, pending.caseId(), pending.reward());
+        }
+        CointUiMod.LOGGER.info("[Cases] {} pending auto-claimed {} -> {} ({})",
+                player.getGameProfile().getName(), pending.caseId(),
+                pending.reward().getHoverName().getString(), CaseCatalog.rewardKind(pending.pick()));
+    }
+
+    /** Delivers one picked reward: item to inventory, cosmetic unlock, or privilege activation. */
+    private static void deliver(ServerPlayer player, String caseId, CaseDefinition.Reward pick,
+                                ItemStack display) {
+        String kind = CaseCatalog.rewardKind(pick);
+        CaseDefinition def = CaseCatalog.byId(caseId);
+        String caseName = def == null ? caseId : def.name;
+        if (CaseCatalog.KIND_PRIVILEGE.equals(kind)) {
+            PrivilegeGrants.Result result = PrivilegeGrants.grant(player, pick.privilege, pick.days);
+            String label = PrivilegeGrants.label(pick.privilege);
+            String when = pick.days <= 0 ? "навсегда" : "на " + pick.days + " дн.";
+            if (result == PrivilegeGrants.Result.FAILED) {
+                player.sendSystemMessage(Component.literal(
+                                "[COINT] Не удалось активировать привилегию «" + label + "».")
+                        .withStyle(ChatFormatting.RED));
+            } else {
+                player.sendSystemMessage(Component.literal(
+                                "[COINT] Привилегия «" + label + "» активирована " + when + ".")
+                        .withStyle(ChatFormatting.GOLD));
+                announcePrivilege(player, caseId, pick, label, when);
+            }
+            return;
+        }
+        if (CaseCatalog.KIND_COSMETIC.equals(kind)) {
+            String cosmeticId = CaseCatalog.cosmeticIdOf(pick);
+            if (cosmeticId != null) {
+                CosmeticGrants.unlock(player, cosmeticId, "Кейс: " + caseName);
+            }
+            player.sendSystemMessage(Component.literal(
+                            "[COINT] Косметика разблокирована: " + display.getHoverName().getString())
+                    .withStyle(ChatFormatting.GOLD));
+            return;
+        }
+        ItemStack granted = display.copy();
         if (!player.getInventory().add(granted)) {
             player.drop(granted, false);
-        }
-        if (pending.mystical()) {
-            announceMystical(player, pending.caseId(), pending.reward());
         }
     }
 
@@ -159,6 +204,30 @@ public final class CaseService {
             line.append(chatPart(": ", 0xFFFFFF, false));
             line.append(reward.getHoverName().copy());
             line.append(chatPart(" x" + reward.getCount(), 0xAAAAAA, false));
+            player.getServer().getPlayerList().broadcastSystemMessage(line, false);
+        } catch (Throwable ignored) {
+            // announcement must never break the opening flow
+        }
+    }
+
+    /** Global chat announcement when a player wins a privilege from a case. */
+    private static void announcePrivilege(ServerPlayer player, String caseId,
+                                          CaseDefinition.Reward pick, String label, String when) {
+        try {
+            if (player == null || player.getServer() == null || pick == null) return;
+            CaseDefinition def = CaseCatalog.byId(caseId);
+            String caseName = def == null ? caseId : (def.name == null || def.name.isBlank() ? def.id : def.name);
+            Privilege privilege = Privilege.of(pick.privilege);
+            int privColor = privilege == Privilege.PLAYER ? 0xFFD166 : (privilege.color & 0xFFFFFF);
+            int caseTint = CaseCatalog.gradeColor(def == null ? null : def.grade) & 0xFFFFFF;
+            net.minecraft.network.chat.MutableComponent line = Component.empty();
+            line.append(chatPart("✦ ", 0xFFE28A, true));
+            line.append(chatPart(player.getScoreboardName(), 0x55FFFF, true));
+            line.append(chatPart(" выбил привилегию ", 0xFFFFFF, false));
+            line.append(chatPart("«" + label + "»", privColor, true));
+            line.append(chatPart(" из кейса ", 0xFFFFFF, false));
+            line.append(chatPart(caseName, caseTint, true));
+            line.append(chatPart(" (" + when + ")!", 0xAAAAAA, false));
             player.getServer().getPlayerList().broadcastSystemMessage(line, false);
         } catch (Throwable ignored) {
             // announcement must never break the opening flow
@@ -211,7 +280,7 @@ public final class CaseService {
         for (CaseDefinition.Reward reward : def.pool) {
             if (reward != null && reward.weight > 0
                     && CaseCatalog.GUARANTEE_RARITY.equals(CaseCatalog.rewardRarity(reward, total))
-                    && !CaseCatalog.stack(reward.item, 1).isEmpty()) {
+                    && !CaseCatalog.stack(reward, 1).isEmpty()) {
                 weight += reward.weight;
             }
         }
@@ -220,7 +289,7 @@ public final class CaseService {
         for (CaseDefinition.Reward reward : def.pool) {
             if (reward == null || reward.weight <= 0
                     || !CaseCatalog.GUARANTEE_RARITY.equals(CaseCatalog.rewardRarity(reward, total))
-                    || CaseCatalog.stack(reward.item, 1).isEmpty()) {
+                    || CaseCatalog.stack(reward, 1).isEmpty()) {
                 continue;
             }
             roll -= reward.weight;
@@ -236,7 +305,7 @@ public final class CaseService {
         for (CaseDefinition.Reward reward : def.pool) {
             if (reward != null && reward.weight > 0
                     && CaseCatalog.GUARANTEE_RARITY.equals(CaseCatalog.rewardRarity(reward, total))
-                    && !CaseCatalog.stack(reward.item, 1).isEmpty()) {
+                    && !CaseCatalog.stack(reward, 1).isEmpty()) {
                 list.add(reward);
             }
         }

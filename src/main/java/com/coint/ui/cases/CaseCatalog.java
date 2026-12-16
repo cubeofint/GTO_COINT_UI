@@ -1,11 +1,16 @@
 package com.coint.ui.cases;
 
 import com.coint.ui.CointUiMod;
+import com.coint.ui.playerinfo.Privilege;
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
+import com.google.gson.JsonObject;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.TagParser;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraftforge.registries.ForgeRegistries;
 
 import java.io.InputStream;
@@ -24,6 +29,10 @@ import net.minecraftforge.fml.loading.FMLPaths;
 /** Bundled case catalog shared by the server (rolls) and the client (UI). */
 public final class CaseCatalog {
     private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
+    public static final String KIND_ITEM = "item";
+    public static final String KIND_COSMETIC = "cosmetic";
+    public static final String KIND_PRIVILEGE = "privilege";
+    public static final String[] RARITIES = {"common", "uncommon", "rare", "epic", "legendary", "mystical"};
     /**
      * Fixed case roster and display order. The set never changes; only the rewards
      * inside are editable, so a mistyped id cannot push the real cases away.
@@ -87,13 +96,157 @@ public final class CaseCatalog {
             if (def == null || !def.usable()) continue;
             def.id = def.id.trim().toLowerCase(Locale.ROOT);
             if (byId(list, def.id) != null) continue;
-            // Drop rewards whose item id is not present in this pack.
-            def.pool.removeIf(reward -> reward == null || stack(reward.item, 1).isEmpty());
+            if (def.pool == null) def.pool = new ArrayList<>();
+            for (CaseDefinition.Reward reward : def.pool) normalizeReward(reward);
+            // Drop rewards whose item id is not present in this pack / invalid kind data.
+            def.pool.removeIf(reward -> reward == null || !isValidReward(reward));
             if (def.rolls <= 0) def.rolls = 1;
             list.add(def);
         }
         list.sort(orderComparator());
         return List.copyOf(list);
+    }
+
+    /** Canonical reward kind: item, cosmetic or privilege. Handles legacy paper privileges. */
+    public static String rewardKind(CaseDefinition.Reward reward) {
+        if (reward == null) return KIND_ITEM;
+        String raw = reward.kind == null ? "" : reward.kind.trim().toLowerCase(Locale.ROOT);
+        if (KIND_PRIVILEGE.equals(raw) || KIND_COSMETIC.equals(raw) || KIND_ITEM.equals(raw)) return raw;
+        if (reward.item != null && reward.item.startsWith("coint_cosmetics:")) return KIND_COSMETIC;
+        if (isLegacyPrivilege(reward)) return KIND_PRIVILEGE;
+        return KIND_ITEM;
+    }
+
+    public static String cosmeticIdOf(CaseDefinition.Reward reward) {
+        if (reward == null || reward.item == null) return null;
+        if (!reward.item.startsWith("coint_cosmetics:")) return null;
+        return reward.item.substring("coint_cosmetics:".length());
+    }
+
+    public static String normalizePrivilegeKey(String value) {
+        if (value == null) return "";
+        String key = value.trim().toLowerCase(Locale.ROOT);
+        if (key.startsWith("group.")) key = key.substring("group.".length());
+        if (key.isEmpty()) return "";
+        Privilege privilege = Privilege.of(key);
+        if (privilege != Privilege.PLAYER) return privilege.name().toLowerCase(Locale.ROOT);
+        return "";
+    }
+
+    public static String privilegeLabel(String key) {
+        Privilege privilege = Privilege.of(key);
+        return privilege == Privilege.PLAYER ? key : privilege.label;
+    }
+
+    public static boolean isKnownPrivilege(String key) {
+        return !normalizePrivilegeKey(key).isEmpty();
+    }
+
+    public static String privilegeDisplayNbt(String key, int days) {
+        String label = privilegeLabel(normalizePrivilegeKey(key).isEmpty() ? key : normalizePrivilegeKey(key));
+        String when;
+        if (days <= 0) when = "навсегда";
+        else if (days == 30) when = "на месяц";
+        else {
+            int mod100 = days % 100;
+            int mod10 = days % 10;
+            String word = (mod100 >= 11 && mod100 <= 14) ? "дней"
+                    : mod10 == 1 ? "день" : mod10 >= 2 && mod10 <= 4 ? "дня" : "дней";
+            when = "на " + days + " " + word;
+        }
+        JsonObject text = new JsonObject();
+        text.addProperty("text", "Привилегия \"" + label + "\" " + when);
+        CompoundTag tag = new CompoundTag();
+        tag.putInt("RepairCost", 0);
+        CompoundTag display = new CompoundTag();
+        display.putString("Name", GSON.toJson(text));
+        tag.put("display", display);
+        return tag.toString();
+    }
+
+    private static boolean isLegacyPrivilege(CaseDefinition.Reward reward) {
+        if (reward == null || reward.item == null || !"minecraft:paper".equals(reward.item)) return false;
+        return !legacyPrivilegeKey(reward.nbt).isEmpty();
+    }
+
+    /** Extracts "Quantum" out of a legacy paper reward named «Привилегия "Quantum" на месяц». */
+    public static String legacyPrivilegeKey(String nbt) {
+        if (nbt == null || nbt.isBlank()) return "";
+        try {
+            CompoundTag tag = TagParser.parseTag(nbt);
+            String nameJson = tag.getCompound("display").getString("Name");
+            String text = nameJson;
+            try {
+                var component = net.minecraft.network.chat.Component.Serializer.fromJson(nameJson);
+                if (component != null) text = component.getString();
+            } catch (Throwable ignored) {
+                text = nameJson.replace("\\\"", "\"");
+            }
+            java.util.regex.Matcher m = java.util.regex.Pattern
+                    .compile("Привилегия\\s*\"([^\"]+)\"").matcher(text == null ? "" : text);
+            if (!m.find()) return "";
+            return normalizePrivilegeKey(m.group(1));
+        } catch (Throwable ignored) {
+            return "";
+        }
+    }
+
+    public static int legacyPrivilegeDays(String nbt) {
+        if (nbt == null || nbt.isBlank()) return 30;
+        String low = nbt.toLowerCase(Locale.ROOT);
+        if (low.contains("навсегда")) return 0;
+        if (low.contains("месяц")) return 30;
+        java.util.regex.Matcher m = java.util.regex.Pattern.compile("на\\s+(\\d+)\\s+д").matcher(low);
+        if (m.find()) {
+            try { return Math.max(1, Math.min(3650, Integer.parseInt(m.group(1)))); } catch (Throwable ignored) { }
+        }
+        return 30;
+    }
+
+    public static void normalizeReward(CaseDefinition.Reward reward) {
+        if (reward == null) return;
+        String kind = rewardKind(reward);
+        if (KIND_PRIVILEGE.equals(kind)) {
+            String key = normalizePrivilegeKey(reward.privilege);
+            boolean legacy = (reward.privilege == null || reward.privilege.isBlank())
+                    && (reward.kind == null || reward.kind.isBlank());
+            if (key.isEmpty()) key = legacyPrivilegeKey(reward.nbt);
+            if (key.isEmpty()) {
+                reward.kind = KIND_ITEM;
+                return;
+            }
+            if (legacy) reward.days = legacyPrivilegeDays(reward.nbt);
+            if (reward.days < 0) reward.days = 0;
+            if (reward.days > 3650) reward.days = 3650;
+            reward.kind = KIND_PRIVILEGE;
+            reward.privilege = key;
+            reward.item = "minecraft:paper";
+            reward.nbt = privilegeDisplayNbt(key, reward.days);
+            reward.min = 1;
+            reward.max = 1;
+        } else if (KIND_COSMETIC.equals(kind)) {
+            reward.kind = KIND_COSMETIC;
+            reward.nbt = "";
+            reward.min = 1;
+            reward.max = 1;
+        } else {
+            reward.kind = KIND_ITEM;
+        }
+    }
+
+    public static boolean isValidReward(CaseDefinition.Reward reward) {
+        if (reward == null || reward.weight <= 0) return false;
+        if (reward.min < 1 || reward.max < reward.min) return false;
+        String kind = rewardKind(reward);
+        if (KIND_PRIVILEGE.equals(kind)) {
+            return isKnownPrivilege(reward.privilege) && reward.days >= 0 && reward.days <= 3650;
+        }
+        if (KIND_COSMETIC.equals(kind)) {
+            String cosmeticId = cosmeticIdOf(reward);
+            return cosmeticId != null && !cosmeticId.isBlank() && !stack(reward.item, 1).isEmpty();
+        }
+        if (reward.max > 64) return false;
+        return !stack(reward.item, 1).isEmpty();
     }
 
     /** Custom {@code order} first (ascending), then the canonical roster, then id. */
@@ -279,10 +432,24 @@ public final class CaseCatalog {
     /** Builds the reward stack including its stored SNBT (shulker contents, custom name). */
     public static ItemStack stack(CaseDefinition.Reward reward, int count) {
         if (reward == null) return ItemStack.EMPTY;
+        String kind = rewardKind(reward);
+        if (KIND_PRIVILEGE.equals(kind)) {
+            ItemStack stack = new ItemStack(Items.PAPER);
+            String nbt = reward.nbt == null || reward.nbt.isBlank()
+                    ? privilegeDisplayNbt(reward.privilege, reward.days) : reward.nbt;
+            try {
+                stack.setTag(TagParser.parseTag(nbt));
+            } catch (Throwable t) {
+                try {
+                    stack.setTag(TagParser.parseTag(privilegeDisplayNbt(reward.privilege, reward.days)));
+                } catch (Throwable ignored) { }
+            }
+            return stack;
+        }
         ItemStack stack = stack(reward.item, count);
         if (stack.isEmpty() || reward.nbt == null || reward.nbt.isBlank()) return stack;
         try {
-            var tag = net.minecraft.nbt.TagParser.parseTag(reward.nbt);
+            var tag = TagParser.parseTag(reward.nbt);
             stack.setTag(tag);
         } catch (Throwable t) {
             CointUiMod.LOGGER.warn("[Cases] bad NBT for {}: {}", reward.item, t.toString());
@@ -363,7 +530,7 @@ public final class CaseCatalog {
         for (CaseDefinition.Reward reward : def.pool) {
             if (reward != null && reward.weight > 0
                     && GUARANTEE_RARITY.equals(rewardRarity(reward, total))
-                    && !stack(reward.item, 1).isEmpty()) {
+                    && !stack(reward, 1).isEmpty()) {
                 return true;
             }
         }
@@ -422,6 +589,181 @@ public final class CaseCatalog {
                 default -> "basic";
             };
         };
+    }
+
+    /** Snapshot sent to the graphical case editor (OP 2). */
+    public static String editorJson() {
+        return toJson();
+    }
+
+    /** Client-side parse of the editor snapshot; never mutates the live catalog. */
+    public static List<CaseDefinition> parseEditor(String json) {
+        if (json == null || json.isBlank()) return List.of();
+        try {
+            Root root = GSON.fromJson(json, Root.class);
+            if (root == null || root.cases == null) return List.of();
+            List<CaseDefinition> out = new ArrayList<>();
+            for (CaseDefinition def : root.cases) {
+                if (def == null) continue;
+                if (def.pool == null) def.pool = new ArrayList<>();
+                out.add(def);
+            }
+            return out;
+        } catch (Throwable ignored) {
+            return List.of();
+        }
+    }
+
+    public static boolean isCaseGrade(String grade) {
+        if (grade == null) return false;
+        return switch (grade.trim().toLowerCase(Locale.ROOT)) {
+            case "common", "uncommon", "rare", "epic", "legendary", "mystical" -> true;
+            default -> false;
+        };
+    }
+
+    /**
+     * Validates and applies the graphical case editor payload. All cases in the payload must
+     * already exist in the catalog; fields not editable in the editor keep their server values.
+     */
+    public static synchronized List<String> applyEditor(String json) {
+        List<String> errors = new ArrayList<>();
+        Root root;
+        try {
+            root = GSON.fromJson(json == null ? "" : json, Root.class);
+        } catch (Throwable t) {
+            errors.add("Некорректный JSON редактора");
+            return errors;
+        }
+        if (root == null || root.cases == null || root.cases.isEmpty()) {
+            errors.add("Пустой список кейсов");
+            return errors;
+        }
+        List<CaseDefinition> current = all();
+        List<CaseDefinition> updated = new ArrayList<>();
+        for (CaseDefinition in : root.cases) {
+            if (in == null || in.id == null || in.id.isBlank()) {
+                errors.add("Кейс без id");
+                continue;
+            }
+            String id = in.id.trim().toLowerCase(Locale.ROOT);
+            CaseDefinition cur = byId(current, id);
+            if (cur == null) {
+                errors.add("Неизвестный кейс: " + id);
+                continue;
+            }
+            String name = in.name == null ? "" : in.name.trim();
+            if (name.isEmpty()) {
+                errors.add("Кейс " + id + ": пустое отображаемое название");
+            } else if (name.length() > 64) {
+                errors.add("Кейс " + id + ": название длиннее 64 символов");
+            }
+            String grade = in.grade == null ? "" : in.grade.trim().toLowerCase(Locale.ROOT);
+            if (!isCaseGrade(grade)) {
+                errors.add("Кейс " + id + ": недопустимая редкость кейса");
+            }
+            List<CaseDefinition.Reward> pool = new ArrayList<>();
+            List<CaseDefinition.Reward> srcPool = in.pool == null ? List.of() : in.pool;
+            if (srcPool.isEmpty()) errors.add("Кейс " + id + ": пустой пул наград");
+            if (srcPool.size() > 200) errors.add("Кейс " + id + ": слишком много наград (макс. 200)");
+            for (int i = 0; i < srcPool.size(); i++) {
+                CaseDefinition.Reward r = srcPool.get(i);
+                String where = "Кейс " + id + ", награда " + (i + 1) + ": ";
+                if (r == null) {
+                    errors.add(where + "пустая запись");
+                    continue;
+                }
+                CaseDefinition.Reward out = r.copy();
+                String kind = rewardKind(out);
+                if (!KIND_ITEM.equals(kind) && !KIND_COSMETIC.equals(kind) && !KIND_PRIVILEGE.equals(kind)) {
+                    errors.add(where + "неизвестный тип награды " + kind);
+                    continue;
+                }
+                String rarity = out.rarity == null ? "" : out.rarity.trim().toLowerCase(Locale.ROOT);
+                if (rarity.isEmpty()) {
+                    rarity = "common";
+                }
+                boolean rarityOk = false;
+                for (String allowed : RARITIES) if (allowed.equals(rarity)) rarityOk = true;
+                if (!rarityOk) {
+                    errors.add(where + "недопустимая редкость лута " + rarity);
+                    continue;
+                }
+                out.rarity = rarity;
+                if (out.weight < 1 || out.weight > 1_000_000) {
+                    errors.add(where + "вес должен быть 1..1 000 000");
+                    continue;
+                }
+                if (KIND_PRIVILEGE.equals(kind)) {
+                    String key = normalizePrivilegeKey(out.privilege);
+                    if (key.isEmpty()) {
+                        errors.add(where + "не выбрана привилегия");
+                        continue;
+                    }
+                    if (out.days < 0 || out.days > 3650) {
+                        errors.add(where + "срок привилегии должен быть 0..3650 дней");
+                        continue;
+                    }
+                    out.kind = KIND_PRIVILEGE;
+                    out.privilege = key;
+                    out.days = out.days == 0 ? 0 : out.days;
+                    out.item = "minecraft:paper";
+                    out.nbt = privilegeDisplayNbt(key, out.days);
+                    out.min = 1;
+                    out.max = 1;
+                } else if (KIND_COSMETIC.equals(kind)) {
+                    String cid = cosmeticIdOf(out);
+                    if (cid == null || cid.isBlank() || stack(out.item, 1).isEmpty()) {
+                        errors.add(where + "не выбрана косметика");
+                        continue;
+                    }
+                    out.kind = KIND_COSMETIC;
+                    out.item = "coint_cosmetics:" + cid;
+                    out.nbt = "";
+                    out.min = 1;
+                    out.max = 1;
+                } else {
+                    if (stack(out.item, 1).isEmpty()) {
+                        errors.add(where + "не выбран предмет");
+                        continue;
+                    }
+                    if (out.min < 1 || out.max < out.min || out.max > 64) {
+                        errors.add(where + "количество должно быть 1..64 (min ≤ max)");
+                        continue;
+                    }
+                    if (out.nbt != null && !out.nbt.isBlank()) {
+                        try {
+                            TagParser.parseTag(out.nbt);
+                        } catch (Throwable t) {
+                            errors.add(where + "некорректный NBT");
+                            continue;
+                        }
+                    }
+                    out.kind = KIND_ITEM;
+                }
+                if (!isValidReward(out)) {
+                    errors.add(where + "некорректная награда");
+                    continue;
+                }
+                pool.add(out);
+            }
+            CaseDefinition next = new CaseDefinition();
+            next.id = cur.id;
+            next.name = name;
+            next.grade = grade;
+            next.icon = cur.icon;
+            next.image = cur.image;
+            next.hidden = cur.hidden;
+            next.order = cur.order;
+            next.rolls = cur.rolls;
+            next.pool = pool;
+            updated.add(next);
+        }
+        if (!errors.isEmpty()) return errors;
+        ALL = normalize(updated);
+        loaded = true;
+        if (!save()) errors.add("Не удалось записать config/coint_ui/cases.json");
+        return errors;
     }
 
     private static CaseDefinition byId(List<CaseDefinition> list, String id) {

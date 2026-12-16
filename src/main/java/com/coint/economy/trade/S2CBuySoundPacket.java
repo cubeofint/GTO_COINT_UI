@@ -18,12 +18,7 @@ public record S2CBuySoundPacket() {
     }
 
     public static void handle(S2CBuySoundPacket packet, Supplier<NetworkEvent.Context> ctx) {
-        NetworkEvent.Context context = ctx.get();
-        context.enqueueWork(() -> {
-            if (FMLEnvironment.dist == Dist.CLIENT) {
-                com.coint.economy.client.mui.EcoSounds.purchase();
-            }
-        });
-        context.setPacketHandled(true);
+        // Purchase popup and chat message stay; only the chime is muted.
+        ctx.get().setPacketHandled(true);
     }
 }

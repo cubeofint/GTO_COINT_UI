@@ -29,11 +29,26 @@ public final class CaseCommands {
     private CaseCommands() {
     }
 
+    private static int openEditor(CommandContext<CommandSourceStack> ctx) {
+        ServerPlayer player = ctx.getSource().getPlayer();
+        if (player == null) {
+            ctx.getSource().sendFailure(Component.literal("Нужен игрок онлайн."));
+            return 0;
+        }
+        if (!player.hasPermissions(2)) {
+            ctx.getSource().sendFailure(Component.literal("Недостаточно прав."));
+            return 0;
+        }
+        com.coint.ui.network.CaseEditorNetwork.open(player);
+        return 1;
+    }
+
     public static LiteralArgumentBuilder<CommandSourceStack> subtree() {
         return Commands.literal("cases")
                 .requires(src -> src.hasPermission(2))
                 .executes(CaseCommands::list)
                 .then(Commands.literal("list").executes(CaseCommands::list))
+                .then(Commands.literal("editor").executes(CaseCommands::openEditor))
                 .then(Commands.literal("give")
                         .then(Commands.argument("player", EntityArgument.player())
                                 .then(Commands.argument("case", StringArgumentType.word())

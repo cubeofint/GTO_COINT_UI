@@ -158,6 +158,7 @@ public final class CointCommand {
                 line(ctx, "/coint bp exp <n> [игрок|@a] — выдать XP", "/coint bp exp 1000");
                 line(ctx, "/coint bp slot <free|prem> <lvl> <amount> — глюоны в награду уровня", "/coint bp slot free 10 100");
                 line(ctx, "/coint bp pool <free|prem> — прочитать сундук перед тобой как пул наград", "/coint bp pool free");
+                line(ctx, "/coint bp editor — графический редактор БП (2 трека, дата, предметы/кейсы/валюта/косметика)", "/coint bp editor");
             }
             case "econ" -> {
                 line(ctx, "Экономика глюонов", "/coint econ balance");
@@ -220,6 +221,7 @@ public final class CointCommand {
                 line(ctx, "/coint cases dump <id> — выложить пул в сундук перед тобой",
                         "/coint cases dump scrap");
                 line(ctx, "/coint cases import <id> — собрать пул из сундука", "/coint cases import scrap");
+                line(ctx, "/coint cases editor — графический редактор кейсов (привилегии/косметика/предметы)", "/coint cases editor");
                 line(ctx, "/coint cases export [all|<id>] — выгрузить JSON", "/coint cases export all");
                 line(ctx, "/coint cases reload — перечитать cases.json", "/coint cases reload");
                 line(ctx, "/coint metrics — статистика покупок BP и кейсов (OP)", "/coint metrics");

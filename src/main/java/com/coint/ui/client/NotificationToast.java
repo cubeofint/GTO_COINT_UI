@@ -63,7 +63,7 @@ public final class NotificationToast {
         show(message, 0);
     }
 
-    /** @param sound 0 = notice chime, 1 = achievement chime */
+    /** @param sound 0 = notice chime, 1 = achievement chime, 2 = silent */
     public static void show(String message, int sound) {
         if (message == null) return;
         String trimmed = message.trim();
@@ -87,7 +87,7 @@ public final class NotificationToast {
             text = next.text();
             shownAt = now;
             if (next.sound() == 1) UiSounds.achievement();
-            else UiSounds.notice();
+            else if (next.sound() == 0) UiSounds.notice();
         }
 
         long elapsed = now - shownAt;

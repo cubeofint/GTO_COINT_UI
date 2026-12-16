@@ -8,6 +8,8 @@ public final class ClientRewards {
     private static final BpReward[] FREE = empty();
     private static final BpReward[] PREM = empty();
     private static boolean configured = false;
+    private static java.time.LocalDateTime seasonStart = RewardPools.DEFAULT_SEASON_START;
+    private static java.time.LocalDateTime seasonEnd = RewardPools.DEFAULT_SEASON_END;
     private static final java.util.List<Runnable> LISTENERS =
             new java.util.concurrent.CopyOnWriteArrayList<>();
 
@@ -20,13 +22,23 @@ public final class ClientRewards {
     }
 
     public static void update(BpReward[] free, BpReward[] prem, boolean configured) {
+        update(free, prem, configured, null, null);
+    }
+
+    public static void update(BpReward[] free, BpReward[] prem, boolean configured,
+                              String startIso, String endIso) {
         for (int i = 0; i < RewardPools.SIZE; i++) {
             FREE[i] = (free != null && i < free.length && free[i] != null) ? free[i] : BpReward.empty();
             PREM[i] = (prem != null && i < prem.length && prem[i] != null) ? prem[i] : BpReward.empty();
         }
         ClientRewards.configured = configured;
+        seasonStart = RewardPools.parseSeason(startIso, RewardPools.DEFAULT_SEASON_START);
+        seasonEnd = RewardPools.parseSeason(endIso, RewardPools.DEFAULT_SEASON_END);
         for (Runnable listener : LISTENERS) listener.run();
     }
+
+    public static java.time.LocalDateTime seasonStart() { return seasonStart; }
+    public static java.time.LocalDateTime seasonEnd() { return seasonEnd; }
 
     public static void addListener(Runnable listener) { LISTENERS.add(listener); }
 
@@ -39,16 +51,8 @@ public final class ClientRewards {
         return premium ? PREM[tier - 1] : FREE[tier - 1];
     }
 
-    /**
-     * How many tiers the pool actually defines. The menu only draws this many slots, so a
-     * 100-entry crate does not create 44 empty placeholder cards.
-     */
+    /** Fixed season length (1..75); empty reward slots are still drawn as empty cards. */
     public static int maxTier() {
-        if (!configured) return 50;   // untouched pools keep the old default pass length
-        int max = 0;
-        for (int i = 0; i < RewardPools.SIZE; i++) {
-            if (!FREE[i].isEmpty() || !PREM[i].isEmpty()) max = i + 1;
-        }
-        return Math.max(1, max);
+        return RewardPools.SEASON_LEVELS;
     }
 }

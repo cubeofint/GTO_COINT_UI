@@ -53,7 +53,8 @@ public final class Achievements {
 
     public record Entry(String id, int value, int tier) {}
 
-    public static final int[] XP = {500, 2000, 5000, 15000, 45000};
+    // Lifetime tiers stay a bonus on top of the season grind: 16 300 XP for all five tiers of one def.
+    public static final int[] XP = {200, 600, 1500, 4000, 10000};
     // bronze, silver, gold, platinum, legend
 
     private static final String KEY = "coint_ach";
@@ -88,13 +89,13 @@ public final class Achievements {
             new Def("a_contracts", Quests.Metric.CONTRACTS, 25, 50, 100, 250, 500),
 
             // ---- trials: one-off lifetime goals ----
-            new Def("t_methuselah", Category.TRIALS, Quests.Metric.PLAY_TIME, 18_000_000, 15000),
-            new Def("t_deaths", Category.TRIALS, Quests.Metric.DEATHS, 10_000, 10000),
-            new Def("t_iron_ass", Category.TRIALS, Quests.Metric.NO_DEATH_TIME, 360_000, 25000),
-            new Def("t_icarus", Category.TRIALS, Quests.Metric.DEATH_FALL, 1_000, 10000),
-            new Def("t_drowned", Category.TRIALS, Quests.Metric.DEATH_DROWN, 100, 10000),
-            new Def("t_lava", Category.TRIALS, Quests.Metric.DEATH_LAVA, 100, 10000),
-            new Def("t_graduate", Category.TRIALS, Quests.Metric.GRADUATED, 1, 50000)
+            new Def("t_methuselah", Category.TRIALS, Quests.Metric.PLAY_TIME, 18_000_000, 2500),
+            new Def("t_deaths", Category.TRIALS, Quests.Metric.DEATHS, 10_000, 1500),
+            new Def("t_iron_ass", Category.TRIALS, Quests.Metric.NO_DEATH_TIME, 360_000, 4000),
+            new Def("t_icarus", Category.TRIALS, Quests.Metric.DEATH_FALL, 1_000, 1500),
+            new Def("t_drowned", Category.TRIALS, Quests.Metric.DEATH_DROWN, 100, 1500),
+            new Def("t_lava", Category.TRIALS, Quests.Metric.DEATH_LAVA, 100, 1500),
+            new Def("t_graduate", Category.TRIALS, Quests.Metric.GRADUATED, 1, 8000)
     );
 
     private Achievements() {}

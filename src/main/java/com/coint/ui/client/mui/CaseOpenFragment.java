@@ -432,7 +432,7 @@ public final class CaseOpenFragment extends Fragment {
         int count = 0;
         for (CaseDefinition.Reward reward : def.pool) {
             if (reward != null && reward.weight > 0
-                    && !CaseCatalog.stack(reward.item, 1).isEmpty()) {
+                    && !CaseCatalog.stack(reward, 1).isEmpty()) {
                 count++;
             }
         }
@@ -455,7 +455,7 @@ public final class CaseOpenFragment extends Fragment {
         List<CaseDefinition.Reward> rewards = new ArrayList<>();
         for (CaseDefinition.Reward reward : def.pool) {
             if (reward == null || reward.weight <= 0) continue;
-            if (CaseCatalog.stack(reward.item, 1).isEmpty()) continue;
+            if (CaseCatalog.stack(reward, 1).isEmpty()) continue;
             rewards.add(reward);
         }
         rewards.sort((a, b) -> {

@@ -20,7 +20,7 @@ import java.util.function.Supplier;
 
 /** Forge network channel for battle-pass sync and reward claiming. */
 public final class BpNetwork {
-    private static final String PROTOCOL = "14";  // client-side structure hiding (state-carrying)
+    private static final String PROTOCOL = "15";  // + season dates in RewardsPacket
     public static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(
             new ResourceLocation(CointUiMod.MOD_ID, "main"),
             () -> PROTOCOL, PROTOCOL::equals, PROTOCOL::equals);
@@ -1469,6 +1469,7 @@ public final class BpNetwork {
     public static final int NOTIFY_PREMIUM = 3;
     public static final int NOTIFY_POLL = 4;
     public static final int NOTIFY_REWARD = 5;
+    public static final int NOTIFY_SOUND_NONE = 2;
 
     /** S2C: free-form admin notification shown in the left zone and stored in the bell inbox. */
     public static void notify(ServerPlayer player, String text) {
@@ -1479,6 +1480,13 @@ public final class BpNetwork {
         if (player == null || text == null || text.isBlank()) return;
         CHANNEL.send(PacketDistributor.PLAYER.with(() -> player),
                 new NotificationPacket(text, 0, kind));
+    }
+
+    /** Same notification card, but silent (no notice chime). */
+    public static void notifySilent(ServerPlayer player, String text, int kind) {
+        if (player == null || text == null || text.isBlank()) return;
+        CHANNEL.send(PacketDistributor.PLAYER.with(() -> player),
+                new NotificationPacket(text, NOTIFY_SOUND_NONE, kind));
     }
 
     /** Achievement unlocked: same card, but with the achievement chime. */
@@ -1834,17 +1842,25 @@ public final class BpNetwork {
         private boolean configured;
         private final String[] free = new String[com.coint.ui.data.RewardPools.SIZE];
         private final String[] prem = new String[com.coint.ui.data.RewardPools.SIZE];
+        private final String seasonStart;
+        private final String seasonEnd;
 
         /** Builds the packet from the current server-side pools. */
         public RewardsPacket() {
             this.configured = com.coint.ui.data.RewardPools.isConfigured();
+            this.seasonStart = com.coint.ui.data.RewardPools.seasonStartIso();
+            this.seasonEnd = com.coint.ui.data.RewardPools.seasonEndIso();
             for (int i = 1; i <= com.coint.ui.data.RewardPools.SIZE; i++) {
                 free[i - 1] = snbt(com.coint.ui.data.RewardPools.free(i));
                 prem[i - 1] = snbt(com.coint.ui.data.RewardPools.premium(i));
             }
         }
 
-        private RewardsPacket(boolean configured) { this.configured = configured; }
+        private RewardsPacket(boolean configured, String seasonStart, String seasonEnd) {
+            this.configured = configured;
+            this.seasonStart = seasonStart;
+            this.seasonEnd = seasonEnd;
+        }
 
         private static String snbt(com.coint.ui.data.BpReward reward) {
             return reward == null ? null : reward.snbt();
@@ -1852,6 +1868,8 @@ public final class BpNetwork {
 
         static void encode(RewardsPacket m, FriendlyByteBuf buf) {
             buf.writeBoolean(m.configured);
+            buf.writeUtf(m.seasonStart == null ? "" : m.seasonStart, 32);
+            buf.writeUtf(m.seasonEnd == null ? "" : m.seasonEnd, 32);
             for (int i = 0; i < m.free.length; i++) put(buf, m.free[i]);
             for (int i = 0; i < m.prem.length; i++) put(buf, m.prem[i]);
         }
@@ -1867,7 +1885,9 @@ public final class BpNetwork {
 
         static RewardsPacket decode(FriendlyByteBuf buf) {
             boolean cfg = buf.readBoolean();
-            RewardsPacket m = new RewardsPacket(cfg);
+            String start = buf.readUtf(32);
+            String end = buf.readUtf(32);
+            RewardsPacket m = new RewardsPacket(cfg, start, end);
             for (int i = 0; i < m.free.length; i++) m.free[i] = get(buf);
             for (int i = 0; i < m.prem.length; i++) m.prem[i] = get(buf);
             return m;
@@ -1881,7 +1901,8 @@ public final class BpNetwork {
                 f[i] = com.coint.ui.data.BpReward.parse(m.free[i]);
                 p[i] = com.coint.ui.data.BpReward.parse(m.prem[i]);
             }
-            com.coint.ui.client.ClientRewards.update(f, p, m.configured);
+            com.coint.ui.client.ClientRewards.update(f, p, m.configured,
+                    m.seasonStart, m.seasonEnd);
             ctx.get().setPacketHandled(true);
         }
     }

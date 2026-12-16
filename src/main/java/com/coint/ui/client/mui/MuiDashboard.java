@@ -135,6 +135,28 @@ public final class MuiDashboard {
         }
     }
 
+    /** Graphical battle-pass editor (OP 2, {@code /coint bp editor}). */
+    public static boolean openBpEditor(String json) {
+        try {
+            openScreen(new BpEditorFragment(json));
+            return true;
+        } catch (Throwable t) {
+            com.coint.ui.CointUiMod.LOGGER.warn("[MUI] cannot open BP editor: {}", t.toString());
+            return false;
+        }
+    }
+
+    /** Graphical case editor (OP 2, {@code /coint cases editor}). */
+    public static boolean openCaseEditor(String json) {
+        try {
+            openScreen(new CaseEditorFragment(json));
+            return true;
+        } catch (Throwable t) {
+            com.coint.ui.CointUiMod.LOGGER.warn("[MUI] cannot open case editor: {}", t.toString());
+            return false;
+        }
+    }
+
     private static void openScreen(icyllis.modernui.fragment.Fragment fragment) {        net.minecraft.client.Minecraft mc = net.minecraft.client.Minecraft.getInstance();
         mc.setScreen(icyllis.modernui.mc.MuiModApi.get().createScreen(fragment, CALLBACK));
     }

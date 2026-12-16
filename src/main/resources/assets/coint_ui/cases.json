@@ -1359,8 +1359,8 @@
     },
     {
       "id": "epoch",
-      "name": "epoch",
-      "grade": "common",
+      "name": "Эпохальный куб",
+      "grade": "epic",
       "icon": "minecraft:blue_shulker_box",
       "rolls": 1,
       "pool": [

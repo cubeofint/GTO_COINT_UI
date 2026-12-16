@@ -49,8 +49,9 @@ public final class Quests {
 
     public static final int DAILY_COUNT = 5;
     public static final int WEEKLY_COUNT = 5;
-    public static final int DAILY_XP = 250;
-    public static final int WEEKLY_XP = 2500;
+    // Season budget: quests are a supporting source (max 750/day, 6 250/week), not the main XP farm.
+    public static final int DAILY_XP = 150;
+    public static final int WEEKLY_XP = 1250;
 
     /** Depth quests only count below this Y level. */
     public static final int DEEP_Y = -30;

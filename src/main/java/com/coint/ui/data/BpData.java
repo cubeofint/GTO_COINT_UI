@@ -116,13 +116,16 @@ public final class BpData {
     }
 
     /**
-     * Season 18.12.2026 - 28.02.2027 (62 days). XP curve: min(12 000, 500 + 0.44 * L^2);
-     * full pass = 193 974 XP. Guardrails keep an over-active player from finishing in a week.
+     * Season 18.12.2026 - 28.02.2027 (62 days), 75 levels. XP curve:
+     * min(12 000, 650 + 0.296 * L^2); full pass = 88 895 XP (same total budget as the
+     * 100/50-level curves, stretched over 75 rewards: active ~day 46, very active ~day 38,
+     * casual reaches ~L68 by day 62). Guardrails still keep an over-active player from
+     * finishing in a week.
      */
     public static final String SEASON_ID = "2026-12";
-    public static final int TOTAL_XP = 193_974;
-    public static final int XP_BASE = 500;
-    public static final double XP_GROWTH = 0.44;
+    public static final int TOTAL_XP = 88_895;
+    public static final int XP_BASE = 650;
+    public static final double XP_GROWTH = 0.296;
     public static final int XP_SOFT_CAP = 12_000;
     public static final int WEEKLY_XP_SOFT_CAP = 22_000;
     public static final double WEEKLY_CAP_TAIL = 0.25;

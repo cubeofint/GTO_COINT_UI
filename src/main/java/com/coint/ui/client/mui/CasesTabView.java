@@ -55,13 +55,14 @@ public final class CasesTabView extends AbsoluteLayout {
         final float glowBase;
         final float glowAmp;
         final float bobAmp;
+        final TesseractView tesseract;
         float hover;
         float hoverNow;
         boolean lifted;
 
         CardFx(View card, ImageView art, View glow, View aura, View gradePill,
                List<View> sparkles, View halo, List<View> haloSparkles, boolean armed,
-               float phase, float glowBase, float glowAmp, float bobAmp) {
+               float phase, float glowBase, float glowAmp, float bobAmp, TesseractView tesseract) {
             this.card = card;
             this.art = art;
             this.glow = glow;
@@ -75,6 +76,7 @@ public final class CasesTabView extends AbsoluteLayout {
             this.glowBase = glowBase;
             this.glowAmp = glowAmp;
             this.bobAmp = bobAmp;
+            this.tesseract = tesseract;
         }
     }
 
@@ -200,6 +202,12 @@ public final class CasesTabView extends AbsoluteLayout {
         glow.setBackground(glowBg);
         card.addView(glow, at(176F, 150F, 12F, 4F));
 
+        // Hover-only tesseract behind the case cube: palette, speed and extras follow card rarity.
+        TesseractView tesseract = new TesseractView(getContext());
+        tesseract.setGrade(def.grade);
+        tesseract.setAlpha(0F);
+        card.addView(tesseract, at(176F, 156F, 12F, 0F));
+
         ImageView icon = new ImageView(getContext());
         icon.setScaleType(ImageView.ScaleType.FIT_CENTER);
         ImageDrawable art = caseArt(CaseCatalog.artFile(def));
@@ -320,7 +328,7 @@ public final class CasesTabView extends AbsoluteLayout {
         float glowBase = rank >= 4 ? 0.55F : rank == 3 ? 0.62F : rank == 2 ? 0.72F : 0.85F;
         float glowAmp = rank >= 4 ? 0.45F : rank == 3 ? 0.38F : rank == 2 ? 0.28F : 0.15F;
         CardFx fx = new CardFx(card, icon, glow, aura, gradePill, sparkles, goldHalo, goldSparks,
-                armed, index * 0.9F, glowBase, glowAmp, rank >= 3 ? 3F : 2F);
+                armed, index * 0.9F, glowBase, glowAmp, rank >= 3 ? 3F : 2F, tesseract);
         cardsFx.add(fx);
 
         // Clicking the card (not the buttons) opens the loot preview; with 0 cases the
@@ -405,6 +413,15 @@ public final class CasesTabView extends AbsoluteLayout {
                 float scale = 1F + 0.012F * wave + 0.05F * f.hoverNow;
                 f.art.setScaleX(scale);
                 f.art.setScaleY(scale);
+
+                // Hover reveal: neon tesseract rotates behind the cube, tinted by case rarity.
+                if (f.tesseract != null) {
+                    float tesseractAlpha = Math.min(1F, f.hoverNow * 1.15F);
+                    f.tesseract.setAlpha(tesseractAlpha);
+                    float ts = 0.92F + 0.08F * f.hoverNow;
+                    f.tesseract.setScaleX(ts);
+                    f.tesseract.setScaleY(ts);
+                }
 
                 for (int i = 0; i < f.sparkles.size(); i++) {
                     View spark = f.sparkles.get(i);

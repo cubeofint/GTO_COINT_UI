@@ -31,6 +31,26 @@ public final class CaseDefinition {
         public int weight = 1;
         /** Optional explicit tier (common / rare / legendary); empty means derive from chance. */
         public String rarity = "";
+        /** Reward kind: item (default), cosmetic or privilege. */
+        public String kind = "";
+        /** LuckPerms group / privilege key for kind=privilege (e.g. quantum). */
+        public String privilege = "";
+        /** Privilege duration in days; 0 = permanent. Used for kind=privilege. */
+        public int days = 30;
+
+        public Reward copy() {
+            Reward out = new Reward();
+            out.item = item;
+            out.nbt = nbt;
+            out.min = min;
+            out.max = max;
+            out.weight = weight;
+            out.rarity = rarity;
+            out.kind = kind;
+            out.privilege = privilege;
+            out.days = days;
+            return out;
+        }
     }
 
     public int totalWeight() {

@@ -73,11 +73,6 @@ public final class BpTabView extends AbsoluteLayout {
     private static final int GOLD = 0xFFFFD166;
 
     private static final String PREMIUM_URL = "https://cubeofinterest.ru/shop/catalog/servers/4/battlepass";
-    private static final java.time.LocalDateTime SEASON_END =
-            java.time.LocalDateTime.of(2027, 2, 28, 23, 59, 59);
-    /** Season start: used only for the header progress line. */
-    private static final java.time.LocalDateTime SEASON_START =
-            java.time.LocalDateTime.of(2026, 12, 18, 0, 0);
     private static final Map<String, ImageDrawable> COSMETIC_CARDS = new HashMap<>();
 
     private final float s;
@@ -408,7 +403,11 @@ public final class BpTabView extends AbsoluteLayout {
     private void updateSeason() {
         if (seasonLabel == null) return;
         java.time.LocalDateTime now = java.time.LocalDateTime.now();
-        long total = Math.max(0L, java.time.Duration.between(now, SEASON_END).getSeconds());
+        java.time.LocalDateTime seasonStart = ClientRewards.seasonStart();
+        java.time.LocalDateTime seasonEnd = ClientRewards.seasonEnd();
+        if (seasonStart == null) seasonStart = com.coint.ui.data.RewardPools.DEFAULT_SEASON_START;
+        if (seasonEnd == null) seasonEnd = com.coint.ui.data.RewardPools.DEFAULT_SEASON_END;
+        long total = Math.max(0L, java.time.Duration.between(now, seasonEnd).getSeconds());
         long days = total / 86400L;
         long hours = (total % 86400L) / 3600L;
         long mins = (total % 3600L) / 60L;
@@ -420,8 +419,8 @@ public final class BpTabView extends AbsoluteLayout {
 
         if (seasonFill != null) {
             long full = Math.max(1L,
-                    java.time.Duration.between(SEASON_START, SEASON_END).getSeconds());
-            long left = Math.max(0L, java.time.Duration.between(SEASON_START, now).getSeconds());
+                    java.time.Duration.between(seasonStart, seasonEnd).getSeconds());
+            long left = Math.max(0L, java.time.Duration.between(seasonStart, now).getSeconds());
             float fraction = Math.max(0.02F, Math.min(1F, left / (float) full));
             AbsoluteLayout.LayoutParams lp =
                     (AbsoluteLayout.LayoutParams) seasonFill.getLayoutParams();
@@ -699,7 +698,7 @@ public final class BpTabView extends AbsoluteLayout {
         int max = maxTier();
         for (int i = 0; i < TIERS_PER_PAGE; i++) {
             int tier = page * TIERS_PER_PAGE + i + 1;
-            if (tier > max) break;   // no empty placeholders beyond the configured pool
+            if (tier > max) break;   // 1..75: empty reward slots stay visible as empty cards
             float x = i * (CARD_W + CARD_GAP);
 
             View free = buildCard(tier, false, i, GRID_X + x, FREE_Y);
@@ -966,22 +965,24 @@ public final class BpTabView extends AbsoluteLayout {
                     countW, d(20F), d(120F) - countW, d(80F)));
         }
 
-        if (!passOk) {
-            card.addView(new VectorIcon(getContext(), VectorIcon.LOCK, GOLD, d(18F)),
-                    at(18F, 18F, (CARD_W - 18F) / 2F, 152F));
-        } else {
-            String status = null;
-            int statusColor = MUTED;
-            if (claimed) {
-                status = L10n.tr("coint_ui.bp.claimed");
-                statusColor = GREEN;
-            } else if (claimable) {
-                status = L10n.tr("coint_ui.bp.claim");
-                statusColor = CYAN;
-            }
-            if (status != null) {
-                addText(card, status, 16F, MuiUi.alumniBold(), statusColor,
-                        d(0), d(152), d(CARD_W), d(22), Gravity.CENTER);
+        if (!empty) {
+            if (!passOk) {
+                card.addView(new VectorIcon(getContext(), VectorIcon.LOCK, GOLD, d(18F)),
+                        at(18F, 18F, (CARD_W - 18F) / 2F, 152F));
+            } else {
+                String status = null;
+                int statusColor = MUTED;
+                if (claimed) {
+                    status = L10n.tr("coint_ui.bp.claimed");
+                    statusColor = GREEN;
+                } else if (claimable) {
+                    status = L10n.tr("coint_ui.bp.claim");
+                    statusColor = CYAN;
+                }
+                if (status != null) {
+                    addText(card, status, 16F, MuiUi.alumniBold(), statusColor,
+                            d(0), d(152), d(CARD_W), d(22), Gravity.CENTER);
+                }
             }
         }
 

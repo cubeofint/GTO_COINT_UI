@@ -1,6 +1,8 @@
 package com.coint.economy.trade;
 
 import com.coint.economy.economy.EconomyConfig;
+import com.coint.integration.LuckPermsBridge;
+import com.coint.ui.leaderboard.FtbRanksBridge;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
 import net.minecraftforge.registries.ForgeRegistries;
@@ -75,7 +77,8 @@ public final class TradeTiers {
         return 8 + 4 * (Math.min(tier, top) - mv);
     }
 
-    /** Highest tier the player holds, or -1 when they hold none. */    public static int playerTier(ServerPlayer player) {
+    /** Highest tier the player holds, or -1 when they hold none. */
+    public static int playerTier(ServerPlayer player) {
         if (player == null) {
             return -1;
         }
@@ -86,17 +89,21 @@ public final class TradeTiers {
         }
         int highest = -1;
         List<String> tiers = EconomyConfig.tradeTiers();
-        if (EconomyConfig.tradeOperatorsHaveMaxTier() && player.hasPermissions(2)) {
-            return tiers.size() - 1;
-        }
         String prefix = EconomyConfig.tradeTierPermissionPrefix();
+
+        // 1) LuckPerms groups / inherited groups (the server's TIERS track: stone..max).
+        // This is the canonical source on servers that assign era groups directly.
+        int lp = lpGroupTier(player.getUUID(), tiers);
+        if (lp >= 0) highest = Math.max(highest, lp);
+
+        // 2) Explicit Forge/LuckPerms permission nodes coint_economy.progression.<tier>.
         if (!prefix.isBlank()) {
             for (int i = 0; i < tiers.size(); i++) {
                 PermissionNode<Boolean> node = node(prefix + tiers.get(i));
                 if (node == null) continue;
                 try {
                     if (Boolean.TRUE.equals(PermissionAPI.getPermission(player, node))) {
-                        highest = i;
+                        highest = Math.max(highest, i);
                     }
                 } catch (Throwable ignored) {
                     // LuckPerms may not have its capability ready yet (early ticks / fake players).
@@ -104,7 +111,16 @@ public final class TradeTiers {
                 }
             }
         }
-        // Packs often drive progression with scoreboard teams ("/team join MV <nick>").
+
+        // 3) FTB Ranks fallback (packs where ranks replace LuckPerms groups).
+        if (highest < 0) {
+            for (String key : FtbRanksBridge.keys(player)) {
+                int rank = index(key);
+                if (rank >= 0) highest = Math.max(highest, rank);
+            }
+        }
+
+        // 4) Scoreboard team fallback ("/team join MV <nick>").
         if (highest < 0 && EconomyConfig.tradeTiersFromTeam() && player.getTeam() != null) {
             String team = player.getTeam().getName();
             int teamTier = index(team);
@@ -115,7 +131,32 @@ public final class TradeTiers {
                 highest = teamTier;
             }
         }
+
+        // 5) Operators only get MAX as a last resort when no era was resolved at all,
+        // so a LuckPerms TIERS group always wins for an admin/player.
+        if (highest < 0 && EconomyConfig.tradeOperatorsHaveMaxTier() && player.hasPermissions(2)) {
+            highest = tiers.size() - 1;
+        }
         return highest;
+    }
+
+    /** Highest tier found among LuckPerms direct and inherited groups. */
+    public static int lpGroupTier(java.util.UUID id, List<String> tiers) {
+        if (id == null || tiers == null || tiers.isEmpty()) return -1;
+        java.util.Set<String> groups = new java.util.HashSet<>(LuckPermsBridge.groups(id));
+        groups.addAll(LuckPermsBridge.inheritedGroups(id));
+        int best = -1;
+        for (String group : groups) {
+            if (group == null || group.isBlank()) continue;
+            String key = normalize(group);
+            if ("sg".equals(key)) {
+                best = Math.max(best, tiers.size() - 1);
+                continue;
+            }
+            int idx = tiers.indexOf(key);
+            if (idx >= 0) best = Math.max(best, idx);
+        }
+        return best;
     }
 
     /**

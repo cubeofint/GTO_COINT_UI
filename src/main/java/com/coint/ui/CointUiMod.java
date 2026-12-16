@@ -15,6 +15,8 @@ public class CointUiMod {
         IEventBus modBus = FMLJavaModLoadingContext.get().getModEventBus();
         com.coint.ui.npc.NpcRegistry.ENTITIES.register(modBus);
         com.coint.ui.network.BpNetwork.register();
+        com.coint.ui.network.BpEditorNetwork.register();
+        com.coint.ui.network.CaseEditorNetwork.register();
         com.coint.ui.network.NpcNetwork.register();
         com.coint.ui.network.CaseNetwork.register();
         com.coint.ui.network.PollNetwork.register();

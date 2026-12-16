@@ -150,7 +150,7 @@ public final class PlayRewards extends SavedData {
         if (player != null) {
             CaseInventory.add(player, caseId(), 1);
             CaseNetwork.sync(player);
-            BpNetwork.notify(player, "Получен кейс " + caseName());
+            BpNetwork.notifySilent(player, "Получен кейс " + caseName(), BpNetwork.NOTIFY_REWARD);
         }
         data.setDirty();
         return true;
@@ -190,8 +190,9 @@ public final class PlayRewards extends SavedData {
                         entry.dailySeconds = Math.min(entry.dailySeconds, CASE_SECONDS);
                         entry.cases++;
                         entry.claimed = false;
-                        BpNetwork.notify(player,
-                                "Ежедневный кейс готов: забери его в меню (ESC)");
+                        BpNetwork.notifySilent(player,
+                                "Ежедневный кейс готов: забери его в меню (ESC)",
+                                BpNetwork.NOTIFY_REWARD);
                     }
                 }
             } catch (Throwable ignored) {
@@ -206,7 +207,9 @@ public final class PlayRewards extends SavedData {
         if (GluonApi.credit(player.getUUID(), units, "online hour")) {
             // Passive pass XP rides along with the hourly gluons; BpData caps it per day.
             com.coint.ui.data.BpData.addXp(player, HOURLY_XP, com.coint.ui.data.BpData.Source.PASSIVE);
-            BpNetwork.notify(player, "Онлайн-награда: +" + HOURLY_GLUONS + " G, +" + HOURLY_XP + " XP");
+            BpNetwork.notifySilent(player,
+                    "Онлайн-награда: +" + HOURLY_GLUONS + " G, +" + HOURLY_XP + " XP",
+                    BpNetwork.NOTIFY_REWARD);
         }
     }
 }
