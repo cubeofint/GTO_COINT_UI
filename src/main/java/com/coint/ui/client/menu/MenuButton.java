@@ -107,14 +107,23 @@ public final class MenuButton extends FrameLayout {
                 primary ? INK : 0xFFE6EEFF,
                 MuiFonts.loadRaw("/assets/coint_ui/fonts/Tektur-SemiBold.ttf"));
         label.setGravity(Gravity.START | Gravity.CENTER_VERTICAL);
+        arrow = MuiUi.textFixed(ctx, "›", 26F * scale, MUTED,
+                MuiFonts.loadRaw("/assets/coint_ui/fonts/Inter-SemiBold.ttf"));
+        arrow.setGravity(Gravity.END | Gravity.CENTER_VERTICAL);
+        arrow.setAlpha(news ? 1F : 0F);
         if (title && (primary || news)) {
             if (news) label.setTextColor(0xFF72D8FF);
             LinearLayout row = new LinearLayout(ctx);
             row.setOrientation(LinearLayout.HORIZONTAL);
             row.setGravity(Gravity.CENTER);
             row.addView(icon, new LinearLayout.LayoutParams(Math.round(iconPx), Math.round(iconPx)));
-            label.setPadding(Math.round((news ? 14F : 26F) * scale), 0, 0, 0);
+            label.setPadding(Math.round((news ? 10F : 26F) * scale), 0, 0, 0);
             row.addView(label, new LinearLayout.LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.MATCH_PARENT));
+            if (news) {
+                // The permanent chevron belongs to the centered group, unlike the hover hint.
+                arrow.setPadding(Math.round(22F * scale), 0, Math.round(8F * scale), 0);
+                row.addView(arrow, new LinearLayout.LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.MATCH_PARENT));
+            }
             addView(row, new LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT));
         } else {
             int gravity = Gravity.START | Gravity.CENTER_VERTICAL;
@@ -128,15 +137,12 @@ public final class MenuButton extends FrameLayout {
             addView(label, labelLp);
         }
 
-        arrow = MuiUi.textFixed(ctx, "›", 26F * scale, MUTED,
-                MuiFonts.loadRaw("/assets/coint_ui/fonts/Inter-SemiBold.ttf"));
-        arrow.setGravity(Gravity.END | Gravity.CENTER_VERTICAL);
-        arrow.setAlpha(news ? 1F : 0F);
-        FrameLayout.LayoutParams arrowLp = new FrameLayout.LayoutParams(
-                LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT,
-                Gravity.END | Gravity.CENTER_VERTICAL);
-        arrowLp.rightMargin = Math.round(20F * scale);
-        addView(arrow, arrowLp);
+        if (!news) {
+            LayoutParams arrowLp = new LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT,
+                    Gravity.END | Gravity.CENTER_VERTICAL);
+            arrowLp.rightMargin = Math.round(20F * scale);
+            addView(arrow, arrowLp);
+        }
 
         setOnHoverListener((v, event) -> {
             boolean in = event.getActionMasked() != MotionEvent.ACTION_HOVER_EXIT;
@@ -194,9 +200,11 @@ public final class MenuButton extends FrameLayout {
         background.setStroke(Math.max(1, Math.round((1.2F + 0.5F * hover) * s)), stroke);
         invalidate();
 
-        arrow.setAlpha(news ? 1F : 0.15F + 0.85F * hover);
-        arrow.setTranslationX(-4F * s * (1F - hover));
-        label.setTranslationX(4F * s * hover);
+        if (!news) {
+            arrow.setAlpha(0.15F + 0.85F * hover);
+            arrow.setTranslationX(-4F * s * (1F - hover));
+            label.setTranslationX(4F * s * hover);
+        }
     }
 
     private static int blend(int from, int to, float t) {

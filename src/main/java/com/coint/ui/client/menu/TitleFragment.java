@@ -80,9 +80,9 @@ public final class TitleFragment extends Fragment {
         reactor.setProgress(progress);
         String caption = "";
         if (progress != null) {
-            String prefix = progress.demo() ? L10n.tr("coint_ui.menu.reactor.demo") + "  ·  " : "";
-            String percent = java.math.BigDecimal.valueOf(progress.paid(), 2).stripTrailingZeros().toPlainString();
-            caption = prefix + L10n.tr("coint_ui.menu.reactor." + progress.state(), percent + "%");
+            String percent = java.math.BigDecimal.valueOf(progress.basisPoints(), 2).stripTrailingZeros().toPlainString();
+            String section = progress.build() == null ? "reactor." : "construction.";
+            caption = L10n.tr("coint_ui.menu." + section + progress.state(), percent + "%");
         }
         updateLine(reactorCaption, caption, 18, 628);
     }
@@ -187,7 +187,7 @@ public final class TitleFragment extends Fragment {
         MenuButton news = MenuButton.title(ctx, s, L10n.tr("coint_ui.menu.news"), VectorIcon.BELL,
                 null, () -> openExternal("https://cubeofinterest.ru/news"));
         news.setTooltipText(L10n.tr("coint_ui.menu.news_hint"));
-        at(canvas, news, 1255, LAST_ROW, 324, ROW_H);
+        at(canvas, news, 1285, LAST_ROW + 4, 264, ROW_H - 8);
     }
 
     private void buildStatus(AbsoluteLayout canvas) {

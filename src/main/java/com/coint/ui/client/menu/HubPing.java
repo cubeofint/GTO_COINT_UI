@@ -18,7 +18,12 @@ record HubPing(boolean mirror, long millis, int online, int max, boolean network
     private static final Pattern REACTOR = Pattern.compile(
             "coint:reactor:1:([0-9]{1,5}):(collecting|paused|waiting|live):(demo|full)");
 
-    record Reactor(int paid, String state, boolean demo) {}
+    private static final Pattern BUILD = Pattern.compile(
+            "coint:reactor:2:([0-9a-f]{1,8}):(building|paused|waiting|live|removing):(demo|full):([A-Za-z0-9_-]{1,4096})");
+
+    record Reactor(int basisPoints, String state, boolean demo, ReactorBlueprint.Build build) {
+        Reactor(int paid, String state, boolean demo) { this(paid, state, demo, null); }
+    }
 
     HubPing(boolean mirror, long millis, int online, int max, boolean network) {
         this(mirror, millis, online, max, network, null);
@@ -27,18 +32,29 @@ record HubPing(boolean mirror, long millis, int online, int max, boolean network
     private static Reactor readReactor(JsonObject description) {
         var extra = description.get("extra");
         if (extra == null || !extra.isJsonArray()) return null;
+        Reactor materials = null;
         for (var child : extra.getAsJsonArray()) {
             if (!child.isJsonObject()) continue;
             var value = child.getAsJsonObject().get("insertion");
             if (value == null || !value.isJsonPrimitive()) continue;
-            var match = REACTOR.matcher(value.getAsString());
+            String marker = value.getAsString();
+            var construction = BUILD.matcher(marker);
+            if (construction.matches()) {
+                var build = ReactorBlueprint.decode(construction.group(1), construction.group(4));
+                if (build == null) continue;
+                String state = construction.group(2);
+                int progress = build.basisPoints();
+                if (progress < 10000 && ("live".equals(state) || "waiting".equals(state))) continue;
+                return new Reactor(progress, state, "demo".equals(construction.group(3)), build);
+            }
+            var match = REACTOR.matcher(marker);
             if (!match.matches()) continue;
             int paid = Integer.parseInt(match.group(1));
             String state = match.group(2);
             if (paid > 10000 || (paid < 10000 && ("live".equals(state) || "waiting".equals(state)))) continue;
-            return new Reactor(paid, state, "demo".equals(match.group(3)));
+            materials = new Reactor(paid, state, "demo".equals(match.group(3)));
         }
-        return null;
+        return materials;
     }
 
     // Prefer the direct route, but don't wait out a dead primary once the relay has replied.
