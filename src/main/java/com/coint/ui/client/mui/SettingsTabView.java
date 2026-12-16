@@ -1,6 +1,8 @@
 package com.coint.ui.client.mui;
 
 import com.coint.ui.client.ClientPrefs;
+import com.coint.ui.client.ClientSetup;
+import com.coint.ui.client.KeyCapture;
 import com.coint.ui.client.L10n;
 import com.coint.ui.client.UiSounds;
 import icyllis.modernui.core.Context;
@@ -10,6 +12,7 @@ import icyllis.modernui.view.MotionEvent;
 import icyllis.modernui.view.View;
 import icyllis.modernui.widget.AbsoluteLayout;
 import icyllis.modernui.widget.TextView;
+import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 
 import java.util.function.Consumer;
@@ -44,7 +47,6 @@ public final class SettingsTabView extends AbsoluteLayout {
     private int rightRowCount;
     private float rightScroll;
     private icyllis.modernui.animation.ValueAnimator scrollAnim;
-    private AbsoluteLayout rightViewport;
     private final icyllis.modernui.mc.MuiModApi.OnScrollListener scrollListener = this::onScrollDelta;
 
     private final float s;
@@ -112,7 +114,6 @@ public final class SettingsTabView extends AbsoluteLayout {
         // growing every time another option is added.
         AbsoluteLayout rightView = new ClipLayout(getContext());
         rightView.setClipChildren(true);
-        rightViewport = rightView;
         rightContent = new AbsoluteLayout(getContext());
         rightView.addView(rightContent,
                 new AbsoluteLayout.LayoutParams(d(COL_W), d(RIGHT_VIEW_H), 0, 0));
@@ -126,13 +127,23 @@ public final class SettingsTabView extends AbsoluteLayout {
                 ClientPrefs.pageAnimation(), ClientPrefs::setPageAnimation);
         toggleRow(rightContent, 0F, ROW_STEP, "coint_ui.settings.ui.hud",
                 ClientPrefs.hudToasts(), ClientPrefs::setHudToasts);
-        toggleRow(rightContent, 0F, 7F * ROW_STEP, "coint_ui.settings.ui.motion",
+        int row = 6;
+        keyRow(rightContent, 0F, row++ * ROW_STEP, "coint_ui.settings.key.menu", ClientSetup.OPEN_HUD);
+        KeyMapping travel = KeyCapture.travelMapping();
+        if (travel != null) {
+            keyRow(rightContent, 0F, row++ * ROW_STEP, "coint_ui.settings.key.travel", travel);
+        }
+        comboRow(rightContent, 0F, row++ * ROW_STEP, "coint_ui.settings.radio.key",
+                () -> KeyCapture.comboName(ClientPrefs.radioKey(), ClientPrefs.radioMods()),
+                ClientPrefs::setRadioCombo);
+
+        toggleRow(rightContent, 0F, row++ * ROW_STEP, "coint_ui.settings.ui.motion",
                 ClientPrefs.motionFx(), ClientPrefs::setMotionFx);
-        toggleRow(rightContent, 0F, 8F * ROW_STEP, "coint_ui.settings.ui.ambient",
+        toggleRow(rightContent, 0F, row++ * ROW_STEP, "coint_ui.settings.ui.ambient",
                 ClientPrefs.ambientFx(), ClientPrefs::setAmbientFx);
 
         /* -------------------------------------------------------------- radio */
-        toggleRow(rightContent, 0F, 9F * ROW_STEP, "coint_ui.settings.radio.on",
+        toggleRow(rightContent, 0F, row++ * ROW_STEP, "coint_ui.settings.radio.on",
                 com.coint.ui.client.radio.RadioPlayer.isOn(), v -> {
                     if (v != com.coint.ui.client.radio.RadioPlayer.isOn()) {
                         com.coint.ui.client.radio.RadioKeys.toggleRadio();
@@ -140,16 +151,11 @@ public final class SettingsTabView extends AbsoluteLayout {
                     rebuildScreen();
                 });
 
-        sliderRow(rightContent, 0F, 10F * ROW_STEP, "coint_ui.settings.radio.volume",
+        sliderRow(rightContent, 0F, row++ * ROW_STEP, "coint_ui.settings.radio.volume",
                 0, 100, ClientPrefs.radioVolume(), "%", pct -> {
                     ClientPrefs.setRadioVolume(pct);
                     com.coint.ui.client.radio.RadioPlayer.setVolume(pct);
                 });
-
-        comboRow(rightContent, 0F, 11F * ROW_STEP, "coint_ui.settings.radio.key",
-                () -> com.coint.ui.client.KeyCapture.comboName(
-                        ClientPrefs.radioKey(), ClientPrefs.radioMods()),
-                (key, mods) -> ClientPrefs.setRadioCombo(key, mods));
 
         int scalePct = ClientPrefs.uiScalePct();
         sliderRow(rightContent, 0F, 2F * ROW_STEP, "coint_ui.settings.menu.scale", 40, 200, scalePct, "%",
@@ -170,15 +176,14 @@ public final class SettingsTabView extends AbsoluteLayout {
 
         /* ------------------------------------------------------- typography */
         fontRow(rightContent, 0F, 5F * ROW_STEP);
-        keyRow(rightContent, 0F, 6F * ROW_STEP);
-        skinRow(rightContent, 0F, 12F * ROW_STEP);
+        skinRow(rightContent, 0F, row++ * ROW_STEP);
         // Text size preset is parked for now: the font picker is enough.
         // sizeRow(rightContent, 0F, 7F * ROW_STEP);
 
-        toggleRow(rightContent, 0F, 13F * ROW_STEP, "coint_ui.settings.ui.trade_notify",
+        toggleRow(rightContent, 0F, row++ * ROW_STEP, "coint_ui.settings.ui.trade_notify",
                 ClientPrefs.tradeNotifications(), ClientPrefs::setTradeNotifications);
 
-        finishRightColumn(14);
+        finishRightColumn(row);
 
         /* ------------------------------------------------------------ buttons */
         AbsoluteLayout reset = pill(L10n.tr("coint_ui.settings.reset"), CYAN, 250F);
@@ -205,7 +210,8 @@ public final class SettingsTabView extends AbsoluteLayout {
 
     @Override
     protected void onDetachedFromWindow() {
-        com.coint.ui.client.KeyCapture.cancel();
+        if (scrollAnim != null) scrollAnim.cancel();
+        KeyCapture.cancel();
         icyllis.modernui.mc.MuiModApi.removeOnScrollListener(scrollListener);
         closeFontMenu();
         closeSkinMenu();
@@ -218,7 +224,6 @@ public final class SettingsTabView extends AbsoluteLayout {
         rightRowCount = rows;
         rightScroll = 0F;
         if (rightContent != null) {
-            rightContent.setTranslationY(0F);
             rightContent.setLayoutParams(new AbsoluteLayout.LayoutParams(
                     d(COL_W), d(rows * ROW_STEP), 0, 0));
             rightContent.requestLayout();
@@ -242,24 +247,28 @@ public final class SettingsTabView extends AbsoluteLayout {
         rightScroll = next;
         closeFontMenu();   // the list is anchored to a row, so it would drift while scrolling
         closeSkinMenu();
-        if (rightContent != null) {
-            if (com.coint.ui.client.ClientPrefs.motionFx()) {
-                if (scrollAnim != null) scrollAnim.cancel();
-                float from = rightContent.getTranslationY();
-                scrollAnim = MuiAnim.spring(
-                        icyllis.modernui.animation.ValueAnimator.ofFloat(from, -rightScroll));
-                scrollAnim.setDuration(220L);
-                scrollAnim.addUpdateListener(a -> {
-                    rightContent.setTranslationY((float) a.getAnimatedValue());
-                    if (rightViewport != null) rightViewport.invalidate();
-                });
-                scrollAnim.start();
-            } else {
-                rightContent.setTranslationY(-rightScroll);
-                if (rightViewport != null) rightViewport.invalidate();
-            }
+        if (scrollAnim != null) scrollAnim.cancel();
+        if (ClientPrefs.motionFx()) {
+            scrollAnim = icyllis.modernui.animation.ValueAnimator.ofFloat(
+                    -rightContent.getTop(), rightScroll);
+            scrollAnim.setInterpolator(MuiAnim.EASE_OUT);
+            scrollAnim.setDuration(180L);
+            scrollAnim.addUpdateListener(a -> positionRows(Math.round((float) a.getAnimatedValue())));
+            scrollAnim.start();
+        } else {
+            positionRows(Math.round(rightScroll));
         }
         updateRightBar();
+    }
+
+    // ModernUI can apply translation twice when drawing a clipped child. Move its actual
+    // bounds so that the row under the pointer also receives the click.
+    private void positionRows(int offset) {
+        var lp = (AbsoluteLayout.LayoutParams) rightContent.getLayoutParams();
+        if (lp.y == -offset) return;
+        lp.y = -offset;
+        rightContent.requestLayout();
+        rightContent.invalidate();
     }
 
     private void updateRightBar() {
@@ -525,10 +534,10 @@ public final class SettingsTabView extends AbsoluteLayout {
         }
     }
 
-    private void keyRow(AbsoluteLayout parent, float x, float top) {
+    private void keyRow(AbsoluteLayout parent, float x, float top, String key, KeyMapping mapping) {
         AbsoluteLayout card = rowCard(parent, x, top, COL_W);
 
-        TextView label = MuiUi.text(getContext(), L10n.tr("coint_ui.settings.key.menu"),
+        TextView label = MuiUi.text(getContext(), L10n.tr(key),
                 17F * s, WHITE, MuiUi.alumniBold());
         label.setGravity(Gravity.START | Gravity.CENTER_VERTICAL);
         card.addView(label, at(380F, ROW_H, 16F, 0F));
@@ -545,9 +554,7 @@ public final class SettingsTabView extends AbsoluteLayout {
         });
 
         TextView value = MuiUi.text(getContext(),
-                com.coint.ui.client.KeyCapture.isPending()
-                        ? "..."
-                        : com.coint.ui.client.KeyCapture.keyName(),
+                KeyCapture.bindingName(mapping),
                 14F * s, CYAN, MuiUi.alumniBold());
         value.setGravity(Gravity.CENTER);
         field.addView(value, at(72F, 28F, 0F, 0F));
@@ -555,22 +562,20 @@ public final class SettingsTabView extends AbsoluteLayout {
 
         Runnable begin = () -> {
             UiSounds.click();
-            com.coint.ui.client.KeyCapture.begin();
+            KeyCapture.begin(mapping);
             value.setText("...");
         };
 
         Runnable update = () -> post(() -> value.setText(
-                com.coint.ui.client.KeyCapture.isPending()
-                        ? "..."
-                        : com.coint.ui.client.KeyCapture.keyName()));
-        com.coint.ui.client.KeyCapture.addListener(update);
+                KeyCapture.bindingName(mapping)));
+        KeyCapture.addListener(update);
         card.addOnAttachStateChangeListener(new View.OnAttachStateChangeListener() {
             @Override
             public void onViewAttachedToWindow(View v) { }
 
             @Override
             public void onViewDetachedFromWindow(View v) {
-                com.coint.ui.client.KeyCapture.removeListener(update);
+                KeyCapture.removeListener(update);
             }
         });
 
@@ -603,7 +608,7 @@ public final class SettingsTabView extends AbsoluteLayout {
         });
 
         TextView value = MuiUi.text(getContext(),
-                com.coint.ui.client.KeyCapture.isComboPending() ? "..." : valueText.get(),
+                KeyCapture.isComboPending() ? "..." : valueText.get(),
                 14F * s, CYAN, MuiUi.alumniBold());
         value.setGravity(Gravity.CENTER);
         field.addView(value, at(COL_W - 264F, 28F, 0F, 0F));
@@ -612,22 +617,22 @@ public final class SettingsTabView extends AbsoluteLayout {
         Runnable begin = () -> {
             UiSounds.click();
             value.setText("...");
-            com.coint.ui.client.KeyCapture.beginCombo((capturedKey, mods) -> {
+            KeyCapture.beginCombo((capturedKey, mods) -> {
                 onCaptured.accept(capturedKey, mods);
                 post(SettingsTabView.this::rebuildScreen);
             });
         };
 
         Runnable update = () -> post(() -> value.setText(
-                com.coint.ui.client.KeyCapture.isComboPending() ? "..." : valueText.get()));
-        com.coint.ui.client.KeyCapture.addListener(update);
+                KeyCapture.isComboPending() ? "..." : valueText.get()));
+        KeyCapture.addListener(update);
         card.addOnAttachStateChangeListener(new View.OnAttachStateChangeListener() {
             @Override
             public void onViewAttachedToWindow(View v) { }
 
             @Override
             public void onViewDetachedFromWindow(View v) {
-                com.coint.ui.client.KeyCapture.removeListener(update);
+                KeyCapture.removeListener(update);
             }
         });
 

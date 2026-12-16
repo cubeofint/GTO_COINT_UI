@@ -9,8 +9,8 @@ import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 import org.lwjgl.glfw.GLFW;
 
-import java.util.ArrayList;
 import java.util.List;
+import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.function.BiConsumer;
 
 /**
@@ -26,36 +26,36 @@ public final class KeyCapture {
     public static final int MOD_MASK = GLFW.GLFW_MOD_SHIFT | GLFW.GLFW_MOD_CONTROL
             | GLFW.GLFW_MOD_ALT | GLFW.GLFW_MOD_SUPER;
 
-    private static final List<Runnable> LISTENERS = new ArrayList<>();
+    private static final List<Runnable> LISTENERS = new CopyOnWriteArrayList<>();
 
-    private static boolean pending;
-    private static BiConsumer<Integer, Integer> comboCapture;
+    private static volatile KeyMapping pending;
+    private static volatile BiConsumer<Integer, Integer> comboCapture;
 
     private KeyCapture() {}
 
-    public static boolean isPending() {
-        return pending;
+    public static boolean isPending(KeyMapping target) {
+        return pending == target;
     }
 
     public static boolean isComboPending() {
         return comboCapture != null;
     }
 
-    public static void begin() {
-        pending = true;
+    public static void begin(KeyMapping target) {
         comboCapture = null;
+        pending = target;
         notifyListeners();
     }
 
     /** Captures one key press with its Ctrl/Alt/Shift modifiers (for the radio combo). */
     public static void beginCombo(BiConsumer<Integer, Integer> onCaptured) {
-        pending = false;
+        pending = null;
         comboCapture = onCaptured;
         notifyListeners();
     }
 
     public static void cancel() {
-        pending = false;
+        pending = null;
         comboCapture = null;
         notifyListeners();
     }
@@ -68,8 +68,20 @@ public final class KeyCapture {
         LISTENERS.remove(r);
     }
 
-    public static String keyName() {
-        return englishKeyName(ClientSetup.OPEN_HUD.getKey().getValue());
+    public static String bindingName(KeyMapping mapping) {
+        if (pending == mapping) return "...";
+        var key = mapping.getKey();
+        return key.getType() == InputConstants.Type.KEYSYM && !mapping.isUnbound()
+                ? englishKeyName(key.getValue()) : mapping.getTranslatedKeyMessage().getString();
+    }
+
+    public static KeyMapping travelMapping() {
+        // WorldTravelClient.OPEN uses this literal as its persistent options.txt ID.
+        // Reuse the registered key and its context (including the Xaero map on Shift+M).
+        for (KeyMapping mapping : Minecraft.getInstance().options.keyMappings) {
+            if ("Открыть меню путешествий".equals(mapping.getName())) return mapping;
+        }
+        return null;
     }
 
     /** Human readable combo, e.g. "Shift+N". */
@@ -116,7 +128,6 @@ public final class KeyCapture {
 
     @SubscribeEvent
     public static void onKey(ScreenEvent.KeyPressed.Pre event) {
-        if (!pending) return;
         if (applyKey(event.getKeyCode(), event.getScanCode())) {
             event.setCanceled(true);
         }
@@ -148,7 +159,6 @@ public final class KeyCapture {
             return;
         }
 
-        if (!pending) return;
         applyKey(event.getKey(), event.getScanCode());
     }
 
@@ -160,12 +170,13 @@ public final class KeyCapture {
     }
 
     private static boolean applyKey(int keyCode, int scanCode) {
-        pending = false;
+        KeyMapping mapping = pending;
+        if (mapping == null) return false;
+        pending = null;
         if (keyCode == InputConstants.KEY_ESCAPE) {
             notifyListeners();
-            return false;
+            return true;
         }
-        KeyMapping mapping = ClientSetup.OPEN_HUD;
         mapping.setKey(InputConstants.getKey(keyCode, scanCode));
         KeyMapping.resetMapping();
         Minecraft.getInstance().options.save();
@@ -174,7 +185,7 @@ public final class KeyCapture {
     }
 
     private static void notifyListeners() {
-        for (Runnable r : new ArrayList<>(LISTENERS)) {
+        for (Runnable r : LISTENERS) {
             try {
                 r.run();
             } catch (Throwable ignored) {

@@ -1,14 +1,13 @@
 package com.coint.ui.client.menu;
 
+import com.coint.ui.client.ClientEdition;
 import com.coint.ui.client.ClientPrefs;
 import com.coint.ui.client.L10n;
-import com.coint.ui.client.mui.MuiAnim;
 import com.coint.ui.client.mui.MuiFonts;
 import com.coint.ui.client.mui.MuiUi;
-import icyllis.modernui.animation.ValueAnimator;
+import com.coint.ui.client.mui.VectorIcon;
 import icyllis.modernui.core.Context;
 import icyllis.modernui.fragment.Fragment;
-import icyllis.modernui.graphics.drawable.GradientDrawable;
 import icyllis.modernui.graphics.drawable.ImageDrawable;
 import icyllis.modernui.text.Typeface;
 import icyllis.modernui.util.DataSet;
@@ -24,105 +23,76 @@ import icyllis.modernui.widget.TextView;
 import net.minecraft.SharedConstants;
 import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.screens.AccessibilityOptionsScreen;
-import net.minecraft.client.gui.screens.LanguageSelectScreen;
 import net.minecraft.client.gui.screens.OptionsScreen;
 import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.client.gui.screens.multiplayer.JoinMultiplayerScreen;
-import net.minecraft.client.gui.screens.multiplayer.SafetyScreen;
-import net.minecraft.client.gui.screens.worldselection.SelectWorldScreen;
 import net.minecraftforge.fml.ModList;
 
-/**
- * The COINT title screen.
- *
- * <p>Laid out on the same 1920x1080 artboard as the dashboard: the wordmark and the tagline live on
- * the left, the action card on the right, and the legal footer always stays at the bottom. The
- * background is a real animated view, not a bitmap, so it reacts to the window size and to the
- * "decorative motion" preference.</p>
- */
+/** COINT title screen. Coordinates below are in a centered 1920 × 1080 design space. */
 public final class TitleFragment extends Fragment {
     private static final float DW = 1920F;
     private static final float DH = 1080F;
-
+    private static final float LEFT = 150F, PANEL_W = 818F, GAP = 18F;
+    private static final float COL_W = (PANEL_W - GAP) / 2, COL_2 = LEFT + COL_W + GAP;
+    private static final float ROW_H = 70F, ROW_STEP = ROW_H + 17F, FIRST_ROW = 620F;
+    private static final float LAST_ROW = FIRST_ROW + 3 * ROW_STEP;
     private static final int INK = 0xFFEAF0FF;
-    private static final int MUTED = 0xFF8FA4C8;
-    private static final int DIM = 0xFF64789C;
-    private static final int CYAN = 0xFF62D7FF;
-
-    private static ImageDrawable SPACE;
+    private static final int MUTED = 0xFFA8BFDF;
+    private static final int DIM = 0xFF8095B8;
+    private static final int GREEN = 0xFF3BE6B3;
 
     private Context ctx;
     private FrameLayout root;
-    private TitleBackdropView backdropView;
-    private OrbitView orbitView;
-    private TitleMarkView markView;
-    private SheenView sheenView;
-    private FrameLayout cardView;
-    private TextView onlineView;
-    private TextView pingView;
+    private View dot;
+    private View signal;
     private TextView statusView;
-    private OnlineRingView onlineRing;
-    private String lastOnline = "";
-    private String lastStatus = "";
-    private String lastPingText = "";
-    private int lastPingState = -1;
+    private TextView onlineView;
+    private TextView scopeView;
+    private TextView pingView;
+    private TextView reactorCaption;
+    private TitleReactor reactor;
+    private CointServerStatus.State displayed;
+    private int retry;
 
-    /** ClientSetup posts this to the ModernUI thread while the title screen is open. */
+    /** Called on the ModernUI thread while the title screen is open. */
     public void updateStatus() {
         if (onlineView == null) return;
         var state = CointServerStatus.state();
         HubPing reply = state.ping();
         boolean online = reply != null;
-        boolean offline = !online && !state.checking();
-
-        String text = state.countText();
-        if (!text.equals(lastOnline)) {
-            lastOnline = text;
-            onlineView.setText(text);
+        int remaining = online || state.checking() ? 0 : state.retrySeconds();
+        if (displayed == state && retry == remaining) return;
+        displayed = state;
+        retry = remaining;
+        int color = online ? GREEN : state.checking() ? MUTED : 0xFFFF8390;
+        dot.setBackground(MuiUi.solid(color, d(9)));
+        signal.setVisibility(online ? View.VISIBLE : View.INVISIBLE);
+        statusView.setTextColor(online ? INK : color);
+        updateLine(statusView, L10n.tr(online ? "coint_ui.menu.hub_online" : state.checking()
+                ? "coint_ui.server.checking" : "coint_ui.server.hub_no_reply"), 20, 148);
+        updateLine(onlineView, state.countText(), 26, 160);
+        updateLine(scopeView, online ? L10n.tr(reply.network()
+                ? "coint_ui.menu.network" : "coint_ui.menu.hub_only") : "", 18, 200);
+        pingView.setPadding(online ? d(40) : 0, 0, 0, 0);
+        String ping = online ? L10n.tr("coint_ui.menu.ping", reply.millis())
+                : state.checking() ? "…" : L10n.tr("coint_ui.server.retry", remaining);
+        updateLine(pingView, ping, online ? 20 : 15, online ? 87 : 140);
+        HubPing.Reactor progress = online ? reply.reactor() : null;
+        reactor.setProgress(progress);
+        String caption = "";
+        if (progress != null) {
+            String prefix = progress.demo() ? L10n.tr("coint_ui.menu.reactor.demo") + "  ·  " : "";
+            String percent = java.math.BigDecimal.valueOf(progress.paid(), 2).stripTrailingZeros().toPlainString();
+            caption = prefix + L10n.tr("coint_ui.menu.reactor." + progress.state(), percent + "%");
         }
-        onlineView.setTextColor(online ? 0xFF2FE18A : offline ? 0xFF93A3B8 : 0xFF7FC8B0);
-
-        // Chip: PING when online, retry countdown when offline, "checking" until the first answer.
-        int pingState = state.checking() ? 0 : online ? 1 : 2;
-        String pingText;
-        if (state.checking()) {
-            pingText = L10n.tr("coint_ui.server.checking");
-        } else if (online) {
-            pingText = L10n.tr("coint_ui.server.ping", reply.millis());
-        } else {
-            pingText = L10n.tr("coint_ui.server.retry", state.retrySeconds());
-        }
-        if (pingView != null && !pingText.equals(lastPingText)) {
-            lastPingText = pingText;
-            pingView.setText(pingText);
-        }
-        if (pingView != null && pingState != lastPingState) {
-            lastPingState = pingState;
-            icyllis.modernui.graphics.drawable.GradientDrawable chip = MuiUi.solid(
-                    pingState == 1 ? 0xFF0A2A24 : pingState == 2 ? 0xFF23101A : 0xFF0A2028,
-                    Math.round(8F * s));
-            chip.setStroke(Math.max(1, Math.round(1F * s)),
-                    pingState == 1 ? 0x331E7F63 : pingState == 2 ? 0x66A33A4C : 0x331E7F8C);
-            pingView.setBackground(chip);
-            pingView.setTextColor(pingState == 1 ? 0xFF7FFFD4
-                    : pingState == 2 ? 0xFFFF8A9A : 0xFF7FC8B0);
-        }
-
-        if (onlineRing != null) {
-            onlineRing.setOnline(online ? reply.online() : 0, online ? reply.max() : 0, online, offline);
-        }
-        if (statusView != null) {
-            String status = L10n.tr(online
-                    ? (reply.network() ? "coint_ui.server.status_network" : "coint_ui.server.status_hub")
-                    : offline ? "coint_ui.server.hub_no_reply" : "coint_ui.server.checking");
-            if (!status.equals(lastStatus)) {
-                lastStatus = status;
-                statusView.setText(status);
-                statusView.setTextColor(online ? 0xFF2FE18A : offline ? 0xFFFF6B7C : 0xFF7FC8B0);
-            }
-        }
+        updateLine(reactorCaption, caption, 18, 628);
     }
+
+    private void updateLine(TextView view, String text, float size, float width) {
+        view.setTextSize(icyllis.modernui.resources.TypedValue.COMPLEX_UNIT_PX, size * s);
+        view.setText(text);
+        MuiUi.fitToWidth(view, width * s);
+    }
+
     private float s = 1F;
     private int laidOutW = -1;
     private int laidOutH = -1;
@@ -152,8 +122,8 @@ public final class TitleFragment extends Fragment {
         root.removeAllViews();
 
         DisplayMetrics dm = ctx.getResources().getDisplayMetrics();
-        int vw = dm.widthPixels;
-        int vh = dm.heightPixels;
+        int vw = laidOutW > 0 ? laidOutW : dm.widthPixels;
+        int vh = laidOutH > 0 ? laidOutH : dm.heightPixels;
         if (vw <= 0 || vh <= 0) {
             vw = Minecraft.getInstance().getWindow().getWidth();
             vh = Minecraft.getInstance().getWindow().getHeight();
@@ -161,290 +131,142 @@ public final class TitleFragment extends Fragment {
         this.s = Math.min(vw / DW, vh / DH);
         if (this.s <= 0F) this.s = 1F;
 
-        TitleBackdropView backdrop = new TitleBackdropView(ctx);
-        this.backdropView = backdrop;
-        root.addView(backdrop, new FrameLayout.LayoutParams(
+        root.addView(new TitleBackdropView(ctx), new FrameLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
-
         AbsoluteLayout canvas = new AbsoluteLayout(ctx);
-        root.addView(canvas, new FrameLayout.LayoutParams(
-                d(DW), d(DH), Gravity.CENTER));
-
+        root.addView(canvas, new FrameLayout.LayoutParams(d(DW), d(DH), Gravity.CENTER));
+        buildHeader(canvas);
         buildBrand(canvas);
-
-        View divider = new View(ctx);
-        divider.setBackground(MuiUi.gradient(0x001C3768, 0x331C3768, 0F));
-        at(canvas, divider, 1052F, 300F, 1F, 477F);
-
-        buildOnlineCard(canvas);
-        buildCard(canvas);
-
-
-
-        buildBottomBar();
-
-
-
-        // Decorative animation is intentionally off here: the menu is a static premium layout.
+        buildReactor(canvas);
+        buildStatus(canvas);
+        buildActions(canvas);
+        buildFooter(canvas);
+        displayed = null;
+        updateStatus();
     }
 
-    /* ------------------------------------------------------------------ chrome */
+    private TextView text(String value, float size, int color, float width, boolean bold) {
+        TextView view = MuiUi.textFixed(ctx, value, size * s, color, bold ? tekturBold() : tektur());
+        MuiUi.fitToWidth(view, width * s);
+        return view;
+    }
 
-    private void buildTopBar(AbsoluteLayout canvas) {
-        String badge = com.coint.ui.client.ClientBranding.badge();
-        if (badge.isBlank()) badge = com.coint.ui.config.CointLaunchArgs.badge();
-        if (badge.isBlank() && com.coint.ui.client.ClientEdition.expert()) badge = "GTO EXPERT";
-        if (!badge.isBlank()) {
-            TextView expert = MuiUi.textFixed(ctx, badge, 12F * s, 0xFFFFD166,
-                    tekturBold());
-            expert.setGravity(Gravity.CENTER);
-            GradientDrawable bg = MuiUi.solid(0x1AFFD166, d(9));
-            bg.setStroke(Math.max(1, d(1)), 0xFFFFD166);
-            expert.setBackground(bg);
-            at(canvas, expert, 1250F, 32F, 220F, 24F);
-        }
+    private View line(int color) {
+        View view = new View(ctx);
+        view.setBackground(MuiUi.solid(color, 0F));
+        return view;
+    }
 
-        TextView pack = MuiUi.textFixed(ctx, "GREG TECH ODYSSEY", 14F * s, MUTED, MuiUi.alumniBold());
-        pack.setGravity(Gravity.END | Gravity.CENTER_VERTICAL);
-        at(canvas, pack, 1500F, 34F, 380F, 20F);
-
-        TextView build = MuiUi.textFixed(ctx, buildLine(), 11F * s, DIM,
-                MuiFonts.loadRaw("/assets/coint_ui/fonts/Inter-Regular.ttf"));
-        build.setGravity(Gravity.END | Gravity.CENTER_VERTICAL);
-        at(canvas, build, 1400F, 58F, 480F, 18F);
+    private void buildHeader(AbsoluteLayout canvas) {
+        at(canvas, new VectorIcon(ctx, VectorIcon.USER, 0xFF6399FF, 44F * s), 116, 35, 44, 44);
+        String name = Minecraft.getInstance().getUser().getName();
+        at(canvas, text(L10n.tr("coint_ui.menu.welcome", name), 26, INK, 920, true), 185, 29, 930, 56);
+        at(canvas, line(0xBE376CD1), 116, 108, 1688, 1);
     }
 
     private void buildBrand(AbsoluteLayout canvas) {
         ImageView mark = logoImage();
-        if (mark != null) {
-            at(canvas, mark, 150F, 360F, 150F, 150F);
-        }
-
-        TextView wordmark = MuiUi.textFixed(ctx, L10n.tr("coint_ui.brand.name"), 100F * s, INK,
-                MuiUi.brand());
-        MuiUi.fitToWidth(wordmark, 650F * s);
-        at(canvas, wordmark, 330F, 350F, 700F, 110F);
-
-        // Edition tag sits right under the COINT GTO wordmark, in the brand (Palui) face.
-        boolean expert = com.coint.ui.client.ClientEdition.expert();
-        TextView editionTag = MuiUi.textFixed(ctx, expert ? "EXPERT" : "NORMAL",
-                18F * s, expert ? 0xFFFFD166 : MUTED, MuiUi.brand());
-        at(canvas, editionTag, 340F, 446F, 320F, 24F);
-
-        TextView tagline = MuiUi.textFixed(ctx, L10n.tr("coint_ui.menu.tagline"), 21F * s, INK,
-                tekturBold());
-        MuiUi.fitToWidth(tagline, 650F * s);
-        at(canvas, tagline, 340F, 498F, 660F, 32F);
-
-        // ModernUI can clip wrapped lines on the title canvas. Fit each localized line.
-        String[] lines = L10n.tr("coint_ui.menu.about").split("\n");
-        for (int i = 0; i < lines.length; i++) {
-            TextView line = MuiUi.textFixed(ctx, lines[i], 17F * s, 0xFFACBFDE, tektur());
-            MuiUi.fitToWidth(line, 650F * s);
-            at(canvas, line, 340F, 542F + 27F * i, 660F, 26F);
-            if (ClientPrefs.motionFx()) entrance(line, 1, 24F * s);
-        }
-
-        View rule = new View(ctx);
-        rule.setBackground(MuiUi.gradient(0x004169F5, 0x554169F5, 0F));
-        at(canvas, rule, 340F, 642F, 440F, 1F);
-
-        String name = Minecraft.getInstance().getUser().getName();
-        TextView welcome = MuiUi.textFixed(ctx,
-                L10n.tr("coint_ui.menu.welcome", name), 15F * s, 0xFFB7C8E6, tekturBold());
-        at(canvas, welcome, 340F, 658F, 520F, 24F);
-
-        if (ClientPrefs.motionFx()) {
-            entrance(wordmark, 0, 24F * s);
-            entrance(tagline, 1, 24F * s);
-            entrance(welcome, 2, 24F * s);
-        }
+        if (mark != null) at(canvas, mark, LEFT, 154, 152, 152);
+        TextView wordmark = MuiUi.textFixed(ctx, L10n.tr("coint_ui.brand.name"), 100 * s, INK, MuiUi.brand());
+        MuiUi.fitToWidth(wordmark, 634 * s);
+        at(canvas, wordmark, 331, 143, 646, 105);
+        boolean expert = ClientEdition.expert();
+        TextView edition = MuiUi.textFixed(ctx, expert ? "EXPERT" : "NORMAL",
+                24 * s, expert ? 0xFFFFCA54 : 0xFF7DBFFF, MuiUi.brand());
+        at(canvas, edition, 337, 234, 380, 40);
+        at(canvas, text(L10n.tr("coint_ui.menu.tagline"), 32, INK, 813, true), 152, 330, PANEL_W, 48);
     }
 
-    private void buildOnlineCard(AbsoluteLayout canvas) {
-        // A resize replaces the views, even when the last ping hasn't changed.
-        lastOnline = lastStatus = lastPingText = "";
-        lastPingState = -1;
-        float x = 1080F;
-        float y = 300F;
-        float w = 690F;
-        float h = 116F;
+    private void buildReactor(AbsoluteLayout canvas) {
+        reactor = new TitleReactor(ctx);
+        at(canvas, reactor, 1000, 134, 834, 662);
+        reactorCaption = text("", 18, 0xFF93DFFF, 628, false);
+        reactorCaption.setGravity(Gravity.CENTER);
+        at(canvas, reactorCaption, 1097, 803, 640, 36);
 
-        FrameLayout card = new FrameLayout(ctx);
-        card.setBackground(MuiUi.gradient(0xF20A1920, 0xF4060E16, 16F * s));
-        ((icyllis.modernui.graphics.drawable.GradientDrawable) card.getBackground())
-                .setStroke(Math.max(1, Math.round(1F * s)), 0xFF1E4E5C);
-        at(canvas, card, x, y, w, h);
+        MenuButton news = MenuButton.title(ctx, s, L10n.tr("coint_ui.menu.news"), VectorIcon.BELL,
+                null, () -> openExternal("https://cubeofinterest.ru/news"));
+        news.setTooltipText(L10n.tr("coint_ui.menu.news_hint"));
+        at(canvas, news, 1255, LAST_ROW, 324, ROW_H);
+    }
 
-        onlineRing = new OnlineRingView(ctx);
-        atFrame(card, onlineRing, 22F, 28F, 62F, 62F);
+    private void buildStatus(AbsoluteLayout canvas) {
+        FrameLayout strip = new FrameLayout(ctx);
+        var bg = MuiUi.gradient(0xDB0A182F, 0xE2040D1D, 16 * s);
+        bg.setStroke(d(1), 0xFF29518B);
+        strip.setBackground(bg);
+        strip.setOnClickListener(v -> CointServerStatus.retryNow());
+        atPanel(canvas, strip, LEFT, 410, PANEL_W, 62);
 
-        TextView label = MuiUi.textFixed(ctx, L10n.tr("coint_ui.server.online_label"),
-                12F * s, 0xFF7FC8B0, tekturBold());
-        atFrame(card, label, 100F, 11F, 320F, 17F);
-
-        onlineView = MuiUi.textFixed(ctx, "", 30F * s, MUTED, tekturBold());
-        atFrame(card, onlineView, 100F, 26F, 300F, 38F);
-
-        statusView = MuiUi.textFixed(ctx, "", 13F * s, 0xFF2FE18A, tekturBold());
-        atFrame(card, statusView, 100F, 64F, 340F, 20F);
-
-        String serverText = com.coint.ui.client.ClientBranding.serverLine();
-        if (serverText.isBlank()) serverText = com.coint.ui.config.CointLaunchArgs.serverLine();
-        if (serverText.isBlank()) serverText = "GREG TECH ODYSSEY · COINT GTO";
-        TextView server = MuiUi.textFixed(ctx, serverText, 9F * s,
-                DIM, tektur());
-        atFrame(card, server, 100F, 84F, 340F, 14F);
-
-        View divider = new View(ctx);
-        divider.setBackground(MuiUi.gradient(0x001E4E5C, 0x551E4E5C, 0F));
-        atFrame(card, divider, 450F, 20F, 1F, 76F);
-
-        pingView = MuiUi.textFixed(ctx, "", 11.5F * s, 0xFF7FFFD4, tekturBold());
+        dot = new View(ctx);
+        atFrame(strip, dot, 24, 23, 16, 16);
+        statusView = text("", 20, INK, 148, false);
+        atFrame(strip, statusView, 53, 1, 152, 60);
+        atFrame(strip, line(0x9E5381C6), 210, 14, 1, 34);
+        atFrame(strip, new VectorIcon(ctx, VectorIcon.USER, INK, 32 * s), 239, 15, 32, 32);
+        onlineView = text("", 26, INK, 160, true);
+        onlineView.setGravity(Gravity.CENTER);
+        atFrame(strip, onlineView, 277, 1, 164, 60);
+        scopeView = text("", 18, 0xFFC7D8F7, 200, false);
+        atFrame(strip, scopeView, 455, 1, 205, 60);
+        atFrame(strip, line(0x9E5381C6), 664, 14, 1, 34);
+        FrameLayout bars = new FrameLayout(ctx);
+        for (int i = 0; i < 4; i++) {
+            atFrame(bars, line(GREEN), i * 8, 18 - 6 * i, 5, 7 + 6 * i);
+        }
+        signal = bars;
+        atFrame(strip, bars, 687, 18, 32, 26);
+        pingView = text("", 20, INK, 136, true);
         pingView.setGravity(Gravity.CENTER);
-        pingView.setBackground(MuiUi.solid(0xFF0A2A24, 8F * s));
-        pingView.setPadding(Math.round(9F * s), Math.round(2F * s),
-                Math.round(9F * s), Math.round(2F * s));
-        pingView.setOnClickListener(v -> CointServerStatus.retryNow());
-        atFrame(card, pingView, 474F, 45F, 192F, 26F);
-
-        updateStatus();
+        atFrame(strip, pingView, 671, 1, 140, 60);
     }
 
-    private void buildCard(AbsoluteLayout canvas) {
-        float x = 1080F;
-        float y = 440F;
-        float w = 690F;
-        float h = 337F;
-
-        FrameLayout card = new FrameLayout(ctx);
-        this.cardView = card;
-        card.setBackground(MuiUi.gradient(0xF20A1424, 0xF4060A12, 18F * s));
-        ((icyllis.modernui.graphics.drawable.GradientDrawable) card.getBackground())
-                .setStroke(Math.max(1, Math.round(1F * s)), 0xFF1E3E78);
-        at(canvas, card, x, y, w, h);
-
-        SheenView sheen = new SheenView(ctx, 18F * s);
-        this.sheenView = sheen;
-        card.addView(sheen, new FrameLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
-
-        MenuButton play = new MenuButton(ctx, s, L10n.tr("coint_ui.menu.play"), true, false,
-                com.coint.ui.client.mui.VectorIcon.PLAY, true,
-                () -> CointServerStatus.play(CointTitleHook.currentTitle()));
+    private void buildActions(AbsoluteLayout canvas) {
+        MenuButton play = MenuButton.title(ctx, s, L10n.tr("coint_ui.menu.play"), VectorIcon.PLAY,
+                null, () -> CointServerStatus.play(CointTitleHook.currentTitle()));
         if (!CointServerStatus.primaryAvailable() && !CointServerStatus.mirrorAvailable()) {
             play.setAlpha(0.45F);
             play.setClickable(false);
         }
-        atFrame(card, play, 20F, 20F, 650F, 80F);
-
-        MenuButton shop = new MenuButton(ctx, s, L10n.tr("coint_ui.menu.shop"),
-                "/assets/coint_economy/textures/gui/icons/ph_cart_w.png",
-                () -> openExternal("https://cubeofinterest.ru/shop/catalog/servers/4?gto_mode="
-                        + (com.coint.ui.client.ClientEdition.expert() ? "expert" : "normal")));
-        atFrame(card, shop, 20F, 112F, 320F, 58F);
-
-        MenuButton discord = new MenuButton(ctx, s, L10n.tr("coint_ui.menu.discord"),
-                "/assets/coint_ui/textures/gui/menu/icons/icon_discord.png",
-                () -> openExternal(ClientPrefs.link("discord")));
-        atFrame(card, discord, 350F, 112F, 320F, 58F);
-
-        MenuButton single = new MenuButton(ctx, s, L10n.tr("coint_ui.menu.singleplayer"),
-                false, false, com.coint.ui.client.mui.VectorIcon.USER, false,
-                () -> openLater(() -> icyllis.modernui.mc.MuiModApi.get().createScreen(
-                        new SingleplayerFragment(), CointTitleHook.subScreenCallback(), self())));
-        atFrame(card, single, 20F, 182F, 320F, 56F);
-
-        MenuButton settings = new MenuButton(ctx, s, L10n.tr("coint_ui.menu.settings"),
-                false, false, com.coint.ui.client.mui.VectorIcon.GEAR, false,
-                () -> openLater(() -> new OptionsScreen(self(), Minecraft.getInstance().options)));
-        atFrame(card, settings, 350F, 182F, 320F, 56F);
-
-        // Centre the remaining shortcuts below the two columns.
-        atFrame(card, new IconButton(ctx, s, "icon_site.png", false, L10n.tr("coint_ui.menu.site"),
-                () -> openExternal(ClientPrefs.link("site"))), 179F, 250F, 67F, 67F);
-        atFrame(card, new IconButton(ctx, s, "icon_telegram.png", false, "Telegram",
-                () -> openExternal(ClientPrefs.link("telegram"))), 258F, 250F, 67F, 67F);
-        atFrame(card, new IconButton(ctx, s, "icon_support.png", false, L10n.tr("coint_ui.menu.support"),
-                () -> openExternal(ClientPrefs.link("support"))), 337F, 250F, 67F, 67F);
-        atFrame(card, new IconButton(ctx, s, "icon_exit.png", true, L10n.tr("coint_ui.menu.quit"),
-                () -> {
-                    Minecraft minecraft = Minecraft.getInstance();
-                    minecraft.execute(minecraft::stop);
-                }), 416F, 250F, 96F, 67F);
-
-
-
-
+        atPanel(canvas, play, LEFT, 500, PANEL_W, 94);
+        String icons = "/assets/coint_ui/textures/gui/menu/icons/";
+        MenuButton[] actions = {
+                MenuButton.title(ctx, s, L10n.tr("coint_ui.menu.shop"), VectorIcon.WALLET,
+                        "/assets/coint_economy/textures/gui/icons/ph_cart_w.png",
+                        () -> openExternal("https://cubeofinterest.ru/shop/catalog/servers/4?gto_mode="
+                                + (ClientEdition.expert() ? "expert" : "normal"))),
+                MenuButton.title(ctx, s, L10n.tr("coint_ui.menu.discord"), VectorIcon.HEX,
+                        icons + "icon_discord.png", () -> openExternal(ClientPrefs.link("discord"))),
+                MenuButton.title(ctx, s, L10n.tr("coint_ui.menu.singleplayer"), VectorIcon.USER, null,
+                        () -> openLater(() -> icyllis.modernui.mc.MuiModApi.get().createScreen(
+                                new SingleplayerFragment(), CointTitleHook.subScreenCallback(), self()))),
+                MenuButton.title(ctx, s, L10n.tr("coint_ui.menu.settings"), VectorIcon.GEAR, null,
+                        () -> openLater(() -> new OptionsScreen(self(), Minecraft.getInstance().options))),
+                MenuButton.title(ctx, s, L10n.tr("coint_ui.menu.site"), VectorIcon.HEX,
+                        icons + "icon_site.png", () -> openExternal(ClientPrefs.link("site"))),
+                MenuButton.title(ctx, s, L10n.tr("coint_ui.menu.telegram"), VectorIcon.HEX,
+                        icons + "icon_telegram.png", () -> openExternal(ClientPrefs.link("telegram"))),
+                MenuButton.title(ctx, s, L10n.tr("coint_ui.menu.support"), VectorIcon.HEX,
+                        icons + "icon_support.png", () -> openExternal(ClientPrefs.link("support"))),
+                MenuButton.title(ctx, s, L10n.tr("coint_ui.menu.quit"), VectorIcon.EXIT,
+                        icons + "icon_exit.png", () -> Minecraft.getInstance().stop())
+        };
+        for (int i = 0; i < actions.length; i++) {
+            float x = i % 2 == 0 ? LEFT : COL_2;
+            atPanel(canvas, actions[i], x, FIRST_ROW + (i / 2) * ROW_STEP, COL_W, ROW_H);
+        }
     }
 
-    private View chip(CharSequence text, Runnable action) {
-        return chip(text, action, false);
-    }
-
-    private View chip(CharSequence text, Runnable action, boolean danger) {
-        FrameLayout chip = new FrameLayout(ctx);
-        chip.setBackground(MuiUi.solid(0xFF0A1526, 10F * s));
-        var bg = (icyllis.modernui.graphics.drawable.GradientDrawable) chip.getBackground();
-        bg.setStroke(Math.max(1, Math.round(1F * s)), danger ? 0xFF3A1E2A : 0xFF14294C);
-        int baseColor = danger ? 0xFFFF7A8A : MUTED;
-        TextView label = MuiUi.textFixed(ctx, text, 10.5F * s, baseColor, tekturBold());
-        label.setGravity(Gravity.CENTER);
-        MuiUi.fitToWidth(label, 140F * s);
-        chip.addView(label, new FrameLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
-        chip.setOnHoverListener((v, event) -> {
-            boolean in = event.getActionMasked() != icyllis.modernui.view.MotionEvent.ACTION_HOVER_EXIT;
-            label.setTextColor(in ? (danger ? 0xFFFF9AAA : INK) : baseColor);
-            bg.setStroke(Math.max(1, Math.round(1F * s)), in ? (danger ? 0xFFFF5A6E : 0xFF2F6BD8) : (danger ? 0xFF3A1E2A : 0xFF14294C));
-            chip.invalidate();
-            return false;
-        });
-        chip.setOnClickListener(v -> {
-            com.coint.ui.client.UiSounds.click();
-            action.run();
-        });
-        return chip;
-    }
-
-    private void buildBottomBar() {
-        FrameLayout bar = new FrameLayout(ctx);
-        bar.setBackground(MuiUi.solid(0xE6050A14, 0F));
-        root.addView(bar, new FrameLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, d(96), Gravity.BOTTOM));
-
-        View line = new View(ctx);
-        line.setBackground(MuiUi.solid(0x554169F5, 0F));
-        bar.addView(line, new FrameLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, Math.max(1, d(1)), Gravity.TOP));
-
-        View accent = new View(ctx);
-        accent.setBackground(MuiUi.solid(0xFF4169F5, 0F));
-        atFrame(bar, accent, 40F, 20F, 3F, 22F);
-
-        TextView brand = MuiUi.textFixed(ctx, "COINT GTO", 17F * s, INK, MuiUi.brand());
-        atFrame(bar, brand, 52F, 16F, 240F, 26F);
-
-        TextView sub = MuiUi.textFixed(ctx, "|  CUBE OF INTEREST", 11F * s, MUTED, tektur());
-        atFrame(bar, sub, 228F, 21F, 320F, 20F);
-
-        TextView legal = MuiUi.textFixed(ctx, L10n.tr("coint_ui.menu.legal1"), 9F * s, DIM,
-                tektur());
-        MuiUi.fitToWidth(legal, 1080F * s);
-        atFrame(bar, legal, 52F, 50F, 1100F, 14F);
-
-        TextView legal2 = MuiUi.textFixed(ctx, L10n.tr("coint_ui.menu.legal2"), 9F * s, MUTED,
-                tektur());
-        atFrame(bar, legal2, 52F, 64F, 900F, 14F);
-
-        TextView build = MuiUi.textFixed(ctx, buildLine(), 10.5F * s, MUTED, tektur());
+    private void buildFooter(AbsoluteLayout canvas) {
+        at(canvas, line(0xBE376CD1), 70, 998, 1780, 1);
+        at(canvas, text("CUBE OF INTEREST", 16, MUTED, 540, false), 78, 1009, 550, 26);
+        at(canvas, text(L10n.tr("coint_ui.menu.legal1"), 11, DIM, 1090, false), 78, 1040, 1100, 19);
+        TextView build = text(buildLine(), 16, MUTED, 712, false);
         build.setGravity(Gravity.END | Gravity.CENTER_VERTICAL);
-        atFrame(bar, build, 1120F, 18F, 750F, 20F);
-
-        TextView mods = MuiUi.textFixed(ctx, L10n.tr("coint_ui.menu.mods_loaded", modCount()),
-                9.5F * s, DIM, tektur());
+        at(canvas, build, 1122, 1009, 720, 26);
+        TextView mods = text(L10n.tr("coint_ui.menu.mods_loaded", modCount()), 12, DIM, 512, false);
         mods.setGravity(Gravity.END | Gravity.CENTER_VERTICAL);
-        atFrame(bar, mods, 1320F, 44F, 550F, 16F);
+        at(canvas, mods, 1322, 1040, 520, 19);
     }
 
     private static ImageDrawable LOGO;
@@ -468,27 +290,6 @@ public final class TitleFragment extends Fragment {
         }
     }
 
-    private ImageView spaceImage() {
-        try {
-            if (SPACE == null) {
-                try (java.io.InputStream in = TitleFragment.class.getResourceAsStream(
-                        "/assets/coint_ui/textures/gui/menu/coint_space.png")) {
-                    if (in == null) return null;
-                    SPACE = new ImageDrawable(new java.io.ByteArrayInputStream(in.readAllBytes()));
-                }
-            }
-            ImageView view = new ImageView(ctx);
-            view.setImageDrawable(SPACE);
-            view.setScaleType(ImageView.ScaleType.CENTER_CROP);
-            return view;
-        } catch (Throwable t) {
-            com.coint.ui.CointUiMod.LOGGER.warn("[MENU] space background unavailable: {}", t.toString());
-            return null;
-        }
-    }
-
-    /* ----------------------------------------------------------------- actions */
-
     private Screen self() {
         Screen screen = Minecraft.getInstance().screen;
         return screen != null ? screen : null;
@@ -510,13 +311,6 @@ public final class TitleFragment extends Fragment {
         });
     }
 
-    private void openMultiplayer() {
-        Minecraft mc = Minecraft.getInstance();
-        openLater(() -> mc.options.skipMultiplayerWarning
-                ? new JoinMultiplayerScreen(self())
-                : new SafetyScreen(self()));
-    }
-
     private void openExternal(String url) {
         if (url == null || url.isBlank()) return;
         Minecraft.getInstance().execute(() -> {
@@ -529,21 +323,6 @@ public final class TitleFragment extends Fragment {
     }
 
     /* ------------------------------------------------------------------ helpers */
-
-    private void entrance(View view, int index, float rise) {
-        view.setAlpha(0F);
-        view.setTranslationY(rise);
-        view.postDelayed(() -> {
-            ValueAnimator anim = MuiAnim.spring(ValueAnimator.ofFloat(0F, 1F));
-            anim.setDuration(320L);
-            anim.addUpdateListener(a -> {
-                float p = (float) a.getAnimatedValue();
-                view.setAlpha(Math.min(1F, p * 1.5F));
-                view.setTranslationY(rise * (1F - p));
-            });
-            anim.start();
-        }, 60L + index * 40L);
-    }
 
     private int modCount() {
         try {
@@ -580,6 +359,12 @@ public final class TitleFragment extends Fragment {
 
     private void at(AbsoluteLayout parent, View child, float x, float y, float w, float h) {
         parent.addView(child, new AbsoluteLayout.LayoutParams(d(w), d(h), d(x), d(y)));
+    }
+
+    // Round shared column edges, not individual widths, so all button rows end at the same pixel.
+    private void atPanel(AbsoluteLayout parent, View child, float x, float y, float w, float h) {
+        int left = d(x);
+        parent.addView(child, new AbsoluteLayout.LayoutParams(d(x + w) - left, d(h), left, d(y)));
     }
 
     private void atFrame(FrameLayout parent, View child, float x, float y, float w, float h) {

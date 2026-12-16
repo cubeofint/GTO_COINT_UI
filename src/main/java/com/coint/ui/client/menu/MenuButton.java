@@ -7,12 +7,15 @@ import com.coint.ui.client.mui.MuiUi;
 import com.coint.ui.client.mui.VectorIcon;
 import icyllis.modernui.animation.ValueAnimator;
 import icyllis.modernui.core.Context;
+import icyllis.modernui.graphics.Canvas;
+import icyllis.modernui.graphics.Paint;
 import icyllis.modernui.graphics.drawable.GradientDrawable;
 import icyllis.modernui.view.Gravity;
 import icyllis.modernui.view.MotionEvent;
 import icyllis.modernui.view.View;
 import icyllis.modernui.widget.FrameLayout;
 import icyllis.modernui.widget.ImageView;
+import icyllis.modernui.widget.LinearLayout;
 import icyllis.modernui.widget.TextView;
 
 /**
@@ -31,6 +34,7 @@ public final class MenuButton extends FrameLayout {
     private final TextView arrow;
     private final boolean primary;
     private final boolean danger;
+    private final boolean news;
     private final float s;
 
     private ValueAnimator hoverAnim;
@@ -38,62 +42,96 @@ public final class MenuButton extends FrameLayout {
 
     public MenuButton(Context ctx, float scale, CharSequence text, boolean primary, boolean danger,
                       int iconKind, boolean hero, Runnable action) {
-        this(ctx, scale, text, primary, danger, iconKind, null, hero, action);
+        this(ctx, scale, text, primary, danger, iconKind, null, hero, false, action);
     }
 
     public MenuButton(Context ctx, float scale, CharSequence text, String iconPath, Runnable action) {
-        this(ctx, scale, text, false, false, VectorIcon.HEX, iconPath, false, action);
+        this(ctx, scale, text, false, false, VectorIcon.HEX, iconPath, false, false, action);
+    }
+
+    static MenuButton title(Context ctx, float scale, String text, int iconKind, String path, Runnable action) {
+        boolean play = iconKind == VectorIcon.PLAY;
+        return new MenuButton(ctx, scale, text, play, iconKind == VectorIcon.EXIT, iconKind, path, play, true, action);
     }
 
     private MenuButton(Context ctx, float scale, CharSequence text, boolean primary, boolean danger,
-                       int iconKind, String iconPath, boolean hero, Runnable action) {
+                       int iconKind, String iconPath, boolean hero, boolean title, Runnable action) {
         super(ctx);
         this.s = scale;
         this.primary = primary;
         this.danger = danger;
+        this.news = title && iconKind == VectorIcon.BELL;
         setClickable(true);
         setFocusable(true);
 
         if (primary) {
             background = MuiUi.gradient(0xFF2570FF, 0xFF0A3E96, 14F * scale);
             background.setStroke(Math.max(1, Math.round(1.2F * scale)), 0xFF4C93FF);
+        } else if (title && danger) {
+            background = MuiUi.gradient(0xF2491220, 0xF422060D, 14F * scale);
         } else {
             background = MuiUi.gradient(0xF50A1424, 0xF5060A12, 14F * scale);
             background.setStroke(Math.max(1, Math.round(1F * scale)), 0xFF1C3A6C);
         }
+        if (title) {
+            int stroke = primary ? 0xFF8ECDFF : danger ? 0xFFA32B49 : 0xFF3666AD;
+            background.setStroke(Math.max(1, Math.round(1.35F * scale)), stroke);
+        }
         setBackground(background);
 
-        float iconPx = (hero ? 28F : 23F) * scale;
+        float iconPx = (title ? 40F : hero ? 28F : 23F) * scale;
         View icon;
         var image = iconPath == null ? null : IconButton.load(iconPath);
-        if (image != null) {
+        if (title && primary) {
+            icon = new View(ctx) {
+                private final Paint fill = new Paint();
+                @Override protected void onDraw(Canvas c) {
+                    fill.setColor(0xFFFFFFFF);
+                    float h = getHeight(), w = getWidth();
+                    for (int y = 0; y < h; y++) {
+                        float width = 0.81F - 1.65F * Math.abs((y + 0.5F) / h - 0.5F);
+                        if (width > 0) c.drawRect(0.1F * w, y, (0.1F + width) * w, y + 1F, fill);
+                    }
+                }
+            };
+        } else if (image != null) {
             ImageView glyph = new ImageView(ctx);
             glyph.setImageDrawable(image);
             glyph.setScaleType(ImageView.ScaleType.FIT_CENTER);
             icon = glyph;
         } else {
-            icon = new VectorIcon(ctx, iconKind, primary ? 0xFFFFFFFF : 0xFF8FB4FF, iconPx);
+            icon = new VectorIcon(ctx, iconKind, primary || title ? 0xFFF2F7FF : 0xFF8FB4FF, iconPx);
         }
-        FrameLayout.LayoutParams iconLp = new FrameLayout.LayoutParams(
-                Math.round(iconPx), Math.round(iconPx), Gravity.START | Gravity.CENTER_VERTICAL);
-        iconLp.leftMargin = Math.round((hero ? 24F : 20F) * scale);
-        addView(icon, iconLp);
-
-        label = MuiUi.textFixed(ctx, text, (hero ? 23F : (primary ? 19F : 18F)) * scale,
+        float font = title ? (primary ? 36F : 24F) : hero ? 23F : primary ? 19F : 18F;
+        label = MuiUi.textFixed(ctx, text, font * scale,
                 primary ? INK : 0xFFE6EEFF,
                 MuiFonts.loadRaw("/assets/coint_ui/fonts/Tektur-SemiBold.ttf"));
         label.setGravity(Gravity.START | Gravity.CENTER_VERTICAL);
-        FrameLayout.LayoutParams labelLp = new FrameLayout.LayoutParams(
-                LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT,
-                Gravity.START | Gravity.CENTER_VERTICAL);
-        labelLp.leftMargin = Math.round((hero ? 64F : 54F) * scale);
-        labelLp.rightMargin = Math.round(44F * scale);
-        addView(label, labelLp);
+        if (title && (primary || news)) {
+            if (news) label.setTextColor(0xFF72D8FF);
+            LinearLayout row = new LinearLayout(ctx);
+            row.setOrientation(LinearLayout.HORIZONTAL);
+            row.setGravity(Gravity.CENTER);
+            row.addView(icon, new LinearLayout.LayoutParams(Math.round(iconPx), Math.round(iconPx)));
+            label.setPadding(Math.round((news ? 14F : 26F) * scale), 0, 0, 0);
+            row.addView(label, new LinearLayout.LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.MATCH_PARENT));
+            addView(row, new LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT));
+        } else {
+            int gravity = Gravity.START | Gravity.CENTER_VERTICAL;
+            LayoutParams iconLp = new LayoutParams(Math.round(iconPx), Math.round(iconPx), gravity);
+            iconLp.leftMargin = Math.round((title ? 30F : hero ? 24F : 20F) * scale);
+            addView(icon, iconLp);
+            LayoutParams labelLp = new LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT, gravity);
+            labelLp.leftMargin = Math.round((title ? 92F : hero ? 64F : 54F) * scale);
+            labelLp.rightMargin = Math.round(44F * scale);
+            if (title) MuiUi.fitToWidth(label, 256F * scale);
+            addView(label, labelLp);
+        }
 
         arrow = MuiUi.textFixed(ctx, "›", 26F * scale, MUTED,
                 MuiFonts.loadRaw("/assets/coint_ui/fonts/Inter-SemiBold.ttf"));
         arrow.setGravity(Gravity.END | Gravity.CENTER_VERTICAL);
-        arrow.setAlpha(0F);
+        arrow.setAlpha(news ? 1F : 0F);
         FrameLayout.LayoutParams arrowLp = new FrameLayout.LayoutParams(
                 LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT,
                 Gravity.END | Gravity.CENTER_VERTICAL);
@@ -156,7 +194,7 @@ public final class MenuButton extends FrameLayout {
         background.setStroke(Math.max(1, Math.round((1.2F + 0.5F * hover) * s)), stroke);
         invalidate();
 
-        arrow.setAlpha(0.15F + 0.85F * hover);
+        arrow.setAlpha(news ? 1F : 0.15F + 0.85F * hover);
         arrow.setTranslationX(-4F * s * (1F - hover));
         label.setTranslationX(4F * s * hover);
     }

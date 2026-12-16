@@ -10,11 +10,10 @@ import icyllis.modernui.graphics.Shader;
 import icyllis.modernui.view.View;
 
 /**
- * Living background of the title screen: navy gradient, two breathing glows, a drifting grid,
- * dust motes and one slow diagonal light sweep. All of it is drawn with two gradients and a
- * handful of rects, so the menu idles at ~30 fps without touching the GPU much.
+ * The title and world list share a stationary grid with a slowly shifting backlight.
  */
 public final class TitleBackdropView extends View {
+    private static final long ORIGIN = System.nanoTime();
     private final Paint paint = new Paint();
     private final Paint line = new Paint();
     private final Paint dot = new Paint();
@@ -50,7 +49,8 @@ public final class TitleBackdropView extends View {
             anim.setRepeatCount(ValueAnimator.INFINITE);
             anim.setInterpolator(t -> t);
             anim.addUpdateListener(a -> {
-                phase = System.currentTimeMillis() / 1000F;
+                // Epoch seconds lose minutes of precision in a float and make the light jump.
+                phase = (System.nanoTime() - ORIGIN) * 1.0e-9F;
                 invalidate();
             });
         }
@@ -91,15 +91,14 @@ public final class TitleBackdropView extends View {
         glow(c, violetGlow, w * (0.64F + 0.03F * (float) Math.sin(t * 0.11D)),
                 h * (0.34F + 0.02F * (float) Math.cos(t * 0.14D)), 0.14F);
 
-        // drifting blueprint grid: the visual from the build you liked, now animated
+        // Keep the 1px lines fixed. Subpixel motion here makes the grid flicker.
         float step = Math.max(52F, Math.min(w, h) * 0.062F);
-        float off = (t * 7F) % step;
         line.setStrokeWidth(1F);
         line.setColor(0x0AFFFFFF);
-        for (float x = -step + off; x < w + step; x += step) {
+        for (float x = 0; x < w; x += step) {
             c.drawLine(x, 0F, x, h, line);
         }
-        for (float y = -step + off * 0.6F; y < h + step; y += step) {
+        for (float y = 0; y < h; y += step) {
             c.drawLine(0F, y, w, y, line);
         }
 
@@ -107,7 +106,7 @@ public final class TitleBackdropView extends View {
         int save = c.save();
         c.rotate(-14F, w / 2F, h / 2F);
         float band = w * 0.22F;
-        float pos = ((t * 0.02F) % 1.3F) * (w * 1.4F) - w * 0.2F;
+        float pos = ((t * 0.02F) % 1.3F) * (w * 1.4F) - w * 0.41F;
         paint.setStyle(Paint.Style.FILL);
         paint.setShader(new LinearGradient(pos - band, 0F, pos + band, 0F,
                 new int[]{0x00000000, 0x0A7FD8FF, 0x00000000},

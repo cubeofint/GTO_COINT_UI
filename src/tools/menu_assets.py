@@ -1,12 +1,13 @@
-"""Generates the COINT title/loading artwork (wordmark, mark, subtitle, glow).
+"""Generates the COINT title/loading artwork (wordmark, subtitle, glow).
 
 Run from the project root:  python src/tools/menu_assets.py
 Everything is supersampled and downscaled so the splash stays crisp on 4K.
+The menu logo is a separate 512x512 export of src/tools/coint_mark.svg.
 """
 import math
 import os
 
-from PIL import Image, ImageChops, ImageDraw, ImageFilter, ImageFont
+from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 FONTS = os.path.join(ROOT, "src", "main", "resources", "assets", "coint_ui")
@@ -72,59 +73,6 @@ def subtitle():
     img = img.resize((img.width // ss, img.height // ss), Image.LANCZOS)
     img.save(os.path.join(OUT, "coint_sub.png"))
     print("subtitle", img.size)
-
-
-def mark():
-    """The COINT atom mark as a transparent texture (white tile, two crossed rings, core)."""
-    ss = 4
-    size = 512 * ss
-    img = Image.new("RGBA", (size, size), (0, 0, 0, 0))
-    d = ImageDraw.Draw(img)
-
-    k = size / 100.0
-    d.rounded_rectangle((0, 0, size, size), radius=24 * k, fill=(234, 240, 255, 255))
-
-    big = int(size * 1.6)
-
-    def ring(angle, squash, color, width):
-        # Draw the ellipse already flattened, then tilt it. Rotating a circle is a no-op.
-        layer = Image.new("RGBA", (big, big), (0, 0, 0, 0))
-        dl = ImageDraw.Draw(layer)
-        cx = cy = big / 2
-        rx = big * 0.44
-        ry = rx * squash
-        dl.ellipse((cx - rx, cy - ry, cx + rx, cy + ry),
-                   outline=color, width=int(width))
-        return layer.rotate(angle, resample=Image.BICUBIC, expand=False, center=(cx, cy))
-
-    # Two ellipses tilted in opposite directions: together they read as the atom "X".
-    rings = Image.new("RGBA", (big, big), (0, 0, 0, 0))
-    rings = Image.alpha_composite(rings, ring(-48, 0.42, (22, 35, 60, 255), 6.2 * k))
-    rings = Image.alpha_composite(rings, ring(48, 0.42, (62, 99, 232, 255), 6.2 * k))
-
-    # The tilted union is wider than the tile: fit it to 78% of the tile, then centre it.
-    bbox = rings.split()[3].getbbox()
-    rings = rings.crop(bbox)
-    fit = size * 0.78
-    scale = min(fit / rings.width, fit / rings.height)
-    rings = rings.resize((max(1, int(rings.width * scale)), max(1, int(rings.height * scale))),
-                         Image.LANCZOS)
-    img.alpha_composite(rings, (int((size - rings.width) / 2), int((size - rings.height) / 2)))
-
-    d = ImageDraw.Draw(img)
-    core = 21 * k
-    cx = cy = size / 2
-    d.rounded_rectangle((cx - core / 2, cy - core / 2, cx + core / 2, cy + core / 2),
-                        radius=4.5 * k, fill=(16, 26, 44, 255))
-
-    # Clip the rings to the rounded tile, exactly like the real logo.
-    mask = Image.new("L", (size, size), 0)
-    ImageDraw.Draw(mask).rounded_rectangle((0, 0, size, size), radius=24 * k, fill=255)
-    img.putalpha(ImageChops.multiply(img.getchannel("A"), mask))
-
-    img = img.resize((512, 512), Image.LANCZOS)
-    img.save(os.path.join(OUT, "coint_mark.png"))
-    print("mark", img.size)
 
 
 def glow():
@@ -390,7 +338,6 @@ def bar_assets():
 if __name__ == "__main__":
     wordmark()
     subtitle()
-    mark()
     glow()
     splash_bg()
     space_bg()

@@ -13,8 +13,33 @@ import java.util.concurrent.TimeUnit;
 import java.util.regex.Pattern;
 
 /** Both addresses lead to the same lobby. Only ever display one reply. */
-record HubPing(boolean mirror, long millis, int online, int max, boolean network) {
+record HubPing(boolean mirror, long millis, int online, int max, boolean network, Reactor reactor) {
     private static final Pattern TOTAL = Pattern.compile("coint:gto:1:([0-9]{1,7}):([0-9]{1,7})");
+    private static final Pattern REACTOR = Pattern.compile(
+            "coint:reactor:1:([0-9]{1,5}):(collecting|paused|waiting|live):(demo|full)");
+
+    record Reactor(int paid, String state, boolean demo) {}
+
+    HubPing(boolean mirror, long millis, int online, int max, boolean network) {
+        this(mirror, millis, online, max, network, null);
+    }
+
+    private static Reactor readReactor(JsonObject description) {
+        var extra = description.get("extra");
+        if (extra == null || !extra.isJsonArray()) return null;
+        for (var child : extra.getAsJsonArray()) {
+            if (!child.isJsonObject()) continue;
+            var value = child.getAsJsonObject().get("insertion");
+            if (value == null || !value.isJsonPrimitive()) continue;
+            var match = REACTOR.matcher(value.getAsString());
+            if (!match.matches()) continue;
+            int paid = Integer.parseInt(match.group(1));
+            String state = match.group(2);
+            if (paid > 10000 || (paid < 10000 && ("live".equals(state) || "waiting".equals(state)))) continue;
+            return new Reactor(paid, state, "demo".equals(match.group(3)));
+        }
+        return null;
+    }
 
     // Prefer the direct route, but don't wait out a dead primary once the relay has replied.
     // Probe failures complete normally with null.
@@ -42,7 +67,7 @@ record HubPing(boolean mirror, long millis, int online, int max, boolean network
                 var match = TOTAL.matcher(insertion.getAsString());
                 if (match.matches() && Integer.parseInt(match.group(2)) > 0) {
                     return new HubPing(mirror, millis, Integer.parseInt(match.group(1)),
-                            Integer.parseInt(match.group(2)), true);
+                            Integer.parseInt(match.group(2)), true, readReactor(description.getAsJsonObject()));
                 }
             }
         }

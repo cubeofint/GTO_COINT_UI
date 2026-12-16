@@ -19,6 +19,20 @@ class HubPingTest {
     private static final HubPing DIRECT = new HubPing(false, 40, 32, 165, true);
     private static final HubPing RELAY = new HubPing(true, 60, 32, 165, true);
 
+    @Test void optionalReactorMarkerSurvivesRichMotd() throws IOException {
+        String response = STATUS.replace("\"text\":\"GTO\"", """
+                "text":"GTO","extra":["caption",null,{"text":"", "insertion":"coint:reactor:1:6450:collecting:full"}]
+                """);
+        var ping = HubPing.parse(response, false, 40);
+        assertEquals(new HubPing.Reactor(6450, "collecting", false), ping.reactor());
+        assertEquals(new HubPing.Reactor(10000, "waiting", true), HubPing.parse(
+                response.replace("6450:collecting:full", "10000:waiting:demo"), true, 30).reactor());
+        for (String invalid : new String[]{"10001:collecting", "42:live", "3:unknown", "-1:paused"}) {
+            assertEquals(DIRECT, HubPing.parse(response.replace("6450:collecting", invalid), false, 40));
+        }
+        assertEquals(DIRECT, HubPing.parse(STATUS, false, 40));
+    }
+
     @Test void preferDirectWithoutAddingTheSameHubTwice() {
         var route = HubPing.select(CompletableFuture.completedFuture(DIRECT),
                 CompletableFuture.completedFuture(RELAY));
