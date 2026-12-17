@@ -23,15 +23,15 @@ public final class TradeBoardGizmo {
 
     public static final class Data {
         /** Horizontal distance from the controller cell centre along the viewer-right vector. */
-        public volatile float right = 0.985F;
+        public volatile float right = 0.845F;
         /** Distance along the front normal from the controller cell centre to the board plane. */
-        public volatile float front = 0.478F;
+        public volatile float front = 0.458F;
         /** Vertical offset from the controller cell centre (blocks). */
-        public volatile float up = 0.0F;
+        public volatile float up = 0.010F;
         /** Board width in blocks. */
-        public volatile float width = 1.0F;
+        public volatile float width = 1.050F;
         /** Board height in blocks. */
-        public volatile float height = 2.5F;
+        public volatile float height = 2.330F;
     }
 
     private TradeBoardGizmo() {}
@@ -76,11 +76,11 @@ public final class TradeBoardGizmo {
 
     public static synchronized void reset() {
         get();
-        data.right = 0.985F;
-        data.front = 0.478F;
-        data.up = 0.0F;
-        data.width = 1.0F;
-        data.height = 2.5F;
+        data.right = 0.845F;
+        data.front = 0.458F;
+        data.up = 0.010F;
+        data.width = 1.050F;
+        data.height = 2.330F;
         save();
     }
 

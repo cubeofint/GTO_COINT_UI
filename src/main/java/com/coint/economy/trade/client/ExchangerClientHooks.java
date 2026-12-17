@@ -19,12 +19,12 @@ public final class ExchangerClientHooks {
         Minecraft mc = Minecraft.getInstance();
         Level level = mc.level;
         if (pos == null || level == null || mc.levelRenderer == null) return;
-        int minX = (pos.getX() - 1) >> 4;
-        int maxX = (pos.getX() + 1) >> 4;
-        int minY = Math.max(level.getMinBuildHeight(), pos.getY() - 1) >> 4;
-        int maxY = Math.min(level.getMaxBuildHeight() - 1, pos.getY() + 1) >> 4;
-        int minZ = (pos.getZ() - 1) >> 4;
-        int maxZ = (pos.getZ() + 1) >> 4;
+        int minX = (pos.getX() - 2) >> 4;
+        int maxX = (pos.getX() + 2) >> 4;
+        int minY = Math.max(level.getMinBuildHeight(), pos.getY() - 2) >> 4;
+        int maxY = Math.min(level.getMaxBuildHeight() - 1, pos.getY() + 2) >> 4;
+        int minZ = (pos.getZ() - 2) >> 4;
+        int maxZ = (pos.getZ() + 2) >> 4;
         for (int sx = minX; sx <= maxX; sx++) {
             for (int sy = minY; sy <= maxY; sy++) {
                 for (int sz = minZ; sz <= maxZ; sz++) {

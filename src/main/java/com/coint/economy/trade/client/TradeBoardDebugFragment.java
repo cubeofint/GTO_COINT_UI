@@ -256,11 +256,11 @@ public final class TradeBoardDebugFragment extends Fragment {
         undo.push(snapshot());
         if (undo.size() > 128) undo.removeLast();
         TradeBoardGizmo.Data d = TradeBoardGizmo.get();
-        d.right = 0.985F;
-        d.front = 0.478F;
-        d.up = 0.0F;
-        d.width = 1.0F;
-        d.height = 2.5F;
+        d.right = 0.845F;
+        d.front = 0.458F;
+        d.up = 0.010F;
+        d.width = 1.050F;
+        d.height = 2.330F;
         logState();
         UiSounds.click();
         rebuild();
