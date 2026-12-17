@@ -23,6 +23,12 @@ record HubPing(boolean mirror, long millis, int online, int max, boolean network
 
     record Reactor(int basisPoints, String state, boolean demo, ReactorBlueprint.Build build) {
         Reactor(int paid, String state, boolean demo) { this(paid, state, demo, null); }
+
+        // A material receipt says nothing about installed blocks. Never infer a live core from it.
+        static Reactor forMenu(Reactor current, Reactor last) {
+            if (current != null) return current.build != null ? current : null;
+            return last != null && last.build != null && last.basisPoints < 10000 ? last : null;
+        }
     }
 
     HubPing(boolean mirror, long millis, int online, int max, boolean network) {

@@ -37,7 +37,7 @@ class HubPingTest {
         var route = HubPing.select(CompletableFuture.completedFuture(DIRECT),
                 CompletableFuture.completedFuture(RELAY));
         assertEquals(DIRECT, route.join());
-        assertEquals("32 / 165", new CointServerStatus.State(route.join(), false, 0).countText());
+        assertEquals("32 / 165", new CointServerStatus.State(route.join(), false, 0, null).countText());
     }
 
     @Test void fallbackWhenPrimaryFailsOrStalls() throws Exception {

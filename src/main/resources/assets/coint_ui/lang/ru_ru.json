@@ -623,6 +623,8 @@
   "coint_ui.menu.reactor.paused": "Реактор  ·  Пауза  ·  Материалы %s",
   "coint_ui.menu.reactor.waiting": "Реактор  ·  Материалы %s  ·  Ожидание запуска",
   "coint_ui.menu.reactor.live": "Реактор запущен",
+  "coint_ui.menu.construction.projection": "Реактор  ·  Голограмма  ·  Нет данных о стройке",
+  "coint_ui.menu.construction.cached": "Реактор  ·  Последние данные  ·  Построено %s",
   "coint_ui.menu.construction.building": "Реактор  ·  Построено %s",
   "coint_ui.menu.construction.paused": "Реактор  ·  Пауза  ·  Построено %s",
   "coint_ui.menu.construction.waiting": "Реактор  ·  Построено %s  ·  Ожидание запуска",

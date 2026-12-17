@@ -20,6 +20,17 @@ class ReactorBlueprintTest {
                 """.formatted(marker), false, 1).reactor();
     }
 
+    @Test void noReplyNeverBuildsTheReactor() throws IOException {
+        var partial = parse(FOOT);
+        var full = parse(ONLINE);
+        assertNull(HubPing.Reactor.forMenu(null, null));
+        assertSame(partial, HubPing.Reactor.forMenu(null, partial));
+        assertNull(HubPing.Reactor.forMenu(null, full));
+        assertNull(HubPing.Reactor.forMenu(parse("bad mask"), partial));
+        assertSame(full, HubPing.Reactor.forMenu(full, partial));
+        assertEquals(0, HubPing.Reactor.forMenu(parse(EMPTY), full).build().rows());
+    }
+
     @Test void visibleBlocksAndPercentageComeFromTheSameMask() throws IOException {
         assertEquals(0, parse(EMPTY).build().rows());
         var foot = parse(FOOT);

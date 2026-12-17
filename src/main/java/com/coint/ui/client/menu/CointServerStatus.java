@@ -25,7 +25,7 @@ public final class CointServerStatus {
     });
 
     // The client thread owns requests and navigation. ModernUI reads one immutable snapshot.
-    record State(HubPing ping, boolean checking, long nextPing) {
+    record State(HubPing ping, boolean checking, long nextPing, HubPing.Reactor construction) {
         String countText() {
             if (ping == null) return checking ? "…" : "— / —";
             if (ping.online() < 0) return "—";
@@ -37,7 +37,8 @@ public final class CointServerStatus {
         }
     }
 
-    private static volatile State state = new State(null, true, 0);
+    private static volatile State state = new State(null, true, 0, null);
+    private static String lastDirect, lastRelay;
     private static boolean inFlight;
     private static Screen pendingPlay;
     private static long lastReply;
@@ -102,14 +103,18 @@ public final class CointServerStatus {
         String direct = primaryAddress();
         String relay = mirrorAddress();
         inFlight = true;
-        state = new State(state.ping(), true, 0);
+        boolean sameHub = direct.equals(lastDirect) && relay.equals(lastRelay);
+        lastDirect = direct;
+        lastRelay = relay;
+        state = new State(sameHub ? state.ping() : null, true, 0, sameHub ? state.construction() : null);
         var first = probe(direct, false);
         var second = direct.equalsIgnoreCase(relay) ? CompletableFuture.<HubPing>completedFuture(null)
                 : probe(relay, true);
         HubPing.select(first, second).whenComplete((reply, error) -> mc.execute(() -> {
             inFlight = false;
             lastReply = System.currentTimeMillis();
-            state = new State(reply, false, lastReply + (reply == null ? 10_000L : 30_000L));
+            var construction = HubPing.Reactor.forMenu(reply == null ? null : reply.reactor(), state.construction());
+            state = new State(reply, false, lastReply + (reply == null ? 10_000L : 30_000L), construction);
             Screen parent = pendingPlay;
             pendingPlay = null;
             if (parent != null && mc.screen == parent && mc.level == null) {

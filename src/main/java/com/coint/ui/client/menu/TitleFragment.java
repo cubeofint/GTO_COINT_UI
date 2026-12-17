@@ -77,9 +77,12 @@ public final class TitleFragment extends Fragment {
                 : state.checking() ? "…" : L10n.tr("coint_ui.server.retry", remaining);
         updateLine(pingView, ping, online ? 20 : 15, online ? 87 : 140);
         HubPing.Reactor progress = online ? reply.reactor() : null;
-        reactor.setProgress(progress);
-        String caption = "";
-        if (progress != null) {
+        reactor.setProgress(state.construction());
+        String caption = L10n.tr("coint_ui.menu.construction.projection");
+        if (progress == null && state.construction() != null) {
+            String percent = java.math.BigDecimal.valueOf(state.construction().basisPoints(), 2).stripTrailingZeros().toPlainString();
+            caption = L10n.tr("coint_ui.menu.construction.cached", percent + "%");
+        } else if (progress != null && (progress.build() != null || progress.state().equals("collecting") || progress.state().equals("paused"))) {
             String percent = java.math.BigDecimal.valueOf(progress.basisPoints(), 2).stripTrailingZeros().toPlainString();
             String section = progress.build() == null ? "reactor." : "construction.";
             caption = L10n.tr("coint_ui.menu." + section + progress.state(), percent + "%");

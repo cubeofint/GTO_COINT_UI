@@ -623,6 +623,8 @@
   "coint_ui.menu.reactor.paused": "Reactor  ·  Paused  ·  Materials %s",
   "coint_ui.menu.reactor.waiting": "Reactor  ·  Materials %s  ·  Awaiting launch",
   "coint_ui.menu.reactor.live": "Reactor online",
+  "coint_ui.menu.construction.projection": "Reactor  ·  Hologram  ·  No construction data",
+  "coint_ui.menu.construction.cached": "Reactor  ·  Last update  ·  %s built",
   "coint_ui.menu.construction.building": "Reactor  ·  %s built",
   "coint_ui.menu.construction.paused": "Reactor  ·  Paused  ·  %s built",
   "coint_ui.menu.construction.waiting": "Reactor  ·  %s built  ·  Awaiting launch",

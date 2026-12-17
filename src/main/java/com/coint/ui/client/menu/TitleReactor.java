@@ -148,15 +148,14 @@ final class TitleReactor extends MinecraftSurfaceView {
     private void renderModel(BufferBuilder out, int w, int h) {
         HubPing.Reactor snapshot = progress;
         boolean paused = snapshot != null && snapshot.state().equals("paused");
-        boolean active = snapshot != null && snapshot.state().equals("live");
         var build = snapshot == null ? null : snapshot.build();
+        boolean active = build != null && snapshot.state().equals("live");
         var model = build == null ? ReactorBlueprint.AURORA : build.model();
-        float progress = snapshot == null ? 1F : snapshot.basisPoints() / 10000F;
         double t = !paused && ClientPrefs.motionFx() ? (System.nanoTime() - ORIGIN) * 1.0e-9 : 0;
         float size = Math.min(w / 75F, h / 67F) * 60F / model.height;
         screen.identity().translate(w / 2F, h / 2F, 0).scale(size, -size, 1).translate(0, 1.65F, 0);
         world.set(screen).mul(view);
-        boolean drafting = build != null && snapshot.basisPoints() < 10000;
+        boolean drafting = build == null || snapshot.basisPoints() < 10000;
         if (drafting) {
             // Orthographic projection keeps the plan aligned at every depth. Leave the entire
             // solid hull in front, even when the far side is built before the near side.
@@ -171,7 +170,7 @@ final class TitleReactor extends MinecraftSurfaceView {
         } else {
             wireframe.close();
         }
-        var mesh = hull.mesh(build, progress, paused);
+        var mesh = hull.mesh(build, paused);
         if (mesh != null) drawMesh(mesh, world);
 
         // Test the effects against the hull, but never let a transparent halo mask the next one.
@@ -180,8 +179,8 @@ final class TitleReactor extends MinecraftSurfaceView {
             out.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_COLOR);
             glow(out, -10, 0, -42, 26, drafting ? 0x383482D5 : 0x492AB6BA);
             glow(out, 12, 4, -42, 26, drafting ? 0x304490D6 : 0x58DE6A29);
-            if (build == null || active) {
-                plasma(out, t, progress, paused, active);
+            if (active) {
+                plasma(out, t, snapshot.basisPoints() / 10000F, paused, active);
             } else {
                 survey(out, t, model);
             }

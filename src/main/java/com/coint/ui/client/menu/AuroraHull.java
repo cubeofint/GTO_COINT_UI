@@ -36,16 +36,16 @@ final class AuroraHull implements AutoCloseable {
     }
 
     // Identical pings reuse the GPU buffer. Equal counts can still contain different cells.
-    VertexBuffer mesh(Build build, float progress, boolean paused) {
-        ReactorBlueprint model = build == null ? AURORA : build.model();
-        int rows = paused ? 0 : build == null ? (int) (progress * model.height) : model.height;
-        if (mesh != null && rows == litRows && Objects.equals(build, cached)) return mesh;
-        if (build != null && build.rows() == 0) {
+    VertexBuffer mesh(Build build, boolean paused) {
+        if (build == null || build.rows() == 0) {
             close();
             return null;
         }
+        ReactorBlueprint model = build.model();
+        int rows = paused ? 0 : model.height;
+        if (mesh != null && rows == litRows && Objects.equals(build, cached)) return mesh;
         coreY = model.coreY;
-        blocks = build == null ? model.preview() : build.blocks();
+        blocks = build.blocks();
         BufferBuilder out = Tesselator.getInstance().getBuilder();
         out.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_COLOR);
         for (int y = 0; y < HEIGHT; y++) {
