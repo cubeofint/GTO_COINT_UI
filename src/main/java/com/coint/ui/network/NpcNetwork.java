@@ -22,7 +22,7 @@ import java.util.function.Supplier;
 /** Server-authoritative daily contract board. */
 public final class NpcNetwork {
 
-    private static final String PROTOCOL = "5";
+    private static final String PROTOCOL = "6";
 
     public static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(
             new ResourceLocation(CointUiMod.MOD_ID, "npc"),
@@ -61,6 +61,68 @@ public final class NpcNetwork {
         CHANNEL.messageBuilder(BuyTokenResultPacket.class, 9)
                 .encoder(BuyTokenResultPacket::encode).decoder(BuyTokenResultPacket::decode)
                 .consumerMainThread(BuyTokenResultPacket::handle).add();
+        CHANNEL.messageBuilder(Repair.class, 10, net.minecraftforge.network.NetworkDirection.PLAY_TO_SERVER)
+                .encoder(Repair::encode).decoder(Repair::decode).consumerMainThread(Repair::handle).add();
+        CHANNEL.messageBuilder(RepairReply.class, 11, net.minecraftforge.network.NetworkDirection.PLAY_TO_CLIENT)
+                .encoder(RepairReply::encode).decoder(RepairReply::decode).consumerMainThread(RepairReply::handle).add();
+    }
+
+    public static void repair(String run, String item, int amount) {
+        CHANNEL.sendToServer(new Repair(run, item, amount));
+    }
+
+    private record Repair(String run, String item, int amount) {
+        private static final java.util.Map<ServerPlayer, Integer> last = new java.util.WeakHashMap<>();
+        void encode(FriendlyByteBuf b) { b.writeUtf(run,36).writeUtf(item,96).writeVarInt(amount); }
+        static Repair decode(FriendlyByteBuf b) { return new Repair(b.readUtf(36), b.readUtf(96), b.readVarInt()); }
+        @SuppressWarnings("unchecked")
+        java.util.Map<String,String> request(ServerPlayer p) {
+            var npc = NpcQuests.npcNear(p,"Engineer");
+            if (npc==null || npc.isStatue() || !npc.isAlive() || p.distanceToSqr(npc)>64 || !p.hasLineOfSight(npc))
+                return java.util.Map.of("notice","Подойдите к Игорю на спавне.");
+            var era = com.coint.ui.npc.NpcTiers.name(com.coint.ui.npc.NpcTiers.of(p));
+            try {
+                var type=Class.forName("Crazer.cubeofinterest.cointcoregto.HubGateRepair");
+                return (java.util.Map<String,String>)type.getMethod("request",ServerPlayer.class,String.class,
+                        String.class,String.class,int.class).invoke(null,p,era,run,item,amount);
+            } catch (ClassNotFoundException | NoSuchMethodException unavailable) {
+                return java.util.Map.of("notice","Станция пока не принимает детали.");
+            } catch (ReflectiveOperationException | LinkageError error) {
+                org.apache.logging.log4j.LogManager.getLogger("CointUI:Engineer").error("Repair request failed", error);
+                return java.util.Map.of("notice","Нет ответа станции. Проверьте состояние ремонта.");
+            }
+        }
+        static void handle(Repair packet, Supplier<NetworkEvent.Context> ctx) {
+            var player=ctx.get().getSender();
+            ctx.get().setPacketHandled(true);
+            if(player==null || player instanceof net.minecraftforge.common.util.FakePlayer) return;
+            int now=player.server.getTickCount();
+            if(now-last.getOrDefault(player,now-3)<3) {
+                CHANNEL.send(PacketDistributor.PLAYER.with(()->player),new RepairReply(
+                        java.util.Map.of("notice","Дождитесь проверки и обновите список.")));
+                return;
+            }
+            last.put(player,now);
+            CHANNEL.send(PacketDistributor.PLAYER.with(()->player),new RepairReply(packet.request(player)));
+        }
+    }
+
+    private record RepairReply(java.util.Map<String,String> values) {
+        void encode(FriendlyByteBuf b) {
+            b.writeVarInt(values.size());
+            values.forEach((key,value)->b.writeUtf(key,96).writeUtf(value,384));
+        }
+        static RepairReply decode(FriendlyByteBuf b) {
+            var map=new java.util.LinkedHashMap<String,String>();
+            int size=b.readVarInt();
+            if(size<0 || size>32) throw new IllegalArgumentException("Invalid repair summary");
+            for(int i=0;i<size;i++)map.put(b.readUtf(96),b.readUtf(384));
+            return new RepairReply(map);
+        }
+        static void handle(RepairReply packet, Supplier<NetworkEvent.Context> ctx) {
+            ctx.get().setPacketHandled(true);
+            com.coint.ui.client.mui.NpcFragment.repairReply(packet.values);
+        }
     }
 
     public static void open(ServerPlayer player, NpcEntity npc) {

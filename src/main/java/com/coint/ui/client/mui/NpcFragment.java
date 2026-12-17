@@ -90,6 +90,11 @@ public final class NpcFragment extends Fragment {
     private boolean entrancePlayed;
     private float s = 1F;
     private boolean shopMode;
+    private boolean repairMode;
+    private java.util.Map<String,String> repair = java.util.Map.of();
+    private String selected = "";
+    private int quantity;
+    private boolean confirming;
     private int shopQty = 1;
     private boolean shopBusy;
     private String shopMessage;
@@ -221,7 +226,9 @@ public final class NpcFragment extends Fragment {
         buildLeftPreview(vw, vh);
 
         buildHeader(panel);
-        if (kind() == NpcKind.ENGINEER && shopMode) {
+        if (kind() == NpcKind.ENGINEER && repairMode) {
+            buildRepair(panel);
+        } else if (kind() == NpcKind.ENGINEER && shopMode) {
             buildShop(panel);
         } else {
             for (NpcMenuData.Entry entry : data.entries()) {
@@ -283,23 +290,31 @@ public final class NpcFragment extends Fragment {
     private void buildHeader(AbsoluteLayout panel) {
         NpcKind kind = kind();
         label(panel, L10n.tr(kind.subtitleKey()), 20F, kind.accent(), MuiUi.alumniBold(),
-                24F, 20F, 500F, 30F);
+                24F, 20F, 340F, 30F);
 
         if (kind == NpcKind.ENGINEER) {
-            buildTab(panel, L10n.tr("coint_ui.npc.tab.contracts"), 560F, 124F, !shopMode, () -> {
-                if (shopMode) {
+            buildTab(panel, L10n.tr("coint_ui.npc.tab.contracts"), 392F, 124F, !shopMode && !repairMode, () -> {
+                if (shopMode || repairMode) {
+                    repairMode = false;
                     shopMode = false;
                     shopBusy = false;
                     rebuild();
                 }
             });
-            buildTab(panel, L10n.tr("coint_ui.npc.tab.shop"), 692F, 124F, shopMode, () -> {
+            buildTab(panel, L10n.tr("coint_ui.npc.tab.shop"), 524F, 124F, shopMode, () -> {
                 if (!shopMode) {
+                    repairMode = false;
                     shopMode = true;
                     shopMessage = null;
                     rebuild();
                     BpNetwork.sendToServer(new BpNetwork.WalletRequestPacket());
                 }
+            });
+            buildTab(panel, "РЕМОНТ ВРАТ", 656F, 160F, repairMode, () -> {
+                shopMode = false;
+                shopBusy = false;
+                repairMode = true;
+                loadRepair(false);
             });
         }
 
@@ -341,6 +356,108 @@ public final class NpcFragment extends Fragment {
             click.run();
         });
         parent.addView(tab, at(w, 34F, x, 23F));
+    }
+
+    private static boolean repairItem(String key) {
+        return key.startsWith("gtceu:") || key.startsWith("gtocore:max_");
+    }
+
+    public static void repairReply(java.util.Map<String,String> values) {
+        NpcFragment current = CURRENT;
+        if (current == null) return;
+        MuiModApi.postToUiThread(() -> {
+            if (CURRENT != current || !current.repairMode) return;
+            current.repair = values;
+            current.confirming = false;
+            current.selected = values.keySet().stream().filter(key -> repairItem(key) &&
+                    !values.get(key).equals("0")).findFirst().orElse("");
+            current.quantity = current.number(current.selected);
+            current.rebuild();
+        });
+    }
+
+    private int number(String key) {
+        try { return Integer.parseInt(repair.getOrDefault(key,"0")); }
+        catch (NumberFormatException ignored) { return 0; }
+    }
+
+    private void loadRepair(boolean submit) {
+        NpcNetwork.repair(repair.getOrDefault("run",""),submit ? selected : "",submit ? quantity : 0);
+        confirming = false;
+        selected = "";
+        quantity = 0;
+        repair = java.util.Map.of("notice",submit ? "Игорь сверяет поставку…" : "Связь с Диспетчером…");
+        rebuild();
+    }
+
+    private void buildRepair(AbsoluteLayout panel) {
+        int total = number("total"), goal = number("goal"), rate = number("rate");
+        label(panel,"ПАРАЛЛАКС   /   ВОССТАНОВЛЕНИЕ ПОРТАЛА",22F,CYAN,MuiUi.alumniBold(),24,105,740,34);
+        label(panel,goal>0 ? total+"  /  "+goal+"  ОЧКОВ" : "СВЯЗЬ СО СТАНЦИЕЙ",21F,GOLD,
+                MuiUi.alumniBold(),804,105,332,34).setGravity(Gravity.END|Gravity.CENTER_VERTICAL);
+        View track=new View(ctx);
+        track.setBackground(MuiUi.solid(0xFF213453,d(4)));
+        panel.addView(track,at(1112,8,24,148));
+        if(total>0 && goal>0) {
+            View fill=new View(ctx);
+            fill.setBackground(MuiUi.solid(CYAN,d(4)));
+            panel.addView(fill,at(Math.max(2,1112F*total/goal),8,24,148));
+        }
+        label(panel,"ДЕТАЛИ СВОЕЙ ЭПОХИ     /     HV ×1     EV ×2     IV И ВЫШЕ ×4",19F,MUTED,
+                MuiUi.alumniBold(),24,172,740,28);
+        int i=0;
+        for(var entry:repair.entrySet()) {
+            String id=entry.getKey();
+            if(!repairItem(id) || i>=8) continue;
+            Item item=ForgeRegistries.ITEMS.getValue(ResourceLocation.tryParse(id));
+            if(item==null || item==Items.AIR) continue;
+            var stack=new ItemStack(item);
+            int count=number(id);
+            boolean active=selected.equals(id);
+            var card=new AbsoluteLayout(ctx);
+            var bg=MuiUi.solid(active ? 0xFF10375A : 0xFF0C1C33, d(10));
+            bg.setStroke(Math.max(1,d(1)),active ? CYAN : 0xFF233B57);
+            card.setBackground(bg);
+            var image=new ImageView(ctx);
+            image.setScaleType(ImageView.ScaleType.FIT_CENTER);
+            ItemIcons.apply(image,stack);
+            card.addView(image,at(44,44,12,16));
+            label(card,clean(stack.getHoverName().getString()),20F,count>0?WHITE:MUTED,MuiUi.alumniBold(),66,9,270,27);
+            label(card,"К сдаче   "+count,18F,count>0?CYAN:MUTED,MuiUi.alumni(),66,38,260,25);
+            card.setClickable(count>0);
+            if(count>0)card.setOnClickListener(v->{selected=id;quantity=count;confirming=false;UiSounds.click();rebuild();});
+            panel.addView(card,at(344,76,24+(i%2)*354,210+(i/2)*85));
+            i++;
+        }
+        if(i==0)wrapLabel(panel,repair.getOrDefault("notice","Подойдите к Инженеру."),22F,GOLD,MuiUi.alumniBold(),
+                32,276,672,102,3);
+        var stats=new AbsoluteLayout(ctx);
+        stats.setBackground(MuiUi.card(d(12),d(1)));
+        panel.addView(stats,at(390,364,746,178));
+        label(stats,"Глюоны на этом сервере   /   "+number("credit"),21F,GREEN,MuiUi.alumniBold(),18,10,354,32);
+        int y=50;
+        for(String key:List.of("top","teams")) {
+            label(stats,key.equals("top")?"ИНЖЕНЕРЫ":"КОМАНДЫ",19F,CYAN,MuiUi.alumniBold(),18,y,354,23);
+            String[] lines=repair.getOrDefault(key,"").split("\n");
+            for(int j=0;j<3;j++)label(stats,(j+1)+"   "+(j<lines.length&&!lines[j].isBlank()?lines[j]:"—"),
+                    19F,j==0?GOLD:WHITE,MuiUi.alumni(),18,y+28+24*j,350,24);
+            y+=108;
+        }
+        wrapLabel(stats,"За очко начисляется 1 глюон. Лидерам трёх лучших команд ещё 1 000, 500 и 250 глюонов.",
+                18F,MUTED,MuiUi.alumni(),18,268,354,80,3);
+        boolean available=!selected.isEmpty() && quantity>0;
+        panel.addView(stepButton("−",available&&quantity>1,()->{quantity--;confirming=false;rebuild();}),at(46,44,24,577));
+        label(panel,""+quantity,22F,WHITE,MuiUi.alumniBold(),74,577,60,44).setGravity(Gravity.CENTER);
+        panel.addView(stepButton("+",available&&quantity<number(selected),()->{quantity++;confirming=false;rebuild();}),at(46,44,138,577));
+        int points=Math.min(goal-total,quantity*rate);
+        label(panel,available?"За поставку    +"+points+" очк.":"Выберите деталь",18F,CYAN,MuiUi.alumniBold(),216,577,290,44);
+        panel.addView(button("ОБНОВИТЬ",195,46,true,0xFF24486B,0xFF132D49,()->loadRepair(false)),at(195,46,514,577));
+        panel.addView(button(confirming?"ПОДТВЕРДИТЬ СПИСАНИЕ  × "+quantity:"СДАТЬ ДЕТАЛИ",390,46,available,
+                available?0xFF175CFF:0xFF13233C,available?0xFF0847A1:0xFF0B1930,()->{
+                    if(confirming)loadRepair(true);else {confirming=true;rebuild();}
+                }),at(390,46,746,577));
+        label(panel,"Общий ремонт обоих контуров. Списываются только принятые детали, до 64 шт. за раз.",
+                18F,MUTED,MuiUi.alumni(),24,636,1112,26);
     }
 
     /** Engineer shop tab: buy Trade Tokens (150 gluons each) with server-authoritative balance. */
