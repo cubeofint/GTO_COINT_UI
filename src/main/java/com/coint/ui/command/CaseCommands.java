@@ -276,6 +276,7 @@ public final class CaseCommands {
         if (server == null) return;
         for (var player : server.getPlayerList().getPlayers()) {
             com.coint.ui.network.CaseNetwork.syncCatalog(player);
+            com.coint.ui.network.CaseNetwork.sync(player);
         }
     }
 

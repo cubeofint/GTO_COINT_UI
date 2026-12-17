@@ -82,15 +82,26 @@ public final class CasesTabView extends AbsoluteLayout {
 
     private final List<CardFx> cardsFx = new ArrayList<>();
     private ValueAnimator fxAnim;
+    private ScrollView scrollView;
+    private ValueAnimator showcaseAnim;
+    private boolean showcasePending;
+    private final Runnable showcaseStart = this::startShowcase;
 
     private static final Map<String, ImageDrawable> ART = new HashMap<>();
 
     private final float s;
+    private final java.util.function.Consumer<java.util.List<net.minecraft.network.chat.Component>> tooltip;
     private final Runnable refresh = () -> post(this::rebuild);
 
     public CasesTabView(Context ctx, float scale) {
+        this(ctx, scale, null);
+    }
+
+    public CasesTabView(Context ctx, float scale,
+                        java.util.function.Consumer<java.util.List<net.minecraft.network.chat.Component>> tooltip) {
         super(ctx);
         this.s = scale;
+        this.tooltip = tooltip;
         build();
     }
 
@@ -100,13 +111,73 @@ public final class CasesTabView extends AbsoluteLayout {
         ClientCases.addListener(refresh);
         rebuild();
         startFx();
+        if (showcasePending) {
+            showcasePending = false;
+            removeCallbacks(showcaseStart);
+            post(showcaseStart);
+        }
     }
 
     @Override
     protected void onDetachedFromWindow() {
         ClientCases.removeListener(refresh);
         stopFx();
+        removeCallbacks(showcaseStart);
+        showcasePending = false;
+        stopShowcase();
         super.onDetachedFromWindow();
+    }
+
+    /** First-open showcase: scrolls the card grid down to the last isle and back to the top. */
+    public void playShowcase() {
+        if (!com.coint.ui.client.ClientPrefs.motionFx()) return;
+        showcasePending = true;
+        if (isAttachedToWindow()) {
+            showcasePending = false;
+            removeCallbacks(showcaseStart);
+            post(showcaseStart);
+        }
+    }
+
+    private void startShowcase() {
+        if (!isAttachedToWindow()) return;
+        ScrollView scroll = scrollView;
+        if (scroll == null || scroll.getChildCount() == 0) return;
+        int viewH = scroll.getHeight();
+        int contentH = scroll.getChildAt(0).getHeight();
+        if (viewH <= 0 || contentH <= 0) {
+            postDelayed(showcaseStart, 60L);
+            return;
+        }
+        int max = Math.max(0, contentH - viewH);
+        if (max <= 0) return;
+        stopShowcase();
+        // New showcase direction: start at the very bottom (last row) and glide up to the top.
+        scroll.scrollTo(0, max);
+        ValueAnimator anim = ValueAnimator.ofFloat(0F, 1F);
+        anim.setStartDelay(250L);
+        anim.setDuration(1200L);
+        anim.setInterpolator(t -> t);
+        anim.addUpdateListener(a -> {
+            if (scroll != scrollView) return;
+            float t = (float) a.getAnimatedValue();
+            float pos = max * (1F - smooth(t));
+            scroll.scrollTo(0, Math.round(pos));
+        });
+        anim.start();
+        showcaseAnim = anim;
+    }
+
+    private void stopShowcase() {
+        if (showcaseAnim != null) {
+            showcaseAnim.cancel();
+            showcaseAnim = null;
+        }
+    }
+
+    private static float smooth(float t) {
+        t = Math.max(0F, Math.min(1F, t));
+        return t * t * (3F - 2F * t);
     }
 
     private void build() {
@@ -118,6 +189,8 @@ public final class CasesTabView extends AbsoluteLayout {
     }
 
     private void rebuild() {
+        stopShowcase();
+        scrollView = null;
         // Keep the header, drop only the cards.
         while (getChildCount() > 2) removeViewAt(getChildCount() - 1);
         cardsFx.clear();
@@ -140,6 +213,11 @@ public final class CasesTabView extends AbsoluteLayout {
 
         ScrollView scroll = new ScrollView(getContext());
         scroll.setVerticalScrollBarEnabled(false);
+        scroll.setOnTouchListener((v, event) -> {
+            if (event.getActionMasked() == MotionEvent.ACTION_DOWN) stopShowcase();
+            return false;
+        });
+        scrollView = scroll;
         AbsoluteLayout grid = new AbsoluteLayout(getContext());
         scroll.addView(grid, new ViewGroup.LayoutParams(d(areaW), d(gridH)));
 
@@ -153,6 +231,18 @@ public final class CasesTabView extends AbsoluteLayout {
             MuiAnim.staggerIn(card, i, d(10F));
         }
         addView(scroll, at(areaW, areaH, 0F, 82F));
+    }
+
+    private static int rarityPercent(CaseDefinition def, String rarity) {
+        if (def == null) return 0;
+        int total = def.totalWeight();
+        if (total <= 0) return 0;
+        int amount = 0;
+        for (CaseDefinition.Reward reward : def.pool) {
+            if (reward == null || reward.weight <= 0) continue;
+            if (rarity.equals(CaseCatalog.rewardRarity(reward, total))) amount += reward.weight;
+        }
+        return Math.round(100F * amount / total);
     }
 
     private View card(CaseDefinition def, int index) {
@@ -247,15 +337,16 @@ public final class CasesTabView extends AbsoluteLayout {
         addText(card, "шт.", 11F, MuiUi.alumni(), MUTED,
                 8F, 230F, 184F, 14F, Gravity.CENTER);
 
-        // Guarantee progress: N / 10 opens without a legendary. Bigger, readable row.
+        // Guarantee progress when hard pity is enabled, otherwise compact rate summary.
         int pity = ClientCases.pity(def.id);
         int limit = com.coint.ui.cases.CaseService.GUARANTEE_OPENS;
-        boolean guarantee = CaseCatalog.hasLegendary(def);
+        boolean guarantee = CaseCatalog.guaranteeActive(def);
         boolean armed = guarantee && pity >= limit - 1;
-        addText(card, "Гарант", 12F, MuiUi.alumniBold(), 0xFFB7C8E6,
+        addText(card, guarantee ? "Гарант" : "Миф./Лег.", 12F, MuiUi.alumniBold(), 0xFFB7C8E6,
                 16F, 270F, 100F, 16F, Gravity.START);
         String guaranteeText = guarantee
-                ? (armed ? limit : Math.min(pity, limit)) + "/" + limit : "—";
+                ? (armed ? limit : Math.min(pity, limit)) + "/" + limit
+                : rarityPercent(def, "mystical") + "%/" + rarityPercent(def, "legendary") + "%";
         addText(card, guaranteeText, 13F, MuiUi.alumniBold(),
                 guarantee ? (armed ? GOLD : CYAN) : MUTED, 100F, 270F, 84F, 16F, Gravity.END);
 
@@ -266,13 +357,15 @@ public final class CasesTabView extends AbsoluteLayout {
         bar.addView(track, at(168F, 8F, 0F, 0F));
         float seg = 15F;
         float gap = 2F;
-        for (int i = 0; i < limit; i++) {
-            View dot = new View(getContext());
-            dot.setBackground(MuiUi.solid(guarantee && i < (armed ? limit : pity)
-                    ? 0xFFFFD166 : 0xFF1B3050, d(3)));
-            bar.addView(dot, at(seg, 8F, i * (seg + gap), 0F));
+        if (guarantee) {
+            for (int i = 0; i < limit; i++) {
+                View dot = new View(getContext());
+                dot.setBackground(MuiUi.solid(i < (armed ? limit : pity)
+                        ? 0xFFFFD166 : 0xFF1B3050, d(3)));
+                bar.addView(dot, at(seg, 8F, i * (seg + gap), 0F));
+            }
+            card.addView(bar, at(168F, 8F, 16F, 290F));
         }
-        card.addView(bar, at(168F, 8F, 16F, 290F));
 
         boolean canOpen = count > 0;
         AbsoluteLayout open = button(canOpen ? "Открыть" : "Нет кейсов",
@@ -285,19 +378,22 @@ public final class CasesTabView extends AbsoluteLayout {
         });
         card.addView(open, at(168F, 40F, 16F, 310F));
 
-        TextView buy = MuiUi.text(getContext(), "Купить на сайте", 11F * s, CYAN, MuiUi.alumniBold());
-        buy.setGravity(Gravity.CENTER);
-        buy.setBackground(MuiUi.solid(0xFF0A1A33, d(10)));
-        buy.setOnClickListener(v -> {
-            UiSounds.click();
-            String url = ClientPrefs.link("site");
-            if (url == null || url.isBlank()) url = "https://cubeofinterest.ru";
-            try {
-                net.minecraft.Util.getPlatform().openUri(url);
-            } catch (Throwable ignored) {
-            }
-        });
-        card.addView(buy, at(168F, 26F, 16F, 358F));
+        final boolean basicCase = "scrap".equalsIgnoreCase(def.id);
+        if (!basicCase) {
+            TextView buy = MuiUi.text(getContext(), "Купить на сайте", 11F * s, CYAN, MuiUi.alumniBold());
+            buy.setGravity(Gravity.CENTER);
+            buy.setBackground(MuiUi.solid(0xFF0A1A33, d(10)));
+            buy.setOnClickListener(v -> {
+                UiSounds.click();
+                String url = ClientPrefs.link("site");
+                if (url == null || url.isBlank()) url = "https://cubeofinterest.ru";
+                try {
+                    net.minecraft.Util.getPlatform().openUri(url);
+                } catch (Throwable ignored) {
+                }
+            });
+            card.addView(buy, at(168F, 26F, 16F, 358F));
+        }
 
         // Guarantee armed: golden halo rings + orbiting sparks over the card.
         View goldHalo = null;
@@ -349,6 +445,11 @@ public final class CasesTabView extends AbsoluteLayout {
             v.setBackground(hover);
             accent.setAlpha(in ? 1F : 0.8F);
             fx.hover = in ? 1F : 0F;   // the shared animator eases the lift
+            if (basicCase && tooltip != null) {
+                tooltip.accept(in
+                        ? java.util.List.of(net.minecraft.network.chat.Component.literal("Выдается за игровую активность"))
+                        : java.util.List.of());
+            }
             return false;
         });
         return card;
@@ -472,19 +573,61 @@ public final class CasesTabView extends AbsoluteLayout {
 
     private AbsoluteLayout button(String label, int color, boolean enabled) {
         AbsoluteLayout button = new AbsoluteLayout(getContext());
-        GradientDrawable bg = MuiUi.solid(color, d(10));
-        if (!enabled) bg.setStroke(Math.max(1, d(1)), 0xFF243654);
-        button.setBackground(bg);
+        final boolean goldTone = color == 0xFFB98A2E;
+        if (enabled) {
+            // Same living shimmer as the profile "Кастомизация" card: blue glass gradient with
+            // a slow pale band; armed-guarantee buttons use the warm gold palette instead.
+            int[] palette = goldTone
+                    ? new int[]{0xFFFFD166, 0xFFFFA500, 0xFFFFE08A, 0xFFF59E0B}
+                    : new int[]{0xFF2168FF, 0xFF0B47A8, 0xFF175CFF, 0xFF0A3A8F};
+            ShimmerView shimmer = new ShimmerView(getContext(), palette,
+                    goldTone ? 0x88FFE9A8 : 0x66FFFFFF, d(10F));
+            shimmer.setUiOpacity(0.94F);
+            button.addView(shimmer, new AbsoluteLayout.LayoutParams(
+                    d(168F), d(40F), 0, 0));
+
+            View border = new View(getContext());
+            GradientDrawable borderBg = MuiUi.solid(0x00000000, d(10));
+            final int normalBorder = goldTone ? 0xCCFFD166 : 0xCC4C8DFF;
+            final int hoverBorder = goldTone ? 0xFFFFF0B8 : 0xFFC9E4FF;
+            borderBg.setStroke(Math.max(1, d(1)), normalBorder);
+            border.setBackground(borderBg);
+            button.addView(border, new AbsoluteLayout.LayoutParams(
+                    d(168F), d(40F), 0, 0));
+            button.setTag(new Object[]{shimmer, border, borderBg, normalBorder, hoverBorder});
+        } else {
+            GradientDrawable bg = MuiUi.solid(color, d(10));
+            bg.setStroke(Math.max(1, d(1)), 0xFF243654);
+            button.setBackground(bg);
+        }
         TextView text = MuiUi.text(getContext(), label, 13F * s, enabled ? WHITE : MUTED,
                 MuiUi.alumniBold());
         text.setGravity(Gravity.CENTER);
         button.addView(text, at(168F, 40F, 0F, 0F));
         if (enabled) {
-            button.setOnHoverListener((v, event) -> {
+            Object[] fx = (Object[]) button.getTag();
+            ShimmerView shimmer = (ShimmerView) fx[0];
+            View border = (View) fx[1];
+            GradientDrawable borderBg = (GradientDrawable) fx[2];
+            int normalBorder = (Integer) fx[3];
+            int hoverBorder = (Integer) fx[4];
+            View.OnHoverListener hover = (v, event) -> {
                 boolean in = event.getActionMasked() != MotionEvent.ACTION_HOVER_EXIT;
-                v.setBackground(MuiUi.solid(in ? 0xFF1F6BFF : color, d(10)));
+                borderBg.setStroke(Math.max(1, d(in ? 2F : 1F)),
+                        in ? hoverBorder : normalBorder);
+                border.invalidate();
+                shimmer.setUiOpacity(in ? 1F : 0.94F);
                 return false;
-            });
+            };
+            button.setOnHoverListener(hover);
+            shimmer.setOnHoverListener(hover);
+            border.setOnHoverListener(hover);
+            text.setOnHoverListener(hover);
+            // The shimmer/border children must not swallow the click from the card's listener.
+            View.OnClickListener forward = v -> button.performClick();
+            shimmer.setOnClickListener(forward);
+            border.setOnClickListener(forward);
+            text.setOnClickListener(forward);
         }
         return button;
     }

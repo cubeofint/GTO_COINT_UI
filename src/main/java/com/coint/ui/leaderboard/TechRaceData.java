@@ -83,29 +83,60 @@ public final class TechRaceData extends SavedData {
     }
 
     /**
-     * Records a live observation. A player keeps the earliest time for their highest epoch;
-     * demotions never erase the achievement.
+     * Records a live observation. The current LuckPerms epoch always wins, including demotions
+     * and a full removal of the era group; the earliest time for an unchanged epoch is kept.
+     *
+     * @return true when the displayed epoch/name changed (the board needs a refresh)
      */
-    public void observe(UUID id, String name, int epoch, String epochName,
-                        long reachedSeconds, long now) {
-        if (id == null || epoch < 0) return;
+    public boolean observe(UUID id, String name, int epoch, String epochName,
+                           long reachedSeconds, long now) {
+        if (id == null) return false;
+        String cleanName = name == null ? "" : name;
+        String cleanEpoch = epochName == null ? "" : epochName;
+        long seconds = Math.max(0L, reachedSeconds);
         Entry entry = entries.get(id);
+        if (epoch < 0) {
+            if (entry == null) return false;
+            boolean changed = entry.epoch >= 0 || !cleanName.equals(entry.name);
+            entry.epoch = -1;
+            entry.epochName = "";
+            entry.reachedSeconds = 0L;
+            entry.name = cleanName;
+            entry.updatedAt = now;
+            if (changed) setDirty();
+            return changed;
+        }
         if (entry == null) {
             entry = new Entry();
             entry.epoch = epoch;
-            entry.epochName = epochName == null ? "" : epochName;
-            entry.reachedSeconds = Math.max(0L, reachedSeconds);
+            entry.epochName = cleanEpoch;
+            entry.reachedSeconds = seconds;
+            entry.name = cleanName;
+            entry.updatedAt = now;
             entries.put(id, entry);
-        } else if (epoch > entry.epoch) {
-            entry.epoch = epoch;
-            entry.epochName = epochName == null ? "" : epochName;
-            entry.reachedSeconds = Math.max(0L, reachedSeconds);
-        } else if (epoch == entry.epoch) {
-            entry.reachedSeconds = Math.min(entry.reachedSeconds, Math.max(0L, reachedSeconds));
+            setDirty();
+            return true;
         }
-        // A demotion must not rename the recorded peak epoch.
-        entry.name = name == null ? "" : name;
+        boolean changed = false;
+        if (epoch != entry.epoch) {
+            // Both promotions and demotions replace the recorded epoch with the live one.
+            entry.epoch = epoch;
+            entry.epochName = cleanEpoch;
+            entry.reachedSeconds = seconds;
+            changed = true;
+        } else {
+            long earliest = Math.min(entry.reachedSeconds, seconds);
+            if (earliest != entry.reachedSeconds) {
+                entry.reachedSeconds = earliest;
+                changed = true;
+            }
+        }
+        if (!cleanName.equals(entry.name)) {
+            entry.name = cleanName;
+            changed = true;
+        }
         entry.updatedAt = now;
-        setDirty();
+        if (changed) setDirty();
+        return changed;
     }
 }

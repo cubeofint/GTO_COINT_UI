@@ -56,6 +56,7 @@ public final class ContractStore {
             if (payload == null || payload.contracts == null) throw new JsonSyntaxException("empty file");
             contracts = payload.contracts;
             for (ContractDef def : contracts) repair(def);
+            if (mergeEarlyBuiltins(contracts)) writeFile(payloadJson());
         } catch (Throwable t) {
             com.coint.ui.CointUiMod.LOGGER.warn("[COINT] contracts.json is broken ({}), using built-ins", t.toString());
             contracts = NpcContracts.seedContracts();
@@ -108,6 +109,58 @@ public final class ContractStore {
                 }
             }
         }
+    }
+
+    /**
+     * One-time migration for installations that already have {@code contracts.json}: append the
+     * new STONE/STEAM built-ins while keeping every existing admin edit and custom entry intact.
+     */
+    private static boolean mergeEarlyBuiltins(List<ContractDef> list) {
+        for (ContractDef def : list) {
+            if (def == null) continue;
+            if (def.isSystem() && ("STONE".equalsIgnoreCase(def.minEra)
+                    || "STEAM".equalsIgnoreCase(def.minEra))) {
+                return false;
+            }
+        }
+        List<ContractDef> early = NpcContracts.seedEarlyContracts();
+        if (early.isEmpty()) return false;
+        java.util.Set<String> ids = new java.util.HashSet<>();
+        java.util.Set<String> sigs = new java.util.HashSet<>();
+        for (ContractDef def : list) {
+            if (def == null) continue;
+            if (def.id != null) ids.add(def.id);
+            sigs.add(defSignature(def));
+        }
+        boolean added = false;
+        for (ContractDef def : early) {
+            String sig = defSignature(def);
+            if (!sigs.add(sig)) continue;
+            String id = def.id;
+            int suffix = 2;
+            while (!ids.add(id)) id = def.id + "_" + (suffix++);
+            def.id = id;
+            list.add(def);
+            added = true;
+        }
+        return added;
+    }
+
+    private static String defSignature(ContractDef def) {
+        StringBuilder sb = new StringBuilder();
+        sb.append(def.npc == null ? "" : def.npc.toLowerCase(java.util.Locale.ROOT))
+                .append('|').append(def.kind == null ? "" : def.kind)
+                .append('|').append(def.minEra == null ? "" : def.minEra)
+                .append('|').append(def.xp).append(':').append(def.gluons);
+        if (def.requirements != null) {
+            for (ContractDef.Requirement req : def.requirements) {
+                if (req == null) continue;
+                sb.append('|').append(req.fluid == null ? "" : req.fluid)
+                        .append(':').append(req.stack == null ? "" : req.stack)
+                        .append(':').append(req.amount);
+            }
+        }
+        return sb.toString();
     }
 
     private static String repairStack(String snbt) {

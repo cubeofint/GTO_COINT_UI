@@ -35,6 +35,7 @@ public final class PrivilegeCommand {
                                         .suggests((ctx, builder) ->
                                                 net.minecraft.commands.SharedSuggestionProvider.suggest(
                                                         java.util.Arrays.stream(Privilege.values())
+                                                                .filter(v -> v != Privilege.PLAYER && v != Privilege.PREMIUM)
                                                                 .map(v -> v.name().toLowerCase(Locale.ROOT))
                                                                 .toList(), builder))
                                         .executes(PrivilegeCommand::set))))

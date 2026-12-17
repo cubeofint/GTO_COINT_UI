@@ -74,6 +74,7 @@ public final class HudToasts {
     @SubscribeEvent
     public static void onLogout(ClientPlayerNetworkEvent.LoggingOut event) {
         clear();
+        ClientCases.clear();
     }
 
     public static void clear() {

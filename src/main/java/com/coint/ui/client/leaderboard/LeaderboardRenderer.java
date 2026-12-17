@@ -1,80 +1,77 @@
 package com.coint.ui.client.leaderboard;
 
-import com.coint.ui.leaderboard.LeaderboardClient;
 import com.coint.ui.leaderboard.LeaderboardPayload;
 import com.coint.ui.leaderboard.LeaderboardScreenEntity;
-import com.coint.ui.leaderboard.LeaderboardService;
 import com.mojang.blaze3d.platform.NativeImage;
+import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
+import com.mojang.blaze3d.vertex.VertexFormat;
+import com.mojang.math.Axis;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.Font;
+import net.minecraft.client.multiplayer.ClientPacketListener;
+import net.minecraft.client.multiplayer.PlayerInfo;
 import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.RenderStateShard;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.texture.DynamicTexture;
 import net.minecraft.client.renderer.texture.OverlayTexture;
+import net.minecraft.client.resources.DefaultPlayerSkin;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.FormattedText;
+import net.minecraft.network.chat.MutableComponent;
+import net.minecraft.network.chat.Style;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.phys.Vec3;
+import net.minecraftforge.client.ForgeHooksClient;
 import org.joml.Matrix4f;
 
-import java.awt.Color;
-import java.awt.Font;
-import java.awt.FontMetrics;
-import java.awt.GradientPaint;
-import java.awt.Graphics2D;
-import java.awt.RenderingHints;
-import java.awt.image.BufferedImage;
-import java.io.ByteArrayInputStream;
-import java.io.ByteArrayOutputStream;
-import java.io.InputStream;
+import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
-import java.util.concurrent.CompletableFuture;
-import java.util.concurrent.ExecutorService;
-import java.util.concurrent.Executors;
-import javax.imageio.ImageIO;
+import java.util.UUID;
 
-/** Renders a leaderboard as one flat textured quad, like an in-world screen. */
+/**
+ * Draws each in-world leaderboard panel as live vector artwork, without baking PNG textures.
+ * The approach mirrors CointCoreGTO's station boards: a design-space plane matrix, unlit
+ * vertex-coloured quads for the glass and rows, the mod's Tektur font for labels and player
+ * skin faces, all animated from the same {@link LeaderboardBoardArt} / {@link BoardStyle}.
+ *
+ * <p>All draw operations are recorded first and then submitted in four passes (depth-writing
+ * backplate, painter-ordered quads, skin faces, text). This is essential because Minecraft's
+ * {@link MultiBufferSource.BufferSource} reuses one shared {@code BufferBuilder} for every
+ * non-fixed render type: caching a {@code VertexConsumer} across a text or skin draw corrupts
+ * the batch format. The quads themselves are unlit and do not write depth, so the sub-millimetre
+ * design-space layer offsets can never z-fight as the player moves away.</p>
+ */
 public final class LeaderboardRenderer extends EntityRenderer<LeaderboardScreenEntity> {
-    private static final ResourceLocation DUMMY =
-            new ResourceLocation("coint_ui", "textures/entity/npc/engineer.png");
-    private static final int TEX_W = 1100;
-    private static final int TEX_H = 700;
     private static final float SCREEN_W = 11.0F;
     private static final float SCREEN_H = 7.0F;
-    private static final int ROW_STEP = 32;
-    private static final int ROWS_TOP = 188;
+    private static final float UNIT = SCREEN_W / LeaderboardBoardArt.WIDTH;
+    private static final ResourceLocation WHITE_ID =
+            new ResourceLocation("coint_ui", "textures/board/white.png");
+    private static final ResourceLocation DUMMY =
+            new ResourceLocation("coint_ui", "textures/entity/npc/engineer.png");
 
-    /** Slim "your place" plate under the screen. */
-    private static final int SELF_TEX_W = 1100;
-    private static final int SELF_TEX_H = 105;
-    private static final float SELF_W = SCREEN_W;
-    private static final float SELF_H = 1.05F;
-    private static final float SELF_GAP = 0.18F;
+    /** Opaque colour of the depth-writing backplate; matches the glass body base. */
+    private static final int BACK_COLOR = 0xFF050C17;
+    /** Design-pixel Z offsets (multiplied by UNIT) for the flat painter-order layers. */
+    private static final float BACK_Z = 0.0F;
+    private static final float QUAD_Z = 6.0F;
+    private static final float FACE_Z = 6.5F;
+    private static final float TEXT_Z = 7.0F;
 
-    private static final Map<String, ResourceLocation> CACHE = new HashMap<>();
-    private static final Map<String, ResourceLocation> LAST = new HashMap<>();
-    /** Epoch name of the viewer's own row on the tech board, captured while the main texture bakes. */
-    private static final Map<String, String> SELF_EPOCH = new java.util.concurrent.ConcurrentHashMap<>();
-    private static final Map<String, ResourceLocation> SELF_CACHE = new HashMap<>();
-    private static final Map<String, ResourceLocation> SELF_LAST = new HashMap<>();
-    private static final Map<ResourceLocation, RenderType> RENDER_TYPES = new HashMap<>();
-    private static final Map<String, CompletableFuture<NativeImage>> PENDING = new HashMap<>();
-    private static final Map<String, CompletableFuture<NativeImage>> SELF_PENDING = new HashMap<>();
-    private static final ExecutorService WORKER = Executors.newSingleThreadExecutor(r -> {
-        Thread thread = new Thread(r, "COINT-Board-Texture");
-        thread.setDaemon(true);
-        return thread;
-    });
-    private static Font font;
-    private static Font fontBold;
+    private static ResourceLocation whiteId;
+    private static RenderType quadType;
+    private static RenderType backType;
+    private static final Map<ResourceLocation, RenderType> SKIN_TYPES = new HashMap<>();
+    private static final Map<Integer, CachedBoard> CACHE = new HashMap<>();
 
-    // Temporary diagnostics: tells us whether the screen itself costs frame time.
-    private static long statStart = System.nanoTime();
-    private static long statFrames;
-    private static long statTotalNanos;
-    private static long statMaxNanos;
-    private static long statBakes;
+    private final LeaderboardBoardArt art = new LeaderboardBoardArt();
 
     public LeaderboardRenderer(EntityRendererProvider.Context context) {
         super(context);
@@ -88,458 +85,354 @@ public final class LeaderboardRenderer extends EntityRenderer<LeaderboardScreenE
     @Override
     public void render(LeaderboardScreenEntity entity, float yaw, float partialTick, PoseStack pose,
                        MultiBufferSource buffer, int packedLight) {
-        long start = System.nanoTime();
-        try {
-            draw(entity, pose, buffer);
-        } finally {
-            stats(System.nanoTime() - start);
-        }
-    }
-
-    private void draw(LeaderboardScreenEntity entity, PoseStack pose, MultiBufferSource buffer) {
         String json = entity.getPayload();
         if (json == null || json.isBlank()) return;
         String type = entity.getBoardType();
-        ResourceLocation texture = texture(type, json);
-        if (texture == null) return;
+        if (type == null || type.isBlank()) type = LeaderboardPayload.COMBINED;
+        LeaderboardPayload payload = parsed(entity.getId(), type, json);
+        if (payload == null) return;
+
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.player == null) return;
+        if (ensureWhiteTexture() == null) return;
+
+        Vec3 eye = mc.gameRenderer.getMainCamera().getPosition();
+        Vec3 center = entity.position();
+        double yawRad = Math.toRadians(entity.getYRot());
+        double nx = -Math.sin(yawRad);
+        double nz = Math.cos(yawRad);
+        float side = (eye.x - center.x) * nx + (eye.z - center.z) * nz >= 0.0D ? 1.0F : -1.0F;
 
         pose.pushPose();
-        pose.mulPose(com.mojang.math.Axis.YP.rotationDegrees(-entity.getYRot()));
-        Matrix4f matrix = pose.last().pose();
-        float x0 = -SCREEN_W / 2.0F;
-        float x1 = SCREEN_W / 2.0F;
-
-        // Submit only the face the camera is looking at: the back quad would be pure overdraw.
-        double yawRad = Math.toRadians(entity.getYRot());
-        net.minecraft.world.phys.Vec3 normal = new net.minecraft.world.phys.Vec3(
-                -Math.sin(yawRad), 0.0D, Math.cos(yawRad));
-        net.minecraft.world.phys.Vec3 eye = Minecraft.getInstance().gameRenderer
-                .getMainCamera().getPosition();
-        boolean front = eye.subtract(entity.position()).dot(normal) >= 0.0D;
-
-        VertexConsumer vc = buffer.getBuffer(
-                RENDER_TYPES.computeIfAbsent(texture, RenderType::entitySolid));
-        if (front) {
-            quad(vc, matrix, x0, x1, 0.0F, SCREEN_H, 0.0F, 0, 0, 1);
-        } else {
-            // Geometry is mirrored so the text stays readable from the back.
-            quad(vc, matrix, x1, x0, 0.0F, SCREEN_H, -0.01F, 0, 0, -1);
-        }
-
-        ResourceLocation self = selfTexture(type);
-        if (self != null) {
-            VertexConsumer svc = buffer.getBuffer(
-                    RENDER_TYPES.computeIfAbsent(self, RenderType::entitySolid));
-            float sx0 = -SELF_W / 2.0F;
-            float sx1 = SELF_W / 2.0F;
-            float y1 = -SELF_GAP;
-            float y0 = y1 - SELF_H;
-            if (front) {
-                quad(svc, matrix, sx0, sx1, y0, y1, 0.0F, 0, 0, 1);
-            } else {
-                quad(svc, matrix, sx1, sx0, y0, y1, -0.01F, 0, 0, -1);
-            }
-        }
+        pose.mulPose(Axis.YP.rotationDegrees(-entity.getYRot()));
+        Matrix4f plane = new Matrix4f(pose.last().pose())
+                .translate(-SCREEN_W * 0.5F * side, SCREEN_H, 0.0F)
+                .scale(side * UNIT, -UNIT, side * UNIT);
+        long now = System.currentTimeMillis();
+        RenderCanvas canvas = new RenderCanvas(plane, buffer, side);
+        art.draw(canvas, type, payload, now, mc.player.getScoreboardName(), entity.getId());
+        canvas.flush();
         pose.popPose();
     }
 
-    private static void stats(long nanos) {
-        statFrames++;
-        statTotalNanos += nanos;
-        if (nanos > statMaxNanos) statMaxNanos = nanos;
-        long elapsed = System.nanoTime() - statStart;
-        if (elapsed < 5_000_000_000L) return;
-        double seconds = elapsed / 1.0e9D;
-        com.coint.ui.CointUiMod.LOGGER.info(
-                "[Board] fps~{} render avg={}us max={}us bakes={} tex={} self={} pending={}",
-                Math.round(statFrames / Math.max(0.001D, seconds)),
-                String.format(java.util.Locale.ROOT, "%.1f",
-                        statTotalNanos / 1000.0D / Math.max(1L, statFrames)),
-                String.format(java.util.Locale.ROOT, "%.1f", statMaxNanos / 1000.0D),
-                statBakes, CACHE.size(), SELF_CACHE.size(), PENDING.size() + SELF_PENDING.size());
-        statStart = System.nanoTime();
-        statFrames = 0L;
-        statTotalNanos = 0L;
-        statMaxNanos = 0L;
+    /** Drops client-side caches on a resource reload (registered fonts and textures refresh). */
+    public static synchronized void invalidateResources() {
+        whiteId = null;
+        quadType = null;
+        backType = null;
+        SKIN_TYPES.clear();
+        CACHE.clear();
     }
 
-    private static void quad(VertexConsumer vc, Matrix4f m, float x0, float x1,
-                             float y0, float y1, float z,
-                             float u0, float v0, float normalZ) {
-        vc.vertex(m, x0, y0, z).color(255, 255, 255, 255)
-                .uv(u0, 1F).overlayCoords(OverlayTexture.NO_OVERLAY).uv2(0xF000F0)
-                .normal(0, 0, normalZ).endVertex();
-        vc.vertex(m, x1, y0, z).color(255, 255, 255, 255)
-                .uv(1F, 1F).overlayCoords(OverlayTexture.NO_OVERLAY).uv2(0xF000F0)
-                .normal(0, 0, normalZ).endVertex();
-        vc.vertex(m, x1, y1, z).color(255, 255, 255, 255)
-                .uv(1F, 0F).overlayCoords(OverlayTexture.NO_OVERLAY).uv2(0xF000F0)
-                .normal(0, 0, normalZ).endVertex();
-        vc.vertex(m, x0, y1, z).color(255, 255, 255, 255)
-                .uv(u0, 0F).overlayCoords(OverlayTexture.NO_OVERLAY).uv2(0xF000F0)
-                .normal(0, 0, normalZ).endVertex();
-    }
-
-    private static synchronized ResourceLocation texture(String type, String json) {
-        String key = type + "|" + json.hashCode();
-        ResourceLocation cached = CACHE.get(key);
-        if (cached != null) {
-            LAST.put(type, cached);
-            return cached;
-        }
-
-        CompletableFuture<NativeImage> pending = PENDING.get(key);
-        if (pending == null) {
-            Minecraft mc = Minecraft.getInstance();
-            String self = mc.player == null ? "" : mc.player.getScoreboardName();
-            final String payload = json;
-            pending = CompletableFuture.supplyAsync(() -> bake(type, payload, self), WORKER);
-            PENDING.put(key, pending);
-        }
-
-        if (pending.isDone()) {
-            NativeImage image = null;
+    private static synchronized ResourceLocation ensureWhiteTexture() {
+        if (whiteId == null) {
             try {
-                image = pending.join();
-                if (image == null) {
-                    PENDING.remove(key);
-                    return LAST.get(type);
-                }
-                ResourceLocation location = upload(image, "leaderboard/" + Integer.toHexString(key.hashCode()));
-                CACHE.put(key, location);
-                LAST.put(type, location);
-                PENDING.remove(key);
-                trim();
-                return location;
-            } catch (Throwable throwable) {
-                if (image != null) image.close();
-                PENDING.remove(key);
-                com.coint.ui.CointUiMod.LOGGER.warn("[Board] texture upload failed: {}",
-                        throwable.toString());
+                NativeImage image = new NativeImage(1, 1, false);
+                image.setPixelRGBA(0, 0, 0xFFFFFFFF);
+                DynamicTexture texture = new DynamicTexture(image);
+                Minecraft.getInstance().getTextureManager().register(WHITE_ID, texture);
+                quadType = boardType("coint_board_quads", WHITE_ID, BoardShards.colorWrite());
+                backType = boardType("coint_board_back", WHITE_ID, BoardShards.colorDepthWrite());
+                whiteId = WHITE_ID;
+            } catch (Throwable ignored) {
+                return null;
             }
         }
-        // Keep drawing the previous texture until the new one is uploaded.
-        return LAST.get(type);
-    }
-
-    /** The viewer's own place, baked per player and per board type. */
-    private static synchronized ResourceLocation selfTexture(String type) {
-        int rank = LeaderboardClient.rank(type);
-        if (rank <= 0) return null;
-        long score = LeaderboardClient.score(type);
-        String epoch = SELF_EPOCH.getOrDefault(type, "");
-        String key = "self|" + type + "|" + rank + "|" + score + "|" + epoch;
-        ResourceLocation cached = SELF_CACHE.get(key);
-        if (cached != null) {
-            SELF_LAST.put(type, cached);
-            return cached;
-        }
-        CompletableFuture<NativeImage> pending = SELF_PENDING.get(key);
-        if (pending == null) {
-            final String boardType = type;
-            final int place = rank;
-            final long value = score;
-            final String epochLabel = epoch;
-            pending = CompletableFuture.supplyAsync(
-                    () -> bakeSelf(boardType, place, value, epochLabel), WORKER);
-            SELF_PENDING.put(key, pending);
-        }
-        if (pending.isDone()) {
-            NativeImage image = null;
-            try {
-                image = pending.join();
-                if (image == null) {
-                    SELF_PENDING.remove(key);
-                    return SELF_LAST.get(type);
-                }
-                ResourceLocation location = upload(image,
-                        "leaderboard/self_" + Integer.toHexString(key.hashCode()));
-                SELF_CACHE.put(key, location);
-                SELF_LAST.put(type, location);
-                SELF_PENDING.remove(key);
-                trimSelf();
-                return location;
-            } catch (Throwable throwable) {
-                if (image != null) image.close();
-                SELF_PENDING.remove(key);
-            }
-        }
-        return SELF_LAST.get(type);
-    }
-
-    private static ResourceLocation upload(NativeImage image, String path) {
-        DynamicTexture texture = new DynamicTexture(image);
-        ResourceLocation location = new ResourceLocation("coint_ui", path);
-        Minecraft.getInstance().getTextureManager().register(location, texture);
-        statBakes++;
-        return location;
+        return whiteId;
     }
 
     /**
-     * Frees stale bakes. Textures currently drawn by a screen are never released: with several
-     * screens visible, evicting a live one makes it re-bake every frame (a texture thrash loop).
+     * Fullbright translucent type backed by Forge's unlit entity shader. Quads never write depth
+     * so overlapping glass layers blend strictly in submission order without z-fighting.
      */
-    private static void trim() {
-        if (CACHE.size() <= 16) return;
-        java.util.Iterator<Map.Entry<String, ResourceLocation>> it = CACHE.entrySet().iterator();
-        while (it.hasNext() && CACHE.size() > 16) {
-            Map.Entry<String, ResourceLocation> entry = it.next();
-            if (LAST.containsValue(entry.getValue())) continue;
-            it.remove();
-            RENDER_TYPES.remove(entry.getValue());
-            Minecraft.getInstance().getTextureManager().release(entry.getValue());
+    private static RenderType boardType(String name, ResourceLocation texture,
+                                        RenderStateShard.WriteMaskStateShard mask) {
+        RenderType.CompositeState state = RenderType.CompositeState.builder()
+                .setShaderState(new RenderStateShard.ShaderStateShard(
+                        ForgeHooksClient.ClientEvents::getEntityTranslucentUnlitShader))
+                .setTextureState(new RenderStateShard.TextureStateShard(texture, false, false))
+                .setTransparencyState(BoardShards.translucent())
+                .setCullState(BoardShards.noCull())
+                .setDepthTestState(BoardShards.lequal())
+                .setLightmapState(BoardShards.lightmap())
+                .setOverlayState(BoardShards.overlay())
+                .setWriteMaskState(mask)
+                .createCompositeState(true);
+        return RenderType.create(name, DefaultVertexFormat.NEW_ENTITY, VertexFormat.Mode.QUADS,
+                256, true, false, state);
+    }
+
+    private static RenderType skinType(ResourceLocation location) {
+        RenderType type = SKIN_TYPES.get(location);
+        if (type == null) {
+            if (SKIN_TYPES.size() > 64) SKIN_TYPES.clear();
+            type = boardType("coint_board_skin", location, BoardShards.colorWrite());
+            SKIN_TYPES.put(location, type);
+        }
+        return type;
+    }
+
+    /** Exposes the protected vanilla render-state shards to build the custom board types. */
+    private static final class BoardShards extends RenderStateShard {
+        private BoardShards() {
+            super("coint_board_shards", () -> {}, () -> {});
+        }
+
+        static RenderStateShard.TransparencyStateShard translucent() {
+            return TRANSLUCENT_TRANSPARENCY;
+        }
+
+        static RenderStateShard.CullStateShard noCull() {
+            return NO_CULL;
+        }
+
+        static RenderStateShard.DepthTestStateShard lequal() {
+            return LEQUAL_DEPTH_TEST;
+        }
+
+        static RenderStateShard.LightmapStateShard lightmap() {
+            return LIGHTMAP;
+        }
+
+        static RenderStateShard.OverlayStateShard overlay() {
+            return OVERLAY;
+        }
+
+        static RenderStateShard.WriteMaskStateShard colorWrite() {
+            return COLOR_WRITE;
+        }
+
+        static RenderStateShard.WriteMaskStateShard colorDepthWrite() {
+            return COLOR_DEPTH_WRITE;
         }
     }
 
-    private static void trimSelf() {
-        if (SELF_CACHE.size() <= 8) return;
-        java.util.Iterator<Map.Entry<String, ResourceLocation>> it = SELF_CACHE.entrySet().iterator();
-        while (it.hasNext() && SELF_CACHE.size() > 8) {
-            Map.Entry<String, ResourceLocation> entry = it.next();
-            if (SELF_LAST.containsValue(entry.getValue())) continue;
-            it.remove();
-            RENDER_TYPES.remove(entry.getValue());
-            Minecraft.getInstance().getTextureManager().release(entry.getValue());
+    private static LeaderboardPayload parsed(int entityId, String type, String json) {
+        CachedBoard cached = CACHE.get(entityId);
+        if (cached != null && cached.json == json && cached.type.equals(type)) {
+            return cached.payload;
         }
-    }
-
-    private static NativeImage bake(String type, String json, String selfName) {
-        try {
-            return NativeImage.read(new ByteArrayInputStream(png(renderImage(type, json, selfName))));
-        } catch (Throwable throwable) {
-            com.coint.ui.CointUiMod.LOGGER.warn("[Board] bake failed: {}", throwable.toString());
-            return null;
-        }
-    }
-
-    private static NativeImage bakeSelf(String type, int rank, long score, String epoch) {
-        try {
-            return NativeImage.read(new ByteArrayInputStream(png(renderSelfImage(type, rank, score, epoch))));
-        } catch (Throwable throwable) {
-            com.coint.ui.CointUiMod.LOGGER.warn("[Board] self bake failed: {}", throwable.toString());
-            return null;
-        }
-    }
-
-    private static byte[] png(BufferedImage image) {
-        try {
-            ByteArrayOutputStream out = new ByteArrayOutputStream();
-            ImageIO.write(image, "png", out);
-            return out.toByteArray();
-        } catch (Throwable throwable) {
-            throw new RuntimeException(throwable);
-        }
-    }
-
-    private static String scoreText(String type, long score) {
-        return switch (type) {
-            case LeaderboardPayload.WEALTH -> LeaderboardService.group(score) + " G";
-            case LeaderboardPayload.ONLINE -> (score / 3600L) + " ч";
-            // Tech race stores seconds spent until the epoch was first reached, not points.
-            default -> {
-                long hours = score / 3600L;
-                long minutes = (score % 3600L) / 60L;
-                yield hours > 0L
-                        ? hours + " ч " + (minutes < 10L ? "0" : "") + minutes + " мин"
-                        : minutes + " мин";
-            }
-        };
-    }
-
-    private static String valueHeader(String type) {
-        return switch (type) {
-            case LeaderboardPayload.WEALTH -> "БАЛАНС";
-            case LeaderboardPayload.ONLINE -> "ЧАСЫ";
-            default -> "ЭПОХА / ЧАСЫ";
-        };
-    }
-
-    /** Per-board accent: online -> green, wealth -> gold, tech race -> violet. */
-    private static int accent(String type) {
-        return switch (type) {
-            case LeaderboardPayload.ONLINE -> 0xFF4DFF88;
-            case LeaderboardPayload.WEALTH -> 0xFFFFC95C;
-            default -> 0xFFB07CFF;
-        };
-    }
-
-    /** Lighter accent used for numbers so they stay readable on the dark rows. */
-    private static int light(String type) {
-        return switch (type) {
-            case LeaderboardPayload.ONLINE -> 0xFFBDFFE1;
-            case LeaderboardPayload.WEALTH -> 0xFFFFE7B0;
-            default -> 0xFFE6D4FF;
-        };
-    }
-
-    private static int mix(int a, int b, float t) {
-        t = Math.max(0F, Math.min(1F, t));
-        int r = Math.round(((a >> 16) & 255) + (((b >> 16) & 255) - ((a >> 16) & 255)) * t);
-        int g = Math.round(((a >> 8) & 255) + (((b >> 8) & 255) - ((a >> 8) & 255)) * t);
-        int bl = Math.round((a & 255) + ((b & 255) - (a & 255)) * t);
-        return (0xFF << 24) | (r << 16) | (g << 8) | bl;
-    }
-
-    private static BufferedImage renderImage(String type, String json, String selfName) {
         LeaderboardPayload payload;
         try {
             payload = LeaderboardPayload.GSON.fromJson(json, LeaderboardPayload.class);
         } catch (Throwable ignored) {
-            return null;
+            payload = null;
         }
-        LeaderboardPayload.Snapshot snapshot = payload == null ? null : payload.boards.get(type);
-        if (snapshot == null) {
-            snapshot = new LeaderboardPayload.Snapshot();
-            snapshot.title = "НЕТ ДАННЫХ";
+        if (payload == null) payload = new LeaderboardPayload();
+        CACHE.put(entityId, new CachedBoard(json, type, payload));
+        if (CACHE.size() > 64) CACHE.clear();
+        return payload;
+    }
+
+    private static ResourceLocation skin(UUID uuid) {
+        Minecraft mc = Minecraft.getInstance();
+        ClientPacketListener connection = mc.getConnection();
+        PlayerInfo info = connection == null ? null : connection.getPlayerInfo(uuid);
+        if (info != null) {
+            ResourceLocation location = info.getSkinLocation();
+            if (location != null) return location;
         }
-        boolean rewards = !LeaderboardPayload.COMBINED.equals(type);
-        int accent = accent(type);
-        int accentLight = light(type);
+        return DefaultPlayerSkin.getDefaultSkin(uuid);
+    }
 
-        BufferedImage image = new BufferedImage(TEX_W, TEX_H, BufferedImage.TYPE_INT_RGB);
-        Graphics2D g = image.createGraphics();
-        g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
-        g.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING, RenderingHints.VALUE_TEXT_ANTIALIAS_ON);
-        g.setPaint(new GradientPaint(0, 0, new Color(0x0C1422), 0, TEX_H, new Color(0x05080E)));
-        g.fillRect(0, 0, TEX_W, TEX_H);
-        g.setColor(new Color(accent));
-        g.setStroke(new java.awt.BasicStroke(4F));
-        g.drawRect(2, 2, TEX_W - 4, TEX_H - 4);
-        g.setColor(new Color(accent));
-        g.fillRect(2, 2, TEX_W - 4, 6);
+    private static final class CachedBoard {
+        final String json;
+        final String type;
+        final LeaderboardPayload payload;
 
-        g.setFont(bold().deriveFont(62F));
-        g.setColor(new Color(accent));
-        drawCentered(g, snapshot.title, TEX_W / 2, 96);
-
-        g.setFont(bold().deriveFont(22F));
-        g.setColor(new Color(0xFFA8BBD8));
-        g.drawString("МЕСТО", 56, 156);
-        g.drawString("ИГРОК", 226, 156);
-        g.drawString(valueHeader(type), 604, 156);
-        if (rewards) {
-            g.drawString("НАГРАДА", 870, 156);
+        CachedBoard(String json, String type, LeaderboardPayload payload) {
+            this.json = json;
+            this.type = type;
+            this.payload = payload;
         }
-        g.setColor(new Color(mix(0xFF1C3768, accent, 0.38F)));
-        g.fillRect(44, 166, TEX_W - 88, 2);
+    }
 
-        int y = ROWS_TOP + 22;
-        for (int i = 0; i < snapshot.rows.size() && i < 15; i++) {
-            LeaderboardPayload.Row row = snapshot.rows.get(i);
-            boolean self = selfName.equalsIgnoreCase(row.name);
-            if (self && LeaderboardPayload.COMBINED.equals(type) && row.value != null) {
-                int separator = row.value.indexOf(" · ");
-                SELF_EPOCH.put(type, separator > 0 ? row.value.substring(0, separator) : "");
+    /**
+     * Records the {@link LeaderboardBoardArt.Canvas} stream and renders it in clean passes so the
+     * shared {@code BufferBuilder} is never used with a stale vertex format.
+     */
+    private static final class RenderCanvas implements LeaderboardBoardArt.Canvas {
+        private final Matrix4f plane;
+        private final MultiBufferSource buffer;
+        private final float side;
+        private final List<Quad> quads = new ArrayList<>();
+        private final List<Face> faces = new ArrayList<>();
+        private final List<Label> labels = new ArrayList<>();
+
+        RenderCanvas(Matrix4f plane, MultiBufferSource buffer, float side) {
+            this.plane = plane;
+            this.buffer = buffer;
+            this.side = side;
+        }
+
+        @Override
+        public void quad(float x0, float y0, float x1, float y1, float x2, float y2,
+                         float x3, float y3, float z,
+                         int c0, int c1, int c2, int c3) {
+            quads.add(new Quad(x0, y0, x1, y1, x2, y2, x3, y3, c0, c1, c2, c3));
+        }
+
+        @Override
+        public void label(String value, int x, int y, int width, float size, int color,
+                          boolean bold, int align) {
+            if (value == null || value.isEmpty() || size <= 0.0F) return;
+            labels.add(new Label(value, x, y, width, size, color, bold, align));
+        }
+
+        @Override
+        public void face(UUID player, float x, float y, float size, float z) {
+            if (player == null || size <= 0.0F) return;
+            faces.add(new Face(player, x, y, size));
+        }
+
+        void flush() {
+            // 1. Opaque depth-writing backplates (main panel + self plate) so the board still
+            //    occludes terrain/other boards correctly without its translucent layers writing depth.
+            VertexConsumer back = buffer.getBuffer(backType);
+            backQuad(back, 0.0F, 0.0F, LeaderboardBoardArt.WIDTH, LeaderboardBoardArt.HEIGHT);
+            float selfY = LeaderboardBoardArt.HEIGHT + LeaderboardBoardArt.SELF_GAP;
+            backQuad(back, 0.0F, selfY, LeaderboardBoardArt.WIDTH,
+                    selfY + LeaderboardBoardArt.SELF_HEIGHT);
+
+            // 2. All vertex-coloured quads in painter's order, flat on the content plane.
+            if (!quads.isEmpty()) {
+                VertexConsumer out = buffer.getBuffer(quadType);
+                for (Quad q : quads) {
+                    quadVertex(out, q.x0, q.y0, q.c0);
+                    quadVertex(out, q.x1, q.y1, q.c1);
+                    quadVertex(out, q.x2, q.y2, q.c2);
+                    quadVertex(out, q.x3, q.y3, q.c3);
+                }
             }
-            int bg;
-            if (self) bg = mix(0xFF0C1422, accent, 0.24F);
-            else if (i == 0) bg = mix(0xFF2C2510, accent, 0.12F);
-            else if (i < 3) bg = mix(0xFF1B2118, accent, 0.16F);
-            else bg = mix(i % 2 == 0 ? 0xFF0A172B : 0xFF0C1A30, accent, 0.10F);
-            g.setColor(new Color(bg));
-            g.fillRoundRect(40, y - 24, TEX_W - 80, 30, 8, 8);
-            if (i < 3) {
-                g.setColor(new Color(i == 0 ? 0xFFFFD166 : 0xAAFFC04D));
-                g.fillRoundRect(40, y - 24, 5, 30, 4, 4);
-            } else {
-                g.setColor(new Color((0x66 << 24) | (accent & 0xFFFFFF), true));
-                g.fillRoundRect(40, y - 24, 5, 30, 4, 4);
+
+            // 3. Player skin faces, textured with Forge's unlit translucent type.
+            for (Face face : faces) {
+                drawFace(face);
             }
 
-            g.setFont(bold().deriveFont(22F));
-            g.setColor(i == 0 ? new Color(0xFFFFD166)
-                    : i < 3 ? new Color(0xFFFFC04D) : new Color(mix(0xFF8FA4C8, accent, 0.45F)));
-            g.drawString(String.valueOf(row.rank), 74, y);
-
-            g.setFont(bold().deriveFont(19F));
-            g.setColor(self ? new Color(accentLight) : new Color(0xFFF2F6FF));
-            g.drawString(row.name, 226, y);
-
-            g.setFont(bold().deriveFont(18F));
-            g.setColor(new Color(accentLight));
-            g.drawString(row.value, 604, y);
-
-            if (rewards) {
-                g.setFont(bold().deriveFont(15F));
-                g.setColor(new Color(0xFFFFC266));
-                g.drawString(row.reward == null ? "" : row.reward, 870, y);
+            // 4. Labels last, batched by the vanilla/ModernUI font renderer.
+            for (Label label : labels) {
+                drawLabel(label);
             }
-            y += ROW_STEP;
         }
 
-        if (snapshot.rows.isEmpty()) {
-            g.setFont(regular().deriveFont(30F));
-            g.setColor(new Color(mix(0xFF8FA4C8, accent, 0.40F)));
-            drawCentered(g, "НЕТ ДАННЫХ", TEX_W / 2, 340);
+        private void backQuad(VertexConsumer out, float x0, float y0, float x1, float y1) {
+            backVertex(out, x0, y0);
+            backVertex(out, x1, y0);
+            backVertex(out, x1, y1);
+            backVertex(out, x0, y1);
         }
 
-        g.dispose();
-        return image;
-    }
-
-    /** The slim "your place" plate under the screen. */
-    private static BufferedImage renderSelfImage(String type, int rank, long score, String epoch) {
-        BufferedImage image = new BufferedImage(SELF_TEX_W, SELF_TEX_H, BufferedImage.TYPE_INT_RGB);
-        Graphics2D g = image.createGraphics();
-        g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
-        g.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING, RenderingHints.VALUE_TEXT_ANTIALIAS_ON);
-        g.setPaint(new GradientPaint(0, 0, new Color(0x131E33), 0, SELF_TEX_H, new Color(0x0A111E)));
-        g.fillRect(0, 0, SELF_TEX_W, SELF_TEX_H);
-
-        Color accent = rank == 1 ? new Color(0xFFFFD166)
-                : rank <= 3 ? new Color(0xFFFFC04D) : new Color(accent(type));
-        g.setColor(accent);
-        g.fillRect(0, 0, 8, SELF_TEX_H);
-
-        g.setFont(bold().deriveFont(36F));
-        String left = "ВЫ: " + rank + "-е место";
-        int x = 46;
-        int baseline = 68;
-        g.setColor(new Color(0xFFA8BBD8));
-        g.drawString(left, x, baseline);
-        FontMetrics fm = g.getFontMetrics();
-        x += fm.stringWidth(left) + 26;
-
-        g.setColor(accent);
-        String amount = scoreText(type, score);
-        if (epoch != null && !epoch.isBlank()) amount = epoch + " | " + amount;
-        g.drawString("· " + amount, x, baseline);
-
-        g.setFont(bold().deriveFont(22F));
-        g.setColor(new Color(mix(0xFF5F7FA8, accent(type), 0.32F)));
-        String right = switch (type) {
-            case LeaderboardPayload.WEALTH -> "баланс глюонов";
-            case LeaderboardPayload.ONLINE -> "время в игре";
-            default -> "";
-        };
-        if (!right.isEmpty()) {
-            FontMetrics rf = g.getFontMetrics();
-            g.drawString(right, SELF_TEX_W - 46 - rf.stringWidth(right), baseline);
+        private void backVertex(VertexConsumer out, float x, float y) {
+            out.vertex(plane, x, y, BACK_Z)
+                    .color(BACK_COLOR)
+                    .uv(0.5F, 0.5F)
+                    .overlayCoords(OverlayTexture.NO_OVERLAY)
+                    .uv2(0xF000F0)
+                    .normal(0.0F, 0.0F, side)
+                    .endVertex();
         }
 
-        g.dispose();
-        return image;
+        private void quadVertex(VertexConsumer out, float x, float y, int color) {
+            out.vertex(plane, x, y, QUAD_Z)
+                    .color(color)
+                    .uv(0.5F, 0.5F)
+                    .overlayCoords(OverlayTexture.NO_OVERLAY)
+                    .uv2(0xF000F0)
+                    .normal(0.0F, 0.0F, side)
+                    .endVertex();
+        }
+
+        private void drawFace(Face face) {
+            ResourceLocation location = skin(face.player);
+            VertexConsumer out = buffer.getBuffer(skinType(location));
+            float x = face.x;
+            float y = face.y;
+            float size = face.size;
+            for (int layer = 0; layer <= 1; layer++) {
+                float u0 = (8 + 32 * layer) / 64.0F;
+                float u1 = u0 + 8.0F / 64.0F;
+                float v0 = 8.0F / 64.0F;
+                float v1 = v0 + 8.0F / 64.0F;
+                faceVertex(out, x, y, u0, v0);
+                faceVertex(out, x + size, y, u1, v0);
+                faceVertex(out, x + size, y + size, u1, v1);
+                faceVertex(out, x, y + size, u0, v1);
+            }
+        }
+
+        private void faceVertex(VertexConsumer out, float x, float y, float u, float v) {
+            out.vertex(plane, x, y, FACE_Z)
+                    .color(255, 255, 255, 255)
+                    .uv(u, v)
+                    .overlayCoords(OverlayTexture.NO_OVERLAY)
+                    .uv2(0xF000F0)
+                    .normal(0.0F, 0.0F, side)
+                    .endVertex();
+        }
+
+        private void drawLabel(Label entry) {
+            Font font = Minecraft.getInstance().font;
+            Style style = entry.bold ? BoardFonts.heading() : BoardFonts.body();
+            MutableComponent line = Component.literal(entry.value).withStyle(style);
+            int limit = (int) (entry.width / entry.size);
+            if (font.width(line) > limit) {
+                int ellipsis = font.width(Component.literal("…").withStyle(style));
+                FormattedText clipped = font.substrByWidth(line, Math.max(0, limit - ellipsis));
+                line = Component.literal(clipped.getString() + "…").withStyle(style);
+            }
+            float factor = entry.align == 1 ? 0.5F : entry.align == 2 ? 1.0F : 0.0F;
+            float left = entry.x + (entry.width - font.width(line) * entry.size) * factor;
+            Matrix4f glyphs = new Matrix4f(plane)
+                    .translate(left, entry.y, TEXT_Z)
+                    .scale(entry.size, entry.size, 1.0F);
+            font.drawInBatch(line, 0.0F, 0.0F, entry.color, false, glyphs,
+                    buffer, Font.DisplayMode.NORMAL, 0, 0xF000F0);
+        }
     }
 
-    private static void drawCentered(Graphics2D g, String text, int cx, int baseline) {
-        FontMetrics fm = g.getFontMetrics();
-        g.drawString(text, cx - fm.stringWidth(text) / 2, baseline);
+    private static final class Quad {
+        final float x0, y0, x1, y1, x2, y2, x3, y3;
+        final int c0, c1, c2, c3;
+
+        Quad(float x0, float y0, float x1, float y1, float x2, float y2, float x3, float y3,
+             int c0, int c1, int c2, int c3) {
+            this.x0 = x0; this.y0 = y0;
+            this.x1 = x1; this.y1 = y1;
+            this.x2 = x2; this.y2 = y2;
+            this.x3 = x3; this.y3 = y3;
+            this.c0 = c0; this.c1 = c1; this.c2 = c2; this.c3 = c3;
+        }
     }
 
-    private static synchronized Font regular() {
-        if (font == null) font = load("/assets/coint_ui/fonts/Inter-Regular.ttf", Font.PLAIN);
-        return font;
+    private static final class Face {
+        final UUID player;
+        final float x, y, size;
+
+        Face(UUID player, float x, float y, float size) {
+            this.player = player;
+            this.x = x;
+            this.y = y;
+            this.size = size;
+        }
     }
 
-    private static synchronized Font bold() {
-        if (fontBold == null) fontBold = load("/assets/coint_ui/fonts/Inter-SemiBold.ttf", Font.BOLD);
-        return fontBold;
-    }
+    private static final class Label {
+        final String value;
+        final int x, y, width, color, align;
+        final float size;
+        final boolean bold;
 
-    private static Font load(String path, int style) {
-        try (InputStream in = LeaderboardRenderer.class.getResourceAsStream(path)) {
-            if (in != null) return Font.createFont(Font.TRUETYPE_FONT, in).deriveFont(style);
-        } catch (Throwable ignored) { }
-        return new Font("SansSerif", style, 24);
+        Label(String value, int x, int y, int width, float size, int color,
+              boolean bold, int align) {
+            this.value = value;
+            this.x = x;
+            this.y = y;
+            this.width = width;
+            this.size = size;
+            this.color = color;
+            this.bold = bold;
+            this.align = align;
+        }
     }
 }

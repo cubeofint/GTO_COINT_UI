@@ -43,6 +43,7 @@ public final class StructureCommand {
 
     public static LiteralArgumentBuilder<CommandSourceStack> subtree() {
         return Commands.literal("structure")
+                .requires(src -> src.hasPermission(2))
                 .then(Commands.literal("export")
                         .executes(StructureCommand::exportSelection)
                         .then(Commands.argument("from", BlockPosArgument.blockPos())

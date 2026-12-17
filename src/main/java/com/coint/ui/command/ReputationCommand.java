@@ -19,6 +19,7 @@ public final class ReputationCommand {
 
     public static LiteralArgumentBuilder<CommandSourceStack> subtree() {
         return Commands.literal("rep")
+                .requires(src -> src.hasPermission(2))
                 .executes(ReputationCommand::help)
                 .then(Commands.literal("rate")
                         .then(Commands.argument("token", StringArgumentType.word())

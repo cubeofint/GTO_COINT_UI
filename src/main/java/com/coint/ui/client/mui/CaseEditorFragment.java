@@ -51,12 +51,14 @@ import java.util.Map;
  * Graphical case editor (OP 2, opened by {@code /coint cases editor}).
  *
  * <p>Dropdown of case cards, editable display name/grade, reward pool with item/cosmetic/privilege
- * kinds, EMI item search, explicit loot rarity, weights/quantities and privilege duration. Edits
- * are a client draft saved to the server with "СОХРАНИТЬ".</p>
+ * kinds, EMI item search, explicit loot rarity, drop percentage/quantities and privilege duration.
+ * Edits are a client draft saved to the server with "СОХРАНИТЬ".</p>
  */
 public final class CaseEditorFragment extends Fragment {
     private static final float PANEL_W = 1500F, PANEL_H = 860F;
     private static final int REWARDS_PER_PAGE = 6;
+    private static final double CAP_MYSTICAL = CaseDefinition.DEFAULT_MYSTICAL_PCT;
+    private static final double CAP_LEGENDARY = CaseDefinition.DEFAULT_LEGENDARY_PCT;
     private static final int WHITE = 0xFFFFFFFF;
     private static final int MUTED = 0xFF8FA4C8;
     private static final int DIM = 0xFFA9BEE2;
@@ -85,7 +87,9 @@ public final class CaseEditorFragment extends Fragment {
     private ItemStack editCosmetic = ItemStack.EMPTY;
     private String editPrivilege = "";
     private String editDays = "30";
-    private String editWeight = "1";
+    private String editPercent = "1";
+    private String editMysticalPct = "1.5";
+    private String editLegendaryPct = "8";
     private String editMin = "1";
     private String editMax = "1";
     private String editRarity = "common";
@@ -99,7 +103,9 @@ public final class CaseEditorFragment extends Fragment {
     private TextView statusView;
     private TextView saveLabel;
     private EditText nameField;
-    private EditText weightField;
+    private EditText percentField;
+    private EditText mysticalPctField;
+    private EditText legendaryPctField;
     private EditText minField;
     private EditText maxField;
     private EditText daysField;
@@ -324,6 +330,11 @@ public final class CaseEditorFragment extends Fragment {
         label(panel, "РЕДАКТОР КЕЙСОВ", 24F, GOLD, MuiUi.alumniBold(), 24F, 12F, 760F, 32F);
         label(panel, "Карточки кейсов · предметы / косметика / привилегии · сохраняется в config/coint_ui/cases.json",
                 13F, MUTED, MuiUi.alumni(), 24F, 44F, 1000F, 18F);
+        AbsoluteLayout createBtn = button(panel, "СОЗДАТЬ КЕЙС",
+                190F, 42F, PANEL_W - 558F, 12F, false, this::openCreateCaseDialog);
+        if (createBtn.getChildCount() > 0 && createBtn.getChildAt(0) instanceof TextView tv) {
+            tv.setTextColor(WHITE);
+        }
         AbsoluteLayout saveBtn = button(panel, dirty ? "СОХРАНИТЬ *" : "СОХРАНИТЬ",
                 190F, 42F, PANEL_W - 348F, 12F, true, this::save);
         if (saveBtn.getChildCount() > 0 && saveBtn.getChildAt(0) instanceof TextView tv) saveLabel = tv;
@@ -390,8 +401,15 @@ public final class CaseEditorFragment extends Fragment {
         label(info, "Наград: " + (def == null ? 0 : def.pool.size())
                         + "  ·  предметы " + counts[0] + " · косметика " + counts[1] + " · привилегии " + counts[2],
                 11.5F, WHITE, MuiUi.alumni(), 14F, 7F, 384F, 18F);
-        button(info, "РЕДКОСТЬ КЕЙСА: " + (def == null ? "—" : CaseCatalog.gradeLabel(def.grade)) + "  ▼",
-                384F, 28F, 14F, 30F, false, this::openCaseGradePicker);
+        button(info, "РЕДКОСТЬ: " + (def == null ? "—" : CaseCatalog.gradeLabel(def.grade)) + "  ▼",
+                258F, 28F, 14F, 30F, false, this::openCaseGradePicker);
+        boolean guaranteeOn = def != null && def.guarantee;
+        AbsoluteLayout guaranteeBtn = button(info,
+                def == null ? "ГАРАНТ: —" : (guaranteeOn ? "ГАРАНТ: ВКЛ" : "ГАРАНТ: ВЫКЛ"),
+                122F, 28F, 276F, 30F, false, this::toggleGuarantee);
+        if (guaranteeBtn.getChildCount() > 0 && guaranteeBtn.getChildAt(0) instanceof TextView gtv) {
+            gtv.setTextColor(def == null ? MUTED : (guaranteeOn ? 0xFF4ADE80 : MUTED));
+        }
         panel.addView(info, at(412F, 68F, 1064F, 72F));
     }
 
@@ -438,8 +456,15 @@ public final class CaseEditorFragment extends Fragment {
                 CaseDefinition.Reward reward = list.get(index);
                 boolean selected = index == selectedReward;
                 AbsoluteLayout row = new AbsoluteLayout(ctx);
-                GradientDrawable rbg = MuiUi.solid(selected ? 0x332168FF : 0x1604101F, d(8));
-                if (selected) rbg.setStroke(Math.max(1, d(1)), CYAN);
+                int rowRarityColor = CaseCatalog.rewardColor(reward == null ? "common" : effectiveRarity(reward, def));
+                GradientDrawable rbg = new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,
+                        new int[]{
+                                blend(rowRarityColor, 0xFF0C1830, selected ? 0.58F : 0.76F),
+                                blend(rowRarityColor, 0xFF05090F, selected ? 0.78F : 0.90F)
+                        });
+                rbg.setCornerRadius(d(8));
+                rbg.setStroke(Math.max(1, d(selected ? 3 : 2)),
+                        selected ? rowRarityColor : withAlpha(rowRarityColor, 0xCC));
                 row.setBackground(rbg);
                 row.setClickable(true);
                 attachRewardTooltip(row, reward);
@@ -456,11 +481,15 @@ public final class CaseEditorFragment extends Fragment {
                         } else {
                             ItemIcons.apply(icon, stack);
                         }
-                        row.addView(icon, at(46F, 46F, 10F, 15F));
+                        boolean rowPrivilege = CaseCatalog.KIND_PRIVILEGE.equals(CaseCatalog.rewardKind(reward));
+                        float rowIcon = rowPrivilege ? 52F : 46F;
+                        row.addView(icon, at(rowIcon, rowIcon,
+                                33F - rowIcon / 2F, 38F - rowIcon / 2F));
                     }
 
                     String rarity = effectiveRarity(reward, def);
-                    TextView idx = MuiUi.text(ctx, "#" + (index + 1), fs(13F), MUTED, MuiUi.alumniBold());
+                    int rarityText = blend(rowRarityColor, 0xFFFFFFFF, 0.30F);
+                    TextView idx = MuiUi.text(ctx, "#" + (index + 1), fs(13F), rarityText, MuiUi.alumniBold());
                     idx.setGravity(Gravity.CENTER);
                     row.addView(idx, at(38F, 20F, 62F, 8F));
 
@@ -475,7 +504,7 @@ public final class CaseEditorFragment extends Fragment {
                     meta.setSingleLine(true);
                     row.addView(meta, at(430F, 18F, 104F, 32F));
 
-                    TextView chance = MuiUi.text(ctx, chanceLabel(reward, def), fs(11.5F), CYAN, MuiUi.alumniBold());
+                    TextView chance = MuiUi.text(ctx, chanceLabel(reward, def), fs(11.5F), rarityText, MuiUi.alumniBold());
                     chance.setGravity(Gravity.END | Gravity.CENTER_VERTICAL);
                     row.addView(chance, at(110F, 20F, 552F, 30F));
                 }
@@ -548,6 +577,199 @@ public final class CaseEditorFragment extends Fragment {
         return String.format(Locale.ROOT, pct >= 10 ? "%.0f%%" : pct >= 1 ? "%.1f%%" : "%.2f%%", pct);
     }
 
+    private static String percentInput(CaseDefinition.Reward reward, CaseDefinition def) {
+        if (reward == null || def == null) return "";
+        int total = 0;
+        if (def.pool != null) {
+            for (CaseDefinition.Reward r : def.pool) {
+                if (r != null && r.weight > 0) total += r.weight;
+            }
+        }
+        if (total <= 0 || reward.weight <= 0) return "";
+        double pct = 100.0 * reward.weight / total;
+        String s = String.format(Locale.ROOT, "%.4f", pct);
+        while (s.endsWith("0")) s = s.substring(0, s.length() - 1);
+        if (s.endsWith(".")) s = s.substring(0, s.length() - 1);
+        return s;
+    }
+
+    private static double parsePercent(String value) {
+        if (value == null) return -1D;
+        String s = value.trim().replace(',', '.');
+        if (s.endsWith("%")) s = s.substring(0, s.length() - 1).trim();
+        try {
+            double d = Double.parseDouble(s);
+            return Double.isFinite(d) ? d : -1D;
+        } catch (Throwable ignored) {
+            return -1D;
+        }
+    }
+
+    private static double rarityCap(CaseDefinition def, String rarity) {
+        if (def == null) return -1D;
+        if ("mystical".equals(rarity)) return safeCategoryCap(def.mysticalPct, CAP_MYSTICAL);
+        if ("legendary".equals(rarity)) return safeCategoryCap(def.legendaryPct, CAP_LEGENDARY);
+        return -1D;
+    }
+
+    private static double safeCategoryCap(double value, double fallback) {
+        return Double.isFinite(value) && value > 0D && value < 100D ? value : fallback;
+    }
+
+    private static int[] distributeProportional(int total, List<Integer> weights) {
+        int n = weights.size();
+        int[] out = new int[n];
+        if (n == 0) return out;
+        if (total <= n) {
+            for (int i = 0; i < n; i++) out[i] = 1;
+            return out;
+        }
+        int extra = total - n;
+        long sum = 0L;
+        for (int w : weights) sum += Math.max(1, w);
+        double[] frac = new double[n];
+        int used = 0;
+        for (int i = 0; i < n; i++) {
+            out[i] = 1;
+            double exact = sum <= 0L ? (double) extra / n
+                    : (double) extra * Math.max(1, weights.get(i)) / sum;
+            int add = (int) Math.floor(exact);
+            out[i] += add;
+            used += add;
+            frac[i] = exact - add;
+        }
+        int rem = extra - used;
+        if (rem > 0) {
+            List<Integer> order = new ArrayList<>();
+            for (int i = 0; i < n; i++) order.add(i);
+            order.sort((a, b) -> {
+                int cmp = Double.compare(frac[b], frac[a]);
+                return cmp != 0 ? cmp : Integer.compare(a, b);
+            });
+            for (int k = 0; k < rem && k < n; k++) out[order.get(k)]++;
+        }
+        return out;
+    }
+
+    /**
+     * Keeps rarity groups at the per-case category limits (defaults: mystical 1.5%,
+     * legendary 8%; both are editable in the editor). Other rewards are the denominator;
+     * each group weight is solved to hit its category limit exactly. With requestedPct >= 0
+     * the edited reward keeps that share (clamped to the category limit and to leaving at
+     * least weight 1 for every other reward in the group); otherwise existing group ratios
+     * are preserved (used after duplicating a reward).
+     */
+    private boolean normalizeCappedGroup(CaseDefinition def, int selectedIndex,
+                                         double requestedPct, boolean showErrors) {
+        if (def == null || def.pool == null || def.pool.isEmpty()) return true;
+        if (selectedIndex < 0 || selectedIndex >= def.pool.size()) return true;
+        if (def.pool.get(selectedIndex) == null) return true;
+
+        double mystCap = safeCategoryCap(def.mysticalPct, CAP_MYSTICAL);
+        double legCap = safeCategoryCap(def.legendaryPct, CAP_LEGENDARY);
+        List<Integer> mystIdx = new ArrayList<>();
+        List<Integer> legIdx = new ArrayList<>();
+        List<Integer> otherIdx = new ArrayList<>();
+        for (int i = 0; i < def.pool.size(); i++) {
+            CaseDefinition.Reward r = def.pool.get(i);
+            if (r == null) continue;
+            String rarity = effectiveRarity(r, def);
+            if ("mystical".equals(rarity)) mystIdx.add(i);
+            else if ("legendary".equals(rarity)) legIdx.add(i);
+            else otherIdx.add(i);
+        }
+        boolean hasCaps = !mystIdx.isEmpty() || !legIdx.isEmpty();
+        // Without non-capped rewards there is nothing to fill 100% around the limits.
+        if (hasCaps && otherIdx.isEmpty()) return true;
+        if (!hasCaps && otherIdx.size() <= 1) {
+            if (!otherIdx.isEmpty()) def.pool.get(otherIdx.get(0)).weight = 10_000;
+            return true;
+        }
+
+        long total = 10_000L;
+        while (true) {
+            long m = mystIdx.isEmpty() ? 0L : Math.max(1L,
+                    Math.round(total * mystCap / 100.0D));
+            long l = legIdx.isEmpty() ? 0L : Math.max(1L,
+                    Math.round(total * legCap / 100.0D));
+            if (m >= mystIdx.size() && l >= legIdx.size()
+                    && total - m - l >= otherIdx.size()) break;
+            total *= 2L;
+            if (total > 5_000_000L) {
+                return fail(showErrors, "Слишком много наград для расчёта процентов");
+            }
+        }
+        int mystTarget = mystIdx.isEmpty() ? 0 : (int) Math.max(1L,
+                Math.round(total * mystCap / 100.0D));
+        int legTarget = legIdx.isEmpty() ? 0 : (int) Math.max(1L,
+                Math.round(total * legCap / 100.0D));
+        int otherTarget = (int) total - mystTarget - legTarget;
+        if (!assignNormalizedGroup(def, mystIdx, mystTarget, selectedIndex, requestedPct,
+                mystCap, total, showErrors)) return false;
+        if (!assignNormalizedGroup(def, legIdx, legTarget, selectedIndex, requestedPct,
+                legCap, total, showErrors)) return false;
+        if (!assignNormalizedGroup(def, otherIdx, otherTarget, selectedIndex, requestedPct,
+                0D, total, showErrors)) return false;
+        return true;
+    }
+
+    private boolean assignNormalizedGroup(CaseDefinition def, List<Integer> idx, int target,
+                                          int selectedIndex, double requestedPct, double cap,
+                                          long total, boolean showErrors) {
+        if (idx.isEmpty()) return true;
+        int n = idx.size();
+        if (target < n) {
+            return fail(showErrors, "Слишком много лотов в категории для лимита "
+                    + (cap > 0D ? capLabel(cap) + "%" : "шансов"));
+        }
+        if (n == 1) {
+            def.pool.get(idx.get(0)).weight = target;
+            return true;
+        }
+        int selectedPos = idx.indexOf(selectedIndex);
+        if (selectedPos >= 0 && requestedPct >= 0D) {
+            int maxSelected = target - (n - 1);
+            double wanted = requestedPct;
+            if (cap > 0D) wanted = Math.min(cap, wanted);
+            wanted = Math.max(0.0001D, wanted);
+            long desired = Math.round(total * wanted / 100.0D);
+            if (desired < 1L) desired = 1L;
+            if (desired > maxSelected) desired = maxSelected;
+            if (desired > 1_000_000L) return fail(showErrors, "Слишком большой вес награды");
+            def.pool.get(selectedIndex).weight = (int) desired;
+            int remaining = target - (int) desired;
+            List<Integer> others = new ArrayList<>();
+            List<Integer> weights = new ArrayList<>();
+            for (int i : idx) {
+                if (i == selectedIndex) continue;
+                others.add(i);
+                CaseDefinition.Reward r = def.pool.get(i);
+                weights.add(r == null ? 1 : Math.max(1, r.weight));
+            }
+            int[] ws = distributeProportional(remaining, weights);
+            for (int k = 0; k < others.size(); k++) {
+                CaseDefinition.Reward r = def.pool.get(others.get(k));
+                if (r != null) r.weight = ws[k];
+            }
+        } else {
+            List<Integer> weights = new ArrayList<>();
+            for (int i : idx) {
+                CaseDefinition.Reward r = def.pool.get(i);
+                weights.add(r == null ? 1 : Math.max(1, r.weight));
+            }
+            int[] ws = distributeProportional(target, weights);
+            for (int k = 0; k < idx.size(); k++) {
+                CaseDefinition.Reward r = def.pool.get(idx.get(k));
+                if (r != null) r.weight = ws[k];
+            }
+        }
+        return true;
+    }
+
+    private static String capLabel(double cap) {
+        return cap == Math.rint(cap) ? String.valueOf((int) cap) : String.valueOf(cap);
+    }
+
     private void buildEditorPanel(AbsoluteLayout panel) {
         AbsoluteLayout ed = new AbsoluteLayout(ctx);
         GradientDrawable ebg = MuiUi.solid(0x3304101F, d(12));
@@ -587,7 +809,10 @@ public final class CaseEditorFragment extends Fragment {
             ImageDrawable artDrawable = pArt == null ? null : resourceImage(pArt);
             if (artDrawable != null) pIcon.setImageDrawable(artDrawable);
             else ItemIcons.apply(pIcon, previewStack);
-            preview.addView(pIcon, at(54F, 54F, 10F, 10F));
+            boolean previewPrivilege = CaseCatalog.KIND_PRIVILEGE.equals(CaseCatalog.rewardKind(current));
+            float previewIcon = previewPrivilege ? 62F : 54F;
+            preview.addView(pIcon, at(previewIcon, previewIcon,
+                    37F - previewIcon / 2F, 37F - previewIcon / 2F));
         } else {
             TextView dash = MuiUi.text(ctx, "—", fs(28F), MUTED, MuiUi.alumniBold());
             dash.setGravity(Gravity.CENTER);
@@ -634,13 +859,16 @@ public final class CaseEditorFragment extends Fragment {
             ed.addView(b, at(220F, 32F, 18F + i * 232F, 44F));
         }
 
-        weightField = null;
+        percentField = null;
+        mysticalPctField = null;
+        legendaryPctField = null;
         minField = null;
         maxField = null;
         daysField = null;
         if (kind == EditKind.ITEM) buildItemForm(ed);
         else if (kind == EditKind.COSMETIC) buildCosmeticForm(ed);
         else buildPrivilegeForm(ed);
+        buildCategoryLimitFields(ed);
 
         button(ed, "ПРИМЕНИТЬ", 220F, 42F, 18F, 516F, true, () -> {
             syncFields();
@@ -655,8 +883,43 @@ public final class CaseEditorFragment extends Fragment {
             }
         });
         label(ed, "Изменения применяются к черновику кнопкой «Применить» или при сохранении.\n"
-                        + "Сервер проверит предметы, косметику, привилегии, редкость и веса.",
+                        + "Шанс задаётся в процентах; лимиты категорий — вручную, вес пересчитывается автоматически.",
                 11.5F, MUTED, MuiUi.alumni(), 18F, 570F, 696F, 50F);
+    }
+
+    private void buildCategoryLimitFields(AbsoluteLayout ed) {
+        CaseDefinition def = currentCase();
+        if (def == null) return;
+        if (editMysticalPct == null || editMysticalPct.isBlank()) {
+            editMysticalPct = formatPercentValue(def.mysticalPct);
+        }
+        if (editLegendaryPct == null || editLegendaryPct.isBlank()) {
+            editLegendaryPct = formatPercentValue(def.legendaryPct);
+        }
+        label(ed, "ЛИМИТ МИФИК, %", 11.5F, MUTED, MuiUi.alumniBold(),
+                18F, 430F, 120F, 16F);
+        mysticalPctField = field(ed, "1.5", editMysticalPct, 90F, 34F, 18F, 448F);
+        mysticalPctField.addTextChangedListener(new SimpleWatcher(() -> {
+            editMysticalPct = text(mysticalPctField);
+            markFormEdited();
+        }));
+        label(ed, "ЛИМИТ ЛЕГЕНД, %", 11.5F, MUTED, MuiUi.alumniBold(),
+                122F, 430F, 140F, 16F);
+        legendaryPctField = field(ed, "8", editLegendaryPct, 90F, 34F, 122F, 448F);
+        legendaryPctField.addTextChangedListener(new SimpleWatcher(() -> {
+            editLegendaryPct = text(legendaryPctField);
+            markFormEdited();
+        }));
+        label(ed, "Ручной лимит категории: веса пересчитываются по «Применить» или «Сохранить»",
+                11F, MUTED, MuiUi.alumni(), 226F, 448F, 510F, 34F);
+    }
+
+    private static String formatPercentValue(double value) {
+        if (!Double.isFinite(value) || value <= 0D) return "0";
+        String s = String.format(Locale.ROOT, "%.4f", value);
+        while (s.endsWith("0")) s = s.substring(0, s.length() - 1);
+        if (s.endsWith(".")) s = s.substring(0, s.length() - 1);
+        return s;
     }
 
     private void buildItemForm(AbsoluteLayout ed) {
@@ -669,9 +932,9 @@ public final class CaseEditorFragment extends Fragment {
         button(ed, "ИЗ РУКИ", 160F, 36F, 356F, 224F, false, this::pickHeldItem);
         label(ed, "NBT сохраняется", 11.5F, MUTED, MuiUi.alumni(), 528F, 224F, 184F, 36F);
 
-        label(ed, "ВЕС", 12F, MUTED, MuiUi.alumniBold(), 18F, 284F, 60F, 16F);
-        weightField = field(ed, "1", editWeight, 96F, 34F, 18F, 302F);
-        weightField.addTextChangedListener(new SimpleWatcher(() -> { editWeight = text(weightField); markFormEdited(); }));
+        label(ed, "ШАНС, %", 12F, MUTED, MuiUi.alumniBold(), 18F, 284F, 110F, 16F);
+        percentField = field(ed, "0.15", editPercent, 96F, 34F, 18F, 302F);
+        percentField.addTextChangedListener(new SimpleWatcher(() -> { editPercent = text(percentField); markFormEdited(); }));
         label(ed, "MIN", 12F, MUTED, MuiUi.alumniBold(), 134F, 284F, 60F, 16F);
         minField = field(ed, "1", editMin, 82F, 34F, 134F, 302F);
         minField.addTextChangedListener(new SimpleWatcher(() -> { editMin = text(minField); markFormEdited(); }));
@@ -700,9 +963,9 @@ public final class CaseEditorFragment extends Fragment {
         }
         label(ed, id, 12F, MUTED, MuiUi.alumni(), 18F, 272F, 696F, 20F);
 
-        label(ed, "ВЕС", 12F, MUTED, MuiUi.alumniBold(), 18F, 300F, 60F, 16F);
-        weightField = field(ed, "1", editWeight, 96F, 34F, 18F, 318F);
-        weightField.addTextChangedListener(new SimpleWatcher(() -> { editWeight = text(weightField); markFormEdited(); }));
+        label(ed, "ШАНС, %", 12F, MUTED, MuiUi.alumniBold(), 18F, 300F, 110F, 16F);
+        percentField = field(ed, "0.15", editPercent, 96F, 34F, 18F, 318F);
+        percentField.addTextChangedListener(new SimpleWatcher(() -> { editPercent = text(percentField); markFormEdited(); }));
         label(ed, "Количество: 1 (разблокировка в меню косметики)", 12F, MUTED, MuiUi.alumni(),
                 134F, 318F, 500F, 34F);
         buildRarityRow(ed, 366F);
@@ -712,10 +975,10 @@ public final class CaseEditorFragment extends Fragment {
         label(ed, "ПРИВИЛЕГИЯ (LuckPerms-группа)", 12F, MUTED, MuiUi.alumniBold(), 18F, 174F, 500F, 16F);
         List<Privilege> options = new ArrayList<>();
         for (Privilege p : Privilege.values()) {
-            if (p == Privilege.PLAYER) continue;
+            if (p == Privilege.PLAYER || p == Privilege.PREMIUM) continue;
             options.add(p);
         }
-        // Show paid tiers from Singularity down to Thorium, then Premium if present.
+        // Paid privilege tiers from Singularity down to Thorium (Premium is full battle-pass access).
         options.sort((a, b) -> Integer.compare(b.weight, a.weight));
         int cols = 4;
         float bw = 166F, bh = 32F, gap = 6F;
@@ -759,9 +1022,9 @@ public final class CaseEditorFragment extends Fragment {
         label(ed, preview, 13F, CYAN, MuiUi.alumni(), 130F, y + 18F, 580F, 34F);
 
         float rowY = y + 62F;
-        label(ed, "ВЕС", 12F, MUTED, MuiUi.alumniBold(), 18F, rowY, 60F, 16F);
-        weightField = field(ed, "1", editWeight, 96F, 34F, 18F, rowY + 18F);
-        weightField.addTextChangedListener(new SimpleWatcher(() -> { editWeight = text(weightField); markFormEdited(); }));
+        label(ed, "ШАНС, %", 12F, MUTED, MuiUi.alumniBold(), 18F, rowY, 110F, 16F);
+        percentField = field(ed, "0.15", editPercent, 96F, 34F, 18F, rowY + 18F);
+        percentField.addTextChangedListener(new SimpleWatcher(() -> { editPercent = text(percentField); markFormEdited(); }));
         buildRarityRow(ed, rowY, 134F);
     }
 
@@ -773,7 +1036,6 @@ public final class CaseEditorFragment extends Fragment {
             case "quantum" -> "Откаты команды выключены и доступен полёт · от 1 890 кварков / мес";
             case "fusion" -> "Бессмертие и настройка цвета сообщений в ЛК · от 2 990 кварков / мес";
             case "singularity" -> "//dset (креатив для декора), /vanish, /tpl и свой префикс · от 4 490 кварков / мес";
-            case "premium" -> "Премиум-привилегия";
             default -> "";
         };
     }
@@ -815,7 +1077,11 @@ public final class CaseEditorFragment extends Fragment {
         editCosmetic = ItemStack.EMPTY;
         editPrivilege = "";
         editDays = "30";
-        editWeight = "1";
+        editPercent = "1";
+        editMysticalPct = formatPercentValue(def == null ? CAP_MYSTICAL
+                : safeCategoryCap(def.mysticalPct, CAP_MYSTICAL));
+        editLegendaryPct = formatPercentValue(def == null ? CAP_LEGENDARY
+                : safeCategoryCap(def.legendaryPct, CAP_LEGENDARY));
         editMin = "1";
         editMax = "1";
         editRarity = "common";
@@ -832,7 +1098,7 @@ public final class CaseEditorFragment extends Fragment {
                 editPrivilege = CaseCatalog.normalizePrivilegeKey(r.privilege);
                 editDays = String.valueOf(r.days);
             }
-            editWeight = String.valueOf(Math.max(1, r.weight));
+            editPercent = percentInput(r, def);
             editMin = String.valueOf(Math.max(1, r.min));
             editMax = String.valueOf(Math.max(r.min, r.max));
             editRarity = effectiveRarity(r, def);
@@ -845,7 +1111,9 @@ public final class CaseEditorFragment extends Fragment {
             CaseDefinition def = currentCase();
             if (def != null) def.name = text(nameField);
         }
-        if (weightField != null) editWeight = text(weightField);
+        if (percentField != null) editPercent = text(percentField);
+        if (mysticalPctField != null) editMysticalPct = text(mysticalPctField);
+        if (legendaryPctField != null) editLegendaryPct = text(legendaryPctField);
         if (minField != null) editMin = text(minField);
         if (maxField != null) editMax = text(maxField);
         if (daysField != null) editDays = text(daysField);
@@ -860,14 +1128,57 @@ public final class CaseEditorFragment extends Fragment {
 
     private boolean applyForm(boolean showErrors) {
         syncFields();
+        CaseDefinition def = currentCase();
+        if (def == null) return fail(showErrors, "Нет выбранного кейса");
         CaseDefinition.Reward current = selectedRewardObj();
         if (current == null) return fail(showErrors, "Выбери награду слева");
-        int weight = parseInt(editWeight, -1);
-        if (weight < 1 || weight > 1_000_000) return fail(showErrors, "Вес: целое число 1..1 000 000");
+        double mystPct = parsePercent(editMysticalPct);
+        if (mystPct <= 0D || mystPct > 95D) {
+            return fail(showErrors, "Лимит мифической категории: больше 0 и не больше 95%");
+        }
+        double legPct = parsePercent(editLegendaryPct);
+        if (legPct <= 0D || legPct > 95D) {
+            return fail(showErrors, "Лимит легендарной категории: больше 0 и не больше 95%");
+        }
+        if (mystPct + legPct >= 99.9D) {
+            return fail(showErrors, "Сумма лимитов мифической и легендарной категорий должна быть меньше 100%");
+        }
+        def.mysticalPct = mystPct;
+        def.legendaryPct = legPct;
+        double pct = parsePercent(editPercent);
+        if (pct <= 0D || pct > 100D) return fail(showErrors, "Шанс: число больше 0 и не больше 100");
         String rarity = editRarity == null ? "" : editRarity.trim().toLowerCase(Locale.ROOT);
         boolean rarityOk = false;
         for (String allowed : CaseCatalog.RARITIES) if (allowed.equals(rarity)) rarityOk = true;
         if (!rarityOk) return fail(showErrors, "Выбери редкость лута");
+        boolean capped = rarityCap(def, rarity) > 0D;
+        int weight = Math.max(1, current.weight);
+        if (!capped) {
+            int totalWeight = 0;
+            for (CaseDefinition.Reward r : rewards()) if (r != null && r.weight > 0) totalWeight += r.weight;
+            int oldWeight = Math.max(0, current.weight);
+            int othersWeight = Math.max(0, totalWeight - oldWeight);
+            if (othersWeight <= 0) {
+                if (Math.abs(pct - 100D) > 0.0005D) {
+                    return fail(showErrors, "В пуле одна награда — её шанс всегда 100%");
+                }
+                weight = Math.max(1, oldWeight);
+            } else if (pct >= 100D) {
+                return fail(showErrors, "Шанс должен быть меньше 100% — остальные награды тоже имеют вес");
+            } else {
+                double oldPct = 100.0 * oldWeight / totalWeight;
+                if (Math.abs(pct - oldPct) < 0.00005D) {
+                    weight = Math.max(1, oldWeight);
+                } else {
+                    long rounded = Math.round(othersWeight * pct / (100D - pct));
+                    if (rounded < 1L) rounded = 1L;
+                    if (rounded > 1_000_000L) {
+                        return fail(showErrors, "Шанс слишком большой для текущих весов остальных наград");
+                    }
+                    weight = (int) rounded;
+                }
+            }
+        }
         CaseDefinition.Reward next = current.copy();
         next.weight = weight;
         next.rarity = rarity;
@@ -908,14 +1219,20 @@ public final class CaseEditorFragment extends Fragment {
             next.kind = CaseCatalog.KIND_PRIVILEGE;
             next.privilege = key;
             next.days = days;
-            next.item = "minecraft:paper";
+            next.item = CaseCatalog.PRIVILEGE_CARD_ID;
             next.nbt = CaseCatalog.privilegeDisplayNbt(key, days);
             next.min = 1;
             next.max = 1;
         }
         List<CaseDefinition.Reward> list = new ArrayList<>(rewards());
         list.set(selectedReward, next);
-        currentCase().pool = list;
+        List<CaseDefinition.Reward> oldPool = def.pool;
+        def.pool = list;
+        if (!normalizeCappedGroup(def, selectedReward, pct, showErrors)) {
+            def.pool = oldPool;
+            return false;
+        }
+        editPercent = percentInput(next, def);
         dirty = true;
         formPending = false;
         return true;
@@ -976,16 +1293,26 @@ public final class CaseEditorFragment extends Fragment {
 
     private void duplicateReward() {
         UiSounds.click();
-        CaseDefinition.Reward cur = selectedRewardObj();
-        if (cur == null) return;
         syncFields();
         commitFormSilent();
+        CaseDefinition.Reward cur = selectedRewardObj();
+        if (cur == null) return;
         CaseDefinition def = currentCase();
         if (def == null) return;
         CaseDefinition.Reward copy = cur.copy();
         def.pool.add(selectedReward + 1, copy);
         selectedReward = selectedReward + 1;
         rewardPage = selectedReward / REWARDS_PER_PAGE;
+        if (!normalizeCappedGroup(def, selectedReward, -1D, false)) {
+            def.pool.remove(selectedReward);
+            selectedReward = Math.max(0, selectedReward - 1);
+            rewardPage = Math.max(0, Math.min(pages() - 1, rewardPage));
+            loadRewardForm();
+            status = "Недостаточно веса остальных наград для лимита категории";
+            statusColor = RED;
+            rebuild();
+            return;
+        }
         loadRewardForm();
         dirty = true;
         status = "Награда продублирована";
@@ -1051,7 +1378,7 @@ public final class CaseEditorFragment extends Fragment {
 
     private String draftJson() {
         JsonObject root = new JsonObject();
-        root.addProperty("version", 1);
+        root.addProperty("version", 2);
         root.add("cases", GSON.toJsonTree(cases));
         return GSON.toJson(root);
     }
@@ -1064,6 +1391,68 @@ public final class CaseEditorFragment extends Fragment {
     }
 
     /* --------------------------------------------------------------- pickers */
+
+    private void openCreateCaseDialog() {
+        syncFields();
+        commitFormSilent();
+        AbsoluteLayout p = openOverlay(640F, 380F);
+        label(p, "СОЗДАТЬ НОВЫЙ КЕЙС", 21F, GOLD, MuiUi.alumniBold(), 24F, 14F, 560F, 30F);
+        button(p, "X", 40F, 32F, 576F, 12F, false, this::removeActiveOverlay);
+        label(p, "ID (латиница, цифры, _)", 12F, MUTED, MuiUi.alumniBold(), 24F, 70F, 300F, 16F);
+        EditText idField = field(p, "new_case", "", 592F, 36F, 24F, 90F);
+        label(p, "ОТОБРАЖАЕМОЕ НАЗВАНИЕ", 12F, MUTED, MuiUi.alumniBold(), 24F, 140F, 300F, 16F);
+        EditText titleField = field(p, "Новый кейс", "", 592F, 36F, 24F, 160F);
+        TextView error = MuiUi.text(ctx, "", fs(12.5F), RED, MuiUi.alumni());
+        p.addView(error, at(592F, 22F, 24F, 214F));
+        label(p, "После создания добавь награды и выбери редкость кейса. ID нельзя изменить.",
+                11.5F, MUTED, MuiUi.alumni(), 24F, 244F, 592F, 36F);
+        button(p, "СОЗДАТЬ", 200F, 42F, 220F, 310F, true, () -> {
+            String id = text(idField).trim().toLowerCase(Locale.ROOT);
+            String name = text(titleField).trim();
+            if (!id.matches("[a-z0-9_]{1,32}")) {
+                error.setText("ID: латиница, цифры и _ (до 32 символов)");
+                UiSounds.notice();
+                return;
+            }
+            if (findDraftCase(id) != null) {
+                error.setText("Кейс с id «" + id + "» уже существует");
+                UiSounds.notice();
+                return;
+            }
+            if (name.isEmpty()) {
+                error.setText("Введи отображаемое название");
+                UiSounds.notice();
+                return;
+            }
+            if (name.length() > 64) {
+                error.setText("Название длиннее 64 символов");
+                UiSounds.notice();
+                return;
+            }
+            CaseDefinition created = new CaseDefinition();
+            created.id = id;
+            created.name = name;
+            created.grade = "common";
+            created.icon = "";
+            created.image = "";
+            created.hidden = false;
+            created.order = -1;
+            created.rolls = 1;
+            created.guarantee = true;
+            created.pool = new ArrayList<>();
+            cases.add(created);
+            selectedCaseId = id;
+            selectedReward = -1;
+            rewardPage = 0;
+            loadRewardForm();
+            dirty = true;
+            removeActiveOverlay();
+            status = "Кейс «" + name + "» создан — добавь награды и сохрани";
+            statusColor = CYAN;
+            rebuild();
+        });
+        button(p, "ОТМЕНА", 140F, 42F, 452F, 310F, false, this::removeActiveOverlay);
+    }
 
     private void openCasePicker() {
         syncFields();
@@ -1163,6 +1552,20 @@ public final class CaseEditorFragment extends Fragment {
             empty.setGravity(Gravity.CENTER);
             list.addView(empty, at(592F, 100F, 0F, 120F));
         }
+    }
+
+    private void toggleGuarantee() {
+        syncFields();
+        commitFormSilent();
+        CaseDefinition def = currentCase();
+        if (def == null) return;
+        def.guarantee = !def.guarantee;
+        dirty = true;
+        status = def.guarantee
+                ? "Гарант включён: каждое 10-е открытие гарантирует мифическую награду"
+                : "Гарант выключен: шансы считаются по весам без принудительной выдачи";
+        statusColor = CYAN;
+        rebuild();
     }
 
     private void openCaseGradePicker() {
@@ -1648,6 +2051,8 @@ public final class CaseEditorFragment extends Fragment {
                     .withStyle(ChatFormatting.GRAY));
             lines.add(Component.literal("Наград в пуле: " + (def.pool == null ? 0 : def.pool.size()))
                     .withStyle(ChatFormatting.DARK_GRAY));
+            lines.add(Component.literal("Гарант: " + (def.guarantee ? "включён" : "выключен"))
+                    .withStyle(def.guarantee ? ChatFormatting.GREEN : ChatFormatting.GRAY));
         }
         return lines;
     }
@@ -1777,6 +2182,19 @@ public final class CaseEditorFragment extends Fragment {
         });
         parent.addView(button, at(w, h, x, y));
         return button;
+    }
+
+    private static int withAlpha(int color, int alpha) {
+        return ((alpha & 255) << 24) | (color & 0xFFFFFF);
+    }
+
+    private static int blend(int color, int target, float t) {
+        t = Math.max(0F, Math.min(1F, t));
+        int a = Math.round(((color >>> 24) & 255) + (((target >>> 24) & 255) - ((color >>> 24) & 255)) * t);
+        int r = Math.round(((color >> 16) & 255) + (((target >> 16) & 255) - ((color >> 16) & 255)) * t);
+        int g = Math.round(((color >> 8) & 255) + (((target >> 8) & 255) - ((color >> 8) & 255)) * t);
+        int b = Math.round((color & 255) + ((target & 255) - (color & 255)) * t);
+        return (a << 24) | (r << 16) | (g << 8) | b;
     }
 
     private int d(float design) {

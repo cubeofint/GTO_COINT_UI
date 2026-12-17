@@ -72,7 +72,7 @@ public final class EconomyCommands {
     /** Node attached to the unified {@code /coint} tree. */
     public static com.mojang.brigadier.tree.LiteralCommandNode<CommandSourceStack> cointSubtree() {
         com.mojang.brigadier.builder.LiteralArgumentBuilder<CommandSourceStack> econ =
-                Commands.literal("econ");
+                Commands.literal("econ").requires(src -> src.hasPermission(2));
 
         econ.then(Commands.literal("balance")
                 .executes(ctx -> showBalance(ctx, ctx.getSource().getPlayer()))
@@ -120,6 +120,9 @@ public final class EconomyCommands {
                 .requires(src -> src.hasPermission(2))
                 .then(Commands.literal("flat").executes(ctx -> setPriceMode(ctx, true)))
                 .then(Commands.literal("computed").executes(ctx -> setPriceMode(ctx, false))));
+
+        econ.then(TradeBoardDebugCommand.subtree("exchange"));
+        econ.then(TradeBoardDebugCommand.subtree("echange"));
 
         return econ.build();
     }

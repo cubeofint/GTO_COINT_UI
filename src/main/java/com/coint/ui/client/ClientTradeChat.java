@@ -45,7 +45,7 @@ public final class ClientTradeChat {
     public static void send(String text) {
         String clean = clean(text);
         if (clean.isEmpty()) return;
-        com.coint.ui.network.BpNetwork.CHANNEL.sendToServer(
+        com.coint.ui.network.BpNetwork.sendToServer(
                 new com.coint.ui.network.BpNetwork.TradeChatSendPacket(clean));
     }
 

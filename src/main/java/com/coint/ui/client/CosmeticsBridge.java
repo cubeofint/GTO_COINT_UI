@@ -42,7 +42,7 @@ public final class CosmeticsBridge {
         mc.execute(() -> {
             // Their client handler bails out when a screen is open, so free the screen first.
             mc.setScreen(null);
-            BpNetwork.CHANNEL.sendToServer(new BpNetwork.OpenCosmeticsPacket());
+            BpNetwork.sendToServer(new BpNetwork.OpenCosmeticsPacket());
         });
         return true;
     }

@@ -1,1 +1,3 @@
-{"parent":"coint_economy:block/exchanger"}
+{
+  "parent": "coint_economy:block/exchanger"
+}

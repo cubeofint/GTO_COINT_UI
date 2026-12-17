@@ -26,7 +26,7 @@ public final class NpcNetwork {
 
     public static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(
             new ResourceLocation(CointUiMod.MOD_ID, "npc"),
-            () -> PROTOCOL, PROTOCOL::equals, PROTOCOL::equals);
+            () -> PROTOCOL, NetworkRegistry.acceptMissingOr(PROTOCOL), PROTOCOL::equals);
 
     private NpcNetwork() {}
 
@@ -55,6 +55,12 @@ public final class NpcNetwork {
         CHANNEL.messageBuilder(AdminResultPacket.class, 7)
                 .encoder(AdminResultPacket::encode).decoder(AdminResultPacket::decode)
                 .consumerMainThread(AdminResultPacket::handle).add();
+        CHANNEL.messageBuilder(BuyTokenPacket.class, 8)
+                .encoder(BuyTokenPacket::encode).decoder(BuyTokenPacket::decode)
+                .consumerMainThread(BuyTokenPacket::handle).add();
+        CHANNEL.messageBuilder(BuyTokenResultPacket.class, 9)
+                .encoder(BuyTokenResultPacket::encode).decoder(BuyTokenResultPacket::decode)
+                .consumerMainThread(BuyTokenResultPacket::handle).add();
     }
 
     public static void open(ServerPlayer player, NpcEntity npc) {
@@ -64,22 +70,33 @@ public final class NpcNetwork {
     }
 
     public static void claim(String npcId, int slot) {
+        if (!com.coint.ui.client.ServerCompat.isHomeServer()) return;
         CHANNEL.sendToServer(new ClaimPacket(npcId, slot));
     }
 
     public static void reveal(String npcId, int slot) {
+        if (!com.coint.ui.client.ServerCompat.isHomeServer()) return;
         CHANNEL.sendToServer(new RevealPacket(npcId, slot));
     }
 
     public static void refresh(String npcId) {
+        if (!com.coint.ui.client.ServerCompat.isHomeServer()) return;
         CHANNEL.sendToServer(new RefreshPacket(npcId));
     }
 
     public static void requestAdmin() {
+        if (!com.coint.ui.client.ServerCompat.isHomeServer()) return;
         CHANNEL.sendToServer(new AdminRequestPacket());
     }
 
+    /** Engineer shop: buy 1..64 Trade Tokens from the server-authoritative shop. */
+    public static void buyToken(String npcId, int quantity) {
+        if (!com.coint.ui.client.ServerCompat.isHomeServer()) return;
+        CHANNEL.sendToServer(new BuyTokenPacket(npcId == null ? "Engineer" : npcId, quantity));
+    }
+
     public static void saveAdmin(String json) {
+        if (!com.coint.ui.client.ServerCompat.isHomeServer()) return;
         CHANNEL.sendToServer(new AdminSavePacket(json));
     }
 
@@ -373,6 +390,96 @@ public final class NpcNetwork {
         }
     }
 
+    /* ------------------------------------------------------------- Engineer shop */
+
+    public static final class BuyTokenPacket {
+        private final String npcId;
+        private final int quantity;
+
+        public BuyTokenPacket(String npcId, int quantity) {
+            this.npcId = npcId;
+            this.quantity = quantity;
+        }
+
+        static void encode(BuyTokenPacket packet, FriendlyByteBuf buf) {
+            buf.writeUtf(packet.npcId == null ? "Engineer" : packet.npcId, 32);
+            buf.writeVarInt(packet.quantity);
+        }
+
+        static BuyTokenPacket decode(FriendlyByteBuf buf) {
+            return new BuyTokenPacket(buf.readUtf(32), buf.readVarInt());
+        }
+
+        static void handle(BuyTokenPacket packet, Supplier<NetworkEvent.Context> ctx) {
+            ServerPlayer player = ctx.get().getSender();
+            if (player != null) {
+                int qty = Math.max(1, Math.min(NpcQuests.TRADE_TOKEN_MAX_QTY, packet.quantity));
+                NpcQuests.Result result = NpcQuests.buyToken(player, packet.npcId, qty);
+                boolean ok = result == NpcQuests.Result.OK;
+                String message;
+                long balance = com.coint.integration.EconomyBridge.balance(player.getUUID());
+                if (ok) {
+                    long total = NpcQuests.TRADE_TOKEN_PRICE * qty;
+                    message = "Куплено: " + qty + " × Торговый токен за "
+                            + com.coint.economy.economy.GluonMath.format(total) + " глюонов";
+                    player.displayClientMessage(Component.literal(message)
+                            .withStyle(ChatFormatting.GOLD), false);
+                } else {
+                    message = shopErrorText(result);
+                    player.displayClientMessage(Component.literal(message)
+                            .withStyle(ChatFormatting.RED), false);
+                }
+                CHANNEL.send(PacketDistributor.PLAYER.with(() -> player),
+                        new BuyTokenResultPacket(ok, message, balance));
+            }
+            ctx.get().setPacketHandled(true);
+        }
+    }
+
+    public static final class BuyTokenResultPacket {
+        private final boolean ok;
+        private final String message;
+        private final long balance;
+
+        public BuyTokenResultPacket(boolean ok, String message, long balance) {
+            this.ok = ok;
+            this.message = message == null ? "" : message;
+            this.balance = balance;
+        }
+
+        static void encode(BuyTokenResultPacket packet, FriendlyByteBuf buf) {
+            buf.writeBoolean(packet.ok);
+            buf.writeUtf(packet.message, 256);
+            buf.writeLong(packet.balance);
+        }
+
+        static BuyTokenResultPacket decode(FriendlyByteBuf buf) {
+            return new BuyTokenResultPacket(buf.readBoolean(), buf.readUtf(256), buf.readLong());
+        }
+
+        static void handle(BuyTokenResultPacket packet, Supplier<NetworkEvent.Context> ctx) {
+            if (!ctx.get().getDirection().getReceptionSide().isClient()) {
+                ctx.get().setPacketHandled(true);
+                return;
+            }
+            if (packet.ok) {
+                com.coint.ui.client.ClientWallet.setBalance(packet.balance);
+            }
+            com.coint.ui.client.mui.NpcFragment.shopResult(packet.ok, packet.message);
+            ctx.get().setPacketHandled(true);
+        }
+    }
+
+    private static String shopErrorText(NpcQuests.Result result) {
+        return switch (result) {
+            case NPC -> "Инженер рядом не найден.";
+            case NO_FUNDS -> "Не хватает глюонов.";
+            case FULL -> "В инвентаре нет места.";
+            case ECONOMY -> "Экономика недоступна.";
+            default -> "Не удалось купить токен.";
+        };
+    }
+
     private static String errorText(NpcQuests.Result result) {
         return switch (result) {
             case NPC -> "NPC рядом нет.";
@@ -385,6 +492,8 @@ public final class NpcNetwork {
             case ITEMS -> "Не хватает предметов.";
             case FLUIDS -> "Не хватает жидкостей в капсулах или баках.";
             case ECONOMY -> "Экономика недоступна.";
+            case NO_FUNDS -> "Не хватает глюонов.";
+            case FULL -> "В инвентаре нет места.";
             default -> "Не удалось выполнить контракт.";
         };
     }

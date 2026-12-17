@@ -207,7 +207,7 @@ public final class LeaderboardService {
 
     private static String titleOf(String type) {
         return switch (type) {
-            case LeaderboardPayload.WEALTH -> "ТОП БОГАТСТВА";
+            case LeaderboardPayload.WEALTH -> "ЛИДЕРЫ ЭКОНОМИКИ";
             case LeaderboardPayload.ONLINE -> "ТОП ОНЛАЙНА";
             default -> "ГОНКА ТЕХНОЛОГИЙ";
         };

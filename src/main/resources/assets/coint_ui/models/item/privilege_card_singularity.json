@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "coint_ui:item/privilege_card_singularity"
+  }
+}

@@ -25,6 +25,7 @@ public final class EconomyBridge {
     private static Method pay;
     private static Method transfer;
     private static Method credit;
+    private static Method debit;
 
     private EconomyBridge() {}
 
@@ -96,6 +97,17 @@ public final class EconomyBridge {
         }
     }
 
+    /** Server-side burn (shop purchases). Returns {@code false} when funds are missing or the economy is absent. */
+    public static boolean debit(UUID target, long units, String reason) {
+        if (!available() || target == null || units <= 0L) return false;
+        try {
+            Object value = debit.invoke(null, target, units, reason);
+            return value instanceof Boolean flag && flag;
+        } catch (Throwable t) {
+            return false;
+        }
+    }
+
     /* --------------------------------------------------------------- reflection */
 
     private static void probe() {
@@ -109,6 +121,7 @@ public final class EconomyBridge {
                 pay = api.getMethod("pay", ServerPlayer.class, String.class, long.class);
                 transfer = api.getMethod("transfer", UUID.class, UUID.class, long.class, String.class);
                 credit = api.getMethod("credit", UUID.class, long.class, String.class);
+                debit = api.getMethod("debit", UUID.class, long.class, String.class);
                 available = true;
             } catch (Throwable t) {
                 available = false;

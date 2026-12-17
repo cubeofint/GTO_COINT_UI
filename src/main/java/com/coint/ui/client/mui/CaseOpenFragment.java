@@ -3,6 +3,7 @@ package com.coint.ui.client.mui;
 import com.coint.ui.cases.CaseCatalog;
 import com.coint.ui.cases.CaseDefinition;
 import com.coint.ui.client.ClientCases;
+import com.coint.ui.client.L10n;
 import com.coint.ui.client.UiSounds;
 import com.coint.ui.network.CaseNetwork;
 import icyllis.modernui.animation.ValueAnimator;
@@ -77,7 +78,9 @@ public final class CaseOpenFragment extends Fragment {
     private Context ctx;
     private float s = 1F;
     private FrameLayout root;
-    private AbsoluteLayout rootPanel;    private CaseReelView reelView;
+    private AbsoluteLayout rootPanel;
+    private AbsoluteLayout inventoryToast;
+    private CaseReelView reelView;
     private AbsoluteLayout resultCard;
     private TextView status;
     private boolean started;
@@ -94,6 +97,7 @@ public final class CaseOpenFragment extends Fragment {
     private TesseractView tesseractView;
     private ImageView caseArtView;
     private CaseFxView fxView;
+    private CaseRevealFxView revealFx;
     private TooltipSurface tooltipSurface;
     private TextView buyLink;
     private TextView skipHint;
@@ -148,6 +152,10 @@ public final class CaseOpenFragment extends Fragment {
         }
         if (reelView != null) reelView.stop();
         if (fxView != null) fxView.setRunning(false);
+        if (revealFx != null) {
+            revealFx.stop();
+            revealFx = null;
+        }
         stopTileGlow();
         super.onStop();
     }
@@ -175,6 +183,7 @@ public final class CaseOpenFragment extends Fragment {
         root.addView(canvas, new FrameLayout.LayoutParams(d(DW), d(DH), Gravity.CENTER));
 
         AbsoluteLayout panel = new AbsoluteLayout(ctx);
+        rootPanel = panel;
         GradientDrawable edge = new GradientDrawable(GradientDrawable.Orientation.TL_BR,
                 new int[]{withAlpha(theme, 0xDD), mix(theme, 0xFF0A1524, 0.7F)});
         edge.setCornerRadius(d(24));
@@ -307,6 +316,22 @@ public final class CaseOpenFragment extends Fragment {
 
     private void beginSpin() {
         if (spinClicked || started || resultShown || root == null) return;
+        if (!com.coint.ui.client.ServerCompat.isHomeServer()) {
+            if (status != null) {
+                status.setText("Кейсы открываются только на домашнем сервере");
+                status.setTextColor(0xFFFFA53A);
+                status.setVisibility(View.VISIBLE);
+            }
+            return;
+        }
+        CaseDefinition def = CaseCatalog.byId(caseId);
+        if (!hasInventorySpace(def)) {
+            showInventoryFullToast();
+            status.setText("Инвентарь полон — освободите место");
+            status.setTextColor(0xFFFF6B6B);
+            status.setVisibility(View.VISIBLE);
+            return;
+        }
         spinClicked = true;
         UiSounds.click();
         applySpinState();
@@ -314,6 +339,97 @@ public final class CaseOpenFragment extends Fragment {
         status.setTextColor(MUTED);
         status.setVisibility(View.VISIBLE);
         CaseNetwork.open(caseId);
+    }
+
+    /**
+     * True when every possible item reward of the case can still fit into the player's
+     * inventory. Non-item rewards (cosmetic/privilege) do not need a slot and are ignored.
+     */
+    private boolean hasInventorySpace(CaseDefinition def) {
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.player == null || def == null || def.pool == null) return true;
+        for (CaseDefinition.Reward reward : def.pool) {
+            if (reward == null || reward.weight <= 0) continue;
+            if (!CaseCatalog.KIND_ITEM.equals(CaseCatalog.rewardKind(reward))) continue;
+            int count = Math.max(1, Math.min(64, Math.max(reward.min, reward.max)));
+            ItemStack stack = CaseCatalog.stack(reward, count);
+            if (stack.isEmpty()) continue;
+            if (!canFit(mc.player.getInventory(), stack)) return false;
+        }
+        return true;
+    }
+
+    private static boolean canFit(net.minecraft.world.entity.player.Inventory inventory, ItemStack stack) {
+        if (stack.isEmpty()) return true;
+        int remaining = stack.getCount();
+        int max = Math.max(1, stack.getMaxStackSize());
+        // Main inventory only (0..35): Inventory#add does not grant into the offhand.
+        for (int i = 0; i < 36 && remaining > 0; i++) {
+            ItemStack slot = inventory.getItem(i);
+            if (slot.isEmpty()) {
+                remaining -= max;
+            } else if (ItemStack.isSameItemSameTags(slot, stack)) {
+                remaining -= Math.min(remaining, Math.max(0, max - slot.getCount()));
+            }
+        }
+        return remaining <= 0;
+    }
+
+    /** In-panel warning card, same look as the battle-pass "inventory full" popup. */
+    private void showInventoryFullToast() {
+        if (rootPanel == null) return;
+        if (inventoryToast != null && inventoryToast.getParent() instanceof ViewGroup old) {
+            old.removeView(inventoryToast);
+            inventoryToast = null;
+        }
+        AbsoluteLayout popup = new AbsoluteLayout(ctx);
+        GradientDrawable bg = new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,
+                new int[]{0xFF17243F, 0xFF0A1222});
+        bg.setCornerRadius(d(16));
+        bg.setStroke(Math.max(1, d(2)), 0xFFFFD166);
+        popup.setBackground(bg);
+
+        View disc = new View(ctx);
+        disc.setBackground(MuiUi.solid(0xFFFFD166, d(28)));
+        popup.addView(disc, at(56F, 56F, 20F, 20F));
+        popup.addView(new VectorIcon(ctx, VectorIcon.LOCK, 0xFF1A1200, d(30F)),
+                at(30F, 30F, 33F, 33F));
+
+        addText(popup, L10n.tr("coint_ui.cases.full.title"), 17F, MuiUi.alumni(), 0xFFA9BEE2,
+                92F, 12F, 340F, 22F, Gravity.START);
+        addText(popup, L10n.tr("coint_ui.cases.full.text"), 20F, MuiUi.alumniBold(), WHITE,
+                92F, 42F, 344F, 32F, Gravity.START);
+
+        popup.setAlpha(0F);
+        popup.setTranslationY(d(16));
+        float popupW = 460F;
+        float popupH = 96F;
+        rootPanel.addView(popup, at(popupW, popupH,
+                (PANEL_W - popupW) / 2F, Math.max(0F, panelH - popupH - 28F)));
+        inventoryToast = popup;
+        UiSounds.questComplete();
+
+        ValueAnimator in = ValueAnimator.ofFloat(0F, 1F);
+        in.setDuration(220L);
+        in.addUpdateListener(a -> {
+            float p = (float) a.getAnimatedValue();
+            popup.setAlpha(p);
+            popup.setTranslationY(d(16) * (1F - p));
+        });
+        in.start();
+
+        if (root != null) {
+            root.postDelayed(() -> {
+                ValueAnimator out = ValueAnimator.ofFloat(1F, 0F);
+                out.setDuration(300L);
+                out.addUpdateListener(a -> popup.setAlpha((float) a.getAnimatedValue()));
+                out.start();
+                root.postDelayed(() -> {
+                    if (popup.getParent() instanceof ViewGroup vg) vg.removeView(popup);
+                    if (inventoryToast == popup) inventoryToast = null;
+                }, 340L);
+            }, 2400L);
+        }
     }
 
     private void onCasesChanged() {
@@ -325,6 +441,9 @@ public final class CaseOpenFragment extends Fragment {
             if (!started && !resultShown) {
                 spinClicked = false;
                 applySpinState();
+            }
+            if (error.toLowerCase(Locale.ROOT).contains("нвентар")) {
+                showInventoryFullToast();
             }
             status.setText(error);
             status.setTextColor(0xFFFF6B6B);
@@ -368,9 +487,29 @@ public final class CaseOpenFragment extends Fragment {
         bg.setStroke(Math.max(1, d(1)), 0x66FFD166);
         box.setBackground(bg);
 
+        boolean caseGuaranteeOff = !CaseCatalog.GUARANTEE_ENABLED
+                || (def != null && !def.guarantee);
+        if (caseGuaranteeOff) {
+            addText(box, "ШАНСЫ", 9.5F, MuiUi.alumniBold(), GOLD,
+                    16F, 6F, 200F, 14F, Gravity.START);
+            addText(box, "Мифик " + rarityPercent(def, "mystical")
+                            + "% · Легендарный " + rarityPercent(def, "legendary") + "%",
+                    12F, MuiUi.alumniBold(), WHITE, 16F, 22F, 460F, 20F, Gravity.START);
+            addText(box, def != null && !def.guarantee
+                            ? "гарант отключён для этого кейса"
+                            : "остальные награды — равномерно по количеству",
+                    9F, MuiUi.alumni(), MUTED, 16F, 42F, 460F, 14F, Gravity.START);
+            guaranteeText = addText(box, "шансы по весам наград",
+                    11F, MuiUi.alumniBold(), CYAN, 16F, 58F, 240F, 16F, Gravity.START);
+            guaranteeSegments.clear();
+            return box;
+        }
+
         int limit = com.coint.ui.cases.CaseService.GUARANTEE_OPENS;
         int pity = def == null ? 0 : ClientCases.pity(def.id);
         boolean has = def != null && hasLegendary(def);
+        boolean armed = has && pity >= limit - 1;
+        int shownPity = armed ? limit : Math.min(pity, limit);
 
         addText(box, "ГАРАНТ", 9.5F, MuiUi.alumniBold(), GOLD,
                 16F, 6F, 200F, 14F, Gravity.START);
@@ -378,9 +517,9 @@ public final class CaseOpenFragment extends Fragment {
                 12F, MuiUi.alumniBold(), WHITE, 16F, 22F, 460F, 20F, Gravity.START);
         addText(box, has ? "гарантированно выпадет мифический предмет" : "гарант не применяется",
                 9F, MuiUi.alumni(), MUTED, 16F, 42F, 460F, 14F, Gravity.START);
-        guaranteeText = addText(box, has ? "Прогресс гаранта: " + Math.min(pity, limit) + "/" + limit : "—",
+        guaranteeText = addText(box, has ? "Прогресс гаранта: " + shownPity + "/" + limit : "—",
                 11F, MuiUi.alumniBold(),
-                has ? (pity >= limit - 1 ? GOLD : CYAN) : MUTED,
+                has ? (armed ? GOLD : CYAN) : MUTED,
                 16F, 58F, 240F, 16F, Gravity.START);
 
         guaranteeSegments.clear();
@@ -388,27 +527,42 @@ public final class CaseOpenFragment extends Fragment {
         float segW = (468F - segGap * (limit - 1)) / limit;
         for (int i = 0; i < limit; i++) {
             View dot = new View(ctx);
-            dot.setBackground(MuiUi.solid(i < pity ? 0xFFFFD166 : 0xFF14233D, d(3)));
+            dot.setBackground(MuiUi.solid(i < shownPity ? 0xFFFFD166 : 0xFF14233D, d(3)));
             box.addView(dot, at(segW, 7F, 16F + i * (segW + segGap), 78F));
             guaranteeSegments.add(dot);
         }
         return box;
     }
 
+    private static int rarityPercent(CaseDefinition def, String rarity) {
+        if (def == null) return 0;
+        int total = def.totalWeight();
+        if (total <= 0) return 0;
+        int amount = 0;
+        for (CaseDefinition.Reward reward : def.pool) {
+            if (reward == null || reward.weight <= 0) continue;
+            if (rarity.equals(CaseCatalog.rewardRarity(reward, total))) amount += reward.weight;
+        }
+        return Math.round(100F * amount / total);
+    }
+
     /** Refresh the guarantee counter/segments from the last synced case list. */
     private void updateGuarantee() {
         if (guaranteeText == null) return;
         CaseDefinition def = CaseCatalog.byId(caseId);
+        if (!CaseCatalog.GUARANTEE_ENABLED || (def != null && !def.guarantee)) return;
         int limit = com.coint.ui.cases.CaseService.GUARANTEE_OPENS;
         int pity = ClientCases.pity(caseId);
         boolean has = def != null && CaseCatalog.hasLegendary(def);
+        boolean armed = has && pity >= limit - 1;
+        int shownPity = armed ? limit : Math.min(pity, limit);
         guaranteeText.setText(has
-                ? "Прогресс гаранта: " + Math.min(pity, limit) + "/" + limit
-                : "—");
-        guaranteeText.setTextColor(has ? (pity >= limit - 1 ? GOLD : CYAN) : MUTED);
+                ? "Прогресс гаранта: " + shownPity + "/" + limit
+                : "-");
+        guaranteeText.setTextColor(has ? (armed ? GOLD : CYAN) : MUTED);
         for (int i = 0; i < guaranteeSegments.size(); i++) {
             guaranteeSegments.get(i).setBackground(
-                    MuiUi.solid(has && i < pity ? 0xFFFFD166 : 0xFF14233D, d(3)));
+                    MuiUi.solid(has && i < shownPity ? 0xFFFFD166 : 0xFF14233D, d(3)));
         }
     }
 
@@ -522,7 +676,10 @@ public final class CaseOpenFragment extends Fragment {
             ImageView icon = new ImageView(ctx);
             icon.setScaleType(ImageView.ScaleType.FIT_CENTER);
             ItemIcons.apply(icon, stack);
-            tileView.addView(icon, at(88F, 88F, (TILE - 88F) / 2F, 8F));
+            boolean privilegeCard = CaseCatalog.KIND_PRIVILEGE.equals(CaseCatalog.rewardKind(reward));
+            float iconSize = privilegeCard ? 100F : 88F;
+            float iconY = privilegeCard ? 0F : 8F;
+            tileView.addView(icon, at(iconSize, iconSize, (TILE - iconSize) / 2F, iconY));
 
             // Grade gem in the corner: a rhombus reads at a glance while scrolling the pool.
             View gem = new View(ctx);
@@ -643,8 +800,10 @@ public final class CaseOpenFragment extends Fragment {
     /** Fills the reel after the packet arrives, even if the screen was built before it. */
     private void fillReel(List<ItemStack> reel, CaseDefinition def) {
         if (reelView == null) return;
-        int index = ClientCases.result() == null ? 40 : ClientCases.result().index();
+        ClientCases.Result result = ClientCases.result();
+        int index = result == null ? 40 : result.index();
         reelView.setReel(reel, index, rarityMap(def));
+        if (fxView != null) fxView.setGuaranteed(result != null && result.guaranteed());
     }
 
     private static Map<String, String> rarityMap(CaseDefinition def) {
@@ -653,16 +812,15 @@ public final class CaseOpenFragment extends Fragment {
         int total = def.totalWeight();
         for (CaseDefinition.Reward reward : def.pool) {
             if (reward == null) continue;
-            map.put(reward.item, CaseCatalog.rewardRarity(reward, total));
+            ItemStack stack = CaseCatalog.stack(reward, 1);
+            map.put(CaseCatalog.stackRarityKey(stack), CaseCatalog.rewardRarity(reward, total));
         }
         return map;
     }
 
     private static String rarityOf(CaseDefinition def, ItemStack stack) {
         if (def == null || stack == null || stack.isEmpty()) return "common";
-        var id = net.minecraftforge.registries.ForgeRegistries.ITEMS.getKey(stack.getItem());
-        if (id == null) return "common";
-        return rarityMap(def).getOrDefault(id.toString(), "common");
+        return rarityMap(def).getOrDefault(CaseCatalog.stackRarityKey(stack), "common");
     }
 
     private void startReel() {
@@ -674,6 +832,7 @@ public final class CaseOpenFragment extends Fragment {
         CaseDefinition def = CaseCatalog.byId(result.caseId());
         boolean legendary = "legendary".equals(rarityOf(def, result.reward()));
         long duration = legendary ? 7000L : 6200L;
+        if (fxView != null) fxView.setGuaranteed(result.guaranteed());
         status.setText("Крутим...");
         reelView.start(duration, () -> {
             com.coint.ui.CointUiMod.LOGGER.info("[Cases] reel end, showing result");
@@ -698,6 +857,37 @@ public final class CaseOpenFragment extends Fragment {
     private void stopOrbits() {
         for (ValueAnimator anim : orbitAnims) anim.cancel();
         orbitAnims.clear();
+        if (revealFx != null) {
+            revealFx.stop();
+            revealFx = null;
+        }
+    }
+
+    /** Brief full-screen rarity-coloured flash when the winning card appears. */
+    private void flashRarity(int color, String rarity) {
+        if (root == null) return;
+        int alpha = switch (rarity == null ? "common" : rarity.toLowerCase(Locale.ROOT)) {
+            case "mystical" -> 0x4C;
+            case "legendary" -> 0x3C;
+            case "epic" -> 0x2E;
+            case "rare" -> 0x22;
+            case "uncommon" -> 0x1A;
+            default -> 0x14;
+        };
+        View flash = new View(ctx);
+        flash.setBackground(MuiUi.solid(withAlpha(color, alpha), d(0)));
+        flash.setClickable(false);
+        flash.setFocusable(false);
+        root.addView(flash, new FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+        ValueAnimator anim = ValueAnimator.ofFloat(1F, 0F);
+        anim.setDuration(com.coint.ui.client.ClientPrefs.motionFx() ? 480L : 160L);
+        anim.setInterpolator(MuiAnim.EASE_OUT);
+        anim.addUpdateListener(a -> flash.setAlpha((float) a.getAnimatedValue()));
+        anim.start();
+        root.postDelayed(() -> {
+            if (flash.getParent() instanceof ViewGroup vg) vg.removeView(flash);
+        }, 520L);
     }
 
     /**
@@ -771,11 +961,28 @@ public final class CaseOpenFragment extends Fragment {
         String rarity = rarityOf(def, result.reward());
         int color = CaseCatalog.rewardColor(rarity);
 
-        // Soft rarity bloom behind the card (the "event horizon" glow).
+        // Soft rarity bloom behind the card (the "event horizon" glow), breathing slowly.
         View bloom = new View(ctx);
         GradientDrawable bloomBg = MuiUi.gradient(withAlpha(color, 0x77), 0x00000000, d(120));
         bloom.setBackground(bloomBg);
         resultCard.addView(bloom, at(640F, 470F, 0F, 0F));
+        if (com.coint.ui.client.ClientPrefs.motionFx()) {
+            ValueAnimator breathe = ValueAnimator.ofFloat(0F, 1F);
+            breathe.setDuration(2600L);
+            breathe.setRepeatCount(ValueAnimator.INFINITE);
+            breathe.addUpdateListener(a -> {
+                float t = (float) a.getAnimatedValue();
+                bloom.setAlpha(0.58F + 0.42F * (0.5F + 0.5F * (float) Math.sin(t * Math.PI * 2.0D)));
+            });
+            orbitAnims.add(breathe);
+            breathe.start();
+        }
+
+        // Rarity-coloured rays/sparkles/sheen behind the reward card.
+        revealFx = new CaseRevealFxView(ctx);
+        revealFx.setColor(color);
+        resultCard.addView(revealFx, at(640F, 470F, 0F, 0F));
+        revealFx.start();
 
         // Quantum-style orbits: two thin rotated rings around the reward card.
         AbsoluteLayout orbits = new AbsoluteLayout(ctx);
@@ -815,7 +1022,11 @@ public final class CaseOpenFragment extends Fragment {
 
         ItemSurface icon = new ItemSurface(ctx, result.reward());
         icon.setShowCount(false);
-        card.addView(icon, at(168F, 168F, 126F, 42F));
+        boolean privilegeReward = result.reward() != null && !result.reward().isEmpty()
+                && result.reward().getItem() == com.coint.ui.UiItems.PRIVILEGE_CARD.get();
+        float resultIconSize = privilegeReward ? 186F : 168F;
+        card.addView(icon, at(resultIconSize, resultIconSize,
+                (420F - resultIconSize) / 2F, privilegeReward ? 33F : 42F));
 
         TextView rewardName = MuiUi.text(ctx, cleanRewardName(result.reward()),
                 18F, WHITE, MuiUi.alumniBold());
@@ -834,6 +1045,7 @@ public final class CaseOpenFragment extends Fragment {
         // Grant only after the reel has finished, not on the initial click.
         CaseNetwork.claim(caseId);
 
+        flashRarity(color, rarity);
         resultCard.setVisibility(View.VISIBLE);
         resultCard.setAlpha(0F);
         resultCard.setScaleX(0.86F);
@@ -946,6 +1158,7 @@ public final class CaseOpenFragment extends Fragment {
             v.setBackground(MuiUi.solid(in ? 0xFF1F6BFF : color, d(10)));
             return false;
         });
+        MuiAnim.press(button);
         return button;
     }
 

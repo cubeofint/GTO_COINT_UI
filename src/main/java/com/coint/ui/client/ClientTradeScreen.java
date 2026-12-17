@@ -320,7 +320,7 @@ public final class ClientTradeScreen {
         System.arraycopy(packed, 0, slots, 0, SLOTS);
         System.arraycopy(packedCounts, 0, counts, 0, SLOTS);
 
-        com.coint.ui.network.BpNetwork.CHANNEL.sendToServer(
+        com.coint.ui.network.BpNetwork.sendToServer(
                 new com.coint.ui.network.BpNetwork.TradeOfferPacket(
                         slots.clone(), counts.clone(), coins, ++offerRev));
         notifyListeners();
@@ -329,7 +329,7 @@ public final class ClientTradeScreen {
     public static void confirm() {
         if (myConfirm) return;
         myConfirm = true;
-        com.coint.ui.network.BpNetwork.CHANNEL.sendToServer(
+        com.coint.ui.network.BpNetwork.sendToServer(
                 new com.coint.ui.network.BpNetwork.TradeConfirmPacket());
         notifyListeners();
     }
@@ -343,7 +343,7 @@ public final class ClientTradeScreen {
     }
 
     public static void cancel() {
-        com.coint.ui.network.BpNetwork.CHANNEL.sendToServer(
+        com.coint.ui.network.BpNetwork.sendToServer(
                 new com.coint.ui.network.BpNetwork.TradeCancelPacket());
     }
 

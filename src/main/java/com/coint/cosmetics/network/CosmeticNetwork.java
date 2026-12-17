@@ -16,7 +16,7 @@ public final class CosmeticNetwork {
     public static final SimpleChannel CHANNEL = NetworkRegistry.ChannelBuilder
             .named(new ResourceLocation(CosmeticMod.MOD_ID, "main"))
             .networkProtocolVersion(() -> PROTOCOL)
-            .clientAcceptedVersions(PROTOCOL::equals)
+            .clientAcceptedVersions(NetworkRegistry.acceptMissingOr(PROTOCOL))
             .serverAcceptedVersions(PROTOCOL::equals)
             .simpleChannel();
 
@@ -121,6 +121,7 @@ public final class CosmeticNetwork {
 
     /** Client: persist the wing-trail choice on the equipped stack so all viewers agree. */
     public static void sendTrail(String itemId, boolean enabled) {
+        if (!com.coint.ui.client.ServerCompat.isHomeServer()) return;
         CHANNEL.sendToServer(new C2SSetTrailPacket(itemId, enabled));
     }
 
@@ -136,11 +137,13 @@ public final class CosmeticNetwork {
 
     /** Client reply for debug confirm. */
     public static void sendConfirm(C2SConfirmPlacementsPacket packet) {
+        if (!com.coint.ui.client.ServerCompat.isHomeServer()) return;
         CHANNEL.sendToServer(packet);
     }
 
     /** Client: one-shot availability request (used when the menu was opened without the list). */
     public static void requestUsable() {
+        if (!com.coint.ui.client.ServerCompat.isHomeServer()) return;
         CHANNEL.sendToServer(new C2SRequestUsablePacket());
     }
 
@@ -157,16 +160,19 @@ public final class CosmeticNetwork {
 
     /** Sends a client to server selection request (from the /cointcosmetics menu). */
     public static void sendSelectCosmeticFromClient(C2SSelectCosmeticPacket packet) {
+        if (!com.coint.ui.client.ServerCompat.isHomeServer()) return;
         CHANNEL.send(PacketDistributor.SERVER.noArg(), packet);
     }
 
     /** Asks the server to take off every worn cosmetic. */
     public static void requestUnequip() {
+        if (!com.coint.ui.client.ServerCompat.isHomeServer()) return;
         CHANNEL.sendToServer(new C2SUnequipPacket((String) null));
     }
 
     /** Asks the server to take off the cosmetic of one category. */
     public static void requestUnequip(CosmeticCategory category) {
+        if (!com.coint.ui.client.ServerCompat.isHomeServer()) return;
         CHANNEL.sendToServer(new C2SUnequipPacket(category.id()));
     }
 }

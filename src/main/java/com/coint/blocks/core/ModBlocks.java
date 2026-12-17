@@ -1,11 +1,14 @@
 package com.coint.blocks.core;
 
 import com.coint.blocks.base.PropBlock;
+import com.coint.blocks.drill.ElectricDrillBlock;
+import com.coint.blocks.drill.ElectricDrillBlockEntity;
 import com.coint.blocks.newyear.StockingBlock;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.material.MapColor;
 import net.minecraftforge.registries.DeferredRegister;
@@ -23,6 +26,8 @@ public final class ModBlocks {
             DeferredRegister.create(ForgeRegistries.BLOCKS, CointBlocksMod.MOD_ID);
     public static final DeferredRegister<Item> ITEMS =
             DeferredRegister.create(ForgeRegistries.ITEMS, CointBlocksMod.MOD_ID);
+    public static final DeferredRegister<BlockEntityType<?>> BLOCK_ENTITIES =
+            DeferredRegister.create(ForgeRegistries.BLOCK_ENTITY_TYPES, CointBlocksMod.MOD_ID);
 
     public static final List<RegistryObject<Item>> ITEM_ORDER = new ArrayList<>();
 
@@ -100,6 +105,20 @@ public final class ModBlocks {
                     .strength(0.3F)
                     .sound(SoundType.WOOL)
                     .noOcclusion()));
+
+    // --- Animated props ----------------------------------------------------
+
+    public static final RegistryObject<Block> ELECTRIC_DRILL = register("electric_drill",
+            () -> new ElectricDrillBlock(props()
+                    .mapColor(MapColor.METAL)
+                    .strength(3.0F, 6.0F)
+                    .sound(SoundType.METAL)
+                    .noOcclusion()));
+
+    public static final RegistryObject<BlockEntityType<ElectricDrillBlockEntity>> ELECTRIC_DRILL_BE =
+            BLOCK_ENTITIES.register("electric_drill",
+                    () -> BlockEntityType.Builder.of(ElectricDrillBlockEntity::new, ELECTRIC_DRILL.get())
+                            .build(null));
 
     private static BlockBehaviour.Properties props() {
         return BlockBehaviour.Properties.of();

@@ -36,7 +36,7 @@ public final class EconomyNetwork {
     private static final String PROTOCOL = "2";
     public static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(
             new ResourceLocation(CointEconomyMod.MOD_ID, "main"),
-            () -> PROTOCOL, PROTOCOL::equals, PROTOCOL::equals);
+            () -> PROTOCOL, NetworkRegistry.acceptMissingOr(PROTOCOL), PROTOCOL::equals);
 
     private EconomyNetwork() {}
 
@@ -101,6 +101,19 @@ public final class EconomyNetwork {
                 .encoder(com.coint.economy.trade.TerminalSellPacket::encode)
                 .decoder(com.coint.economy.trade.TerminalSellPacket::decode)
                 .consumerMainThread(com.coint.economy.trade.TerminalSellPacket::handle).add();
+        CHANNEL.messageBuilder(com.coint.economy.trade.OpenBoardDebugPacket.class, 19)
+                .encoder(com.coint.economy.trade.OpenBoardDebugPacket::encode)
+                .decoder(com.coint.economy.trade.OpenBoardDebugPacket::decode)
+                .consumerMainThread(com.coint.economy.trade.OpenBoardDebugPacket::handle).add();
+    }
+
+    /** Opens the board placement debugger on the player's client. */
+    public static void openBoardDebug(ServerPlayer player) {
+        if (player == null) return;
+        com.coint.economy.trade.TradeBoardGizmo.Data d = com.coint.economy.trade.TradeBoardGizmo.get();
+        CHANNEL.send(PacketDistributor.PLAYER.with(() -> player),
+                new com.coint.economy.trade.OpenBoardDebugPacket(
+                        d.right, d.front, d.up, d.width, d.height));
     }
 
     /** Pushes the current gluon balance of one player to their client. */
@@ -286,6 +299,7 @@ public final class EconomyNetwork {
     /** Client helper for the dashboard "Refresh" button. */
     public static void requestSnapshot() {
         try {
+            if (!com.coint.ui.client.ServerCompat.isHomeServer()) return;
             CHANNEL.sendToServer(new RequestSnapshotPacket());
         } catch (Throwable t) {
             CointEconomyMod.LOGGER.warn("[ECO] cannot request snapshot: {}", t.toString());

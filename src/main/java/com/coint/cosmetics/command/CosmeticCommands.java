@@ -39,6 +39,7 @@ public final class CosmeticCommands {
     /** Node attached to the unified {@code /coint} tree. */
     public static com.mojang.brigadier.tree.LiteralCommandNode<CommandSourceStack> cointSubtree() {
         return Commands.literal("cos")
+                .requires(source -> source.hasPermission(2))
                 .then(Commands.literal("give")
                         .requires(source -> source.hasPermission(2))
                         .then(Commands.argument("players", EntityArgument.players())

@@ -17,7 +17,7 @@ public final class MetricsNetwork {
 
     public static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(
             new ResourceLocation(CointUiMod.MOD_ID, "metrics"),
-            () -> PROTOCOL, PROTOCOL::equals, PROTOCOL::equals);
+            () -> PROTOCOL, NetworkRegistry.acceptMissingOr(PROTOCOL), PROTOCOL::equals);
 
     private MetricsNetwork() {
     }

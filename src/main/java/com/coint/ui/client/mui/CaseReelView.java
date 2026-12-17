@@ -173,8 +173,15 @@ public final class CaseReelView extends View {
             if (icon != null) {
                 int iconSave = c.save();
                 Rect oldBounds = new Rect(icon.getBounds());
-                icon.setBounds(Math.round(x + 14F), Math.round(y + 10F),
-                        Math.round(x + CELL_W - 14F), Math.round(y + 82F));
+                boolean privilegeCard = stack != null && !stack.isEmpty()
+                        && stack.getItem() == com.coint.ui.UiItems.PRIVILEGE_CARD.get();
+                if (privilegeCard) {
+                    icon.setBounds(Math.round(x + 9F), Math.round(y + 4F),
+                            Math.round(x + CELL_W - 9F), Math.round(y + 86F));
+                } else {
+                    icon.setBounds(Math.round(x + 14F), Math.round(y + 10F),
+                            Math.round(x + CELL_W - 14F), Math.round(y + 82F));
+                }
                 icon.setAlpha(255);
                 icon.draw(c);
                 icon.setBounds(oldBounds);
@@ -216,8 +223,7 @@ public final class CaseReelView extends View {
 
     private String rarity(ItemStack stack) {
         if (stack == null || stack.isEmpty()) return "common";
-        var id = ForgeRegistries.ITEMS.getKey(stack.getItem());
-        if (id == null) return "common";
-        return rarityByItem.getOrDefault(id.toString(), "common");
+        return rarityByItem.getOrDefault(
+                com.coint.ui.cases.CaseCatalog.stackRarityKey(stack), "common");
     }
 }

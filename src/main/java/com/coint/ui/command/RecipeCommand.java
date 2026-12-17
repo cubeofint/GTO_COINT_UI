@@ -27,6 +27,7 @@ public final class RecipeCommand {
 
     public static LiteralArgumentBuilder<CommandSourceStack> subtree() {
         return Commands.literal("recipe")
+                .requires(src -> src.hasPermission(2))
                 .then(Commands.literal("reload").executes(RecipeCommand::reload))
                 .then(Commands.literal("list").executes(RecipeCommand::list))
                 .then(Commands.literal("check").executes(RecipeCommand::check))

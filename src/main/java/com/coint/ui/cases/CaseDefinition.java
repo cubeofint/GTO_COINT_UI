@@ -9,6 +9,11 @@ import java.util.Random;
  * or duplicated. Counts live in the player's NBT until the website API is connected.
  */
 public final class CaseDefinition {
+    /** Default target share of the mystical category, percent. */
+    public static final double DEFAULT_MYSTICAL_PCT = 1.5D;
+    /** Default target share of the legendary category, percent. */
+    public static final double DEFAULT_LEGENDARY_PCT = 8.0D;
+
     public String id = "";
     public String name = "";
     public String grade = "common";
@@ -20,6 +25,12 @@ public final class CaseDefinition {
     /** Custom display order; negative means "use the canonical roster order". */
     public int order = -1;
     public int rolls = 1;
+    /** Hard pity every 10th opening; editable per case in the graphical editor. */
+    public boolean guarantee = true;
+    /** Manual target share of the mystical category (percent); editable in the case editor. */
+    public double mysticalPct = DEFAULT_MYSTICAL_PCT;
+    /** Manual target share of the legendary category (percent); editable in the case editor. */
+    public double legendaryPct = DEFAULT_LEGENDARY_PCT;
     public List<Reward> pool = new ArrayList<>();
 
     public static final class Reward {

@@ -30,7 +30,7 @@ public final class PollNetwork {
 
     public static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(
             new ResourceLocation(CointUiMod.MOD_ID, "polls"),
-            () -> PROTOCOL, PROTOCOL::equals, PROTOCOL::equals);
+            () -> PROTOCOL, NetworkRegistry.acceptMissingOr(PROTOCOL), PROTOCOL::equals);
 
     private PollNetwork() {}
 
@@ -90,6 +90,7 @@ public final class PollNetwork {
     /* -------------------------------------------------------------- C2S vote */
 
     public static void vote(String pollId, int mask) {
+        if (!com.coint.ui.client.ServerCompat.isHomeServer()) return;
         CHANNEL.sendToServer(new C2SVotePacket(pollId, mask));
     }
 
@@ -136,6 +137,7 @@ public final class PollNetwork {
     /* ------------------------------------------------------------ C2S create */
 
     public static void create(String json) {
+        if (!com.coint.ui.client.ServerCompat.isHomeServer()) return;
         CHANNEL.sendToServer(new C2SCreatePacket(json));
     }
 
@@ -209,6 +211,7 @@ public final class PollNetwork {
     /* ------------------------------------------------------------ C2S request */
 
     public static void request() {
+        if (!com.coint.ui.client.ServerCompat.isHomeServer()) return;
         CHANNEL.sendToServer(new C2SRequestPacket());
     }
 

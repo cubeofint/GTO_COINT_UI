@@ -13,6 +13,7 @@ public class CointUiMod {
 
     public CointUiMod() {
         IEventBus modBus = FMLJavaModLoadingContext.get().getModEventBus();
+        com.coint.ui.UiItems.ITEMS.register(modBus);
         com.coint.ui.npc.NpcRegistry.ENTITIES.register(modBus);
         com.coint.ui.network.BpNetwork.register();
         com.coint.ui.network.BpEditorNetwork.register();

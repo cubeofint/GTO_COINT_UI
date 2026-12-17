@@ -19,7 +19,7 @@ import net.minecraftforge.network.simple.SimpleChannel;
 )
 public final class PriceCalcNetwork {
    private static final String PROTOCOL_VERSION = "6";
-   private static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(new ResourceLocation("coint_economy", "pricecalc"), () -> "6", "6"::equals, "6"::equals);
+   private static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(new ResourceLocation("coint_economy", "pricecalc"), () -> "6", NetworkRegistry.acceptMissingOr("6"), "6"::equals);
    private static int packetId;
    private static boolean initialized;
 
@@ -45,11 +45,13 @@ public final class PriceCalcNetwork {
 
    /** Prompted by the in-game "set minimum price" key; server-side permission is re-checked. */
    public static void setPublicPrice(String id, boolean fluid, double price) {
+      if (!com.coint.ui.client.ServerCompat.isHomeServer()) return;
       CHANNEL.sendToServer(new SetPublicPricePacket(id, fluid, price, false));
    }
 
    /** Automatic variant used after P: keeps the freshly calculated value. */
    public static void setPublicPriceKeepComputed(String id, boolean fluid, double price) {
+      if (!com.coint.ui.client.ServerCompat.isHomeServer()) return;
       CHANNEL.sendToServer(new SetPublicPricePacket(id, fluid, price, true));
    }
 
@@ -83,15 +85,18 @@ public final class PriceCalcNetwork {
    }
 
    public static void requestCalculation() {
+      if (!com.coint.ui.client.ServerCompat.isHomeServer()) return;
       CHANNEL.sendToServer(new PriceCalcRequestPacket(PriceCalcRequestPacket.Action.CALC));
    }
 
    public static void requestAccessState() {
+      if (!com.coint.ui.client.ServerCompat.isHomeServer()) return;
       CHANNEL.sendToServer(new PriceCalcRequestPacket(PriceCalcRequestPacket.Action.QUERY_ACCESS));
    }
 
    /** Pushes client-side calculation results to the server (admin access is re-checked there). */
    public static void sendComputed(Map<String, PriceCalcResultEntry> prices) {
+      if (!com.coint.ui.client.ServerCompat.isHomeServer()) return;
       CHANNEL.sendToServer(new PriceCalcSyncPacket(prices));
    }
 }

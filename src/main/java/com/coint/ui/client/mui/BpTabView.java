@@ -72,7 +72,7 @@ public final class BpTabView extends AbsoluteLayout {
     private static final int GREEN = 0xFF2FE18A;
     private static final int GOLD = 0xFFFFD166;
 
-    private static final String PREMIUM_URL = "https://cubeofinterest.ru/shop/catalog/servers/4/battlepass";
+    private static final String PREMIUM_URL = "https://cubeofinterest.ru/shop";
     private static final Map<String, ImageDrawable> COSMETIC_CARDS = new HashMap<>();
 
     private final float s;
@@ -491,7 +491,7 @@ public final class BpTabView extends AbsoluteLayout {
         });
         claimAll.setOnClickListener(v -> {
             UiSounds.click();
-            com.coint.ui.network.BpNetwork.CHANNEL.sendToServer(
+            com.coint.ui.network.BpNetwork.sendToServer(
                     new com.coint.ui.network.BpNetwork.ClaimAllPacket());
         });
         claimAllButton = claimAll;
@@ -584,12 +584,14 @@ public final class BpTabView extends AbsoluteLayout {
         refreshHeader();
 
         int level = ClientBpCache.getLevel();
+        int prevLevel = lastLevel;
         int freeCount = ClientBpCache.claimedCount(false);
         int premCount = ClientBpCache.claimedCount(true);
         boolean structural = level != lastLevel
                 || freeCount != lastFreeCount || premCount != lastPremCount;
-        if (level != lastLevel && levelLabel != null) {
+        if (level != prevLevel && levelLabel != null) {
             levelLabel.setText(String.valueOf(level));
+            if (level > prevLevel && prevLevel > 0) popScale(levelLabel);
         }
         lastLevel = level;
         lastFreeCount = freeCount;
@@ -967,8 +969,10 @@ public final class BpTabView extends AbsoluteLayout {
 
         if (!empty) {
             if (!passOk) {
-                card.addView(new VectorIcon(getContext(), VectorIcon.LOCK, GOLD, d(18F)),
-                        at(18F, 18F, (CARD_W - 18F) / 2F, 152F));
+                card.addView(new VectorIcon(getContext(), VectorIcon.LOCK, GOLD, d(15F)),
+                        at(15F, 15F, (CARD_W - 15F) / 2F, 141F));
+                addText(card, L10n.tr("coint_ui.bp.locked_hint"), 11F, MuiUi.alumniBold(), GOLD,
+                        d(6F), d(158F), d(CARD_W - 12F), d(16F), Gravity.CENTER);
             } else {
                 String status = null;
                 int statusColor = MUTED;
@@ -1015,7 +1019,7 @@ public final class BpTabView extends AbsoluteLayout {
                 UiSounds.click();
                 lastClaimView = v;
                 pendingClaims.add(new long[]{tier, premium ? 1 : 0, System.currentTimeMillis()});
-                BpNetwork.CHANNEL.sendToServer(new BpNetwork.ClaimPacket(tier, premium));
+                BpNetwork.sendToServer(new BpNetwork.ClaimPacket(tier, premium));
                 shrink(v);
             });
         }
@@ -1035,6 +1039,20 @@ public final class BpTabView extends AbsoluteLayout {
         anim.addUpdateListener(a -> {
             float t = (float) a.getAnimatedValue();
             float k = 1F + 0.05F * (float) Math.sin(t * Math.PI);
+            view.setScaleX(k);
+            view.setScaleY(k);
+        });
+        anim.start();
+    }
+
+    /** Level-up pop: briefly enlarges the level number and springs back. */
+    private void popScale(View view) {
+        if (!com.coint.ui.client.ClientPrefs.motionFx()) return;
+        ValueAnimator anim = MuiAnim.spring(ValueAnimator.ofFloat(0F, 1F));
+        anim.setDuration(460L);
+        anim.addUpdateListener(a -> {
+            float p = Math.max(0F, Math.min(1F, (float) a.getAnimatedValue()));
+            float k = 1F + 0.42F * (float) Math.sin(p * Math.PI);
             view.setScaleX(k);
             view.setScaleY(k);
         });

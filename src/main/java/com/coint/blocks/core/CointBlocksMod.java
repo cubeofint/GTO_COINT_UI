@@ -43,6 +43,7 @@ public final class CointBlocksMod {
         initialized = true;
         ModBlocks.BLOCKS.register(modBus);
         ModBlocks.ITEMS.register(modBus);
+        ModBlocks.BLOCK_ENTITIES.register(modBus);
         TABS.register(modBus);
         com.coint.blocks.crafting.CraftingRegistry.init(modBus);
         com.coint.blocks.crafting.WorkbenchPatternNetwork.register();

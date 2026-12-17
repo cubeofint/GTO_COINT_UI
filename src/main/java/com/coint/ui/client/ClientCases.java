@@ -11,7 +11,7 @@ public final class ClientCases {
     }
 
     public record Result(String caseId, ItemStack reward, int index,
-                         List<ItemStack> reel, int remaining) {
+                         List<ItemStack> reel, int remaining, boolean guaranteed) {
     }
 
     private static final List<Runnable> LISTENERS = new ArrayList<>();
@@ -19,12 +19,24 @@ public final class ClientCases {
     private static volatile Result result;
     private static volatile String error;
     private static volatile String claimedCase;
+    private static volatile boolean initialized;
 
     private ClientCases() {
     }
 
     public static void apply(List<Entry> next) {
         entries = next == null ? List.of() : List.copyOf(next);
+        initialized = true;
+        notifyListeners();
+    }
+
+    /** True once the server sent at least one case list in this session. */
+    public static boolean initialized() {
+        return initialized;
+    }
+
+    /** Catalog JSON was replaced from the server: views showing case definitions must rebuild. */
+    public static void catalogChanged() {
         notifyListeners();
     }
 
@@ -59,6 +71,7 @@ public final class ClientCases {
         result = null;
         error = null;
         claimedCase = null;
+        initialized = false;
     }
 
     public static List<Entry> entries() {

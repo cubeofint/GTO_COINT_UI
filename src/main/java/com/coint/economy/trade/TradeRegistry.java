@@ -41,6 +41,20 @@ public final class TradeRegistry {
     public static final RegistryObject<Item> EXCHANGER_ITEM = ITEMS.register("exchanger",
             () -> new BlockItem(EXCHANGER.get(), new Item.Properties()));
 
+    /** Bought from the Engineer NPC; consumed by the controller crafting recipe. */
+    public static final RegistryObject<Item> TRADE_TOKEN = ITEMS.register("trade_token",
+            () -> new Item(new Item.Properties().stacksTo(64)) {
+                @Override
+                public void appendHoverText(ItemStack stack,
+                                            @javax.annotation.Nullable net.minecraft.world.level.Level level,
+                                            java.util.List<Component> tooltip,
+                                            net.minecraft.world.item.TooltipFlag flag) {
+                    super.appendHoverText(stack, level, tooltip, flag);
+                    tooltip.add(Component.translatable("item.coint_economy.trade_token.desc")
+                            .withStyle(net.minecraft.ChatFormatting.GRAY));
+                }
+            });
+
     public static final RegistryObject<BlockEntityType<ExchangerBlockEntity>> EXCHANGER_BE =
             BLOCK_ENTITIES.register("exchanger",
                     () -> BlockEntityType.Builder.of(ExchangerBlockEntity::new, EXCHANGER.get())
@@ -53,7 +67,10 @@ public final class TradeRegistry {
             () -> CreativeModeTab.builder()
                     .title(Component.translatable("itemGroup.coint_economy"))
                     .icon(() -> new ItemStack(EXCHANGER_ITEM.get()))
-                    .displayItems((params, output) -> output.accept(EXCHANGER_ITEM.get()))
+                    .displayItems((params, output) -> {
+                        output.accept(EXCHANGER_ITEM.get());
+                        output.accept(TRADE_TOKEN.get());
+                    })
                     .build());
 
     private TradeRegistry() {

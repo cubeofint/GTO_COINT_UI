@@ -74,10 +74,14 @@ public final class PauseFragment extends Fragment {
                 // A sub-screen (options, stats, LAN) closes on mouse release; that release is
                 // delivered to this menu right after resume and looks like a second click.
                 if (swallowGesture) {
-                    if (event.getActionMasked() == icyllis.modernui.view.MotionEvent.ACTION_UP) {
+                    if (System.currentTimeMillis() > swallowGestureUntil) {
                         swallowGesture = false;
+                    } else {
+                        if (event.getActionMasked() == icyllis.modernui.view.MotionEvent.ACTION_UP) {
+                            swallowGesture = false;
+                        }
+                        return true;
                     }
-                    return true;
                 }
                 return super.dispatchTouchEvent(event);
             }
@@ -128,7 +132,9 @@ public final class PauseFragment extends Fragment {
         float socialX = 24F;
         float socialY = rewardsY + rewardsH + 12F;
         float socialH = 72F;
-        float h = socialY + socialH + 22F;
+        boolean limitedServer = !com.coint.ui.client.ServerCompat.isHomeServer();
+        float limitNoticeH = limitedServer ? 42F : 0F;
+        float h = socialY + socialH + 22F + limitNoticeH;
         float x = (DW - w) / 2F;
         float y = (DH - h) / 2F;
 
@@ -304,6 +310,25 @@ public final class PauseFragment extends Fragment {
                 this::saveAndQuit);
         atFrame(card, quit, socialX + step * 4F, socialY, socialQuitW, socialH);
 
+        if (limitedServer) {
+            AbsoluteLayout notice = new AbsoluteLayout(ctx);
+            notice.setBackground(MuiUi.gradient(0xE62C1D0A, 0xE61A120A, d(10)));
+            try {
+                ((icyllis.modernui.graphics.drawable.GradientDrawable) notice.getBackground())
+                        .setStroke(Math.max(1, d(1)), 0xCCFFA53A);
+            } catch (Throwable ignored) {
+            }
+            TextView noticeText = MuiUi.textFixed(ctx,
+                    L10n.tr("coint_ui.server.limited.title") + "  ·  "
+                            + L10n.tr("coint_ui.server.limited.text"),
+                    12F * s, 0xFFFFC24A, tekturBold());
+            noticeText.setGravity(Gravity.CENTER);
+            noticeText.setSingleLine(true);
+            MuiUi.fitToWidth(noticeText, d(inner - 24F));
+            notice.addView(noticeText, new AbsoluteLayout.LayoutParams(
+                    d(inner - 24F), d(32F), d(12F), 0));
+            atFrame(card, notice, 24F, socialY + socialH + 10F, inner, 32F);
+        }
     }
 
     private void resume() {
@@ -320,6 +345,28 @@ public final class PauseFragment extends Fragment {
     /** Called from the client tick while this screen is open. */
     public void updateRewards() {
         if (hourFill == null || hourRemain == null) return;
+        if (!com.coint.ui.client.ServerCompat.isHomeServer()) {
+            // Cached home-server numbers must not look live or claimable on a hub/foreign server.
+            hourRemain.setText("Только на домашнем сервере");
+            setFill(hourFill, HOUR_TRACK_W, 0F);
+            if (caseState != null) {
+                caseState.setText("—");
+                caseState.setTextColor(MUTED);
+                caseState.setAlpha(1F);
+            }
+            if (caseProgress != null) {
+                caseProgress.setText("Доступно на домашнем сервере");
+                caseProgress.setTextColor(MUTED);
+            }
+            if (caseFill != null) setFill(caseFill, CASE_TRACK_W, 0F);
+            if (claimHit != null) claimHit.setVisibility(View.GONE);
+            if (claimGlow != null) claimGlow.setVisibility(View.GONE);
+            if (caseIcon != null) {
+                caseIcon.setScaleX(1F);
+                caseIcon.setScaleY(1F);
+            }
+            return;
+        }
         com.coint.ui.client.ClientPlayRewards.Data data =
                 com.coint.ui.client.ClientPlayRewards.get();
         int hourSeconds = data == null ? 0 : data.hourSeconds();
@@ -468,25 +515,42 @@ public final class PauseFragment extends Fragment {
     /**
      * Menu buttons open vanilla sub-screens (options, stats, LAN). When such a screen closes,
      * the release of the closing click is delivered to the pause menu below it, which looks
-     * like a double click (settings -> back -> settings again). Ignore clicks for a moment
-     * after the fragment resumes.
+     * like a double click (settings -> back -> settings again). Ignore clicks for a short
+     * moment only when returning from a sub-screen; opening the pause menu itself via ESC
+     * stays instant, so a fast ESC -> Settings click works on the first try.
      */
     private static long suppressClicksUntil;
-    /** True until the first complete gesture after a sub-screen is swallowed. */
+    /** True while the first leftover gesture after a sub-screen is swallowed. */
     private static volatile boolean swallowGesture;
+    private static long swallowGestureUntil;
+    private static boolean awaitingSubscreenReturn;
 
     @Override
     public void onResume() {
         super.onResume();
-        suppressClicksUntil = System.currentTimeMillis() + 500L;
+        if (awaitingSubscreenReturn) {
+            awaitingSubscreenReturn = false;
+            long now = System.currentTimeMillis();
+            suppressClicksUntil = now + 300L;
+            swallowGesture = true;
+            swallowGestureUntil = now + 250L;
+        } else {
+            // Fresh pause menu (ESC / unfocus): no startup cooldown or leftover swallow.
+            suppressClicksUntil = 0L;
+            swallowGesture = false;
+            swallowGestureUntil = 0L;
+        }
     }
 
     private void openLater(java.util.function.Supplier<net.minecraft.client.gui.screens.Screen> factory) {
         if (System.currentTimeMillis() < suppressClicksUntil) {
             return;
         }
-        // The release that closes the sub-screen arrives at this menu; swallow one gesture.
+        // The release that closes the sub-screen arrives at this menu; swallow one gesture,
+        // but only for a short window so a keyboard exit (ESC) does not eat the next click.
+        awaitingSubscreenReturn = true;
         swallowGesture = true;
+        swallowGestureUntil = System.currentTimeMillis() + 250L;
         Minecraft mc = Minecraft.getInstance();
         mc.execute(() -> {
             try {

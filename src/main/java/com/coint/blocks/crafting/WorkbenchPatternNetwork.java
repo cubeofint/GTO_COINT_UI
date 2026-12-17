@@ -35,7 +35,7 @@ public final class WorkbenchPatternNetwork {
 
     public static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(
             new ResourceLocation(CointBlocksMod.MOD_ID, "workbench_pattern"),
-            () -> PROTOCOL, PROTOCOL::equals, PROTOCOL::equals);
+            () -> PROTOCOL, NetworkRegistry.acceptMissingOr(PROTOCOL), PROTOCOL::equals);
 
     private WorkbenchPatternNetwork() {}
 
@@ -76,6 +76,7 @@ public final class WorkbenchPatternNetwork {
 
     public static void selectRecipe(String recipeId) {
         if (recipeId == null || recipeId.isBlank()) return;
+        if (!com.coint.ui.client.ServerCompat.isHomeServer()) return;
         CHANNEL.sendToServer(new SelectRecipePacket(recipeId));
     }
 

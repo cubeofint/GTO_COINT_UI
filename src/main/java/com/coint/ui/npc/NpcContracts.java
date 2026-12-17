@@ -58,8 +58,52 @@ final class NpcContracts {
             new Template("fluid_regulator", "fluid_regulator", 4),
             new Template("hermetic_casing", "hermetic_casing", 2));
 
-    private static List<Proto> engineer(int era, int lv) {
+    private static List<Proto> engineer(int era) {
+        int lv = lvIndex();
+        int stone = era("stone"), steam = era("steam");
         List<Proto> out = new ArrayList<>();
+
+        // Stone age: raw building materials, fuel, clay and wood.
+        for (String id : List.of("minecraft:cobblestone", "minecraft:stone", "minecraft:gravel",
+                "minecraft:andesite", "minecraft:diorite", "minecraft:granite", "minecraft:tuff")) {
+            add(out, era, item("stone_rock", stone, 45, 20, 256, id));
+        }
+        for (String id : List.of("minecraft:flint", "minecraft:coal", "minecraft:charcoal")) {
+            add(out, era, item("stone_flint", stone, 55, 25,
+                    "minecraft:flint".equals(id) ? 32 : 64, id));
+        }
+        for (String id : List.of("minecraft:clay_ball", "minecraft:sand")) {
+            add(out, era, item("stone_clay", stone, 50, 25,
+                    "minecraft:clay_ball".equals(id) ? 64 : 128, id));
+        }
+        for (String id : List.of("minecraft:oak_log", "minecraft:oak_planks",
+                "minecraft:stick", "gtceu:rubber_log")) {
+            add(out, era, item("stone_wood", stone, 45, 20,
+                    "minecraft:stick".equals(id) ? 128 : 64, id));
+        }
+
+        // Steam age: bricks, first metals, steam casings and rubber.
+        for (String id : List.of("gtceu:coke_oven_brick", "gtceu:firebrick",
+                "gtceu:compressed_fireclay", "gtceu:compressed_coke_clay")) {
+            add(out, era, item("steam_brick", steam, 80, 40, 16, id));
+        }
+        for (String id : List.of("gtceu:bronze_ingot", "gtceu:wrought_iron_ingot",
+                "gtceu:tin_ingot")) {
+            add(out, era, item("steam_metal", steam, 90, 45, 32, id));
+        }
+        add(out, era, item("steam_metal", steam, 100, 50, 16, "gtceu:steel_ingot"));
+        for (String id : List.of("gtceu:bronze_machine_casing", "gtceu:bronze_brick_casing",
+                "gtceu:steam_machine_casing", "gtceu:bronze_pipe_casing",
+                "gtceu:steel_machine_casing")) {
+            add(out, era, item("steam_casing", steam, 100, 50, 8, id));
+        }
+        for (String id : List.of("gtceu:bronze_gearbox", "gtceu:steel_gearbox",
+                "gtceu:industrial_steam_casing")) {
+            add(out, era, item("steam_casing", steam, 110, 55, 4, id));
+        }
+        add(out, era, item("steam_rubber", steam, 85, 40, 16, "gtceu:rubber_ingot"));
+        add(out, era, item("steam_rubber", steam, 75, 35, 32, "gtceu:plant_ball"));
+
         for (Template template : ENGINEER_TEMPLATES) {
             for (int i = era; i >= lv; i--) {
                 String tier = NpcTiers.name(i).toLowerCase(Locale.ROOT);
@@ -141,6 +185,30 @@ final class NpcContracts {
     private static List<Proto> chemist(int era) {
         List<Proto> out = new ArrayList<>();
         int lv = era("lv"), mv = era("mv"), hv = era("hv"), ev = era("ev"), iv = era("iv");
+        int stone = era("stone"), steam = era("steam");
+
+        // Stone age: clay, sand, aggregate and basic kiln fuel.
+        for (String id : List.of("minecraft:clay_ball", "minecraft:sand",
+                "minecraft:gravel", "minecraft:flint")) {
+            int amount = switch (id) {
+                case "minecraft:clay_ball" -> 64;
+                case "minecraft:flint" -> 32;
+                default -> 128;
+            };
+            add(out, era, item("stone_clay", stone, 50, 25, amount, id));
+        }
+        for (String id : List.of("minecraft:coal", "minecraft:charcoal", "gtceu:plant_ball")) {
+            add(out, era, item("stone_fuel", stone, 55, 25,
+                    "gtceu:plant_ball".equals(id) ? 16 : 64, id));
+        }
+
+        // Steam age: refractory mix and first rubber.
+        for (String id : List.of("gtceu:compressed_fireclay", "gtceu:compressed_coke_clay",
+                "gtceu:firebrick", "gtceu:coke_oven_brick")) {
+            add(out, era, item("steam_refractory", steam, 85, 40, 16, id));
+        }
+        add(out, era, item("steam_rubber", steam, 85, 40, 16, "gtceu:rubber_ingot"));
+        add(out, era, item("steam_rubber", steam, 75, 35, 32, "gtceu:plant_ball"));
 
         // Gases.
         // Air is trivially pumpable from the atmosphere: cheap tier, never a special order.
@@ -238,11 +306,36 @@ final class NpcContracts {
         List<Proto> out = new ArrayList<>();
         int lv = era("lv"), mv = era("mv"), hv = era("hv"), ev = era("ev"), iv = era("iv");
         int luv = era("luv"), zpm = era("zpm");
+        int stone = era("stone"), steam = era("steam");
+
+        // Stone age: basic surface ore, rock, gravel/sand and clay.
+        for (String id : List.of("minecraft:raw_iron", "minecraft:raw_copper")) {
+            add(out, era, item("geo_common", stone, 60, 30, 64, id));
+        }
+        add(out, era, item("geo_common", stone, 55, 25, 128, "minecraft:coal"));
+        for (String id : List.of("minecraft:cobblestone", "minecraft:stone",
+                "minecraft:gravel", "minecraft:sand")) {
+            add(out, era, item("geo_bulk", stone, 50, 25, 1024, id));
+        }
+        add(out, era, item("geo_bulk", stone, 55, 25, 256, "minecraft:clay_ball"));
+        for (String id : List.of("minecraft:flint")) {
+            add(out, era, item("geo_stone", stone, 50, 25, 64, id));
+        }
+
+        // Steam age: tin/cassiterite ore and first bronze/steel metallurgy.
+        for (String id : List.of("gtceu:raw_tin", "gtceu:raw_cassiterite",
+                "gtceu:raw_galena", "gtceu:raw_magnetite")) {
+            add(out, era, item("geo_common", steam, 90, 45, 256, id));
+        }
+        add(out, era, item("geo_alloy", steam, 90, 45, 32, "gtceu:bronze_ingot"));
+        add(out, era, item("geo_alloy", steam, 95, 45, 32, "gtceu:steel_ingot"));
+        add(out, era, item("geo_alloy", steam, 90, 45, 32, "gtceu:wrought_iron_ingot"));
+        add(out, era, item("geo_alloy", steam, 85, 40, 32, "gtceu:tin_ingot"));
+        add(out, era, item("geo_gem", steam, 90, 45, 32, "minecraft:amethyst_shard"));
 
         // Common ore: 512 items = 8 stacks, still fits any inventory.
         for (String id : List.of("gtceu:raw_tin", "gtceu:raw_cassiterite", "gtceu:raw_galena",
-                "gtceu:raw_magnetite", "gtceu:raw_pyrite", "gtceu:raw_silver",
-                "minecraft:raw_iron", "minecraft:raw_copper")) {
+                "gtceu:raw_magnetite", "gtceu:raw_pyrite", "gtceu:raw_silver")) {
             add(out, era, item("geo_common", lv, 100, 50, 512, id));
         }
         // Bulk: 1024 items = 16 stacks. The hard cap is the inventory itself.
@@ -264,13 +357,13 @@ final class NpcContracts {
             add(out, era, item("geo_bulk", lv, 140, 70, 1024, id));
         }
 
-        // Rock: cheap bulk filler.
+        // Rock: cheap bulk filler, available from the stone age onward.
         for (String id : List.of("minecraft:granite", "minecraft:diorite", "minecraft:andesite",
                 "minecraft:deepslate", "minecraft:basalt", "minecraft:blackstone",
                 "minecraft:tuff", "minecraft:calcite", "gtceu:marble",
                 "gtceu:black_granite", "gtceu:red_granite", "minecraft:dripstone_block",
                 "minecraft:smooth_basalt")) {
-            add(out, era, item("geo_stone", lv, 80, 40, 1024, id));
+            add(out, era, item("geo_stone", stone, 55, 25, 1024, id));
         }
 
         // Rare ore: 8-24 items, triple pay.
@@ -293,8 +386,6 @@ final class NpcContracts {
         add(out, era, item("geo_gem", ev, 190, 95, 8, "gtceu:monazite_gem"));
 
         // Alloys - the metallurgy branch. 32 ingots = half a stack.
-        add(out, era, item("geo_alloy", lv, 140, 70, 32, "gtceu:bronze_ingot"));
-        add(out, era, item("geo_alloy", lv, 140, 70, 32, "gtceu:steel_ingot"));
         add(out, era, item("geo_alloy", lv, 130, 65, 32, "gtceu:invar_ingot"));
         add(out, era, item("geo_alloy", lv, 130, 65, 32, "gtceu:electrum_ingot"));
         add(out, era, item("geo_alloy", mv, 140, 70, 32, "gtceu:sterling_silver_ingot"));
@@ -352,6 +443,30 @@ final class NpcContracts {
     private static List<Proto> witch(int era) {
         List<Proto> out = new ArrayList<>();
         int lv = era("lv"), mv = era("mv"), hv = era("hv"), ev = era("ev");
+        int stone = era("stone"), steam = era("steam");
+
+        // Stone/steam age: wild petals, forest gathering and glowing minerals.
+        for (String color : List.of("white", "red", "yellow", "blue", "purple", "green",
+                "pink", "light_blue", "orange", "magenta")) {
+            add(out, era, item("witch_petal", stone, 55, 25, 16, "botania:" + color + "_petal"));
+        }
+        for (String color : List.of("white", "red", "yellow", "blue", "purple", "green")) {
+            add(out, era, item("witch_petal", steam, 75, 35, 32, "botania:" + color + "_petal"));
+        }
+        for (String id : List.of("minecraft:oak_log", "minecraft:glow_berries",
+                "minecraft:vine", "minecraft:lily_pad")) {
+            int amount = switch (id) {
+                case "minecraft:oak_log", "minecraft:vine" -> 64;
+                default -> 32;
+            };
+            add(out, era, item("witch_gather", stone, 50, 25, amount, id));
+        }
+        for (String id : List.of("minecraft:lapis_lazuli", "minecraft:redstone",
+                "minecraft:amethyst_shard")) {
+            add(out, era, item("witch_minerals", stone, 65, 30,
+                    "minecraft:redstone".equals(id) ? 64 : 32, id));
+        }
+        add(out, era, item("witch_minerals", steam, 85, 40, 32, "minecraft:glowstone_dust"));
 
         /* --- Botania --- */
         add(out, era, item("witch_mana", lv, 130, 65, 32, "botania:manasteel_ingot"));
@@ -505,13 +620,12 @@ final class NpcContracts {
 
     /** Code-defined pool, used as a seed for JSON and as a fallback when the file is broken. */
     static List<Proto> builtinOffers(NpcKind kind, int era) {
-        int lv = lvIndex();
-        int start = Math.max(era, lv);
+        int start = Math.max(0, era);
         return switch (kind) {
             case CHEMIST -> chemist(start);
             case GEOLOGIST -> geologist(start);
             case WITCH -> witch(start);
-            case ENGINEER -> engineer(start, lv);
+            case ENGINEER -> engineer(start);
         };
     }
 
@@ -524,37 +638,66 @@ final class NpcContracts {
         java.util.Set<String> seen = new java.util.HashSet<>();
         int index = 0;
         for (NpcKind kind : NpcKind.values()) {
-            for (int e = lv; e <= max; e++) {
+            int first = Math.max(0, era("stone"));
+            for (int e = first; e <= max; e++) {
                 for (Proto proto : builtinOffers(kind, e)) {
                     String sig = kind.id() + "|" + signature(proto);
                     if (!seen.add(sig)) continue;
-                    ContractDef def = new ContractDef();
-                    def.id = "builtin_" + kind.id().toLowerCase(java.util.Locale.ROOT)
-                            + "_" + (index++);
-                    def.npc = kind.id();
-                    def.kind = proto.kind();
-                    def.origin = "SYSTEM";
-                    def.minEra = proto.tier();
-                    def.xp = proto.xp();
-                    def.gluons = proto.g();
-                    for (Line line : proto.lines()) {
-                        ContractDef.Requirement req = new ContractDef.Requirement();
-                        req.amount = line.amount();
-                        if (line.fluid()) {
-                            req.fluid = line.fluidId();
-                        } else {
-                            Item item = ForgeRegistries.ITEMS.getValue(
-                                    new ResourceLocation(line.itemId()));
-                            if (item == null || item == Items.AIR) continue;
-                            req.stack = snbt(new ItemStack(item, 1));
-                        }
-                        def.requirements.add(req);
-                    }
-                    if (!def.requirements.isEmpty()) out.add(def);
+                    ContractDef def = toContractDef(kind, proto,
+                            "builtin_" + kind.id().toLowerCase(java.util.Locale.ROOT) + "_" + (index++));
+                    if (def != null) out.add(def);
                 }
             }
         }
         return out;
+    }
+
+    /** New stone/steam built-ins; merged into an existing contracts.json on first run after the update. */
+    static List<ContractDef> seedEarlyContracts() {
+        List<ContractDef> out = new ArrayList<>();
+        int stone = Math.max(0, era("stone"));
+        int steam = Math.max(stone, era("steam"));
+        java.util.Set<String> seen = new java.util.HashSet<>();
+        int index = 0;
+        for (NpcKind kind : NpcKind.values()) {
+            for (int e = stone; e <= steam; e++) {
+                for (Proto proto : builtinOffers(kind, e)) {
+                    if (proto.tierIndex() > steam) continue;
+                    String sig = kind.id() + "|" + signature(proto);
+                    if (!seen.add(sig)) continue;
+                    ContractDef def = toContractDef(kind, proto,
+                            "builtin_" + kind.id().toLowerCase(java.util.Locale.ROOT)
+                                    + "_early_" + (index++));
+                    if (def != null) out.add(def);
+                }
+            }
+        }
+        return out;
+    }
+
+    private static ContractDef toContractDef(NpcKind kind, Proto proto, String id) {
+        ContractDef def = new ContractDef();
+        def.id = id;
+        def.npc = kind.id();
+        def.kind = proto.kind();
+        def.origin = "SYSTEM";
+        def.minEra = proto.tier();
+        def.xp = proto.xp();
+        def.gluons = proto.g();
+        for (Line line : proto.lines()) {
+            ContractDef.Requirement req = new ContractDef.Requirement();
+            req.amount = line.amount();
+            if (line.fluid()) {
+                req.fluid = line.fluidId();
+            } else {
+                Item item = ForgeRegistries.ITEMS.getValue(
+                        new ResourceLocation(line.itemId()));
+                if (item == null || item == Items.AIR) continue;
+                req.stack = snbt(new ItemStack(item, 1));
+            }
+            def.requirements.add(req);
+        }
+        return def.requirements.isEmpty() ? null : def;
     }
 
     private static String signature(Proto proto) {

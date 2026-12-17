@@ -13,7 +13,7 @@
           "nbt": "{DisallowContainerItem:0b,GT.Behaviours:{AoEColumn:1,AoELayer:0,AoERow:1},GT.Tool:{Damage:0},HideFlags:2}",
           "min": 1,
           "max": 1,
-          "weight": 1,
+          "weight": 17,
           "rarity": "mystical"
         },
         {
@@ -21,7 +21,7 @@
           "nbt": "",
           "min": 1,
           "max": 1,
-          "weight": 1,
+          "weight": 17,
           "rarity": "mystical"
         },
         {
@@ -29,7 +29,7 @@
           "nbt": "{Charge:1600000L}",
           "min": 1,
           "max": 1,
-          "weight": 1,
+          "weight": 17,
           "rarity": "mystical"
         },
         {
@@ -37,7 +37,7 @@
           "nbt": "",
           "min": 4,
           "max": 4,
-          "weight": 1,
+          "weight": 17,
           "rarity": "mystical"
         },
         {
@@ -45,7 +45,7 @@
           "nbt": "{Charge:1600000L}",
           "min": 1,
           "max": 1,
-          "weight": 1,
+          "weight": 16,
           "rarity": "mystical"
         },
         {
@@ -53,7 +53,7 @@
           "nbt": "",
           "min": 4,
           "max": 4,
-          "weight": 1,
+          "weight": 16,
           "rarity": "mystical"
         },
         {
@@ -61,7 +61,7 @@
           "nbt": "",
           "min": 1,
           "max": 1,
-          "weight": 1,
+          "weight": 72,
           "rarity": "legendary"
         },
         {
@@ -69,7 +69,7 @@
           "nbt": "",
           "min": 4,
           "max": 4,
-          "weight": 1,
+          "weight": 72,
           "rarity": "legendary"
         },
         {
@@ -77,7 +77,7 @@
           "nbt": "",
           "min": 8,
           "max": 8,
-          "weight": 1,
+          "weight": 72,
           "rarity": "legendary"
         },
         {
@@ -85,7 +85,7 @@
           "nbt": "{internalCurrentPower:20000.0d}",
           "min": 1,
           "max": 1,
-          "weight": 1,
+          "weight": 71,
           "rarity": "legendary"
         },
         {
@@ -93,7 +93,7 @@
           "nbt": "{internalCurrentPower:20000.0d}",
           "min": 1,
           "max": 1,
-          "weight": 1,
+          "weight": 71,
           "rarity": "legendary"
         },
         {
@@ -101,15 +101,15 @@
           "nbt": "",
           "min": 4,
           "max": 4,
-          "weight": 1,
+          "weight": 71,
           "rarity": "legendary"
         },
         {
           "item": "minecraft:light_gray_shulker_box",
-          "nbt": "{BlockEntityTag:{Items:[{Count:1b,Slot:0b,id:\"gtceu:primitive_blast_furnace\"},{Count:2b,Slot:1b,id:\"gtocore:primitive_blast_furnace_hatch\"},{Count:32b,Slot:2b,id:\"gtceu:firebricks\"},{Count:1b,Slot:3b,id:\"gtmthings:advanced_terminal\"},{Count:2b,Slot:4b,id:\"minecraft:hopper\"}],id:\"minecraft:shulker_box\"},RepairCost:0,display:{Name:\u0027{\"text\":\"Набор \\\\\"Примитивная доменная печь\\\\\"\"}\u0027}}",
+          "nbt": "{BlockEntityTag:{Items:[{Count:1b,Slot:0b,id:\"gtceu:primitive_blast_furnace\"},{Count:2b,Slot:1b,id:\"gtocore:primitive_blast_furnace_hatch\"},{Count:32b,Slot:2b,id:\"gtceu:firebricks\"},{Count:1b,Slot:3b,id:\"gtmthings:advanced_terminal\"},{Count:2b,Slot:4b,id:\"minecraft:hopper\"}],id:\"minecraft:shulker_box\"},RepairCost:0,display:{Name:'{\"text\":\"Набор \\\\\"Примитивная доменная печь\\\\\"\"}'}}",
           "min": 1,
           "max": 1,
-          "weight": 1,
+          "weight": 71,
           "rarity": "legendary"
         },
         {
@@ -117,7 +117,7 @@
           "nbt": "{mana:500000}",
           "min": 1,
           "max": 1,
-          "weight": 1,
+          "weight": 349,
           "rarity": "epic"
         },
         {
@@ -125,7 +125,7 @@
           "nbt": "",
           "min": 16,
           "max": 16,
-          "weight": 1,
+          "weight": 349,
           "rarity": "epic"
         },
         {
@@ -133,7 +133,7 @@
           "nbt": "",
           "min": 8,
           "max": 8,
-          "weight": 1,
+          "weight": 349,
           "rarity": "epic"
         },
         {
@@ -141,7 +141,7 @@
           "nbt": "",
           "min": 8,
           "max": 8,
-          "weight": 1,
+          "weight": 349,
           "rarity": "epic"
         },
         {
@@ -149,15 +149,15 @@
           "nbt": "{internalCurrentPower:20000.0d}",
           "min": 1,
           "max": 1,
-          "weight": 1,
+          "weight": 348,
           "rarity": "epic"
         },
         {
           "item": "minecraft:shulker_box",
-          "nbt": "{BlockEntityTag:{Items:[{Count:1b,Slot:0b,id:\"gtocore:large_coke_oven\"},{Count:3b,Slot:1b,id:\"gtceu:coke_oven_hatch\"},{Count:64b,Slot:2b,id:\"gtceu:coke_oven_bricks\"},{Count:31b,Slot:3b,id:\"gtceu:coke_oven_bricks\"},{Count:1b,Slot:4b,id:\"gtmthings:advanced_terminal\"}],id:\"minecraft:shulker_box\"},RepairCost:0,display:{Name:\u0027{\"text\":\"Набор \\\\\"Коксовая печь\\\\\"\"}\u0027}}",
+          "nbt": "{BlockEntityTag:{Items:[{Count:1b,Slot:0b,id:\"gtocore:large_coke_oven\"},{Count:3b,Slot:1b,id:\"gtceu:coke_oven_hatch\"},{Count:64b,Slot:2b,id:\"gtceu:coke_oven_bricks\"},{Count:31b,Slot:3b,id:\"gtceu:coke_oven_bricks\"},{Count:1b,Slot:4b,id:\"gtmthings:advanced_terminal\"}],id:\"minecraft:shulker_box\"},RepairCost:0,display:{Name:'{\"text\":\"Набор \\\\\"Коксовая печь\\\\\"\"}'}}",
           "min": 1,
           "max": 1,
-          "weight": 1,
+          "weight": 348,
           "rarity": "epic"
         },
         {
@@ -165,7 +165,7 @@
           "nbt": "",
           "min": 4,
           "max": 4,
-          "weight": 1,
+          "weight": 348,
           "rarity": "epic"
         },
         {
@@ -173,7 +173,7 @@
           "nbt": "{Charge:100000L}",
           "min": 1,
           "max": 1,
-          "weight": 1,
+          "weight": 348,
           "rarity": "rare"
         },
         {
@@ -181,7 +181,7 @@
           "nbt": "",
           "min": 8,
           "max": 8,
-          "weight": 1,
+          "weight": 348,
           "rarity": "rare"
         },
         {
@@ -189,15 +189,15 @@
           "nbt": "",
           "min": 4,
           "max": 4,
-          "weight": 1,
+          "weight": 348,
           "rarity": "rare"
         },
         {
           "item": "minecraft:brown_shulker_box",
-          "nbt": "{BlockEntityTag:{Items:[{Count:1b,Slot:0b,id:\"gtceu:primitive_pump\"},{Count:1b,Slot:1b,id:\"gtceu:pump_hatch\"},{Count:10b,Slot:2b,id:\"gtceu:pump_deck\"},{Count:10b,Slot:3b,id:\"gtceu:treated_wood_frame\"},{Count:1b,Slot:4b,id:\"gtmthings:advanced_terminal\"},{Count:32b,Slot:5b,id:\"gtceu:bronze_large_fluid_pipe\"}],id:\"minecraft:shulker_box\"},RepairCost:0,display:{Name:\u0027{\"text\":\"Набор \\\\\"Примитивная помпа\\\\\"\"}\u0027}}",
+          "nbt": "{BlockEntityTag:{Items:[{Count:1b,Slot:0b,id:\"gtceu:primitive_pump\"},{Count:1b,Slot:1b,id:\"gtceu:pump_hatch\"},{Count:10b,Slot:2b,id:\"gtceu:pump_deck\"},{Count:10b,Slot:3b,id:\"gtceu:treated_wood_frame\"},{Count:1b,Slot:4b,id:\"gtmthings:advanced_terminal\"},{Count:32b,Slot:5b,id:\"gtceu:bronze_large_fluid_pipe\"}],id:\"minecraft:shulker_box\"},RepairCost:0,display:{Name:'{\"text\":\"Набор \\\\\"Примитивная помпа\\\\\"\"}'}}",
           "min": 1,
           "max": 1,
-          "weight": 1,
+          "weight": 348,
           "rarity": "rare"
         },
         {
@@ -205,7 +205,7 @@
           "nbt": "{inventorySlots:81,upgradeSlots:3}",
           "min": 1,
           "max": 1,
-          "weight": 1,
+          "weight": 348,
           "rarity": "rare"
         },
         {
@@ -213,7 +213,7 @@
           "nbt": "",
           "min": 8,
           "max": 8,
-          "weight": 1,
+          "weight": 348,
           "rarity": "rare"
         },
         {
@@ -221,7 +221,7 @@
           "nbt": "",
           "min": 32,
           "max": 32,
-          "weight": 1,
+          "weight": 348,
           "rarity": "rare"
         },
         {
@@ -229,7 +229,7 @@
           "nbt": "",
           "min": 4,
           "max": 4,
-          "weight": 1,
+          "weight": 348,
           "rarity": "rare"
         },
         {
@@ -237,7 +237,7 @@
           "nbt": "",
           "min": 1,
           "max": 1,
-          "weight": 1,
+          "weight": 348,
           "rarity": "rare"
         },
         {
@@ -245,7 +245,7 @@
           "nbt": "",
           "min": 16,
           "max": 16,
-          "weight": 2,
+          "weight": 348,
           "rarity": "uncommon"
         },
         {
@@ -253,7 +253,7 @@
           "nbt": "",
           "min": 32,
           "max": 32,
-          "weight": 2,
+          "weight": 348,
           "rarity": "uncommon"
         },
         {
@@ -261,7 +261,7 @@
           "nbt": "",
           "min": 32,
           "max": 32,
-          "weight": 2,
+          "weight": 348,
           "rarity": "uncommon"
         },
         {
@@ -269,7 +269,7 @@
           "nbt": "",
           "min": 8,
           "max": 8,
-          "weight": 2,
+          "weight": 348,
           "rarity": "uncommon"
         },
         {
@@ -277,7 +277,7 @@
           "nbt": "",
           "min": 64,
           "max": 64,
-          "weight": 2,
+          "weight": 348,
           "rarity": "uncommon"
         },
         {
@@ -285,7 +285,7 @@
           "nbt": "",
           "min": 16,
           "max": 16,
-          "weight": 2,
+          "weight": 348,
           "rarity": "uncommon"
         },
         {
@@ -293,7 +293,7 @@
           "nbt": "",
           "min": 16,
           "max": 16,
-          "weight": 2,
+          "weight": 348,
           "rarity": "uncommon"
         },
         {
@@ -301,7 +301,7 @@
           "nbt": "",
           "min": 4,
           "max": 4,
-          "weight": 2,
+          "weight": 348,
           "rarity": "uncommon"
         },
         {
@@ -309,7 +309,7 @@
           "nbt": "",
           "min": 32,
           "max": 32,
-          "weight": 2,
+          "weight": 348,
           "rarity": "uncommon"
         },
         {
@@ -317,7 +317,7 @@
           "nbt": "",
           "min": 16,
           "max": 16,
-          "weight": 2,
+          "weight": 348,
           "rarity": "uncommon"
         },
         {
@@ -325,7 +325,7 @@
           "nbt": "{Damage:0}",
           "min": 1,
           "max": 1,
-          "weight": 2,
+          "weight": 348,
           "rarity": "uncommon"
         }
       ]
@@ -342,7 +342,7 @@
           "nbt": "",
           "min": 4,
           "max": 4,
-          "weight": 1,
+          "weight": 20,
           "rarity": "mystical"
         },
         {
@@ -350,7 +350,7 @@
           "nbt": "{amount:128000000L}",
           "min": 1,
           "max": 1,
-          "weight": 1,
+          "weight": 20,
           "rarity": "mystical"
         },
         {
@@ -358,15 +358,15 @@
           "nbt": "",
           "min": 1,
           "max": 1,
-          "weight": 1,
+          "weight": 20,
           "rarity": "mystical"
         },
         {
           "item": "minecraft:yellow_shulker_box",
-          "nbt": "{BlockEntityTag:{Items:[{Count:1b,Slot:0b,id:\"mythicbotany:alfsteel_helmet\",tag:{Damage:0}},{Count:1b,Slot:1b,id:\"mythicbotany:alfsteel_chestplate\",tag:{Damage:0}},{Count:1b,Slot:2b,id:\"mythicbotany:alfsteel_leggings\",tag:{Damage:0}},{Count:1b,Slot:3b,id:\"mythicbotany:alfsteel_boots\",tag:{Damage:0}}],id:\"minecraft:shulker_box\"},RepairCost:0,display:{Name:\u0027{\"text\":\"Набор \\\\\"Броня из альфстали\\\\\"\"}\u0027}}",
+          "nbt": "{BlockEntityTag:{Items:[{Count:1b,Slot:0b,id:\"mythicbotany:alfsteel_helmet\",tag:{Damage:0}},{Count:1b,Slot:1b,id:\"mythicbotany:alfsteel_chestplate\",tag:{Damage:0}},{Count:1b,Slot:2b,id:\"mythicbotany:alfsteel_leggings\",tag:{Damage:0}},{Count:1b,Slot:3b,id:\"mythicbotany:alfsteel_boots\",tag:{Damage:0}}],id:\"minecraft:shulker_box\"},RepairCost:0,display:{Name:'{\"text\":\"Набор \\\\\"Броня из альфстали\\\\\"\"}'}}",
           "min": 1,
           "max": 1,
-          "weight": 1,
+          "weight": 20,
           "rarity": "mystical"
         },
         {
@@ -374,7 +374,7 @@
           "nbt": "",
           "min": 64,
           "max": 64,
-          "weight": 1,
+          "weight": 20,
           "rarity": "mystical"
         },
         {
@@ -382,7 +382,7 @@
           "nbt": "",
           "min": 16,
           "max": 16,
-          "weight": 1,
+          "weight": 63,
           "rarity": "legendary"
         },
         {
@@ -390,7 +390,7 @@
           "nbt": "{Damage:0}",
           "min": 1,
           "max": 1,
-          "weight": 1,
+          "weight": 63,
           "rarity": "legendary"
         },
         {
@@ -398,7 +398,7 @@
           "nbt": "",
           "min": 4,
           "max": 4,
-          "weight": 1,
+          "weight": 63,
           "rarity": "legendary"
         },
         {
@@ -406,15 +406,15 @@
           "nbt": "",
           "min": 1,
           "max": 1,
-          "weight": 1,
+          "weight": 63,
           "rarity": "legendary"
         },
         {
           "item": "minecraft:lime_shulker_box",
-          "nbt": "{BlockEntityTag:{Items:[{Count:1b,Slot:0b,id:\"botania:terrasteel_helmet\",tag:{Damage:0}},{Count:1b,Slot:1b,id:\"botania:terrasteel_chestplate\",tag:{Damage:0}},{Count:1b,Slot:2b,id:\"botania:terrasteel_leggings\",tag:{Damage:0}},{Count:1b,Slot:3b,id:\"botania:terrasteel_boots\",tag:{Damage:0}}],id:\"minecraft:shulker_box\"},RepairCost:0,display:{Name:\u0027{\"text\":\"Набор \\\\\"Броня из террастали\\\\\"\"}\u0027}}",
+          "nbt": "{BlockEntityTag:{Items:[{Count:1b,Slot:0b,id:\"botania:terrasteel_helmet\",tag:{Damage:0}},{Count:1b,Slot:1b,id:\"botania:terrasteel_chestplate\",tag:{Damage:0}},{Count:1b,Slot:2b,id:\"botania:terrasteel_leggings\",tag:{Damage:0}},{Count:1b,Slot:3b,id:\"botania:terrasteel_boots\",tag:{Damage:0}}],id:\"minecraft:shulker_box\"},RepairCost:0,display:{Name:'{\"text\":\"Набор \\\\\"Броня из террастали\\\\\"\"}'}}",
           "min": 1,
           "max": 1,
-          "weight": 1,
+          "weight": 62,
           "rarity": "legendary"
         },
         {
@@ -422,7 +422,7 @@
           "nbt": "",
           "min": 16,
           "max": 16,
-          "weight": 1,
+          "weight": 62,
           "rarity": "legendary"
         },
         {
@@ -430,7 +430,7 @@
           "nbt": "{mana:4000000}",
           "min": 1,
           "max": 1,
-          "weight": 1,
+          "weight": 62,
           "rarity": "legendary"
         },
         {
@@ -438,7 +438,7 @@
           "nbt": "",
           "min": 1,
           "max": 1,
-          "weight": 1,
+          "weight": 62,
           "rarity": "legendary"
         },
         {
@@ -446,7 +446,7 @@
           "nbt": "",
           "min": 4,
           "max": 4,
-          "weight": 1,
+          "weight": 214,
           "rarity": "epic"
         },
         {
@@ -454,7 +454,7 @@
           "nbt": "",
           "min": 16,
           "max": 16,
-          "weight": 1,
+          "weight": 214,
           "rarity": "epic"
         },
         {
@@ -462,7 +462,7 @@
           "nbt": "",
           "min": 16,
           "max": 16,
-          "weight": 1,
+          "weight": 214,
           "rarity": "epic"
         },
         {
@@ -470,7 +470,7 @@
           "nbt": "",
           "min": 16,
           "max": 16,
-          "weight": 1,
+          "weight": 214,
           "rarity": "epic"
         },
         {
@@ -478,7 +478,7 @@
           "nbt": "{amount:32000000L,internalCurrentPower:20000.0d}",
           "min": 1,
           "max": 1,
-          "weight": 1,
+          "weight": 214,
           "rarity": "epic"
         },
         {
@@ -486,7 +486,7 @@
           "nbt": "",
           "min": 4,
           "max": 4,
-          "weight": 1,
+          "weight": 214,
           "rarity": "epic"
         },
         {
@@ -494,7 +494,7 @@
           "nbt": "",
           "min": 16,
           "max": 16,
-          "weight": 1,
+          "weight": 214,
           "rarity": "epic"
         },
         {
@@ -502,7 +502,7 @@
           "nbt": "",
           "min": 64,
           "max": 64,
-          "weight": 1,
+          "weight": 214,
           "rarity": "epic"
         },
         {
@@ -510,7 +510,7 @@
           "nbt": "",
           "min": 4,
           "max": 4,
-          "weight": 1,
+          "weight": 214,
           "rarity": "epic"
         },
         {
@@ -518,7 +518,7 @@
           "nbt": "",
           "min": 16,
           "max": 16,
-          "weight": 1,
+          "weight": 214,
           "rarity": "epic"
         },
         {
@@ -526,15 +526,15 @@
           "nbt": "",
           "min": 1,
           "max": 1,
-          "weight": 1,
+          "weight": 214,
           "rarity": "epic"
         },
         {
           "item": "minecraft:orange_shulker_box",
-          "nbt": "{BlockEntityTag:{Items:[{Count:1b,Slot:0b,id:\"gtocore:energetic_photovoltaic_power_station\"},{Count:32b,Slot:1b,id:\"gtceu:aluminium_frame\"},{Count:28b,Slot:2b,id:\"gtocore:energetic_photovoltaic_block\"},{Count:1b,Slot:3b,id:\"botania:mana_pool\"},{Count:1b,Slot:4b,id:\"gtceu:control_hatch\"},{Count:1b,Slot:5b,id:\"gtocore:mv_mana_output_hatch\"},{Count:1b,Slot:6b,id:\"gtocore:mv_energy_output_hatch_16a\"},{Count:12b,Slot:7b,id:\"gtceu:solid_machine_casing\"},{Count:1b,Slot:8b,id:\"gtceu:auto_maintenance_hatch\"}],id:\"minecraft:shulker_box\"},RepairCost:0,display:{Name:\u0027{\"text\":\"Набор \\\\\"Энергетическая солнечная электростанция\\\\\"\"}\u0027}}",
+          "nbt": "{BlockEntityTag:{Items:[{Count:1b,Slot:0b,id:\"gtocore:energetic_photovoltaic_power_station\"},{Count:32b,Slot:1b,id:\"gtceu:aluminium_frame\"},{Count:28b,Slot:2b,id:\"gtocore:energetic_photovoltaic_block\"},{Count:1b,Slot:3b,id:\"botania:mana_pool\"},{Count:1b,Slot:4b,id:\"gtceu:control_hatch\"},{Count:1b,Slot:5b,id:\"gtocore:mv_mana_output_hatch\"},{Count:1b,Slot:6b,id:\"gtocore:mv_energy_output_hatch_16a\"},{Count:12b,Slot:7b,id:\"gtceu:solid_machine_casing\"},{Count:1b,Slot:8b,id:\"gtceu:auto_maintenance_hatch\"}],id:\"minecraft:shulker_box\"},RepairCost:0,display:{Name:'{\"text\":\"Набор \\\\\"Энергетическая солнечная электростанция\\\\\"\"}'}}",
           "min": 1,
           "max": 1,
-          "weight": 1,
+          "weight": 214,
           "rarity": "rare"
         },
         {
@@ -542,7 +542,7 @@
           "nbt": "",
           "min": 4,
           "max": 4,
-          "weight": 1,
+          "weight": 214,
           "rarity": "rare"
         },
         {
@@ -550,7 +550,7 @@
           "nbt": "",
           "min": 4,
           "max": 4,
-          "weight": 1,
+          "weight": 214,
           "rarity": "rare"
         },
         {
@@ -558,7 +558,7 @@
           "nbt": "",
           "min": 4,
           "max": 4,
-          "weight": 1,
+          "weight": 214,
           "rarity": "rare"
         },
         {
@@ -566,15 +566,15 @@
           "nbt": "",
           "min": 8,
           "max": 8,
-          "weight": 1,
+          "weight": 214,
           "rarity": "rare"
         },
         {
           "item": "minecraft:purple_shulker_box",
-          "nbt": "{BlockEntityTag:{Items:[{Count:1b,Slot:0b,id:\"ars_nouveau:battlemage_hood\",tag:{Damage:0}},{Count:1b,Slot:1b,id:\"ars_nouveau:battlemage_robes\",tag:{Damage:0}},{Count:1b,Slot:2b,id:\"ars_nouveau:battlemage_leggings\",tag:{Damage:0}},{Count:1b,Slot:3b,id:\"ars_nouveau:battlemage_boots\",tag:{Damage:0}}],id:\"minecraft:shulker_box\"},RepairCost:0,display:{Name:\u0027{\"text\":\"Набор \\\\\"Броня боевого мага\\\\\"\"}\u0027}}",
+          "nbt": "{BlockEntityTag:{Items:[{Count:1b,Slot:0b,id:\"ars_nouveau:battlemage_hood\",tag:{Damage:0}},{Count:1b,Slot:1b,id:\"ars_nouveau:battlemage_robes\",tag:{Damage:0}},{Count:1b,Slot:2b,id:\"ars_nouveau:battlemage_leggings\",tag:{Damage:0}},{Count:1b,Slot:3b,id:\"ars_nouveau:battlemage_boots\",tag:{Damage:0}}],id:\"minecraft:shulker_box\"},RepairCost:0,display:{Name:'{\"text\":\"Набор \\\\\"Броня боевого мага\\\\\"\"}'}}",
           "min": 1,
           "max": 1,
-          "weight": 1,
+          "weight": 214,
           "rarity": "rare"
         },
         {
@@ -582,7 +582,7 @@
           "nbt": "",
           "min": 1,
           "max": 1,
-          "weight": 1,
+          "weight": 214,
           "rarity": "rare"
         },
         {
@@ -590,7 +590,7 @@
           "nbt": "",
           "min": 1,
           "max": 1,
-          "weight": 1,
+          "weight": 214,
           "rarity": "rare"
         },
         {
@@ -598,7 +598,7 @@
           "nbt": "",
           "min": 64,
           "max": 64,
-          "weight": 1,
+          "weight": 214,
           "rarity": "rare"
         },
         {
@@ -606,7 +606,7 @@
           "nbt": "",
           "min": 16,
           "max": 16,
-          "weight": 1,
+          "weight": 214,
           "rarity": "rare"
         },
         {
@@ -614,7 +614,7 @@
           "nbt": "{Damage:0}",
           "min": 1,
           "max": 1,
-          "weight": 1,
+          "weight": 214,
           "rarity": "rare"
         },
         {
@@ -622,7 +622,7 @@
           "nbt": "",
           "min": 4,
           "max": 4,
-          "weight": 1,
+          "weight": 214,
           "rarity": "rare"
         },
         {
@@ -630,7 +630,7 @@
           "nbt": "",
           "min": 1,
           "max": 1,
-          "weight": 2,
+          "weight": 214,
           "rarity": "uncommon"
         },
         {
@@ -638,7 +638,7 @@
           "nbt": "",
           "min": 1,
           "max": 1,
-          "weight": 2,
+          "weight": 214,
           "rarity": "uncommon"
         },
         {
@@ -646,7 +646,7 @@
           "nbt": "",
           "min": 1,
           "max": 1,
-          "weight": 2,
+          "weight": 214,
           "rarity": "uncommon"
         },
         {
@@ -654,7 +654,7 @@
           "nbt": "",
           "min": 1,
           "max": 1,
-          "weight": 2,
+          "weight": 214,
           "rarity": "uncommon"
         },
         {
@@ -662,7 +662,7 @@
           "nbt": "",
           "min": 64,
           "max": 64,
-          "weight": 2,
+          "weight": 214,
           "rarity": "uncommon"
         },
         {
@@ -670,7 +670,7 @@
           "nbt": "",
           "min": 16,
           "max": 16,
-          "weight": 2,
+          "weight": 213,
           "rarity": "uncommon"
         },
         {
@@ -678,15 +678,15 @@
           "nbt": "",
           "min": 32,
           "max": 32,
-          "weight": 2,
+          "weight": 213,
           "rarity": "uncommon"
         },
         {
           "item": "minecraft:green_shulker_box",
-          "nbt": "{BlockEntityTag:{Items:[{Count:1b,Slot:0b,id:\"botania:ancient_will_karil\"},{Count:1b,Slot:1b,id:\"botania:ancient_will_ahrim\"},{Count:1b,Slot:2b,id:\"botania:ancient_will_dharok\"},{Count:1b,Slot:3b,id:\"botania:ancient_will_guthan\"},{Count:1b,Slot:4b,id:\"botania:ancient_will_torag\"},{Count:1b,Slot:5b,id:\"botania:ancient_will_verac\"}],id:\"minecraft:shulker_box\"},RepairCost:0,display:{Name:\u0027{\"text\":\"Набор усилений терра-брони\"}\u0027}}",
+          "nbt": "{BlockEntityTag:{Items:[{Count:1b,Slot:0b,id:\"botania:ancient_will_karil\"},{Count:1b,Slot:1b,id:\"botania:ancient_will_ahrim\"},{Count:1b,Slot:2b,id:\"botania:ancient_will_dharok\"},{Count:1b,Slot:3b,id:\"botania:ancient_will_guthan\"},{Count:1b,Slot:4b,id:\"botania:ancient_will_torag\"},{Count:1b,Slot:5b,id:\"botania:ancient_will_verac\"}],id:\"minecraft:shulker_box\"},RepairCost:0,display:{Name:'{\"text\":\"Набор усилений терра-брони\"}'}}",
           "min": 1,
           "max": 1,
-          "weight": 2,
+          "weight": 213,
           "rarity": "uncommon"
         },
         {
@@ -694,7 +694,7 @@
           "nbt": "",
           "min": 16,
           "max": 16,
-          "weight": 2,
+          "weight": 213,
           "rarity": "uncommon"
         },
         {
@@ -702,7 +702,7 @@
           "nbt": "",
           "min": 1,
           "max": 1,
-          "weight": 2,
+          "weight": 213,
           "rarity": "uncommon"
         },
         {
@@ -710,7 +710,7 @@
           "nbt": "",
           "min": 1,
           "max": 1,
-          "weight": 2,
+          "weight": 213,
           "rarity": "uncommon"
         },
         {
@@ -718,7 +718,7 @@
           "nbt": "",
           "min": 1,
           "max": 1,
-          "weight": 4,
+          "weight": 213,
           "rarity": "common"
         },
         {
@@ -726,7 +726,7 @@
           "nbt": "",
           "min": 64,
           "max": 64,
-          "weight": 4,
+          "weight": 213,
           "rarity": "common"
         },
         {
@@ -734,7 +734,7 @@
           "nbt": "",
           "min": 64,
           "max": 64,
-          "weight": 4,
+          "weight": 213,
           "rarity": "common"
         },
         {
@@ -742,7 +742,7 @@
           "nbt": "{compositeLens:{Count:1b,id:\"botania:lens_power\"}}",
           "min": 4,
           "max": 4,
-          "weight": 4,
+          "weight": 213,
           "rarity": "common"
         },
         {
@@ -750,7 +750,7 @@
           "nbt": "",
           "min": 4,
           "max": 4,
-          "weight": 4,
+          "weight": 213,
           "rarity": "common"
         },
         {
@@ -758,7 +758,7 @@
           "nbt": "",
           "min": 64,
           "max": 64,
-          "weight": 4,
+          "weight": 213,
           "rarity": "common"
         },
         {
@@ -766,7 +766,7 @@
           "nbt": "",
           "min": 16,
           "max": 16,
-          "weight": 4,
+          "weight": 213,
           "rarity": "common"
         },
         {
@@ -774,7 +774,7 @@
           "nbt": "",
           "min": 16,
           "max": 16,
-          "weight": 4,
+          "weight": 213,
           "rarity": "common"
         },
         {
@@ -782,7 +782,7 @@
           "nbt": "",
           "min": 1,
           "max": 1,
-          "weight": 4,
+          "weight": 213,
           "rarity": "common"
         },
         {
@@ -790,7 +790,7 @@
           "nbt": "",
           "min": 1,
           "max": 1,
-          "weight": 4,
+          "weight": 213,
           "rarity": "common"
         }
       ]
@@ -807,15 +807,15 @@
           "nbt": "{BotariumData:{StoredFluids:[{Amount:0L,Fluid:\"minecraft:empty\"}]}}",
           "min": 1,
           "max": 1,
-          "weight": 1,
+          "weight": 17,
           "rarity": "mystical"
         },
         {
           "item": "minecraft:paper",
-          "nbt": "{RepairCost:0,display:{Name:\u0027{\"text\":\"Привилегия \\\\\"Quantum\\\\\" на месяц\"}\u0027}}",
+          "nbt": "{RepairCost:0,display:{Name:'{\"text\":\"Привилегия \\\\\"Quantum\\\\\" на месяц\"}'}}",
           "min": 1,
           "max": 1,
-          "weight": 1,
+          "weight": 17,
           "rarity": "mystical"
         },
         {
@@ -823,7 +823,7 @@
           "nbt": "{Charge:12800000L}",
           "min": 1,
           "max": 1,
-          "weight": 1,
+          "weight": 17,
           "rarity": "mystical"
         },
         {
@@ -831,15 +831,15 @@
           "nbt": "{Charge:0L,DisallowContainerItem:0b,Enchantments:[{id:\"minecraft:fortune\",lvl:8s},{id:\"minecraft:efficiency\",lvl:8s},{id:\"minecraft:looting\",lvl:8s},{id:\"minecraft:sharpness\",lvl:8s},{id:\"minecraft:mending\",lvl:1s}],GT.Behaviours:{Mode:2b},GT.Tool:{Damage:0},HideFlags:2}",
           "min": 1,
           "max": 1,
-          "weight": 1,
+          "weight": 17,
           "rarity": "mystical"
         },
         {
           "item": "minecraft:white_shulker_box",
-          "nbt": "{BlockEntityTag:{Items:[{Count:1b,Slot:0b,id:\"gtocore:drone_control_center\"},{Count:1b,Slot:1b,id:\"gtocore:hv_drone_hatch\"},{Count:1b,Slot:2b,id:\"gtocore:hv_drone\",tag:{Charge:6400000L}},{Count:6b,Slot:3b,id:\"gtceu:stainless_steel_gearbox\"},{Count:64b,Slot:4b,id:\"gtceu:clean_machine_casing\"},{Count:64b,Slot:5b,id:\"gtceu:clean_machine_casing\"},{Count:14b,Slot:6b,id:\"gtceu:clean_machine_casing\"},{Count:1b,Slot:7b,id:\"gtmthings:advanced_terminal\"}],id:\"minecraft:shulker_box\"},RepairCost:0,display:{Name:\u0027{\"text\":\"Набор \\\\\"Дрон-станция\\\\\"\"}\u0027}}",
+          "nbt": "{BlockEntityTag:{Items:[{Count:1b,Slot:0b,id:\"gtocore:drone_control_center\"},{Count:1b,Slot:1b,id:\"gtocore:hv_drone_hatch\"},{Count:1b,Slot:2b,id:\"gtocore:hv_drone\",tag:{Charge:6400000L}},{Count:6b,Slot:3b,id:\"gtceu:stainless_steel_gearbox\"},{Count:64b,Slot:4b,id:\"gtceu:clean_machine_casing\"},{Count:64b,Slot:5b,id:\"gtceu:clean_machine_casing\"},{Count:14b,Slot:6b,id:\"gtceu:clean_machine_casing\"},{Count:1b,Slot:7b,id:\"gtmthings:advanced_terminal\"}],id:\"minecraft:shulker_box\"},RepairCost:0,display:{Name:'{\"text\":\"Набор \\\\\"Дрон-станция\\\\\"\"}'}}",
           "min": 1,
           "max": 1,
-          "weight": 1,
+          "weight": 16,
           "rarity": "mystical"
         },
         {
@@ -847,7 +847,7 @@
           "nbt": "{Charge:25600000L}",
           "min": 1,
           "max": 1,
-          "weight": 1,
+          "weight": 16,
           "rarity": "mystical"
         },
         {
@@ -855,7 +855,7 @@
           "nbt": "{Charge:0L,DisallowContainerItem:0b,GT.Behaviours:{AoEColumn:3,AoELayer:6,AoERow:3},GT.Tool:{Damage:0},HideFlags:2}",
           "min": 1,
           "max": 1,
-          "weight": 1,
+          "weight": 63,
           "rarity": "legendary"
         },
         {
@@ -863,7 +863,7 @@
           "nbt": "{Fluid:{Amount:1000,FluidName:\"gtocore:rocket_fuel_cn3h7o3\"}}",
           "min": 16,
           "max": 16,
-          "weight": 1,
+          "weight": 63,
           "rarity": "legendary"
         },
         {
@@ -871,7 +871,7 @@
           "nbt": "{Damage:0}",
           "min": 1,
           "max": 1,
-          "weight": 1,
+          "weight": 63,
           "rarity": "legendary"
         },
         {
@@ -879,15 +879,15 @@
           "nbt": "",
           "min": 8,
           "max": 8,
-          "weight": 1,
+          "weight": 63,
           "rarity": "legendary"
         },
         {
           "item": "minecraft:black_shulker_box",
-          "nbt": "{BlockEntityTag:{Items:[{Count:1b,Slot:0b,id:\"gtceu:nanomuscle_boots\",tag:{Charge:6400000L}},{Count:1b,Slot:1b,id:\"gtceu:nanomuscle_chestplate\",tag:{Charge:6400000L}},{Count:1b,Slot:2b,id:\"gtceu:nanomuscle_leggings\",tag:{Charge:6400000L}},{Count:1b,Slot:3b,id:\"gtceu:nanomuscle_helmet\",tag:{Charge:6400000L}}],id:\"minecraft:shulker_box\"},RepairCost:0,display:{Name:\u0027{\"text\":\"Набор \\\\\"Нано-броня\\\\\"\"}\u0027}}",
+          "nbt": "{BlockEntityTag:{Items:[{Count:1b,Slot:0b,id:\"gtceu:nanomuscle_boots\",tag:{Charge:6400000L}},{Count:1b,Slot:1b,id:\"gtceu:nanomuscle_chestplate\",tag:{Charge:6400000L}},{Count:1b,Slot:2b,id:\"gtceu:nanomuscle_leggings\",tag:{Charge:6400000L}},{Count:1b,Slot:3b,id:\"gtceu:nanomuscle_helmet\",tag:{Charge:6400000L}}],id:\"minecraft:shulker_box\"},RepairCost:0,display:{Name:'{\"text\":\"Набор \\\\\"Нано-броня\\\\\"\"}'}}",
           "min": 1,
           "max": 1,
-          "weight": 1,
+          "weight": 62,
           "rarity": "legendary"
         },
         {
@@ -895,7 +895,7 @@
           "nbt": "",
           "min": 4,
           "max": 4,
-          "weight": 1,
+          "weight": 62,
           "rarity": "legendary"
         },
         {
@@ -903,7 +903,7 @@
           "nbt": "",
           "min": 16,
           "max": 16,
-          "weight": 1,
+          "weight": 62,
           "rarity": "legendary"
         },
         {
@@ -911,7 +911,7 @@
           "nbt": "",
           "min": 18,
           "max": 18,
-          "weight": 1,
+          "weight": 62,
           "rarity": "legendary"
         },
         {
@@ -919,7 +919,7 @@
           "nbt": "",
           "min": 16,
           "max": 16,
-          "weight": 1,
+          "weight": 336,
           "rarity": "epic"
         },
         {
@@ -927,7 +927,7 @@
           "nbt": "",
           "min": 32,
           "max": 32,
-          "weight": 1,
+          "weight": 336,
           "rarity": "epic"
         },
         {
@@ -935,7 +935,7 @@
           "nbt": "{Charge:4000000L}",
           "min": 1,
           "max": 1,
-          "weight": 1,
+          "weight": 336,
           "rarity": "epic"
         },
         {
@@ -943,7 +943,7 @@
           "nbt": "{record:{\"#c\":\"ae2:f\",id:\"minecraft:water\"}}",
           "min": 1,
           "max": 1,
-          "weight": 1,
+          "weight": 336,
           "rarity": "epic"
         },
         {
@@ -951,7 +951,7 @@
           "nbt": "{record:{\"#c\":\"ae2:i\",id:\"minecraft:cobblestone\"}}",
           "min": 1,
           "max": 1,
-          "weight": 1,
+          "weight": 336,
           "rarity": "epic"
         },
         {
@@ -959,15 +959,15 @@
           "nbt": "",
           "min": 8,
           "max": 8,
-          "weight": 1,
+          "weight": 336,
           "rarity": "epic"
         },
         {
           "item": "minecraft:green_shulker_box",
-          "nbt": "{BlockEntityTag:{Items:[{Count:1b,Slot:0b,id:\"gtocore:slaughterhouse\"},{Count:25b,Slot:1b,id:\"gtceu:steel_gearbox\"},{Count:25b,Slot:2b,id:\"gtceu:steel_firebox_casing\"},{Count:64b,Slot:3b,id:\"gtceu:tempered_glass\"},{Count:64b,Slot:4b,id:\"gtceu:tempered_glass\"},{Count:12b,Slot:5b,id:\"gtceu:tempered_glass\"},{Count:64b,Slot:6b,id:\"minecraft:iron_bars\"},{Count:1b,Slot:7b,id:\"gtceu:mv_input_bus\"},{Count:1b,Slot:8b,id:\"gtceu:mv_output_bus\"},{Count:1b,Slot:9b,id:\"gtceu:auto_maintenance_hatch\"},{Count:1b,Slot:10b,id:\"gtceu:lv_energy_input_hatch\"},{Count:1b,Slot:11b,id:\"gtceu:lv_muffler_hatch\"},{Count:1b,Slot:12b,id:\"minecraft:salmon_spawn_egg\"},{Count:1b,Slot:13b,id:\"gtmthings:advanced_terminal\"},{Count:1b,Slot:14b,id:\"gtceu:lv_battery_buffer_4x\"},{Count:1b,Slot:15b,id:\"gtceu:lv_lithium_battery\"},{Count:1b,Slot:16b,id:\"gtceu:lv_solar_panel\"},{Count:32b,Slot:17b,id:\"minecraft:iron_bars\"},{Count:64b,Slot:18b,id:\"gtceu:solid_machine_casing\"},{Count:64b,Slot:19b,id:\"gtceu:solid_machine_casing\"},{Count:16b,Slot:20b,id:\"gtceu:solid_machine_casing\"},{Count:1b,Slot:21b,id:\"gtceu:mv_output_hatch\"},{Count:1b,Slot:22b,id:\"gtceu:mv_input_hatch\"}],id:\"minecraft:shulker_box\"},RepairCost:0,display:{Name:\u0027{\"text\":\"Набор \\\\\"Бойня\\\\\"\"}\u0027}}",
+          "nbt": "{BlockEntityTag:{Items:[{Count:1b,Slot:0b,id:\"gtocore:slaughterhouse\"},{Count:25b,Slot:1b,id:\"gtceu:steel_gearbox\"},{Count:25b,Slot:2b,id:\"gtceu:steel_firebox_casing\"},{Count:64b,Slot:3b,id:\"gtceu:tempered_glass\"},{Count:64b,Slot:4b,id:\"gtceu:tempered_glass\"},{Count:12b,Slot:5b,id:\"gtceu:tempered_glass\"},{Count:64b,Slot:6b,id:\"minecraft:iron_bars\"},{Count:1b,Slot:7b,id:\"gtceu:mv_input_bus\"},{Count:1b,Slot:8b,id:\"gtceu:mv_output_bus\"},{Count:1b,Slot:9b,id:\"gtceu:auto_maintenance_hatch\"},{Count:1b,Slot:10b,id:\"gtceu:lv_energy_input_hatch\"},{Count:1b,Slot:11b,id:\"gtceu:lv_muffler_hatch\"},{Count:1b,Slot:12b,id:\"minecraft:salmon_spawn_egg\"},{Count:1b,Slot:13b,id:\"gtmthings:advanced_terminal\"},{Count:1b,Slot:14b,id:\"gtceu:lv_battery_buffer_4x\"},{Count:1b,Slot:15b,id:\"gtceu:lv_lithium_battery\"},{Count:1b,Slot:16b,id:\"gtceu:lv_solar_panel\"},{Count:32b,Slot:17b,id:\"minecraft:iron_bars\"},{Count:64b,Slot:18b,id:\"gtceu:solid_machine_casing\"},{Count:64b,Slot:19b,id:\"gtceu:solid_machine_casing\"},{Count:16b,Slot:20b,id:\"gtceu:solid_machine_casing\"},{Count:1b,Slot:21b,id:\"gtceu:mv_output_hatch\"},{Count:1b,Slot:22b,id:\"gtceu:mv_input_hatch\"}],id:\"minecraft:shulker_box\"},RepairCost:0,display:{Name:'{\"text\":\"Набор \\\\\"Бойня\\\\\"\"}'}}",
           "min": 1,
           "max": 1,
-          "weight": 1,
+          "weight": 336,
           "rarity": "epic"
         },
         {
@@ -975,7 +975,7 @@
           "nbt": "",
           "min": 64,
           "max": 64,
-          "weight": 1,
+          "weight": 336,
           "rarity": "epic"
         },
         {
@@ -983,7 +983,7 @@
           "nbt": "",
           "min": 8,
           "max": 8,
-          "weight": 1,
+          "weight": 336,
           "rarity": "epic"
         },
         {
@@ -991,7 +991,7 @@
           "nbt": "",
           "min": 4,
           "max": 4,
-          "weight": 1,
+          "weight": 336,
           "rarity": "epic"
         },
         {
@@ -999,7 +999,7 @@
           "nbt": "",
           "min": 32,
           "max": 32,
-          "weight": 1,
+          "weight": 336,
           "rarity": "rare"
         },
         {
@@ -1007,7 +1007,7 @@
           "nbt": "",
           "min": 4,
           "max": 4,
-          "weight": 1,
+          "weight": 336,
           "rarity": "rare"
         },
         {
@@ -1015,7 +1015,7 @@
           "nbt": "",
           "min": 64,
           "max": 64,
-          "weight": 1,
+          "weight": 336,
           "rarity": "rare"
         },
         {
@@ -1023,7 +1023,7 @@
           "nbt": "",
           "min": 4,
           "max": 4,
-          "weight": 1,
+          "weight": 336,
           "rarity": "rare"
         },
         {
@@ -1031,7 +1031,7 @@
           "nbt": "",
           "min": 4,
           "max": 4,
-          "weight": 1,
+          "weight": 336,
           "rarity": "rare"
         },
         {
@@ -1039,7 +1039,7 @@
           "nbt": "",
           "min": 4,
           "max": 4,
-          "weight": 1,
+          "weight": 336,
           "rarity": "rare"
         },
         {
@@ -1047,7 +1047,7 @@
           "nbt": "",
           "min": 4,
           "max": 4,
-          "weight": 1,
+          "weight": 336,
           "rarity": "rare"
         },
         {
@@ -1055,7 +1055,7 @@
           "nbt": "",
           "min": 32,
           "max": 32,
-          "weight": 1,
+          "weight": 336,
           "rarity": "rare"
         },
         {
@@ -1063,7 +1063,7 @@
           "nbt": "",
           "min": 1,
           "max": 1,
-          "weight": 1,
+          "weight": 336,
           "rarity": "rare"
         },
         {
@@ -1071,7 +1071,7 @@
           "nbt": "",
           "min": 16,
           "max": 16,
-          "weight": 1,
+          "weight": 336,
           "rarity": "rare"
         },
         {
@@ -1079,7 +1079,7 @@
           "nbt": "",
           "min": 64,
           "max": 64,
-          "weight": 1,
+          "weight": 335,
           "rarity": "rare"
         },
         {
@@ -1087,7 +1087,7 @@
           "nbt": "",
           "min": 32,
           "max": 32,
-          "weight": 3,
+          "weight": 335,
           "rarity": "uncommon"
         },
         {
@@ -1095,7 +1095,7 @@
           "nbt": "",
           "min": 4,
           "max": 4,
-          "weight": 3,
+          "weight": 335,
           "rarity": "uncommon"
         },
         {
@@ -1103,7 +1103,7 @@
           "nbt": "",
           "min": 4,
           "max": 4,
-          "weight": 3,
+          "weight": 335,
           "rarity": "uncommon"
         },
         {
@@ -1111,7 +1111,7 @@
           "nbt": "",
           "min": 16,
           "max": 16,
-          "weight": 3,
+          "weight": 335,
           "rarity": "uncommon"
         },
         {
@@ -1119,7 +1119,7 @@
           "nbt": "{Fluid:{Amount:1000,FluidName:\"gtceu:lubricant\"}}",
           "min": 16,
           "max": 16,
-          "weight": 3,
+          "weight": 335,
           "rarity": "uncommon"
         },
         {
@@ -1127,7 +1127,7 @@
           "nbt": "",
           "min": 64,
           "max": 64,
-          "weight": 3,
+          "weight": 335,
           "rarity": "uncommon"
         },
         {
@@ -1135,7 +1135,7 @@
           "nbt": "",
           "min": 4,
           "max": 4,
-          "weight": 3,
+          "weight": 335,
           "rarity": "uncommon"
         }
       ]
@@ -1152,7 +1152,7 @@
           "nbt": "",
           "min": 1,
           "max": 1,
-          "weight": 1,
+          "weight": 15,
           "rarity": "mystical"
         },
         {
@@ -1160,15 +1160,15 @@
           "nbt": "",
           "min": 16,
           "max": 16,
-          "weight": 1,
+          "weight": 15,
           "rarity": "mystical"
         },
         {
           "item": "minecraft:red_shulker_box",
-          "nbt": "{BlockEntityTag:{ForgeCaps:{},ForgeData:{},Items:[{Count:1b,Slot:0b,id:\"gtocore:tier_3_eye\"},{Count:1b,Slot:1b,id:\"gtocore:tier_3_spine\"},{Count:1b,Slot:2b,id:\"gtocore:tier_3_lung\"},{Count:1b,Slot:3b,id:\"gtocore:tier_3_liver\"},{Count:1b,Slot:4b,id:\"gtocore:tier_3_heart\"},{Count:1b,Slot:5b,id:\"gtocore:tier_3_left_arm\"},{Count:1b,Slot:6b,id:\"gtocore:tier_3_right_leg\"},{Count:1b,Slot:7b,id:\"gtocore:tier_3_left_leg\"},{Count:1b,Slot:8b,id:\"gtocore:tier_3_right_arm\"},{Count:1b,Slot:9b,id:\"gtocore:organ_modifier\"}],id:\"minecraft:shulker_box\"},RepairCost:0,display:{Name:\u0027{\"text\":\"Набор тактических органов\"}\u0027}}",
+          "nbt": "{BlockEntityTag:{ForgeCaps:{},ForgeData:{},Items:[{Count:1b,Slot:0b,id:\"gtocore:tier_3_eye\"},{Count:1b,Slot:1b,id:\"gtocore:tier_3_spine\"},{Count:1b,Slot:2b,id:\"gtocore:tier_3_lung\"},{Count:1b,Slot:3b,id:\"gtocore:tier_3_liver\"},{Count:1b,Slot:4b,id:\"gtocore:tier_3_heart\"},{Count:1b,Slot:5b,id:\"gtocore:tier_3_left_arm\"},{Count:1b,Slot:6b,id:\"gtocore:tier_3_right_leg\"},{Count:1b,Slot:7b,id:\"gtocore:tier_3_left_leg\"},{Count:1b,Slot:8b,id:\"gtocore:tier_3_right_arm\"},{Count:1b,Slot:9b,id:\"gtocore:organ_modifier\"}],id:\"minecraft:shulker_box\"},RepairCost:0,display:{Name:'{\"text\":\"Набор тактических органов\"}'}}",
           "min": 1,
           "max": 1,
-          "weight": 1,
+          "weight": 14,
           "rarity": "mystical"
         },
         {
@@ -1176,7 +1176,7 @@
           "nbt": "{BotariumData:{StoredFluids:[{Amount:128000L,Fluid:\"ad_astra:oxygen\"}]},Charge:1000000000L}",
           "min": 1,
           "max": 1,
-          "weight": 1,
+          "weight": 14,
           "rarity": "mystical"
         },
         {
@@ -1184,7 +1184,7 @@
           "nbt": "",
           "min": 1,
           "max": 1,
-          "weight": 1,
+          "weight": 14,
           "rarity": "mystical"
         },
         {
@@ -1192,23 +1192,23 @@
           "nbt": "",
           "min": 1,
           "max": 1,
-          "weight": 1,
+          "weight": 14,
           "rarity": "mystical"
         },
         {
           "item": "minecraft:paper",
-          "nbt": "{RepairCost:0,display:{Name:\u0027{\"text\":\"Привилегия \\\\\"Fusion\\\\\" на месяц\"}\u0027}}",
+          "nbt": "{RepairCost:0,display:{Name:'{\"text\":\"Привилегия \\\\\"Fusion\\\\\" на месяц\"}'}}",
           "min": 1,
           "max": 1,
-          "weight": 1,
+          "weight": 14,
           "rarity": "mystical"
         },
         {
           "item": "minecraft:cyan_shulker_box",
-          "nbt": "{BlockEntityTag:{ForgeCaps:{},ForgeData:{},Items:[{Count:1b,Slot:0b,id:\"gtceu:quarktech_helmet\",tag:{Charge:100000000L}},{Count:1b,Slot:1b,id:\"gtceu:advanced_quarktech_chestplate\",tag:{Charge:1000000000L}},{Count:1b,Slot:2b,id:\"gtceu:quarktech_leggings\",tag:{Charge:100000000L}},{Count:1b,Slot:3b,id:\"gtceu:quarktech_boots\",tag:{Charge:100000000L}}],id:\"minecraft:shulker_box\"},RepairCost:0,display:{Name:\u0027{\"text\":\"Сет квантовой брони\"}\u0027}}",
+          "nbt": "{BlockEntityTag:{ForgeCaps:{},ForgeData:{},Items:[{Count:1b,Slot:0b,id:\"gtceu:quarktech_helmet\",tag:{Charge:100000000L}},{Count:1b,Slot:1b,id:\"gtceu:advanced_quarktech_chestplate\",tag:{Charge:1000000000L}},{Count:1b,Slot:2b,id:\"gtceu:quarktech_leggings\",tag:{Charge:100000000L}},{Count:1b,Slot:3b,id:\"gtceu:quarktech_boots\",tag:{Charge:100000000L}}],id:\"minecraft:shulker_box\"},RepairCost:0,display:{Name:'{\"text\":\"Сет квантовой брони\"}'}}",
           "min": 1,
           "max": 1,
-          "weight": 1,
+          "weight": 50,
           "rarity": "legendary"
         },
         {
@@ -1216,7 +1216,7 @@
           "nbt": "",
           "min": 1,
           "max": 1,
-          "weight": 1,
+          "weight": 50,
           "rarity": "legendary"
         },
         {
@@ -1224,7 +1224,7 @@
           "nbt": "{Charge:0L,DisallowContainerItem:0b,Enchantments:[{id:\"minecraft:unbreaking\",lvl:8s},{id:\"minecraft:fortune\",lvl:8s},{id:\"minecraft:mending\",lvl:1s}],GT.Behaviours:{AoEColumn:4,AoELayer:8,AoERow:4},GT.Tool:{Damage:0},HideFlags:2}",
           "min": 1,
           "max": 1,
-          "weight": 1,
+          "weight": 50,
           "rarity": "legendary"
         },
         {
@@ -1232,7 +1232,7 @@
           "nbt": "",
           "min": 18,
           "max": 18,
-          "weight": 1,
+          "weight": 50,
           "rarity": "legendary"
         },
         {
@@ -1240,7 +1240,7 @@
           "nbt": "",
           "min": 1,
           "max": 1,
-          "weight": 1,
+          "weight": 50,
           "rarity": "legendary"
         },
         {
@@ -1248,7 +1248,7 @@
           "nbt": "",
           "min": 1,
           "max": 1,
-          "weight": 1,
+          "weight": 50,
           "rarity": "legendary"
         },
         {
@@ -1256,7 +1256,7 @@
           "nbt": "",
           "min": 1,
           "max": 1,
-          "weight": 1,
+          "weight": 50,
           "rarity": "legendary"
         },
         {
@@ -1264,7 +1264,7 @@
           "nbt": "{DisallowContainerItem:0b,Enchantments:[{id:\"minecraft:fortune\",lvl:8s},{id:\"minecraft:efficiency\",lvl:8s},{id:\"minecraft:sharpness\",lvl:8s},{id:\"minecraft:looting\",lvl:8s}],GT.Behaviours:{Mode:2b},GT.Tool:{Damage:0},HideFlags:2,Unbreakable:1b}",
           "min": 1,
           "max": 1,
-          "weight": 1,
+          "weight": 50,
           "rarity": "legendary"
         },
         {
@@ -1272,7 +1272,7 @@
           "nbt": "",
           "min": 16,
           "max": 16,
-          "weight": 1,
+          "weight": 50,
           "rarity": "legendary"
         },
         {
@@ -1280,7 +1280,7 @@
           "nbt": "",
           "min": 64,
           "max": 64,
-          "weight": 1,
+          "weight": 50,
           "rarity": "legendary"
         },
         {
@@ -1288,7 +1288,7 @@
           "nbt": "",
           "min": 1,
           "max": 1,
-          "weight": 1,
+          "weight": 1045,
           "rarity": "epic"
         },
         {
@@ -1296,7 +1296,7 @@
           "nbt": "",
           "min": 1,
           "max": 1,
-          "weight": 1,
+          "weight": 1045,
           "rarity": "epic"
         },
         {
@@ -1304,7 +1304,7 @@
           "nbt": "",
           "min": 1,
           "max": 1,
-          "weight": 1,
+          "weight": 1045,
           "rarity": "epic"
         },
         {
@@ -1312,7 +1312,7 @@
           "nbt": "",
           "min": 4,
           "max": 4,
-          "weight": 1,
+          "weight": 1045,
           "rarity": "epic"
         },
         {
@@ -1320,7 +1320,7 @@
           "nbt": "",
           "min": 1,
           "max": 1,
-          "weight": 1,
+          "weight": 1044,
           "rarity": "epic"
         },
         {
@@ -1328,7 +1328,7 @@
           "nbt": "",
           "min": 4,
           "max": 4,
-          "weight": 1,
+          "weight": 1044,
           "rarity": "epic"
         },
         {
@@ -1336,7 +1336,7 @@
           "nbt": "",
           "min": 1,
           "max": 1,
-          "weight": 1,
+          "weight": 1044,
           "rarity": "epic"
         },
         {
@@ -1344,7 +1344,7 @@
           "nbt": "",
           "min": 16,
           "max": 16,
-          "weight": 1,
+          "weight": 1044,
           "rarity": "epic"
         },
         {
@@ -1352,7 +1352,7 @@
           "nbt": "{Fluid:{Amount:1000,FluidName:\"gtocore:stellar_energy_rocket_fuel\"}}",
           "min": 4,
           "max": 4,
-          "weight": 1,
+          "weight": 1044,
           "rarity": "epic"
         }
       ]
@@ -1366,58 +1366,58 @@
       "pool": [
         {
           "item": "minecraft:blue_shulker_box",
-          "nbt": "{BlockEntityTag:{ForgeCaps:{},ForgeData:{},Items:[{Count:16b,Slot:0b,id:\"gtceu:uev_robot_arm\"},{Count:4b,Slot:1b,id:\"gtceu:uev_sensor\"},{Count:4b,Slot:2b,id:\"gtceu:uev_emitter\"},{Count:4b,Slot:3b,id:\"gtceu:uev_field_generator\"},{Count:64b,Slot:4b,id:\"gtceu:uev_electric_motor\"},{Count:16b,Slot:5b,id:\"gtceu:uev_electric_pump\"},{Count:16b,Slot:6b,id:\"gtceu:uev_conveyor_module\"},{Count:4b,Slot:7b,id:\"gtceu:uev_fluid_regulator\"},{Count:16b,Slot:8b,id:\"gtceu:uev_electric_piston\"}],id:\"minecraft:shulker_box\"},RepairCost:0,display:{Name:\u0027{\"text\":\"Набор компонентов UEV эпохи\"}\u0027}}",
+          "nbt": "{BlockEntityTag:{ForgeCaps:{},ForgeData:{},Items:[{Count:16b,Slot:0b,id:\"gtceu:uev_robot_arm\"},{Count:4b,Slot:1b,id:\"gtceu:uev_sensor\"},{Count:4b,Slot:2b,id:\"gtceu:uev_emitter\"},{Count:4b,Slot:3b,id:\"gtceu:uev_field_generator\"},{Count:64b,Slot:4b,id:\"gtceu:uev_electric_motor\"},{Count:16b,Slot:5b,id:\"gtceu:uev_electric_pump\"},{Count:16b,Slot:6b,id:\"gtceu:uev_conveyor_module\"},{Count:4b,Slot:7b,id:\"gtceu:uev_fluid_regulator\"},{Count:16b,Slot:8b,id:\"gtceu:uev_electric_piston\"}],id:\"minecraft:shulker_box\"},RepairCost:0,display:{Name:'{\"text\":\"Набор компонентов UEV эпохи\"}'}}",
           "min": 1,
           "max": 1,
-          "weight": 1,
+          "weight": 15,
           "rarity": "mystical"
         },
         {
           "item": "minecraft:red_shulker_box",
-          "nbt": "{BlockEntityTag:{ForgeCaps:{},ForgeData:{},Items:[{Count:64b,Slot:0b,id:\"gtceu:uv_electric_motor\"},{Count:16b,Slot:1b,id:\"gtceu:uv_conveyor_module\"},{Count:16b,Slot:2b,id:\"gtceu:uv_electric_piston\"},{Count:4b,Slot:3b,id:\"gtceu:uv_sensor\"},{Count:16b,Slot:4b,id:\"gtceu:uv_electric_pump\"},{Count:16b,Slot:5b,id:\"gtceu:uv_robot_arm\"},{Count:4b,Slot:6b,id:\"gtceu:uv_fluid_regulator\"},{Count:4b,Slot:7b,id:\"gtceu:uv_emitter\"},{Count:4b,Slot:8b,id:\"gtceu:uv_field_generator\"}],id:\"minecraft:shulker_box\"},RepairCost:0,display:{Name:\u0027{\"text\":\"Набор компонентов UV эпохи\"}\u0027}}",
+          "nbt": "{BlockEntityTag:{ForgeCaps:{},ForgeData:{},Items:[{Count:64b,Slot:0b,id:\"gtceu:uv_electric_motor\"},{Count:16b,Slot:1b,id:\"gtceu:uv_conveyor_module\"},{Count:16b,Slot:2b,id:\"gtceu:uv_electric_piston\"},{Count:4b,Slot:3b,id:\"gtceu:uv_sensor\"},{Count:16b,Slot:4b,id:\"gtceu:uv_electric_pump\"},{Count:16b,Slot:5b,id:\"gtceu:uv_robot_arm\"},{Count:4b,Slot:6b,id:\"gtceu:uv_fluid_regulator\"},{Count:4b,Slot:7b,id:\"gtceu:uv_emitter\"},{Count:4b,Slot:8b,id:\"gtceu:uv_field_generator\"}],id:\"minecraft:shulker_box\"},RepairCost:0,display:{Name:'{\"text\":\"Набор компонентов UV эпохи\"}'}}",
           "min": 1,
           "max": 1,
-          "weight": 1,
+          "weight": 15,
           "rarity": "mystical"
         },
         {
           "item": "minecraft:magenta_shulker_box",
-          "nbt": "{BlockEntityTag:{ForgeCaps:{},ForgeData:{},Items:[{Count:64b,Slot:0b,id:\"gtceu:uhv_electric_motor\"},{Count:16b,Slot:1b,id:\"gtceu:uhv_electric_pump\"},{Count:16b,Slot:2b,id:\"gtceu:uhv_conveyor_module\"},{Count:16b,Slot:3b,id:\"gtceu:uhv_electric_piston\"},{Count:16b,Slot:4b,id:\"gtceu:uhv_robot_arm\"},{Count:4b,Slot:5b,id:\"gtceu:uhv_fluid_regulator\"},{Count:4b,Slot:6b,id:\"gtceu:uhv_sensor\"},{Count:4b,Slot:7b,id:\"gtceu:uhv_emitter\"},{Count:4b,Slot:8b,id:\"gtceu:uhv_field_generator\"}],id:\"minecraft:shulker_box\"},RepairCost:0,display:{Name:\u0027{\"text\":\"Набор компонентов UHV эпохи\"}\u0027}}",
+          "nbt": "{BlockEntityTag:{ForgeCaps:{},ForgeData:{},Items:[{Count:64b,Slot:0b,id:\"gtceu:uhv_electric_motor\"},{Count:16b,Slot:1b,id:\"gtceu:uhv_electric_pump\"},{Count:16b,Slot:2b,id:\"gtceu:uhv_conveyor_module\"},{Count:16b,Slot:3b,id:\"gtceu:uhv_electric_piston\"},{Count:16b,Slot:4b,id:\"gtceu:uhv_robot_arm\"},{Count:4b,Slot:5b,id:\"gtceu:uhv_fluid_regulator\"},{Count:4b,Slot:6b,id:\"gtceu:uhv_sensor\"},{Count:4b,Slot:7b,id:\"gtceu:uhv_emitter\"},{Count:4b,Slot:8b,id:\"gtceu:uhv_field_generator\"}],id:\"minecraft:shulker_box\"},RepairCost:0,display:{Name:'{\"text\":\"Набор компонентов UHV эпохи\"}'}}",
           "min": 1,
           "max": 1,
-          "weight": 1,
+          "weight": 14,
           "rarity": "mystical"
         },
         {
           "item": "minecraft:pink_shulker_box",
-          "nbt": "{BlockEntityTag:{ForgeCaps:{},ForgeData:{},Items:[{Count:4b,Slot:0b,id:\"gtceu:zpm_field_generator\"},{Count:4b,Slot:1b,id:\"gtceu:zpm_sensor\"},{Count:16b,Slot:2b,id:\"gtceu:zpm_electric_pump\"},{Count:64b,Slot:3b,id:\"gtceu:zpm_electric_motor\"},{Count:16b,Slot:4b,id:\"gtceu:zpm_robot_arm\"},{Count:4b,Slot:5b,id:\"gtceu:zpm_emitter\"},{Count:16b,Slot:6b,id:\"gtceu:zpm_conveyor_module\"},{Count:16b,Slot:7b,id:\"gtceu:zpm_electric_piston\"},{Count:4b,Slot:8b,id:\"gtceu:zpm_fluid_regulator\"}],id:\"minecraft:shulker_box\"},RepairCost:0,display:{Name:\u0027{\"text\":\"Набор  компонентов ZPM эпохи\"}\u0027}}",
+          "nbt": "{BlockEntityTag:{ForgeCaps:{},ForgeData:{},Items:[{Count:4b,Slot:0b,id:\"gtceu:zpm_field_generator\"},{Count:4b,Slot:1b,id:\"gtceu:zpm_sensor\"},{Count:16b,Slot:2b,id:\"gtceu:zpm_electric_pump\"},{Count:64b,Slot:3b,id:\"gtceu:zpm_electric_motor\"},{Count:16b,Slot:4b,id:\"gtceu:zpm_robot_arm\"},{Count:4b,Slot:5b,id:\"gtceu:zpm_emitter\"},{Count:16b,Slot:6b,id:\"gtceu:zpm_conveyor_module\"},{Count:16b,Slot:7b,id:\"gtceu:zpm_electric_piston\"},{Count:4b,Slot:8b,id:\"gtceu:zpm_fluid_regulator\"}],id:\"minecraft:shulker_box\"},RepairCost:0,display:{Name:'{\"text\":\"Набор  компонентов ZPM эпохи\"}'}}",
           "min": 1,
           "max": 1,
-          "weight": 1,
+          "weight": 14,
           "rarity": "mystical"
         },
         {
           "item": "minecraft:light_blue_shulker_box",
-          "nbt": "{BlockEntityTag:{ForgeCaps:{},ForgeData:{},Items:[{Count:16b,Slot:0b,id:\"gtceu:luv_electric_pump\"},{Count:64b,Slot:1b,id:\"gtceu:luv_electric_motor\"},{Count:4b,Slot:2b,id:\"gtceu:luv_field_generator\"},{Count:16b,Slot:3b,id:\"gtceu:luv_electric_piston\"},{Count:4b,Slot:4b,id:\"gtceu:luv_sensor\"},{Count:4b,Slot:5b,id:\"gtceu:luv_emitter\"},{Count:16b,Slot:6b,id:\"gtceu:luv_conveyor_module\"},{Count:16b,Slot:7b,id:\"gtceu:luv_robot_arm\"},{Count:4b,Slot:8b,id:\"gtceu:luv_fluid_regulator\"}],id:\"minecraft:shulker_box\"},RepairCost:0,display:{Name:\u0027{\"text\":\"Набор компонентов LuV эпохи\"}\u0027}}",
+          "nbt": "{BlockEntityTag:{ForgeCaps:{},ForgeData:{},Items:[{Count:16b,Slot:0b,id:\"gtceu:luv_electric_pump\"},{Count:64b,Slot:1b,id:\"gtceu:luv_electric_motor\"},{Count:4b,Slot:2b,id:\"gtceu:luv_field_generator\"},{Count:16b,Slot:3b,id:\"gtceu:luv_electric_piston\"},{Count:4b,Slot:4b,id:\"gtceu:luv_sensor\"},{Count:4b,Slot:5b,id:\"gtceu:luv_emitter\"},{Count:16b,Slot:6b,id:\"gtceu:luv_conveyor_module\"},{Count:16b,Slot:7b,id:\"gtceu:luv_robot_arm\"},{Count:4b,Slot:8b,id:\"gtceu:luv_fluid_regulator\"}],id:\"minecraft:shulker_box\"},RepairCost:0,display:{Name:'{\"text\":\"Набор компонентов LuV эпохи\"}'}}",
           "min": 1,
           "max": 1,
-          "weight": 1,
+          "weight": 14,
           "rarity": "mystical"
         },
         {
           "item": "minecraft:gray_shulker_box",
-          "nbt": "{BlockEntityTag:{ForgeCaps:{},ForgeData:{},Items:[{Count:4b,Slot:0b,id:\"gtceu:iv_sensor\"},{Count:16b,Slot:1b,id:\"gtceu:iv_robot_arm\"},{Count:4b,Slot:2b,id:\"gtceu:iv_emitter\"},{Count:16b,Slot:3b,id:\"gtceu:iv_conveyor_module\"},{Count:16b,Slot:4b,id:\"gtceu:iv_electric_piston\"},{Count:4b,Slot:5b,id:\"gtceu:iv_fluid_regulator\"},{Count:16b,Slot:6b,id:\"gtceu:iv_electric_pump\"},{Count:64b,Slot:7b,id:\"gtceu:iv_electric_motor\"},{Count:4b,Slot:8b,id:\"gtceu:iv_field_generator\"}],id:\"minecraft:shulker_box\"},RepairCost:0,display:{Name:\u0027{\"text\":\"Набор компонентов IV эпохи\"}\u0027}}",
+          "nbt": "{BlockEntityTag:{ForgeCaps:{},ForgeData:{},Items:[{Count:4b,Slot:0b,id:\"gtceu:iv_sensor\"},{Count:16b,Slot:1b,id:\"gtceu:iv_robot_arm\"},{Count:4b,Slot:2b,id:\"gtceu:iv_emitter\"},{Count:16b,Slot:3b,id:\"gtceu:iv_conveyor_module\"},{Count:16b,Slot:4b,id:\"gtceu:iv_electric_piston\"},{Count:4b,Slot:5b,id:\"gtceu:iv_fluid_regulator\"},{Count:16b,Slot:6b,id:\"gtceu:iv_electric_pump\"},{Count:64b,Slot:7b,id:\"gtceu:iv_electric_motor\"},{Count:4b,Slot:8b,id:\"gtceu:iv_field_generator\"}],id:\"minecraft:shulker_box\"},RepairCost:0,display:{Name:'{\"text\":\"Набор компонентов IV эпохи\"}'}}",
           "min": 1,
           "max": 1,
-          "weight": 1,
+          "weight": 14,
           "rarity": "mystical"
         },
         {
           "item": "minecraft:white_shulker_box",
-          "nbt": "{BlockEntityTag:{ForgeCaps:{},ForgeData:{},Items:[{Count:8b,Slot:0b,id:\"gtocore:universal_circuit_ev\"},{Count:8b,Slot:1b,id:\"gtocore:universal_circuit_hv\"},{Count:8b,Slot:2b,id:\"gtocore:universal_circuit_mv\"},{Count:8b,Slot:3b,id:\"gtocore:universal_circuit_lv\"},{Count:8b,Slot:4b,id:\"gtocore:universal_circuit_luv\"},{Count:8b,Slot:5b,id:\"gtocore:universal_circuit_zpm\"},{Count:8b,Slot:6b,id:\"gtocore:universal_circuit_uv\"},{Count:8b,Slot:7b,id:\"gtocore:universal_circuit_uhv\"},{Count:8b,Slot:8b,id:\"gtocore:universal_circuit_ulv\"},{Count:8b,Slot:9b,id:\"gtocore:universal_circuit_iv\"}],id:\"minecraft:shulker_box\"},RepairCost:0,display:{Name:\u0027{\"text\":\"Набор электросхем разных эпох\"}\u0027}}",
+          "nbt": "{BlockEntityTag:{ForgeCaps:{},ForgeData:{},Items:[{Count:8b,Slot:0b,id:\"gtocore:universal_circuit_ev\"},{Count:8b,Slot:1b,id:\"gtocore:universal_circuit_hv\"},{Count:8b,Slot:2b,id:\"gtocore:universal_circuit_mv\"},{Count:8b,Slot:3b,id:\"gtocore:universal_circuit_lv\"},{Count:8b,Slot:4b,id:\"gtocore:universal_circuit_luv\"},{Count:8b,Slot:5b,id:\"gtocore:universal_circuit_zpm\"},{Count:8b,Slot:6b,id:\"gtocore:universal_circuit_uv\"},{Count:8b,Slot:7b,id:\"gtocore:universal_circuit_uhv\"},{Count:8b,Slot:8b,id:\"gtocore:universal_circuit_ulv\"},{Count:8b,Slot:9b,id:\"gtocore:universal_circuit_iv\"}],id:\"minecraft:shulker_box\"},RepairCost:0,display:{Name:'{\"text\":\"Набор электросхем разных эпох\"}'}}",
           "min": 1,
           "max": 1,
-          "weight": 1,
+          "weight": 14,
           "rarity": "mystical"
         },
         {
@@ -1425,7 +1425,7 @@
           "nbt": "",
           "min": 64,
           "max": 64,
-          "weight": 1,
+          "weight": 56,
           "rarity": "legendary"
         },
         {
@@ -1433,7 +1433,7 @@
           "nbt": "",
           "min": 16,
           "max": 16,
-          "weight": 1,
+          "weight": 56,
           "rarity": "legendary"
         },
         {
@@ -1441,7 +1441,7 @@
           "nbt": "",
           "min": 8,
           "max": 8,
-          "weight": 1,
+          "weight": 56,
           "rarity": "legendary"
         },
         {
@@ -1449,7 +1449,7 @@
           "nbt": "",
           "min": 16,
           "max": 16,
-          "weight": 1,
+          "weight": 56,
           "rarity": "legendary"
         },
         {
@@ -1457,7 +1457,7 @@
           "nbt": "",
           "min": 16,
           "max": 16,
-          "weight": 1,
+          "weight": 56,
           "rarity": "legendary"
         },
         {
@@ -1465,7 +1465,7 @@
           "nbt": "",
           "min": 16,
           "max": 16,
-          "weight": 1,
+          "weight": 55,
           "rarity": "legendary"
         },
         {
@@ -1473,7 +1473,7 @@
           "nbt": "",
           "min": 4,
           "max": 4,
-          "weight": 1,
+          "weight": 55,
           "rarity": "legendary"
         },
         {
@@ -1481,7 +1481,7 @@
           "nbt": "",
           "min": 4,
           "max": 4,
-          "weight": 1,
+          "weight": 55,
           "rarity": "legendary"
         },
         {
@@ -1489,7 +1489,7 @@
           "nbt": "",
           "min": 4,
           "max": 4,
-          "weight": 1,
+          "weight": 55,
           "rarity": "legendary"
         },
         {
@@ -1497,7 +1497,7 @@
           "nbt": "",
           "min": 64,
           "max": 64,
-          "weight": 1,
+          "weight": 285,
           "rarity": "epic"
         },
         {
@@ -1505,7 +1505,7 @@
           "nbt": "",
           "min": 16,
           "max": 16,
-          "weight": 1,
+          "weight": 285,
           "rarity": "epic"
         },
         {
@@ -1513,7 +1513,7 @@
           "nbt": "",
           "min": 8,
           "max": 8,
-          "weight": 1,
+          "weight": 285,
           "rarity": "epic"
         },
         {
@@ -1521,7 +1521,7 @@
           "nbt": "",
           "min": 16,
           "max": 16,
-          "weight": 1,
+          "weight": 285,
           "rarity": "epic"
         },
         {
@@ -1529,7 +1529,7 @@
           "nbt": "",
           "min": 16,
           "max": 16,
-          "weight": 1,
+          "weight": 285,
           "rarity": "epic"
         },
         {
@@ -1537,7 +1537,7 @@
           "nbt": "",
           "min": 16,
           "max": 16,
-          "weight": 1,
+          "weight": 285,
           "rarity": "epic"
         },
         {
@@ -1545,7 +1545,7 @@
           "nbt": "",
           "min": 4,
           "max": 4,
-          "weight": 1,
+          "weight": 285,
           "rarity": "epic"
         },
         {
@@ -1553,7 +1553,7 @@
           "nbt": "",
           "min": 4,
           "max": 4,
-          "weight": 1,
+          "weight": 285,
           "rarity": "epic"
         },
         {
@@ -1561,7 +1561,7 @@
           "nbt": "",
           "min": 4,
           "max": 4,
-          "weight": 1,
+          "weight": 285,
           "rarity": "epic"
         },
         {
@@ -1569,7 +1569,7 @@
           "nbt": "",
           "min": 64,
           "max": 64,
-          "weight": 1,
+          "weight": 285,
           "rarity": "rare"
         },
         {
@@ -1577,7 +1577,7 @@
           "nbt": "",
           "min": 16,
           "max": 16,
-          "weight": 1,
+          "weight": 285,
           "rarity": "rare"
         },
         {
@@ -1585,7 +1585,7 @@
           "nbt": "",
           "min": 8,
           "max": 8,
-          "weight": 1,
+          "weight": 285,
           "rarity": "rare"
         },
         {
@@ -1593,7 +1593,7 @@
           "nbt": "",
           "min": 16,
           "max": 16,
-          "weight": 1,
+          "weight": 285,
           "rarity": "rare"
         },
         {
@@ -1601,7 +1601,7 @@
           "nbt": "",
           "min": 16,
           "max": 16,
-          "weight": 1,
+          "weight": 285,
           "rarity": "rare"
         },
         {
@@ -1609,7 +1609,7 @@
           "nbt": "",
           "min": 16,
           "max": 16,
-          "weight": 1,
+          "weight": 285,
           "rarity": "rare"
         },
         {
@@ -1617,7 +1617,7 @@
           "nbt": "",
           "min": 4,
           "max": 4,
-          "weight": 1,
+          "weight": 285,
           "rarity": "rare"
         },
         {
@@ -1625,7 +1625,7 @@
           "nbt": "",
           "min": 4,
           "max": 4,
-          "weight": 1,
+          "weight": 285,
           "rarity": "rare"
         },
         {
@@ -1633,7 +1633,7 @@
           "nbt": "",
           "min": 4,
           "max": 4,
-          "weight": 1,
+          "weight": 285,
           "rarity": "rare"
         },
         {
@@ -1641,7 +1641,7 @@
           "nbt": "",
           "min": 64,
           "max": 64,
-          "weight": 2,
+          "weight": 285,
           "rarity": "uncommon"
         },
         {
@@ -1649,7 +1649,7 @@
           "nbt": "",
           "min": 16,
           "max": 16,
-          "weight": 2,
+          "weight": 285,
           "rarity": "uncommon"
         },
         {
@@ -1657,7 +1657,7 @@
           "nbt": "",
           "min": 8,
           "max": 8,
-          "weight": 2,
+          "weight": 285,
           "rarity": "uncommon"
         },
         {
@@ -1665,7 +1665,7 @@
           "nbt": "",
           "min": 16,
           "max": 16,
-          "weight": 2,
+          "weight": 285,
           "rarity": "uncommon"
         },
         {
@@ -1673,7 +1673,7 @@
           "nbt": "",
           "min": 16,
           "max": 16,
-          "weight": 2,
+          "weight": 285,
           "rarity": "uncommon"
         },
         {
@@ -1681,7 +1681,7 @@
           "nbt": "",
           "min": 16,
           "max": 16,
-          "weight": 2,
+          "weight": 285,
           "rarity": "uncommon"
         },
         {
@@ -1689,7 +1689,7 @@
           "nbt": "",
           "min": 4,
           "max": 4,
-          "weight": 2,
+          "weight": 285,
           "rarity": "uncommon"
         },
         {
@@ -1697,7 +1697,7 @@
           "nbt": "",
           "min": 4,
           "max": 4,
-          "weight": 2,
+          "weight": 285,
           "rarity": "uncommon"
         },
         {
@@ -1705,7 +1705,7 @@
           "nbt": "",
           "min": 4,
           "max": 4,
-          "weight": 2,
+          "weight": 285,
           "rarity": "uncommon"
         },
         {
@@ -1713,7 +1713,7 @@
           "nbt": "",
           "min": 64,
           "max": 64,
-          "weight": 7,
+          "weight": 285,
           "rarity": "common"
         },
         {
@@ -1721,7 +1721,7 @@
           "nbt": "",
           "min": 16,
           "max": 16,
-          "weight": 7,
+          "weight": 284,
           "rarity": "common"
         },
         {
@@ -1729,7 +1729,7 @@
           "nbt": "",
           "min": 8,
           "max": 8,
-          "weight": 7,
+          "weight": 284,
           "rarity": "common"
         },
         {
@@ -1737,7 +1737,7 @@
           "nbt": "",
           "min": 16,
           "max": 16,
-          "weight": 7,
+          "weight": 284,
           "rarity": "common"
         },
         {
@@ -1745,7 +1745,7 @@
           "nbt": "",
           "min": 16,
           "max": 16,
-          "weight": 7,
+          "weight": 284,
           "rarity": "common"
         },
         {
@@ -1753,7 +1753,7 @@
           "nbt": "",
           "min": 16,
           "max": 16,
-          "weight": 7,
+          "weight": 284,
           "rarity": "common"
         }
       ]
@@ -1767,10 +1767,10 @@
       "pool": [
         {
           "item": "minecraft:brown_shulker_box",
-          "nbt": "{BlockEntityTag:{Items:[{Count:1b,Slot:0b,id:\"ae2:controller\"},{Count:1b,Slot:1b,id:\"ae2:crafting_terminal\"},{Count:1b,Slot:2b,id:\"ae2:drive\"},{Count:1b,Slot:3b,id:\"ae2:fluid_storage_cell_16k\",tag:{}},{Count:1b,Slot:4b,id:\"ae2:fluid_storage_cell_16k\"},{Count:16b,Slot:5b,id:\"ae2:fluix_smart_cable\"},{Count:1b,Slot:6b,id:\"ae2:item_storage_cell_64k\",tag:{}},{Count:1b,Slot:7b,id:\"ae2:item_storage_cell_64k\",tag:{}},{Count:1b,Slot:8b,id:\"ae2:item_storage_cell_64k\",tag:{}},{Count:1b,Slot:9b,id:\"ae2:item_storage_cell_64k\",tag:{}},{Count:1b,Slot:10b,id:\"ae2:item_storage_cell_64k\",tag:{}},{Count:1b,Slot:11b,id:\"ae2:item_storage_cell_64k\",tag:{}},{Count:1b,Slot:12b,id:\"ae2:item_storage_cell_64k\",tag:{}},{Count:1b,Slot:13b,id:\"appbot:mana_storage_cell_16k\",tag:{}},{Count:1b,Slot:14b,id:\"ae2:portable_item_cell_16k\",tag:{internalCurrentPower:20000.0d}},{Count:1b,Slot:15b,id:\"ae2:storage_bus\"}],id:\"minecraft:shulker_box\"},display:{Name:\u0027{\"text\":\"Стартовый набор АЕ2\"}\u0027}}",
+          "nbt": "{BlockEntityTag:{Items:[{Count:1b,Slot:0b,id:\"ae2:controller\"},{Count:1b,Slot:1b,id:\"ae2:crafting_terminal\"},{Count:1b,Slot:2b,id:\"ae2:drive\"},{Count:1b,Slot:3b,id:\"ae2:fluid_storage_cell_16k\",tag:{}},{Count:1b,Slot:4b,id:\"ae2:fluid_storage_cell_16k\"},{Count:16b,Slot:5b,id:\"ae2:fluix_smart_cable\"},{Count:1b,Slot:6b,id:\"ae2:item_storage_cell_64k\",tag:{}},{Count:1b,Slot:7b,id:\"ae2:item_storage_cell_64k\",tag:{}},{Count:1b,Slot:8b,id:\"ae2:item_storage_cell_64k\",tag:{}},{Count:1b,Slot:9b,id:\"ae2:item_storage_cell_64k\",tag:{}},{Count:1b,Slot:10b,id:\"ae2:item_storage_cell_64k\",tag:{}},{Count:1b,Slot:11b,id:\"ae2:item_storage_cell_64k\",tag:{}},{Count:1b,Slot:12b,id:\"ae2:item_storage_cell_64k\",tag:{}},{Count:1b,Slot:13b,id:\"appbot:mana_storage_cell_16k\",tag:{}},{Count:1b,Slot:14b,id:\"ae2:portable_item_cell_16k\",tag:{internalCurrentPower:20000.0d}},{Count:1b,Slot:15b,id:\"ae2:storage_bus\"}],id:\"minecraft:shulker_box\"},display:{Name:'{\"text\":\"Стартовый набор АЕ2\"}'}}",
           "min": 1,
           "max": 1,
-          "weight": 1,
+          "weight": 17,
           "rarity": "mystical"
         },
         {
@@ -1778,7 +1778,7 @@
           "nbt": "",
           "min": 8,
           "max": 8,
-          "weight": 1,
+          "weight": 17,
           "rarity": "mystical"
         },
         {
@@ -1786,7 +1786,7 @@
           "nbt": "{Charge:1600000L,DisallowContainerItem:0b,Enchantments:[{id:\"minecraft:fortune\",lvl:8s},{id:\"minecraft:mending\",lvl:1s},{id:\"minecraft:efficiency\",lvl:8s},{id:\"minecraft:sharpness\",lvl:8s},{id:\"minecraft:looting\",lvl:8s}],GT.Behaviours:{Mode:2b},GT.Tool:{Damage:0},HideFlags:2,MaxCharge:1600000L}",
           "min": 1,
           "max": 1,
-          "weight": 1,
+          "weight": 17,
           "rarity": "mystical"
         },
         {
@@ -1794,7 +1794,7 @@
           "nbt": "",
           "min": 2,
           "max": 2,
-          "weight": 1,
+          "weight": 17,
           "rarity": "mystical"
         },
         {
@@ -1802,15 +1802,15 @@
           "nbt": "",
           "min": 8,
           "max": 8,
-          "weight": 1,
+          "weight": 16,
           "rarity": "mystical"
         },
         {
           "item": "minecraft:paper",
-          "nbt": "{RepairCost:0,display:{Name:\u0027{\"text\":\"Привилегия \\\\\"Plutonium\\\\\" на месяц\"}\u0027}}",
+          "nbt": "{RepairCost:0,display:{Name:'{\"text\":\"Привилегия \\\\\"Plutonium\\\\\" на месяц\"}'}}",
           "min": 1,
           "max": 1,
-          "weight": 1,
+          "weight": 16,
           "rarity": "mystical"
         },
         {
@@ -1818,7 +1818,7 @@
           "nbt": "{DisallowContainerItem:0b,GT.Behaviours:{AoEColumn:1,AoELayer:2,AoERow:1},GT.Tool:{Damage:0},HideFlags:2}",
           "min": 1,
           "max": 1,
-          "weight": 1,
+          "weight": 63,
           "rarity": "legendary"
         },
         {
@@ -1826,7 +1826,7 @@
           "nbt": "",
           "min": 16,
           "max": 16,
-          "weight": 1,
+          "weight": 63,
           "rarity": "legendary"
         },
         {
@@ -1834,7 +1834,7 @@
           "nbt": "",
           "min": 2,
           "max": 2,
-          "weight": 1,
+          "weight": 63,
           "rarity": "legendary"
         },
         {
@@ -1842,7 +1842,7 @@
           "nbt": "",
           "min": 4,
           "max": 4,
-          "weight": 1,
+          "weight": 63,
           "rarity": "legendary"
         },
         {
@@ -1850,7 +1850,7 @@
           "nbt": "",
           "min": 32,
           "max": 32,
-          "weight": 1,
+          "weight": 62,
           "rarity": "legendary"
         },
         {
@@ -1858,15 +1858,15 @@
           "nbt": "",
           "min": 4,
           "max": 4,
-          "weight": 1,
+          "weight": 62,
           "rarity": "legendary"
         },
         {
           "item": "minecraft:white_shulker_box",
-          "nbt": "{BlockEntityTag:{Items:[{Count:16b,Slot:0b,id:\"minecraft:diamond\"},{Count:64b,Slot:1b,id:\"gtceu:bronze_ingot\"},{Count:64b,Slot:2b,id:\"minecraft:iron_ingot\"},{Count:64b,Slot:3b,id:\"minecraft:gold_ingot\"},{Count:64b,Slot:4b,id:\"gtceu:silver_ingot\"},{Count:16b,Slot:5b,id:\"gtceu:red_alloy_ingot\"},{Count:64b,Slot:6b,id:\"gtceu:wrought_iron_ingot\"},{Count:64b,Slot:7b,id:\"minecraft:redstone\"},{Count:64b,Slot:8b,id:\"minecraft:coal_block\"},{Count:64b,Slot:9b,id:\"gtceu:tin_alloy_ingot\"},{Count:64b,Slot:10b,id:\"gtceu:potin_ingot\"},{Count:64b,Slot:11b,id:\"gtceu:damascus_steel_ingot\"},{Count:64b,Slot:12b,id:\"ad_astra:steel_ingot\"},{Count:64b,Slot:13b,id:\"minecraft:copper_ingot\"},{Count:64b,Slot:14b,id:\"gtceu:tin_ingot\"},{Count:64b,Slot:15b,id:\"gtceu:lead_ingot\"},{Count:64b,Slot:16b,id:\"minecraft:lapis_lazuli\"},{Count:64b,Slot:17b,id:\"minecraft:coal_block\"}],id:\"minecraft:shulker_box\"},RepairCost:0,display:{Name:\u0027{\"text\":\"Набор ресурсов \\\\\"Uranium\\\\\"\"}\u0027}}",
+          "nbt": "{BlockEntityTag:{Items:[{Count:16b,Slot:0b,id:\"minecraft:diamond\"},{Count:64b,Slot:1b,id:\"gtceu:bronze_ingot\"},{Count:64b,Slot:2b,id:\"minecraft:iron_ingot\"},{Count:64b,Slot:3b,id:\"minecraft:gold_ingot\"},{Count:64b,Slot:4b,id:\"gtceu:silver_ingot\"},{Count:16b,Slot:5b,id:\"gtceu:red_alloy_ingot\"},{Count:64b,Slot:6b,id:\"gtceu:wrought_iron_ingot\"},{Count:64b,Slot:7b,id:\"minecraft:redstone\"},{Count:64b,Slot:8b,id:\"minecraft:coal_block\"},{Count:64b,Slot:9b,id:\"gtceu:tin_alloy_ingot\"},{Count:64b,Slot:10b,id:\"gtceu:potin_ingot\"},{Count:64b,Slot:11b,id:\"gtceu:damascus_steel_ingot\"},{Count:64b,Slot:12b,id:\"ad_astra:steel_ingot\"},{Count:64b,Slot:13b,id:\"minecraft:copper_ingot\"},{Count:64b,Slot:14b,id:\"gtceu:tin_ingot\"},{Count:64b,Slot:15b,id:\"gtceu:lead_ingot\"},{Count:64b,Slot:16b,id:\"minecraft:lapis_lazuli\"},{Count:64b,Slot:17b,id:\"minecraft:coal_block\"}],id:\"minecraft:shulker_box\"},RepairCost:0,display:{Name:'{\"text\":\"Набор ресурсов \\\\\"Uranium\\\\\"\"}'}}",
           "min": 1,
           "max": 1,
-          "weight": 1,
+          "weight": 62,
           "rarity": "legendary"
         },
         {
@@ -1874,7 +1874,7 @@
           "nbt": "{contentsUuid:[I;-2019297033,779240856,-1260507582,599100770],inventorySlots:120,renderInfo:{upgradeItems:[{Count:1b,id:\"minecraft:air\"},{Count:1b,id:\"minecraft:air\"},{Count:1b,id:\"minecraft:air\"},{Count:1b,id:\"minecraft:air\"},{Count:1b,id:\"minecraft:air\"},{Count:1b,id:\"minecraft:air\"},{Count:1b,id:\"minecraft:air\"}]},upgradeSlots:7}",
           "min": 1,
           "max": 1,
-          "weight": 1,
+          "weight": 62,
           "rarity": "legendary"
         },
         {
@@ -1882,23 +1882,23 @@
           "nbt": "{Charge:1600000L}",
           "min": 1,
           "max": 1,
-          "weight": 1,
+          "weight": 336,
           "rarity": "epic"
         },
         {
           "item": "minecraft:yellow_shulker_box",
-          "nbt": "{BlockEntityTag:{Items:[{Count:1b,Slot:0b,id:\"gtceu:pyrolyse_oven\"},{Count:10b,Slot:1b,id:\"gtceu:ulv_machine_casing\"},{Count:16b,Slot:2b,id:\"gtceu:cupronickel_coil_block\"},{Count:1b,Slot:3b,id:\"gtceu:auto_maintenance_hatch\"},{Count:1b,Slot:4b,id:\"gtceu:lv_muffler_hatch\"},{Count:1b,Slot:5b,id:\"gtceu:lv_energy_input_hatch\"},{Count:1b,Slot:6b,id:\"gtceu:mv_input_bus\"},{Count:1b,Slot:7b,id:\"gtceu:mv_input_hatch\"},{Count:1b,Slot:8b,id:\"gtceu:mv_output_bus\"},{Count:1b,Slot:9b,id:\"gtceu:mv_output_hatch\"},{Count:1b,Slot:10b,id:\"gtceu:lv_battery_buffer_4x\"},{Count:1b,Slot:11b,id:\"gtceu:lv_solar_panel\"},{Count:1b,Slot:12b,id:\"gtceu:lv_lithium_battery\"},{Count:1b,Slot:13b,id:\"gtmthings:advanced_terminal\"}],id:\"minecraft:shulker_box\"},RepairCost:0,display:{Name:\u0027{\"text\":\"Набор \\\\\"Пиролизная печь\\\\\"\"}\u0027}}",
+          "nbt": "{BlockEntityTag:{Items:[{Count:1b,Slot:0b,id:\"gtceu:pyrolyse_oven\"},{Count:10b,Slot:1b,id:\"gtceu:ulv_machine_casing\"},{Count:16b,Slot:2b,id:\"gtceu:cupronickel_coil_block\"},{Count:1b,Slot:3b,id:\"gtceu:auto_maintenance_hatch\"},{Count:1b,Slot:4b,id:\"gtceu:lv_muffler_hatch\"},{Count:1b,Slot:5b,id:\"gtceu:lv_energy_input_hatch\"},{Count:1b,Slot:6b,id:\"gtceu:mv_input_bus\"},{Count:1b,Slot:7b,id:\"gtceu:mv_input_hatch\"},{Count:1b,Slot:8b,id:\"gtceu:mv_output_bus\"},{Count:1b,Slot:9b,id:\"gtceu:mv_output_hatch\"},{Count:1b,Slot:10b,id:\"gtceu:lv_battery_buffer_4x\"},{Count:1b,Slot:11b,id:\"gtceu:lv_solar_panel\"},{Count:1b,Slot:12b,id:\"gtceu:lv_lithium_battery\"},{Count:1b,Slot:13b,id:\"gtmthings:advanced_terminal\"}],id:\"minecraft:shulker_box\"},RepairCost:0,display:{Name:'{\"text\":\"Набор \\\\\"Пиролизная печь\\\\\"\"}'}}",
           "min": 1,
           "max": 1,
-          "weight": 1,
+          "weight": 336,
           "rarity": "epic"
         },
         {
           "item": "minecraft:cyan_shulker_box",
-          "nbt": "{BlockEntityTag:{Items:[{Count:1b,Slot:0b,id:\"gtceu:electric_blast_furnace\"},{Count:16b,Slot:1b,id:\"gtceu:cupronickel_coil_block\"},{Count:16b,Slot:2b,id:\"gtceu:heatproof_machine_casing\"},{Count:2b,Slot:3b,id:\"gtceu:lv_energy_input_hatch\"},{Count:1b,Slot:4b,id:\"gtceu:auto_maintenance_hatch\"},{Count:1b,Slot:5b,id:\"gtceu:lv_muffler_hatch\"},{Count:1b,Slot:6b,id:\"gtceu:mv_output_hatch\"},{Count:2b,Slot:7b,id:\"gtceu:lv_solar_panel\"},{Count:1b,Slot:8b,id:\"gtceu:lv_battery_buffer_4x\"},{Count:2b,Slot:9b,id:\"gtceu:lv_lithium_battery\"},{Count:1b,Slot:10b,id:\"gtceu:mv_input_hatch\"},{Count:1b,Slot:11b,id:\"gtceu:mv_input_bus\"},{Count:1b,Slot:12b,id:\"gtmthings:advanced_terminal\"}],id:\"minecraft:shulker_box\"},RepairCost:0,display:{Name:\u0027{\"text\":\"Набор \\\\\"Электрическая доменная печь\\\\\"\"}\u0027}}",
+          "nbt": "{BlockEntityTag:{Items:[{Count:1b,Slot:0b,id:\"gtceu:electric_blast_furnace\"},{Count:16b,Slot:1b,id:\"gtceu:cupronickel_coil_block\"},{Count:16b,Slot:2b,id:\"gtceu:heatproof_machine_casing\"},{Count:2b,Slot:3b,id:\"gtceu:lv_energy_input_hatch\"},{Count:1b,Slot:4b,id:\"gtceu:auto_maintenance_hatch\"},{Count:1b,Slot:5b,id:\"gtceu:lv_muffler_hatch\"},{Count:1b,Slot:6b,id:\"gtceu:mv_output_hatch\"},{Count:2b,Slot:7b,id:\"gtceu:lv_solar_panel\"},{Count:1b,Slot:8b,id:\"gtceu:lv_battery_buffer_4x\"},{Count:2b,Slot:9b,id:\"gtceu:lv_lithium_battery\"},{Count:1b,Slot:10b,id:\"gtceu:mv_input_hatch\"},{Count:1b,Slot:11b,id:\"gtceu:mv_input_bus\"},{Count:1b,Slot:12b,id:\"gtmthings:advanced_terminal\"}],id:\"minecraft:shulker_box\"},RepairCost:0,display:{Name:'{\"text\":\"Набор \\\\\"Электрическая доменная печь\\\\\"\"}'}}",
           "min": 1,
           "max": 1,
-          "weight": 1,
+          "weight": 336,
           "rarity": "epic"
         },
         {
@@ -1906,7 +1906,7 @@
           "nbt": "{Damage:0}",
           "min": 1,
           "max": 1,
-          "weight": 1,
+          "weight": 336,
           "rarity": "epic"
         },
         {
@@ -1914,7 +1914,7 @@
           "nbt": "{DisallowContainerItem:0b,GT.Behaviours:{AoEColumn:1,AoELayer:0,AoERow:1},GT.Tool:{Damage:0},HideFlags:2}",
           "min": 1,
           "max": 1,
-          "weight": 1,
+          "weight": 336,
           "rarity": "epic"
         },
         {
@@ -1922,15 +1922,15 @@
           "nbt": "",
           "min": 32,
           "max": 32,
-          "weight": 1,
+          "weight": 336,
           "rarity": "epic"
         },
         {
           "item": "minecraft:orange_shulker_box",
-          "nbt": "{BlockEntityTag:{Items:[{Count:1b,Slot:0b,id:\"gtocore:steam_crusher\"},{Count:6b,Slot:1b,id:\"gtceu:bronze_pipe_casing\"},{Count:64b,Slot:2b,id:\"gtceu:steam_machine_casing\"},{Count:16b,Slot:3b,id:\"gtceu:bronze_gearbox\"},{Count:1b,Slot:4b,id:\"gtocore:steam_vent_hatch\"},{Count:1b,Slot:5b,id:\"gtceu:steam_input_bus\"},{Count:1b,Slot:6b,id:\"gtceu:steam_input_hatch\"},{Count:1b,Slot:7b,id:\"gtceu:steam_output_bus\"},{Count:13b,Slot:8b,id:\"gtceu:bronze_frame\"}],id:\"minecraft:shulker_box\"},RepairCost:0,display:{Name:\u0027{\"text\":\"Набор \\\\\"Паровой рудодробитель\\\\\"\"}\u0027}}",
+          "nbt": "{BlockEntityTag:{Items:[{Count:1b,Slot:0b,id:\"gtocore:steam_crusher\"},{Count:6b,Slot:1b,id:\"gtceu:bronze_pipe_casing\"},{Count:64b,Slot:2b,id:\"gtceu:steam_machine_casing\"},{Count:16b,Slot:3b,id:\"gtceu:bronze_gearbox\"},{Count:1b,Slot:4b,id:\"gtocore:steam_vent_hatch\"},{Count:1b,Slot:5b,id:\"gtceu:steam_input_bus\"},{Count:1b,Slot:6b,id:\"gtceu:steam_input_hatch\"},{Count:1b,Slot:7b,id:\"gtceu:steam_output_bus\"},{Count:13b,Slot:8b,id:\"gtceu:bronze_frame\"}],id:\"minecraft:shulker_box\"},RepairCost:0,display:{Name:'{\"text\":\"Набор \\\\\"Паровой рудодробитель\\\\\"\"}'}}",
           "min": 1,
           "max": 1,
-          "weight": 1,
+          "weight": 336,
           "rarity": "epic"
         },
         {
@@ -1938,7 +1938,7 @@
           "nbt": "",
           "min": 4,
           "max": 4,
-          "weight": 1,
+          "weight": 336,
           "rarity": "epic"
         },
         {
@@ -1946,7 +1946,7 @@
           "nbt": "",
           "min": 2,
           "max": 2,
-          "weight": 1,
+          "weight": 336,
           "rarity": "rare"
         },
         {
@@ -1954,7 +1954,7 @@
           "nbt": "",
           "min": 16,
           "max": 16,
-          "weight": 1,
+          "weight": 336,
           "rarity": "rare"
         },
         {
@@ -1962,7 +1962,7 @@
           "nbt": "",
           "min": 64,
           "max": 64,
-          "weight": 1,
+          "weight": 336,
           "rarity": "rare"
         },
         {
@@ -1970,7 +1970,7 @@
           "nbt": "",
           "min": 1,
           "max": 1,
-          "weight": 1,
+          "weight": 336,
           "rarity": "rare"
         },
         {
@@ -1978,7 +1978,7 @@
           "nbt": "",
           "min": 4,
           "max": 4,
-          "weight": 1,
+          "weight": 336,
           "rarity": "rare"
         },
         {
@@ -1986,7 +1986,7 @@
           "nbt": "",
           "min": 4,
           "max": 4,
-          "weight": 1,
+          "weight": 336,
           "rarity": "rare"
         },
         {
@@ -1994,7 +1994,7 @@
           "nbt": "",
           "min": 1,
           "max": 1,
-          "weight": 1,
+          "weight": 336,
           "rarity": "rare"
         },
         {
@@ -2002,7 +2002,7 @@
           "nbt": "",
           "min": 64,
           "max": 64,
-          "weight": 1,
+          "weight": 336,
           "rarity": "rare"
         },
         {
@@ -2010,7 +2010,7 @@
           "nbt": "",
           "min": 64,
           "max": 64,
-          "weight": 1,
+          "weight": 336,
           "rarity": "rare"
         },
         {
@@ -2018,7 +2018,7 @@
           "nbt": "",
           "min": 1,
           "max": 1,
-          "weight": 2,
+          "weight": 336,
           "rarity": "uncommon"
         },
         {
@@ -2026,7 +2026,7 @@
           "nbt": "",
           "min": 32,
           "max": 32,
-          "weight": 2,
+          "weight": 336,
           "rarity": "uncommon"
         },
         {
@@ -2034,7 +2034,7 @@
           "nbt": "",
           "min": 32,
           "max": 32,
-          "weight": 2,
+          "weight": 336,
           "rarity": "uncommon"
         },
         {
@@ -2042,7 +2042,7 @@
           "nbt": "",
           "min": 32,
           "max": 32,
-          "weight": 2,
+          "weight": 335,
           "rarity": "uncommon"
         },
         {
@@ -2050,7 +2050,7 @@
           "nbt": "",
           "min": 64,
           "max": 64,
-          "weight": 2,
+          "weight": 335,
           "rarity": "uncommon"
         },
         {
@@ -2058,7 +2058,7 @@
           "nbt": "",
           "min": 32,
           "max": 32,
-          "weight": 2,
+          "weight": 335,
           "rarity": "uncommon"
         },
         {
@@ -2066,7 +2066,7 @@
           "nbt": "",
           "min": 32,
           "max": 32,
-          "weight": 2,
+          "weight": 335,
           "rarity": "uncommon"
         },
         {
@@ -2074,7 +2074,7 @@
           "nbt": "",
           "min": 64,
           "max": 64,
-          "weight": 2,
+          "weight": 335,
           "rarity": "uncommon"
         },
         {
@@ -2082,7 +2082,7 @@
           "nbt": "",
           "min": 2,
           "max": 2,
-          "weight": 2,
+          "weight": 335,
           "rarity": "uncommon"
         },
         {
@@ -2090,7 +2090,7 @@
           "nbt": "{Size:9}",
           "min": 1,
           "max": 1,
-          "weight": 2,
+          "weight": 335,
           "rarity": "uncommon"
         },
         {
@@ -2098,7 +2098,7 @@
           "nbt": "",
           "min": 1,
           "max": 1,
-          "weight": 2,
+          "weight": 335,
           "rarity": "uncommon"
         }
       ]

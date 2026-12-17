@@ -5,6 +5,7 @@ import com.coint.ui.cases.CaseCatalog;
 import com.coint.ui.cases.CaseInventory;
 import com.coint.ui.cases.CaseService;
 import com.coint.ui.client.ClientCases;
+import com.coint.ui.client.L10n;
 import com.coint.ui.client.NotificationToast;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.resources.ResourceLocation;
@@ -21,10 +22,10 @@ import java.util.function.Supplier;
 
 /** Network channel for virtual cases: list sync, open request, result and errors. */
 public final class CaseNetwork {
-    private static final String PROTOCOL = "5";
+    private static final String PROTOCOL = "6";
     private static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(
             new ResourceLocation(CointUiMod.MOD_ID, "cases"),
-            () -> PROTOCOL, PROTOCOL::equals, PROTOCOL::equals);
+            () -> PROTOCOL, NetworkRegistry.acceptMissingOr(PROTOCOL), PROTOCOL::equals);
 
     private CaseNetwork() {
     }
@@ -82,10 +83,11 @@ public final class CaseNetwork {
     }
 
     public static void result(ServerPlayer player, String caseId, ItemStack reward,
-                              int index, List<ItemStack> reel, int remaining) {
+                              int index, List<ItemStack> reel, int remaining,
+                              boolean guaranteed) {
         if (player == null) return;
         CHANNEL.send(PacketDistributor.PLAYER.with(() -> player),
-                new CaseResultPacket(caseId, reward, index, reel, remaining));
+                new CaseResultPacket(caseId, reward, index, reel, remaining, guaranteed));
     }
 
     public static void error(ServerPlayer player, String message) {
@@ -95,10 +97,12 @@ public final class CaseNetwork {
     }
 
     public static void open(String caseId) {
+        if (!com.coint.ui.client.ServerCompat.isHomeServer()) return;
         CHANNEL.sendToServer(new OpenCasePacket(caseId));
     }
 
     public static void claim(String caseId) {
+        if (!com.coint.ui.client.ServerCompat.isHomeServer()) return;
         CHANNEL.sendToServer(new ClaimCasePacket(caseId));
     }
 
@@ -160,6 +164,7 @@ public final class CaseNetwork {
                 expectedParts = 0;
                 receivedParts = 0;
                 CaseCatalog.applyJson(json);
+                ClientCases.catalogChanged();
             }
         }
     }
@@ -192,11 +197,31 @@ public final class CaseNetwork {
         static void handle(CaseListPacket packet, Supplier<NetworkEvent.Context> ctx) {
             NetworkEvent.Context context = ctx.get();
             context.enqueueWork(() -> {
+                boolean hadSnapshot = ClientCases.initialized();
+                java.util.Map<String, Integer> before = new java.util.HashMap<>();
+                if (hadSnapshot) {
+                    for (ClientCases.Entry old : ClientCases.entries()) {
+                        before.put(old.id(), old.count());
+                    }
+                }
                 List<ClientCases.Entry> entries = new ArrayList<>(packet.entries.size());
+                List<String> gained = new ArrayList<>();
                 for (Entry entry : packet.entries) {
                     entries.add(new ClientCases.Entry(entry.id(), entry.count(), entry.pity()));
+                    if (!hadSnapshot) continue;
+                    int oldCount = before.getOrDefault(entry.id(), 0);
+                    int delta = entry.count() - oldCount;
+                    if (delta <= 0) continue;
+                    var def = CaseCatalog.byId(entry.id());
+                    String name = def != null && def.name != null && !def.name.isBlank()
+                            ? def.name : entry.id();
+                    gained.add(delta == 1 ? name : name + " ×" + delta);
                 }
                 ClientCases.apply(entries);
+                if (!gained.isEmpty()) {
+                    NotificationToast.show(L10n.tr("coint_ui.cases.received",
+                            String.join(", ", gained)), 0);
+                }
             });
             context.setPacketHandled(true);
         }
@@ -235,14 +260,16 @@ public final class CaseNetwork {
         private final int index;
         private final List<ItemStack> reel;
         private final int remaining;
+        private final boolean guaranteed;
 
         public CaseResultPacket(String caseId, ItemStack reward, int index,
-                                List<ItemStack> reel, int remaining) {
+                                List<ItemStack> reel, int remaining, boolean guaranteed) {
             this.caseId = caseId == null ? "" : caseId;
             this.reward = reward == null ? ItemStack.EMPTY : reward.copy();
             this.index = Math.max(0, index);
             this.reel = reel == null ? List.of() : List.copyOf(reel);
             this.remaining = Math.max(0, remaining);
+            this.guaranteed = guaranteed;
         }
 
         static void encode(CaseResultPacket packet, FriendlyByteBuf buf) {
@@ -252,6 +279,7 @@ public final class CaseNetwork {
             buf.writeVarInt(packet.reel.size());
             for (ItemStack stack : packet.reel) buf.writeItem(stack);
             buf.writeVarInt(packet.remaining);
+            buf.writeBoolean(packet.guaranteed);
         }
 
         static CaseResultPacket decode(FriendlyByteBuf buf) {
@@ -262,13 +290,15 @@ public final class CaseNetwork {
             List<ItemStack> reel = new ArrayList<>(size);
             for (int i = 0; i < size; i++) reel.add(buf.readItem());
             int remaining = buf.readVarInt();
-            return new CaseResultPacket(caseId, reward, index, reel, remaining);
+            boolean guaranteed = buf.readBoolean();
+            return new CaseResultPacket(caseId, reward, index, reel, remaining, guaranteed);
         }
 
         static void handle(CaseResultPacket packet, Supplier<NetworkEvent.Context> ctx) {
             NetworkEvent.Context context = ctx.get();
             context.enqueueWork(() -> ClientCases.applyResult(new ClientCases.Result(
-                    packet.caseId, packet.reward, packet.index, packet.reel, packet.remaining)));
+                    packet.caseId, packet.reward, packet.index, packet.reel, packet.remaining,
+                    packet.guaranteed)));
             context.setPacketHandled(true);
         }
     }

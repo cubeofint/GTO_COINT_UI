@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "active=false": {
+      "model": "coint_blocks:block/electric_drill"
+    },
+    "active=true": {
+      "model": "coint_blocks:block/electric_drill"
+    }
+  }
+}

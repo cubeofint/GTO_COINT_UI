@@ -16,6 +16,7 @@ public final class StargateCommand {
 
     public static LiteralArgumentBuilder<CommandSourceStack> subtree() {
         return Commands.literal("stargate")
+                .requires(src -> src.hasPermission(2))
                 .then(Commands.literal("gizmo")
                         .executes(StargateCommand::show)
                         .then(Commands.literal("show").executes(StargateCommand::show))

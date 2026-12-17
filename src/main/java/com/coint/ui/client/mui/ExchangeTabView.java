@@ -225,7 +225,7 @@ public final class ExchangeTabView extends AbsoluteLayout {
         }
         UiSounds.click();
         setDropdown(false);
-        BpNetwork.CHANNEL.sendToServer(new BpNetwork.TradeRequestPacket(name));
+        BpNetwork.sendToServer(new BpNetwork.TradeRequestPacket(name));
     }
 
     private void rebuildFromInput() {

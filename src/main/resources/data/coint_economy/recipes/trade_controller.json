@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "MMM",
+    "FTF",
+    "MMM"
+  ],
+  "key": {
+    "M": {
+      "item": "gtceu:mv_machine_casing"
+    },
+    "F": {
+      "item": "gtceu:mv_field_generator"
+    },
+    "T": {
+      "item": "coint_economy:trade_token"
+    }
+  },
+  "result": {
+    "item": "coint_economy:exchanger"
+  }
+}

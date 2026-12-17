@@ -91,6 +91,19 @@ public final class MuiDashboard {
         return true;
     }
 
+    /** Board placement debugger (opened by {@code /coint econ exchange debugboard}). */
+    public static boolean openBoardDebug() {
+        net.minecraft.client.Minecraft mc = net.minecraft.client.Minecraft.getInstance();
+        mc.execute(() -> {
+            try {
+                openScreen(new com.coint.economy.trade.client.TradeBoardDebugFragment());
+            } catch (Throwable t) {
+                com.coint.ui.CointUiMod.LOGGER.warn("[MUI] cannot open board debug: {}", t.toString());
+            }
+        });
+        return true;
+    }
+
     /** Engineer contracts window (server sends the quest state right before this call). */
     public static boolean openNpc(com.coint.ui.npc.NpcMenuData data) {
         try {

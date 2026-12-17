@@ -24,12 +24,22 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.protocol.Packet;
+import net.minecraft.network.protocol.game.ClientGamePacketListener;
+import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
+import software.bernie.geckolib.core.animatable.GeoAnimatable;
+import software.bernie.geckolib.core.animatable.instance.AnimatableInstanceCache;
+import software.bernie.geckolib.core.animation.AnimationController;
+import software.bernie.geckolib.core.animation.AnimatableManager;
+import software.bernie.geckolib.core.animation.RawAnimation;
+import software.bernie.geckolib.core.object.PlayState;
+import software.bernie.geckolib.util.GeckoLibUtil;
 
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -47,9 +57,11 @@ import java.util.UUID;
  * withdrawal from the seller and the deposit into the buyer are simulated first, so a full ME
  * network fails the deal instead of dropping items on the floor.</p>
  */
-public class ExchangerBlockEntity extends BlockEntity implements IInWorldGridNodeHost, IActionHost {
+public class ExchangerBlockEntity extends BlockEntity implements IInWorldGridNodeHost, IActionHost,
+        GeoAnimatable {
     public static final int MAX_OFFERS = 8;
     public static final int MAX_PICKER_ITEMS = 512;
+    private static final RawAnimation WORK = RawAnimation.begin().thenLoop("work");
 
     private static final IGridNodeListener<ExchangerBlockEntity> NODE_LISTENER =
             new IGridNodeListener<>() {
@@ -60,10 +72,15 @@ public class ExchangerBlockEntity extends BlockEntity implements IInWorldGridNod
             };
 
     private final IManagedGridNode mainNode;
+    private final AnimatableInstanceCache geoCache = GeckoLibUtil.createInstanceCache(this);
     private final List<TradeOffer> offers = new ArrayList<>();
     private final List<BuyOrder> buys = new ArrayList<>();
     private UUID ownerUuid;
     private String ownerName = "";
+    /** Client-display mirror pushed to the terminal board (syncDisplay). */
+    private boolean meOnline;
+    private long gluonBalance;
+    private long goodsCount;
 
     public ExchangerBlockEntity(BlockPos pos, BlockState state) {
         super(TradeRegistry.EXCHANGER_BE.get(), pos, state);
@@ -84,6 +101,7 @@ public class ExchangerBlockEntity extends BlockEntity implements IInWorldGridNod
             mainNode.setOwningPlayer(player);
             registerConsole();
             adoptMarketLots();
+            syncDisplay();
             setChangedAndSync();
         }
     }
@@ -168,6 +186,63 @@ public class ExchangerBlockEntity extends BlockEntity implements IInWorldGridNod
         }
         AEItemKey key = AEItemKey.of(offer.item());
         return key == null ? 0L : storage.extract(key, Long.MAX_VALUE, Actionable.SIMULATE, actionSource());
+    }
+
+    public boolean isFormed() {
+        BlockState state = getBlockState();
+        return state.hasProperty(ExchangerBlock.FORMED) && state.getValue(ExchangerBlock.FORMED);
+    }
+
+    public boolean isMeOnline() {
+        return meOnline;
+    }
+
+    /** Owner's gluon balance in milli-gluons as shown on the terminal board. */
+    public long getGluonBalance() {
+        return gluonBalance;
+    }
+
+    /** Total amount of listed goods currently available in the owner's ME network. */
+    public long getGoodsCount() {
+        return goodsCount;
+    }
+
+    /**
+     * Recomputes the numbers shown on the terminal's external board and pushes them to clients
+     * when something changed. Runs on the server once per second from the block ticker.
+     */
+    public void syncDisplay() {
+        if (level == null || level.isClientSide) {
+            return;
+        }
+        boolean online = meConnected();
+        long balance = ownerUuid == null ? 0L : GluonStore.balanceOf(ownerUuid);
+        long goods = 0L;
+        if (online) {
+            MEStorage storage = storage();
+            if (storage != null) {
+                for (TradeOffer offer : offers) {
+                    if (offer == null || offer.item().isEmpty()) {
+                        continue;
+                    }
+                    AEItemKey key = AEItemKey.of(offer.item());
+                    if (key == null) {
+                        continue;
+                    }
+                    long amount = storage.extract(key, Long.MAX_VALUE, Actionable.SIMULATE,
+                            actionSource());
+                    if (amount > 0L) {
+                        goods = goods > Long.MAX_VALUE - amount ? Long.MAX_VALUE : goods + amount;
+                    }
+                }
+            }
+        }
+        if (online != meOnline || balance != gluonBalance || goods != goodsCount) {
+            meOnline = online;
+            gluonBalance = balance;
+            goodsCount = goods;
+            setChangedAndSync();
+        }
     }
 
     /** Number of distinct item types the console's ME network currently holds. */
@@ -888,6 +963,42 @@ public class ExchangerBlockEntity extends BlockEntity implements IInWorldGridNod
     }
 
     @Override
+    public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
+        controllers.add(new AnimationController<>(this, "work", 0,
+                state -> state.setAndContinue(WORK)));
+    }
+
+    @Override
+    public AnimatableInstanceCache getAnimatableInstanceCache() {
+        return geoCache;
+    }
+
+    @Override
+    public double getTick(Object object) {
+        return level == null ? 0D : level.getGameTime();
+    }
+
+    @Override
+    public CompoundTag getUpdateTag() {
+        CompoundTag tag = new CompoundTag();
+        writeDisplaySync(tag);
+        return tag;
+    }
+
+    @Override
+    public Packet<ClientGamePacketListener> getUpdatePacket() {
+        return ClientboundBlockEntityDataPacket.create(this);
+    }
+
+    private void writeDisplaySync(CompoundTag tag) {
+        tag.putBoolean("DispSync", true);
+        tag.putString("OwnerName", ownerName == null ? "" : ownerName);
+        tag.putBoolean("MeOnline", meOnline);
+        tag.putLong("GluonBalance", gluonBalance);
+        tag.putLong("GoodsCount", goodsCount);
+    }
+
+    @Override
     protected void saveAdditional(CompoundTag tag) {
         super.saveAdditional(tag);
         mainNode.saveToNBT(tag);
@@ -911,6 +1022,13 @@ public class ExchangerBlockEntity extends BlockEntity implements IInWorldGridNod
     @Override
     public void load(CompoundTag tag) {
         super.load(tag);
+        if (tag.getBoolean("DispSync")) {
+            ownerName = tag.getString("OwnerName");
+            meOnline = tag.getBoolean("MeOnline");
+            gluonBalance = tag.getLong("GluonBalance");
+            goodsCount = tag.getLong("GoodsCount");
+            return;
+        }
         mainNode.loadFromNBT(tag);
         ownerUuid = tag.hasUUID("OwnerUuid") ? tag.getUUID("OwnerUuid") : null;
         ownerName = tag.getString("OwnerName");

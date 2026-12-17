@@ -8,11 +8,13 @@
   "key.categories.coint_economy": "COINT Economy",
   "key.coint_economy.calculate_price": "Рассчитать стоимость",
   "key.coint_economy.set_min_price": "Задать минимальную цену",
-  "block.coint_economy.exchanger": "Торговый терминал",
+  "block.coint_economy.exchanger": "Контроллер Торгового автомата",
   "itemGroup.coint_economy": "COINT Economy",
   "gui.coint_economy.exchanger.tier": "Тир: %s",
   "gui.coint_economy.exchanger.no_tier": "без ограничений",
   "coint_economy.sale.title": "COINT · продажа",
   "coint_economy.sale.sold": "Продан лот: %s × %s за",
-  "coint_economy.sale.buyer": "Покупатель: %s"
+  "coint_economy.sale.buyer": "Покупатель: %s",
+  "item.coint_economy.trade_token": "Торговый токен",
+  "item.coint_economy.trade_token.desc": "Используется для создания Контроллера Торгового автомата."
 }

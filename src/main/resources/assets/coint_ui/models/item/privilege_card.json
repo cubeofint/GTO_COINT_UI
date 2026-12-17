@@ -1,0 +1,44 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "coint_ui:item/privilege_card_thorium"
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "custom_model_data": 1
+      },
+      "model": "coint_ui:item/privilege_card_thorium"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 2
+      },
+      "model": "coint_ui:item/privilege_card_uranium"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 3
+      },
+      "model": "coint_ui:item/privilege_card_plutonium"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 4
+      },
+      "model": "coint_ui:item/privilege_card_quantum"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 5
+      },
+      "model": "coint_ui:item/privilege_card_fusion"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 6
+      },
+      "model": "coint_ui:item/privilege_card_singularity"
+    }
+  ]
+}

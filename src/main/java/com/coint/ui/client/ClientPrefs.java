@@ -46,7 +46,7 @@ public final class ClientPrefs {
         int opacityPct = 100;     // 20..100
         String font = "coint:tektur"; // see MuiFonts options
         /** true = vanilla widget look even outside the COINT menu; false = our skin. */
-        boolean vanillaWidgets = false;
+        boolean vanillaWidgets = true;
         int textSize = 1;         // 0 = small, 1 = medium, 2 = large
         String language = "auto"; // auto | ru_ru | en_us
         // ---- radio (client-only) ----
@@ -78,8 +78,8 @@ public final class ClientPrefs {
         String discord = DISCORD_URL;
         String telegram = TELEGRAM_URL;
         String support = "https://cubeofinterest.ru/support";
-        /** Config schema: 2 = new-pack defaults (Tektur, 125% UI scale). */
-        int prefsVersion = 2;
+        /** Config schema: 2 = Tektur/125%; 3 = vanilla widgets by default. */
+        int prefsVersion = 3;
     }
 
     private ClientPrefs() {}
@@ -104,14 +104,21 @@ public final class ClientPrefs {
                 }
                 // One-time rebrand of old configs: Tektur + 125% instead of Alumni + 100%.
                 // Keep deliberate custom values, only replace the old defaults.
+                boolean migrated = false;
                 if (data.prefsVersion < 2) {
                     if (data.uiScalePct == 100) data.uiScalePct = 125;
                     if (data.font == null || data.font.isBlank() || "coint:alumni".equals(data.font)) {
                         data.font = "coint:tektur";
                     }
                     data.prefsVersion = 2;
-                    save();
+                    migrated = true;
                 }
+                if (data.prefsVersion < 3) {
+                    data.vanillaWidgets = true;
+                    data.prefsVersion = 3;
+                    migrated = true;
+                }
+                if (migrated) save();
             }
         } catch (Throwable ignored) {
             // broken file: fall back to defaults

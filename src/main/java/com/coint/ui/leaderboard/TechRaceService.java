@@ -77,23 +77,35 @@ public final class TechRaceService {
         TechRaceData data = TechRaceData.get(server);
         LeaderboardData playtime = LeaderboardData.get(server);
         long now = System.currentTimeMillis();
+        boolean changed = false;
         for (ServerPlayer player : server.getPlayerList().getPlayers()) {
             try {
                 UUID id = player.getUUID();
                 int epoch = epochOf(player);
-                if (epoch < 0) continue;
                 TechRaceData.Entry previous = data.entry(id);
-                if (previous == null || epoch > previous.epoch) {
-                    com.coint.ui.CointUiMod.LOGGER.info(
-                            "[TechRace] {} reached {} (epoch {}) after {} h",
-                            player.getScoreboardName(), epochName(epoch), epoch,
-                            playtime.playSeconds(id) / 3600L);
+                int previousEpoch = previous == null ? -1 : previous.epoch;
+                if (previous == null || epoch != previous.epoch) {
+                    if (epoch >= 0) {
+                        com.coint.ui.CointUiMod.LOGGER.info(
+                                "[TechRace] {} epoch {} -> {} after {} h",
+                                player.getScoreboardName(), previousEpoch, epoch,
+                                playtime.playSeconds(id) / 3600L);
+                    } else if (previous != null && previous.epoch >= 0) {
+                        com.coint.ui.CointUiMod.LOGGER.info(
+                                "[TechRace] {} epoch cleared (was {} / epoch {})",
+                                player.getScoreboardName(), epochName(previous.epoch), previous.epoch);
+                    }
                 }
-                data.observe(id, player.getScoreboardName(), epoch, epochName(epoch),
-                        playtime.playSeconds(id), now);
+                if (data.observe(id, player.getScoreboardName(), epoch, epochName(epoch),
+                        playtime.playSeconds(id), now)) {
+                    changed = true;
+                }
             } catch (Throwable ignored) {
                 // one player must not stop the whole board
             }
+        }
+        if (changed) {
+            LeaderboardScreenEntity.refreshAll(server);
         }
     }
 

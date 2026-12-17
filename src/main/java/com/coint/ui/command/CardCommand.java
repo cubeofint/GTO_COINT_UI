@@ -16,6 +16,7 @@ public final class CardCommand {
 
     public static LiteralArgumentBuilder<CommandSourceStack> subtree() {
         return Commands.literal("card")
+                .requires(src -> src.hasPermission(2))
                 .then(Commands.argument("player", StringArgumentType.word())
                         .suggests((ctx, builder) -> net.minecraft.commands.SharedSuggestionProvider
                                 .suggest(ctx.getSource().getServer().getPlayerNames(), builder))

@@ -1,6 +1,7 @@
 package com.coint.ui.cases;
 
 import com.coint.ui.CointUiMod;
+import com.coint.ui.UiItems;
 import com.coint.ui.playerinfo.Privilege;
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
@@ -20,6 +21,7 @@ import java.io.Writer;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.security.MessageDigest;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
@@ -29,9 +31,12 @@ import net.minecraftforge.fml.loading.FMLPaths;
 /** Bundled case catalog shared by the server (rolls) and the client (UI). */
 public final class CaseCatalog {
     private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
+    private static final String BUNDLED_RESOURCE = "/assets/coint_ui/cases.json";
     public static final String KIND_ITEM = "item";
     public static final String KIND_COSMETIC = "cosmetic";
     public static final String KIND_PRIVILEGE = "privilege";
+    /** Virtual display item used in place of the old paper placeholder for privilege rewards. */
+    public static final String PRIVILEGE_CARD_ID = "coint_ui:privilege_card";
     public static final String[] RARITIES = {"common", "uncommon", "rare", "epic", "legendary", "mystical"};
     /**
      * Fixed case roster and display order. The set never changes; only the rewards
@@ -55,12 +60,61 @@ public final class CaseCatalog {
         }
     }
 
+    private static String sha256Hex(byte[] data) {
+        try {
+            byte[] digest = MessageDigest.getInstance("SHA-256").digest(data);
+            StringBuilder sb = new StringBuilder(digest.length * 2);
+            for (byte b : digest) {
+                sb.append(Character.forDigit((b >>> 4) & 0xF, 16));
+                sb.append(Character.forDigit(b & 0xF, 16));
+            }
+            return sb.toString();
+        } catch (Exception ignored) {
+            return "";
+        }
+    }
+
+    /**
+     * Writes the bundled catalog over config/coint_ui/cases.json once per distinct bundled
+     * revision, so jar updates replace old drop weights while later in-game edits persist.
+     */
+    private static void syncBundledDefault(Path external) {
+        if (external == null) return;
+        byte[] bundled;
+        try (InputStream in = CaseCatalog.class.getResourceAsStream(BUNDLED_RESOURCE)) {
+            if (in == null) return;
+            bundled = in.readAllBytes();
+        } catch (Throwable throwable) {
+            return;
+        }
+        if (bundled.length == 0) return;
+        String hash = sha256Hex(bundled);
+        if (hash.isEmpty()) return;
+        Path marker = external.resolveSibling("cases.bundled.sha256");
+        try {
+            if (Files.isRegularFile(marker) && Files.isRegularFile(external)) {
+                String seen = new String(Files.readAllBytes(marker), StandardCharsets.UTF_8).trim();
+                if (hash.equals(seen)) return;
+            }
+            if (external.getParent() != null) Files.createDirectories(external.getParent());
+            boolean same = Files.isRegularFile(external)
+                    && Files.size(external) == bundled.length
+                    && java.util.Arrays.equals(Files.readAllBytes(external), bundled);
+            if (!same) Files.write(external, bundled);
+            Files.write(marker, (hash + "\n").getBytes(StandardCharsets.UTF_8));
+            CointUiMod.LOGGER.info("[Cases] synced bundled default -> {}", external);
+        } catch (Throwable throwable) {
+            CointUiMod.LOGGER.warn("[Cases] cannot sync bundled default: {}", throwable.toString());
+        }
+    }
+
     public static synchronized void load() {
         if (loaded) return;
         loaded = true;
         Root root = null;
 
         Path external = overridePath();
+        syncBundledDefault(external);
         if (external != null && Files.isRegularFile(external)) {
             try (Reader reader = Files.newBufferedReader(external, StandardCharsets.UTF_8)) {
                 root = GSON.fromJson(reader, Root.class);
@@ -72,7 +126,7 @@ public final class CaseCatalog {
         }
 
         if (root == null) {
-            try (InputStream in = CaseCatalog.class.getResourceAsStream("/assets/coint_ui/cases.json")) {
+            try (InputStream in = CaseCatalog.class.getResourceAsStream(BUNDLED_RESOURCE)) {
                 if (in == null) {
                     CointUiMod.LOGGER.warn("[Cases] cases.json is missing from the jar");
                     return;
@@ -86,8 +140,117 @@ public final class CaseCatalog {
             }
         }
         if (root == null || root.cases == null) return;
+        boolean migrated = false;
+        if (root.version < 2) {
+            migrateLegacyCategoryLimits(root.cases);
+            root.version = 2;
+            migrated = true;
+        }
         ALL = normalize(root.cases);
         CointUiMod.LOGGER.info("[Cases] loaded {} case(s)", ALL.size());
+        if (migrated) save();
+    }
+
+    /**
+     * One-time upgrade for catalogs written before manual category limits existed:
+     * copies defaults (mystical 1.5%, legendary 8%) onto every case and rescales the old
+     * 1% / 5% pools into the new totals while preserving the ratios inside each group.
+     */
+    private static void migrateLegacyCategoryLimits(List<CaseDefinition> list) {
+        for (CaseDefinition def : list) {
+            if (def == null) {
+                continue;
+            }
+            def.mysticalPct = CaseDefinition.DEFAULT_MYSTICAL_PCT;
+            def.legendaryPct = CaseDefinition.DEFAULT_LEGENDARY_PCT;
+            rebalanceForMigration(def);
+        }
+    }
+
+    private static void rebalanceForMigration(CaseDefinition def) {
+        if (def == null || def.pool == null || def.pool.isEmpty()) return;
+        int oldTotal = def.totalWeight();
+        if (oldTotal <= 0) return;
+        List<Integer> mystIdx = new ArrayList<>();
+        List<Integer> legIdx = new ArrayList<>();
+        List<Integer> otherIdx = new ArrayList<>();
+        for (int i = 0; i < def.pool.size(); i++) {
+            CaseDefinition.Reward r = def.pool.get(i);
+            if (r == null || r.weight <= 0) continue;
+            String rarity = rewardRarity(r, oldTotal);
+            if ("mystical".equals(rarity)) mystIdx.add(i);
+            else if ("legendary".equals(rarity)) legIdx.add(i);
+            else otherIdx.add(i);
+        }
+        if ((mystIdx.isEmpty() && legIdx.isEmpty()) || otherIdx.isEmpty()) return;
+
+        long total = 10_000L;
+        while (true) {
+            long m = mystIdx.isEmpty() ? 0L : Math.max(1L, Math.round(
+                    total * def.mysticalPct / 100.0D));
+            long l = legIdx.isEmpty() ? 0L : Math.max(1L, Math.round(
+                    total * def.legendaryPct / 100.0D));
+            if (m >= mystIdx.size() && l >= legIdx.size()
+                    && total - m - l >= otherIdx.size()) {
+                int otherTarget = (int) (total - m - l);
+                distributeGroupWeights(def, mystIdx, (int) m);
+                distributeGroupWeights(def, legIdx, (int) l);
+                distributeGroupWeights(def, otherIdx, otherTarget);
+                return;
+            }
+            total *= 2L;
+            if (total > 5_000_000L) return;
+        }
+    }
+
+    private static void distributeGroupWeights(CaseDefinition def, List<Integer> idx, int target) {
+        if (idx == null || idx.isEmpty()) return;
+        int n = idx.size();
+        if (n == 1) {
+            CaseDefinition.Reward r = def.pool.get(idx.get(0));
+            if (r != null) r.weight = Math.max(1, target);
+            return;
+        }
+        List<Integer> weights = new ArrayList<>(n);
+        long sum = 0L;
+        for (int i : idx) {
+            CaseDefinition.Reward r = def.pool.get(i);
+            int w = r == null ? 1 : Math.max(1, r.weight);
+            weights.add(w);
+            sum += w;
+        }
+        if (target <= n) {
+            for (int i : idx) {
+                CaseDefinition.Reward r = def.pool.get(i);
+                if (r != null) r.weight = 1;
+            }
+            return;
+        }
+        int extra = target - n;
+        double[] frac = new double[n];
+        int used = 0;
+        for (int k = 0; k < n; k++) {
+            CaseDefinition.Reward r = def.pool.get(idx.get(k));
+            double exact = sum <= 0L ? (double) extra / n
+                    : (double) extra * weights.get(k) / sum;
+            int add = (int) Math.floor(exact);
+            used += add;
+            frac[k] = exact - add;
+            if (r != null) r.weight = 1 + add;
+        }
+        int rem = extra - used;
+        if (rem > 0) {
+            List<Integer> order = new ArrayList<>();
+            for (int k = 0; k < n; k++) order.add(k);
+            order.sort((a, b) -> {
+                int cmp = Double.compare(frac[b], frac[a]);
+                return cmp != 0 ? cmp : Integer.compare(a, b);
+            });
+            for (int k = 0; k < rem && k < n; k++) {
+                CaseDefinition.Reward r = def.pool.get(idx.get(order.get(k)));
+                if (r != null && r.weight < 1_000_000) r.weight++;
+            }
+        }
     }
 
     private static List<CaseDefinition> normalize(List<CaseDefinition> input) {
@@ -129,7 +292,10 @@ public final class CaseCatalog {
         if (key.startsWith("group.")) key = key.substring("group.".length());
         if (key.isEmpty()) return "";
         Privilege privilege = Privilege.of(key);
-        if (privilege != Privilege.PLAYER) return privilege.name().toLowerCase(Locale.ROOT);
+        // Premium is the full battle-pass access flag, not a paid privilege tier.
+        if (privilege != Privilege.PLAYER && privilege != Privilege.PREMIUM) {
+            return privilege.name().toLowerCase(Locale.ROOT);
+        }
         return "";
     }
 
@@ -142,8 +308,23 @@ public final class CaseCatalog {
         return !normalizePrivilegeKey(key).isEmpty();
     }
 
+    public static int privilegeCardModel(String key) {
+        String normalized = normalizePrivilegeKey(key);
+        Privilege privilege = Privilege.of(normalized.isEmpty() ? key : normalized);
+        return switch (privilege) {
+            case THORIUM -> 1;
+            case URANIUM -> 2;
+            case PLUTONIUM -> 3;
+            case QUANTUM -> 4;
+            case FUSION -> 5;
+            case SINGULARITY -> 6;
+            default -> 4;
+        };
+    }
+
     public static String privilegeDisplayNbt(String key, int days) {
-        String label = privilegeLabel(normalizePrivilegeKey(key).isEmpty() ? key : normalizePrivilegeKey(key));
+        String normalized = normalizePrivilegeKey(key);
+        String label = privilegeLabel(normalized.isEmpty() ? key : normalized);
         String when;
         if (days <= 0) when = "навсегда";
         else if (days == 30) when = "на месяц";
@@ -158,6 +339,7 @@ public final class CaseCatalog {
         text.addProperty("text", "Привилегия \"" + label + "\" " + when);
         CompoundTag tag = new CompoundTag();
         tag.putInt("RepairCost", 0);
+        tag.putInt("CustomModelData", privilegeCardModel(normalized.isEmpty() ? key : normalized));
         CompoundTag display = new CompoundTag();
         display.putString("Name", GSON.toJson(text));
         tag.put("display", display);
@@ -220,7 +402,7 @@ public final class CaseCatalog {
             if (reward.days > 3650) reward.days = 3650;
             reward.kind = KIND_PRIVILEGE;
             reward.privilege = key;
-            reward.item = "minecraft:paper";
+            reward.item = PRIVILEGE_CARD_ID;
             reward.nbt = privilegeDisplayNbt(key, reward.days);
             reward.min = 1;
             reward.max = 1;
@@ -280,7 +462,7 @@ public final class CaseCatalog {
     public static synchronized String toJson() {
         load();
         Root root = new Root();
-        root.version = 1;
+        root.version = 2;
         root.cases = new ArrayList<>(ALL);
         return GSON.toJson(root);
     }
@@ -434,11 +616,15 @@ public final class CaseCatalog {
         if (reward == null) return ItemStack.EMPTY;
         String kind = rewardKind(reward);
         if (KIND_PRIVILEGE.equals(kind)) {
-            ItemStack stack = new ItemStack(Items.PAPER);
+            ItemStack stack = new ItemStack(UiItems.PRIVILEGE_CARD.get());
             String nbt = reward.nbt == null || reward.nbt.isBlank()
                     ? privilegeDisplayNbt(reward.privilege, reward.days) : reward.nbt;
             try {
-                stack.setTag(TagParser.parseTag(nbt));
+                CompoundTag tag = TagParser.parseTag(nbt);
+                if (!tag.contains("CustomModelData")) {
+                    tag.putInt("CustomModelData", privilegeCardModel(reward.privilege));
+                }
+                stack.setTag(tag);
             } catch (Throwable t) {
                 try {
                     stack.setTag(TagParser.parseTag(privilegeDisplayNbt(reward.privilege, reward.days)));
@@ -455,6 +641,17 @@ public final class CaseCatalog {
             CointUiMod.LOGGER.warn("[Cases] bad NBT for {}: {}", reward.item, t.toString());
         }
         return stack;
+    }
+
+    /**
+     * Key identifying a rewarded stack by item id + full NBT. Required for virtual items that
+     * share one registry id but differ per tier/name (e.g. {@code coint_ui:privilege_card}).
+     */
+    public static String stackRarityKey(ItemStack stack) {
+        if (stack == null || stack.isEmpty()) return "";
+        ResourceLocation id = ForgeRegistries.ITEMS.getKey(stack.getItem());
+        if (id == null) return "";
+        return id + "|" + (stack.getTag() == null ? "" : stack.getTag().toString());
     }
 
     public static ItemStack icon(CaseDefinition def) {
@@ -512,8 +709,8 @@ public final class CaseCatalog {
             };
         }
         double chance = totalWeight <= 0 ? 0D : 100D * reward.weight / totalWeight;
-        if (chance < 1.5D) return "mystical";
-        if (chance < 5D) return "legendary";
+        if (chance < CaseDefinition.DEFAULT_MYSTICAL_PCT + 0.0001D) return "mystical";
+        if (chance < CaseDefinition.DEFAULT_LEGENDARY_PCT + 0.0001D) return "legendary";
         if (chance < 15D) return "epic";
         if (chance < 35D) return "rare";
         if (chance < 60D) return "uncommon";
@@ -522,6 +719,11 @@ public final class CaseCatalog {
 
     /** The guarantee only targets the top tier. */
     public static final String GUARANTEE_RARITY = "mystical";
+    /**
+     * Hard pity: every 10th open without a forced guarantee drops a mystical reward.
+     * Default category shares are configured per case (defaults: mystical 1.5%, legendary 8%).
+     */
+    public static final boolean GUARANTEE_ENABLED = true;
 
     /** True when the pool defines at least one valid mystical reward (guarantee applies). */
     public static boolean hasLegendary(CaseDefinition def) {
@@ -535,6 +737,11 @@ public final class CaseCatalog {
             }
         }
         return false;
+    }
+
+    /** Global master switch plus the per-case toggle from the editor. */
+    public static boolean guaranteeActive(CaseDefinition def) {
+        return GUARANTEE_ENABLED && def != null && def.guarantee && hasLegendary(def);
     }
 
     public static String rewardLabel(String rarity) {
@@ -623,8 +830,8 @@ public final class CaseCatalog {
     }
 
     /**
-     * Validates and applies the graphical case editor payload. All cases in the payload must
-     * already exist in the catalog; fields not editable in the editor keep their server values.
+     * Validates and applies the graphical case editor payload. Existing cases keep server-only
+     * fields; unknown ids create new cases (id, name, grade and pool come from the payload).
      */
     public static synchronized List<String> applyEditor(String json) {
         List<String> errors = new ArrayList<>();
@@ -647,11 +854,15 @@ public final class CaseCatalog {
                 continue;
             }
             String id = in.id.trim().toLowerCase(Locale.ROOT);
-            CaseDefinition cur = byId(current, id);
-            if (cur == null) {
-                errors.add("Неизвестный кейс: " + id);
+            if (!id.matches("[a-z0-9_]{1,32}")) {
+                errors.add("Кейс " + id + ": id должен содержать латиницу, цифры и _ (до 32)");
                 continue;
             }
+            if (byId(updated, id) != null) {
+                errors.add("Дубликат кейса: " + id);
+                continue;
+            }
+            CaseDefinition cur = byId(current, id);
             String name = in.name == null ? "" : in.name.trim();
             if (name.isEmpty()) {
                 errors.add("Кейс " + id + ": пустое отображаемое название");
@@ -661,6 +872,18 @@ public final class CaseCatalog {
             String grade = in.grade == null ? "" : in.grade.trim().toLowerCase(Locale.ROOT);
             if (!isCaseGrade(grade)) {
                 errors.add("Кейс " + id + ": недопустимая редкость кейса");
+            }
+            double mystPct = in.mysticalPct;
+            double legPct = in.legendaryPct;
+            if (!Double.isFinite(mystPct) || mystPct <= 0D || mystPct > 95D) {
+                errors.add("Кейс " + id + ": лимит мифической категории должен быть в (0..95]%");
+            }
+            if (!Double.isFinite(legPct) || legPct <= 0D || legPct > 95D) {
+                errors.add("Кейс " + id + ": лимит легендарной категории должен быть в (0..95]%");
+            }
+            if (Double.isFinite(mystPct) && Double.isFinite(legPct)
+                    && mystPct + legPct >= 99.9D) {
+                errors.add("Кейс " + id + ": сумма лимитов категорий должна быть меньше 100%");
             }
             List<CaseDefinition.Reward> pool = new ArrayList<>();
             List<CaseDefinition.Reward> srcPool = in.pool == null ? List.of() : in.pool;
@@ -707,7 +930,7 @@ public final class CaseCatalog {
                     out.kind = KIND_PRIVILEGE;
                     out.privilege = key;
                     out.days = out.days == 0 ? 0 : out.days;
-                    out.item = "minecraft:paper";
+                    out.item = PRIVILEGE_CARD_ID;
                     out.nbt = privilegeDisplayNbt(key, out.days);
                     out.min = 1;
                     out.max = 1;
@@ -748,14 +971,25 @@ public final class CaseCatalog {
                 pool.add(out);
             }
             CaseDefinition next = new CaseDefinition();
-            next.id = cur.id;
+            next.id = id;
             next.name = name;
             next.grade = grade;
-            next.icon = cur.icon;
-            next.image = cur.image;
-            next.hidden = cur.hidden;
-            next.order = cur.order;
-            next.rolls = cur.rolls;
+            next.guarantee = in.guarantee;
+            next.mysticalPct = mystPct;
+            next.legendaryPct = legPct;
+            if (cur != null) {
+                next.icon = cur.icon;
+                next.image = cur.image;
+                next.hidden = cur.hidden;
+                next.order = cur.order;
+                next.rolls = cur.rolls;
+            } else {
+                next.icon = "";
+                next.image = "";
+                next.hidden = false;
+                next.order = -1;
+                next.rolls = 1;
+            }
             next.pool = pool;
             updated.add(next);
         }

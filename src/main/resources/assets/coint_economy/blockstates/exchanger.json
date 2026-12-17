@@ -1,19 +1,31 @@
 {
   "variants": {
-    "facing=north": {
+    "facing=north,formed=false": {
       "model": "coint_economy:block/exchanger"
     },
-    "facing=east": {
+    "facing=east,formed=false": {
       "model": "coint_economy:block/exchanger",
       "y": 90
     },
-    "facing=south": {
+    "facing=south,formed=false": {
       "model": "coint_economy:block/exchanger",
       "y": 180
     },
-    "facing=west": {
+    "facing=west,formed=false": {
       "model": "coint_economy:block/exchanger",
       "y": 270
+    },
+    "facing=north,formed=true": {
+      "model": "coint_economy:block/exchanger_formed"
+    },
+    "facing=east,formed=true": {
+      "model": "coint_economy:block/exchanger_formed"
+    },
+    "facing=south,formed=true": {
+      "model": "coint_economy:block/exchanger_formed"
+    },
+    "facing=west,formed=true": {
+      "model": "coint_economy:block/exchanger_formed"
     }
   }
 }

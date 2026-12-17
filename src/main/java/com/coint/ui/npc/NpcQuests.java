@@ -50,6 +50,9 @@ public final class NpcQuests {
     public static final int PICKS = 3;
     /** Premium players may open every card on the board. */
     public static final int PREMIUM_PICKS = 5;
+    /** Engineer shop price of one Trade Token: 150 gluons in milli-gluon units. */
+    public static final long TRADE_TOKEN_PRICE = 150L * 1000L;
+    public static final int TRADE_TOKEN_MAX_QTY = 64;
 
     private static final String ROOT = "coint_npc";
     private static final String DAY = "day";
@@ -59,13 +62,13 @@ public final class NpcQuests {
     private static final String DECK_POS = "deckPos";
     private static final String DECK_VER = "deckVer";
     /** Bump when the pool changes enough that old rotations should be rebuilt. */
-    private static final int DECK_VERSION = 3;
+    private static final int DECK_VERSION = 4;
     private static final ZoneId MSK = ZoneId.of("Europe/Moscow");
 
     public enum Result {
         OK("ok"), NPC("npc"), SLOT("slot"), HIDDEN("hidden"), ALREADY("already"),
         LIMIT("limit"), DONE("done"), TIER("tier"), ITEMS("items"), FLUIDS("fluids"),
-        ECONOMY("economy");
+        ECONOMY("economy"), NO_FUNDS("nofunds"), FULL("full");
 
         private final String key;
         Result(String key) { this.key = key; }
@@ -245,6 +248,58 @@ public final class NpcQuests {
         return Result.OK;
     }
 
+    /**
+     * Engineer-only shop purchase: buys 1..64 Trade Tokens for 150 gluons each.
+     * The balance is checked, space is verified before the ledgered debit and the token stack
+     * is placed into the main inventory (offhand is never used by {@code Inventory#add}).
+     */
+    public static Result buyToken(ServerPlayer player, String npcId, int quantity) {
+        if (player == null) return Result.NPC;
+        NpcEntity npc = npcNear(player, npcId);
+        if (npc == null || !NpcKind.ENGINEER.matches(npc.getNpcId())) return Result.NPC;
+        int qty = Math.max(1, Math.min(TRADE_TOKEN_MAX_QTY, quantity));
+        if (!EconomyBridge.available()) return Result.ECONOMY;
+        Item token = com.coint.economy.trade.TradeRegistry.TRADE_TOKEN.get();
+        long cost = TRADE_TOKEN_PRICE * qty;
+        if (EconomyBridge.balance(player.getUUID()) < cost) return Result.NO_FUNDS;
+        if (!canFitToken(player, token, qty)) return Result.FULL;
+        if (!EconomyBridge.debit(player.getUUID(), cost, "token_purchase")) {
+            return Result.NO_FUNDS;
+        }
+        ItemStack stack = new ItemStack(token, qty);
+        if (!player.getInventory().add(stack)) {
+            EconomyBridge.credit(player.getUUID(), cost, "token_purchase-refund");
+            return Result.FULL;
+        }
+        player.containerMenu.broadcastChanges();
+        if (player.inventoryMenu != player.containerMenu) {
+            player.inventoryMenu.broadcastChanges();
+        }
+        Wallet.sendState(player);
+        com.coint.ui.discord.DiscordLog.economy("Покупка торгового токена",
+                "Покупатель: **" + player.getGameProfile().getName() + "**\n"
+                        + "Токенов: " + qty + "\n"
+                        + "Сумма: **" + com.coint.economy.economy.GluonMath.format(cost) + " G**");
+        return Result.OK;
+    }
+
+    /** Mirrors the slots vanilla {@code Inventory#add} uses (main 36 slots, not offhand). */
+    private static boolean canFitToken(ServerPlayer player, Item item, int count) {
+        if (item == null || count <= 0) return false;
+        int max = Math.min(64, new ItemStack(item).getMaxStackSize());
+        int left = count;
+        Inventory inv = player.getInventory();
+        for (int i = 0; i < inv.items.size() && left > 0; i++) {
+            ItemStack stack = inv.items.get(i);
+            if (stack.isEmpty()) {
+                left -= max;
+            } else if (stack.is(item)) {
+                left -= Math.max(0, stack.getMaxStackSize() - stack.getCount());
+            }
+        }
+        return left <= 0;
+    }
+
     public static NpcEntity npcNear(ServerPlayer player, String npcId) {
         if (player == null || npcId == null) return null;
         return player.serverLevel()
@@ -283,7 +338,17 @@ public final class NpcQuests {
         return true;
     }
 
-    private static NpcContracts.Proto fallbackProto(int lv) {
+    private static NpcContracts.Proto fallbackProto(int era) {
+        int stone = NpcTiers.index("stone");
+        if (stone < 0) stone = 0;
+        int steam = NpcTiers.index("steam");
+        if (steam < 0) steam = stone + 1;
+        if (era <= steam && NpcContracts.itemExists("minecraft:cobblestone")) {
+            return new NpcContracts.Proto("stone_rock",
+                    List.of(new NpcContracts.Line("minecraft:cobblestone", "", 64)),
+                    45, 20, "STONE", stone);
+        }
+        int lv = lvIndex();
         if (NpcContracts.itemExists("gtceu:lv_electric_motor")) {
             return new NpcContracts.Proto("motor",
                     List.of(new NpcContracts.Line("gtceu:lv_electric_motor", "", 8)),
@@ -327,7 +392,7 @@ public final class NpcQuests {
     private static void resetBoard(ServerPlayer player, CompoundTag board, String today, String npcId) {
         int playerTier = NpcTiers.of(player);
         int lv = lvIndex();
-        int start = playerTier < 0 ? lv : Math.max(playerTier, lv);
+        int start = playerTier < 0 ? lv : playerTier;
 
         List<NpcContracts.Proto> pool = new ArrayList<>(
                 ContractStore.offers(NpcKind.of(npcId), start));
@@ -336,59 +401,52 @@ public final class NpcQuests {
             bySig.putIfAbsent(signature(proto), proto);
         }
         if (bySig.isEmpty()) {
-            NpcContracts.Proto fallback = fallbackProto(lv);
+            NpcContracts.Proto fallback = fallbackProto(start);
             bySig.put(signature(fallback), fallback);
         }
 
-        List<String> deck = readDeck(board);
-        if (board.getInt(DECK_VER) != DECK_VERSION || deck.isEmpty()) {
-            deck = new ArrayList<>(bySig.keySet());
-            Collections.shuffle(deck);
-            board.putInt(DECK_POS, 0);
+        // The deck holds the remaining signatures of the current no-repeat cycle. Every deal
+        // samples from it with era weights, so lower-era contracts become rarer at HV+.
+        List<String> remaining = readDeck(board);
+        if (board.getInt(DECK_VER) != DECK_VERSION || remaining.isEmpty()) {
+            remaining = new ArrayList<>(bySig.keySet());
         } else {
-            deck.removeIf(sig -> !bySig.containsKey(sig));
+            remaining.removeIf(sig -> !bySig.containsKey(sig));
             for (String sig : bySig.keySet()) {
-                if (!deck.contains(sig)) deck.add(sig);
+                if (!remaining.contains(sig)) remaining.add(sig);
             }
-            if (deck.isEmpty()) {
-                deck.addAll(bySig.keySet());
-                Collections.shuffle(deck);
-            }
+            if (remaining.isEmpty()) remaining.addAll(bySig.keySet());
         }
-        board.put(DECK, toDeckTag(deck));
-        board.putInt(DECK_VER, DECK_VERSION);
 
-        int pos = Math.floorMod(board.getInt(DECK_POS), deck.size());
         List<NpcContracts.Proto> chosen = new ArrayList<>(SLOTS);
-        Set<String> usedKinds = new HashSet<>();
         Set<String> usedSigs = new HashSet<>();
-        int lastOffset = 0;
-
-        // First pass: five different contract kinds, so a board never shows two identical cards.
-        for (int i = 0; i < deck.size() && chosen.size() < SLOTS; i++) {
-            String sig = deck.get((pos + i) % deck.size());
-            NpcContracts.Proto proto = bySig.get(sig);
-            if (proto == null || usedSigs.contains(sig)) continue;
-            if (usedKinds.add(proto.kind())) {
-                chosen.add(proto);
-                usedSigs.add(sig);
-                lastOffset = Math.max(lastOffset, i);
+        Set<String> usedKinds = new HashSet<>();
+        while (chosen.size() < SLOTS && !remaining.isEmpty()) {
+            List<String> candidates = candidateSigs(remaining, bySig, usedSigs, usedKinds, true);
+            if (candidates.isEmpty()) {
+                candidates = candidateSigs(remaining, bySig, usedSigs, usedKinds, false);
             }
-        }
-        // Second pass: fill the rest if the pool has fewer than five kinds.
-        for (int i = 0; i < deck.size() && chosen.size() < SLOTS; i++) {
-            String sig = deck.get((pos + i) % deck.size());
+            if (candidates.isEmpty()) break;
+            String sig = pickWeighted(candidates, bySig, playerTier);
             NpcContracts.Proto proto = bySig.get(sig);
-            if (proto == null || usedSigs.contains(sig)) continue;
+            if (proto == null) {
+                remaining.remove(sig);
+                continue;
+            }
             chosen.add(proto);
             usedSigs.add(sig);
-            lastOffset = Math.max(lastOffset, i);
+            usedKinds.add(proto.kind());
+            remaining.remove(sig);
+        }
+        if (chosen.isEmpty()) {
+            chosen.add(bySig.values().iterator().next());
         }
         while (chosen.size() < SLOTS) {
             chosen.add(chosen.get(chosen.size() % chosen.size()));
         }
-        // Resume after the furthest card dealt, so tomorrow never repeats today's cards.
-        board.putInt(DECK_POS, Math.floorMod(pos + lastOffset + 1, deck.size()));
+        board.put(DECK, toDeckTag(remaining));
+        board.putInt(DECK_VER, DECK_VERSION);
+        board.putInt(DECK_POS, 0);
 
         for (int i = 0; i < SLOTS; i++) {
             NpcContracts.Proto proto = chosen.get(i);
@@ -426,6 +484,68 @@ public final class NpcQuests {
         board.putString(DAY, today);
         board.putInt(PICKS_USED, 0);
         board.putInt(DONE, 0);
+    }
+
+    private static List<String> candidateSigs(List<String> remaining,
+                                              Map<String, NpcContracts.Proto> bySig,
+                                              Set<String> usedSigs, Set<String> usedKinds,
+                                              boolean requireNewKind) {
+        List<String> out = new ArrayList<>();
+        for (String sig : remaining) {
+            if (usedSigs.contains(sig)) continue;
+            NpcContracts.Proto proto = bySig.get(sig);
+            if (proto == null) continue;
+            if (requireNewKind && usedKinds.contains(proto.kind())) continue;
+            out.add(sig);
+        }
+        return out;
+    }
+
+    /**
+     * Weighted pick inside one board deal. Aggregate weight is assigned per era (geometric by
+     * era gap), then divided by the number of candidate contracts of that era, so a large old-era
+     * pool cannot drown the player's current era. From HV onwards the decay gets steeper with
+     * every player era, lowering the chance of lower-era contracts.
+     */
+    private static String pickWeighted(List<String> candidates,
+                                       Map<String, NpcContracts.Proto> bySig, int playerTier) {
+        Map<Integer, Integer> counts = new LinkedHashMap<>();
+        for (String sig : candidates) {
+            NpcContracts.Proto proto = bySig.get(sig);
+            if (proto == null) continue;
+            counts.merge(proto.tierIndex(), 1, Integer::sum);
+        }
+        double[] weights = new double[candidates.size()];
+        double total = 0D;
+        for (int i = 0; i < candidates.size(); i++) {
+            NpcContracts.Proto proto = bySig.get(candidates.get(i));
+            if (proto == null) continue;
+            int gap = playerTier < 0 ? 0 : Math.max(0, playerTier - proto.tierIndex());
+            double eraWeight = eraTotalWeight(playerTier, gap);
+            double w = eraWeight / Math.max(1, counts.getOrDefault(proto.tierIndex(), 1));
+            weights[i] = w;
+            total += w;
+        }
+        if (total <= 0D) return candidates.get(0);
+        double roll = java.util.concurrent.ThreadLocalRandom.current().nextDouble(total);
+        for (int i = 0; i < candidates.size(); i++) {
+            roll -= weights[i];
+            if (roll <= 0D) return candidates.get(i);
+        }
+        return candidates.get(candidates.size() - 1);
+    }
+
+    private static double eraTotalWeight(int playerTier, int gap) {
+        if (playerTier < 0 || gap <= 0) return 1D;
+        int hv = NpcTiers.index("hv");
+        if (hv < 0) hv = 5;
+        double decay;
+        if (playerTier < hv) {
+            decay = 0.55D;
+        } else {
+            decay = Math.max(0.10D, 0.48D - 0.055D * (playerTier - hv));
+        }
+        return Math.pow(decay, gap);
     }
 
     /* ------------------------------------------------------------ storage */

@@ -1,13 +1,18 @@
 package com.coint.ui.client.mui;
 
+import com.coint.economy.trade.TradeRegistry;
 import com.coint.ui.client.ClientPrefs;
+import com.coint.ui.client.ClientWallet;
 import com.coint.ui.client.L10n;
 import com.coint.ui.client.UiOpacity;
 import com.coint.ui.client.UiSounds;
+import com.coint.ui.client.WalletFormat;
 import com.coint.ui.client.npc.NpcPortraitSurface;
 import com.coint.ui.npc.NpcIngredient;
 import com.coint.ui.npc.NpcKind;
 import com.coint.ui.npc.NpcMenuData;
+import com.coint.ui.npc.NpcQuests;
+import com.coint.ui.network.BpNetwork;
 import com.coint.ui.network.NpcNetwork;
 import net.minecraftforge.common.capabilities.ForgeCapabilities;
 import net.minecraftforge.fluids.FluidStack;
@@ -84,6 +89,11 @@ public final class NpcFragment extends Fragment {
     private int flipSlot = -1;
     private boolean entrancePlayed;
     private float s = 1F;
+    private boolean shopMode;
+    private int shopQty = 1;
+    private boolean shopBusy;
+    private String shopMessage;
+    private int shopMessageColor = GREEN;
 
     private final MuiModApi.OnWindowResizeListener resizeListener =
             (width, height, oldWidth, oldHeight) -> {
@@ -159,6 +169,9 @@ public final class NpcFragment extends Fragment {
         super.onStart();
         CURRENT = this;
         MuiModApi.addOnWindowResizeListener(resizeListener);
+        if (kind() == NpcKind.ENGINEER) {
+            BpNetwork.sendToServer(new BpNetwork.WalletRequestPacket());
+        }
     }
 
     @Override
@@ -208,11 +221,15 @@ public final class NpcFragment extends Fragment {
         buildLeftPreview(vw, vh);
 
         buildHeader(panel);
-        for (NpcMenuData.Entry entry : data.entries()) {
-            if (entry.slot() >= 0 && entry.slot() < 5) buildCard(panel, entry);
+        if (kind() == NpcKind.ENGINEER && shopMode) {
+            buildShop(panel);
+        } else {
+            for (NpcMenuData.Entry entry : data.entries()) {
+                if (entry.slot() >= 0 && entry.slot() < 5) buildCard(panel, entry);
+            }
+            buildFooter(panel);
         }
         entrancePlayed = true;
-        buildFooter(panel);
 
         if (tooltipSurface == null) tooltipSurface = new TooltipSurface(ctx);
         if (tooltipSurface.getParent() instanceof ViewGroup oldParent) {
@@ -268,6 +285,24 @@ public final class NpcFragment extends Fragment {
         label(panel, L10n.tr(kind.subtitleKey()), 20F, kind.accent(), MuiUi.alumniBold(),
                 24F, 20F, 500F, 30F);
 
+        if (kind == NpcKind.ENGINEER) {
+            buildTab(panel, L10n.tr("coint_ui.npc.tab.contracts"), 560F, 124F, !shopMode, () -> {
+                if (shopMode) {
+                    shopMode = false;
+                    shopBusy = false;
+                    rebuild();
+                }
+            });
+            buildTab(panel, L10n.tr("coint_ui.npc.tab.shop"), 692F, 124F, shopMode, () -> {
+                if (!shopMode) {
+                    shopMode = true;
+                    shopMessage = null;
+                    rebuild();
+                    BpNetwork.sendToServer(new BpNetwork.WalletRequestPacket());
+                }
+            });
+        }
+
         AbsoluteLayout chip = new AbsoluteLayout(ctx);
         GradientDrawable chipBg = MuiUi.solid(0x1A62D7FF, d(9));
         chipBg.setStroke(Math.max(1, d(1)), 0x5562D7FF);
@@ -287,6 +322,186 @@ public final class NpcFragment extends Fragment {
         View rule = new View(ctx);
         rule.setBackground(MuiUi.solid(LINE, 0F));
         panel.addView(rule, at(ROW_W, 1F, ROW_X, 88F));
+    }
+
+    private void buildTab(AbsoluteLayout parent, String text, float x, float w,
+                          boolean active, Runnable click) {
+        AbsoluteLayout tab = new AbsoluteLayout(ctx);
+        GradientDrawable bg = active ? MuiUi.gradient(0xFF175CFF, 0xFF0847A1, d(9))
+                : MuiUi.solid(0xFF0A1A33, d(9));
+        bg.setStroke(Math.max(1, d(1)), active ? 0xFF8FC5FF : 0xFF1C3768);
+        tab.setBackground(bg);
+        TextView label = MuiUi.text(ctx, text, fs(15F), active ? WHITE : MUTED,
+                MuiUi.alumniBold());
+        label.setGravity(Gravity.CENTER);
+        tab.addView(label, new AbsoluteLayout.LayoutParams(d(w), d(34F), 0, 0));
+        tab.setClickable(true);
+        tab.setOnClickListener(v -> {
+            UiSounds.click();
+            click.run();
+        });
+        parent.addView(tab, at(w, 34F, x, 23F));
+    }
+
+    /** Engineer shop tab: buy Trade Tokens (150 gluons each) with server-authoritative balance. */
+    private void buildShop(AbsoluteLayout panel) {
+        long priceUnits = NpcQuests.TRADE_TOKEN_PRICE;
+        long totalUnits = priceUnits * shopQty;
+        ItemStack tokenStack = new ItemStack(TradeRegistry.TRADE_TOKEN.get());
+
+        AbsoluteLayout card = new AbsoluteLayout(ctx);
+        card.setBackground(MuiUi.card(d(14), d(1)));
+        panel.addView(card, at(700F, 440F, 24F, 100F));
+
+        AbsoluteLayout iconBox = new AbsoluteLayout(ctx);
+        iconBox.setBackground(MuiUi.solid(0x6604101F, d(16)));
+        ImageView icon = new ImageView(ctx);
+        icon.setScaleType(ImageView.ScaleType.FIT_CENTER);
+        ItemIcons.apply(icon, tokenStack);
+        iconBox.addView(icon, new AbsoluteLayout.LayoutParams(d(108F), d(108F), d(6F), d(6F)));
+        card.addView(iconBox, at(120F, 120F, 36F, 44F));
+        iconBox.setOnHoverListener((v, event) -> {
+            boolean in = event.getActionMasked() != MotionEvent.ACTION_HOVER_EXIT;
+            if (tooltipSurface != null) tooltipSurface.setStack(in ? tokenStack : ItemStack.EMPTY);
+            return false;
+        });
+
+        label(card, L10n.tr("coint_ui.npc.shop.token"), 26F, GOLD, MuiUi.alumniBold(),
+                184F, 42F, 480F, 36F);
+        wrapLabel(card, L10n.tr("coint_ui.npc.shop.token.desc"), 16F, MUTED, MuiUi.alumni(),
+                184F, 82F, 480F, 54F, 2);
+        label(card, L10n.tr("coint_ui.npc.shop.price", WalletFormat.format(priceUnits)),
+                27F, GOLD, MuiUi.alumniBold(), 184F, 146F, 480F, 38F);
+
+        label(card, L10n.tr("coint_ui.npc.shop.qty"), 15F, MUTED, MuiUi.alumniBold(),
+                184F, 204F, 300F, 20F);
+        boolean minusOn = shopQty > 1 && !shopBusy;
+        card.addView(stepButton("-", minusOn, () -> {
+            if (shopQty > 1) {
+                shopQty--;
+                rebuild();
+            }
+        }), at(40F, 40F, 184F, 228F));
+        TextView qtyView = MuiUi.text(ctx, String.valueOf(shopQty), fs(22F), WHITE,
+                MuiUi.alumniBold());
+        qtyView.setGravity(Gravity.CENTER);
+        card.addView(qtyView, at(64F, 40F, 230F, 228F));
+        boolean plusOn = shopQty < NpcQuests.TRADE_TOKEN_MAX_QTY && !shopBusy;
+        card.addView(stepButton("+", plusOn, () -> {
+            if (shopQty < NpcQuests.TRADE_TOKEN_MAX_QTY) {
+                shopQty++;
+                rebuild();
+            }
+        }), at(40F, 40F, 300F, 228F));
+        label(card, L10n.tr("coint_ui.npc.shop.total", WalletFormat.format(totalUnits)),
+                17F, DIM, MuiUi.alumniBold(), 356F, 228F, 320F, 40F);
+
+        boolean economyOn = !ClientWallet.loaded() || ClientWallet.available();
+        boolean enoughFunds = !ClientWallet.loaded()
+                || ClientWallet.balance() >= totalUnits;
+        boolean buyEnabled = !shopBusy && economyOn && enoughFunds;
+        String buyText;
+        int top = 0xFF175CFF;
+        int bottom = 0xFF0847A1;
+        if (shopBusy) {
+            buyText = "…";
+            top = 0xFF12305F;
+            bottom = 0xFF0B1930;
+        } else if (!economyOn) {
+            buyText = L10n.tr("coint_ui.npc.shop.unavailable");
+            top = 0xFF0B1930;
+            bottom = 0xFF081428;
+        } else if (!enoughFunds) {
+            buyText = L10n.tr("coint_ui.npc.shop.err.funds");
+            top = 0xFF0B1930;
+            bottom = 0xFF081428;
+        } else {
+            buyText = L10n.tr("coint_ui.npc.shop.buy");
+        }
+        View buy = button(buyText, 300F, 52F, buyEnabled, top, bottom, () -> {
+            if (shopBusy) return;
+            shopBusy = true;
+            shopMessage = null;
+            rebuild();
+            NpcNetwork.buyToken(data.npcId(), shopQty);
+        });
+        card.addView(buy, at(300F, 52F, 184F, 316F));
+
+        AbsoluteLayout info = new AbsoluteLayout(ctx);
+        info.setBackground(MuiUi.solid(0x3304101F, d(10)));
+        panel.addView(info, at(388F, 440F, 736F, 100F));
+        String balanceText = ClientWallet.loaded()
+                ? WalletFormat.format(ClientWallet.balance()) : "—";
+        label(info, L10n.tr("coint_ui.npc.shop.balance", balanceText), 19F, GOLD,
+                MuiUi.alumniBold(), 24F, 24F, 340F, 32F);
+        View divider = new View(ctx);
+        divider.setBackground(MuiUi.solid(LINE, 0F));
+        info.addView(divider, at(340F, 1F, 24F, 72F));
+        label(info, L10n.tr("coint_ui.npc.shop.owned", String.valueOf(countTokenInInventory())),
+                18F, CYAN, MuiUi.alumniBold(), 24F, 92F, 340F, 28F);
+        wrapLabel(info, L10n.tr("coint_ui.npc.shop.hint"), 15F, MUTED, MuiUi.alumni(),
+                24F, 142F, 340F, 84F, 3);
+
+        AbsoluteLayout footer = new AbsoluteLayout(ctx);
+        footer.setBackground(MuiUi.solid(0x3304101F, d(10)));
+        panel.addView(footer, at(ROW_W, 96F, ROW_X, 560F));
+        if (shopMessage != null && !shopMessage.isBlank()) {
+            label(footer, shopMessage, 18F, shopMessageColor, MuiUi.alumniBold(),
+                    20F, 14F, 1070F, 30F);
+        } else {
+            label(footer, L10n.tr("coint_ui.npc.shop.hint"), 15F, MUTED, MuiUi.alumni(),
+                    20F, 18F, 1070F, 26F);
+        }
+    }
+
+    private View stepButton(String text, boolean enabled, Runnable click) {
+        AbsoluteLayout step = new AbsoluteLayout(ctx);
+        GradientDrawable bg = enabled
+                ? MuiUi.gradient(0xFF175CFF, 0xFF0847A1, d(8))
+                : MuiUi.solid(0xFF0B1930, d(8));
+        if (!enabled) bg.setStroke(Math.max(1, d(1)), 0xFF1C3768);
+        step.setBackground(bg);
+        TextView label = MuiUi.text(ctx, text, fs(22F), enabled ? WHITE : MUTED,
+                MuiUi.alumniBold());
+        label.setGravity(Gravity.CENTER);
+        step.addView(label, new AbsoluteLayout.LayoutParams(d(40F), d(40F), 0, 0));
+        step.setClickable(enabled);
+        if (enabled) {
+            step.setOnClickListener(v -> {
+                UiSounds.click();
+                click.run();
+            });
+        }
+        return step;
+    }
+
+    private int countTokenInInventory() {
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.player == null) return 0;
+        Item token = TradeRegistry.TRADE_TOKEN.get();
+        int count = 0;
+        for (ItemStack stack : mc.player.getInventory().items) {
+            if (!stack.isEmpty() && stack.is(token)) count += stack.getCount();
+        }
+        for (ItemStack stack : mc.player.getInventory().offhand) {
+            if (!stack.isEmpty() && stack.is(token)) count += stack.getCount();
+        }
+        return count;
+    }
+
+    /** Network callback: purchase finished (runs on the client main thread). */
+    public static void shopResult(boolean ok, String message) {
+        NpcFragment current = CURRENT;
+        if (current == null) return;
+        MuiModApi.postToUiThread(() -> current.applyShopResult(ok, message));
+    }
+
+    private void applyShopResult(boolean ok, String message) {
+        this.shopBusy = false;
+        this.shopMessage = message == null ? "" : message;
+        this.shopMessageColor = ok ? GREEN : RED;
+        if (ok) UiSounds.reward();
+        if (root != null) rebuild();
     }
 
     private void buildFooter(AbsoluteLayout panel) {

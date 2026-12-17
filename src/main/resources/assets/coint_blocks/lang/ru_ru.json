@@ -46,5 +46,6 @@
   "coint_blocks.workbench_pattern.search": "Поиск рецепта...",
   "coint_blocks.workbench_pattern.not_found": "Ничего не найдено",
   "coint_blocks.workbench_pattern.selected": "Выбран рецепт: %s",
-  "coint_blocks.workbench_pattern.hold_required": "Возьмите шаблон автоверстака в руку"
+  "coint_blocks.workbench_pattern.hold_required": "Возьмите шаблон автоверстака в руку",
+  "block.coint_blocks.electric_drill": "Электрический бур"
 }

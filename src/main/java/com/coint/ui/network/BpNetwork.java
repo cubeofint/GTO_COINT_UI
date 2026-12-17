@@ -23,7 +23,7 @@ public final class BpNetwork {
     private static final String PROTOCOL = "15";  // + season dates in RewardsPacket
     public static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(
             new ResourceLocation(CointUiMod.MOD_ID, "main"),
-            () -> PROTOCOL, PROTOCOL::equals, PROTOCOL::equals);
+            () -> PROTOCOL, NetworkRegistry.acceptMissingOr(PROTOCOL), PROTOCOL::equals);
 
     private BpNetwork() {}
 
@@ -160,6 +160,12 @@ public final class BpNetwork {
                 .consumerMainThread(com.coint.ui.branding.BrandingPacket::handle).add();
     }
 
+    /** C2S helper: on a server without COINT UI packets are silently dropped. */
+    public static <MSG> void sendToServer(MSG msg) {
+        if (msg == null || !com.coint.ui.client.ServerCompat.isHomeServer()) return;
+        CHANNEL.sendToServer(msg);
+    }
+
     /* ------------------------------------------------------------ player card */
 
     /** S2C: one player's card, or {@code null} when the name is unknown. */
@@ -169,7 +175,7 @@ public final class BpNetwork {
 
     /** C2S: "show me this player's card". */
     public static void requestCard(String name) {
-        CHANNEL.sendToServer(new CardRequestPacket(name));
+        sendToServer(new CardRequestPacket(name));
     }
 
     public static final class CardRequestPacket {        private final String name;
@@ -497,12 +503,12 @@ public final class BpNetwork {
 
     /** Client: ask the server for the current online-time rewards state. */
     public static void requestPlayRewards() {
-        CHANNEL.sendToServer(new PlayRewardsRequestPacket());
+        sendToServer(new PlayRewardsRequestPacket());
     }
 
     /** Client: claim the ready daily case shown in the pause menu. */
     public static void claimPlayRewards() {
-        CHANNEL.sendToServer(new PlayRewardsClaimPacket());
+        sendToServer(new PlayRewardsClaimPacket());
     }
 
     /** S2C: the viewer's own place in the three leaderboards. */

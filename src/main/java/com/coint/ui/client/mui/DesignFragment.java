@@ -123,8 +123,12 @@ public final class DesignFragment extends Fragment {
     private float walletScale = -1F;
     private CasesTabView casesView;
     private float casesScale = -1F;
+    /** First opening of the Cases tab per menu session plays the showcase scroll. */
+    private boolean casesShowcasePlayed;
     private TextView profileCoins;
     private LinearLayout profileCoinsChip;
+    private TextView profileNick;
+    private float profileNickBasePx;
     /** Right edge of the gluon chip (design px); the chip grows to the left from here. */
     private static final float COINS_RIGHT = 802F;
     private static final float COINS_MAX_W = 240F;
@@ -153,6 +157,7 @@ public final class DesignFragment extends Fragment {
     private TabWaveView tabWave;
     private CornerGlowView cornerGlow;
     private AmbientBlobsView ambient;
+    private AmbientMotesView motes;
     private View panelFill;
     private View canvasView;
     private int builtScalePct = 100;
@@ -306,7 +311,7 @@ public final class DesignFragment extends Fragment {
         com.coint.ui.client.ClientNotifications.addListener(notificationsListener);
         com.coint.ui.client.ClientReputation.addListener(reputationListener);
         com.coint.ui.client.ClientPolls.addListener(pollsListener);
-        com.coint.ui.network.BpNetwork.CHANNEL.sendToServer(
+        com.coint.ui.network.BpNetwork.sendToServer(
                 new com.coint.ui.network.BpNetwork.WalletRequestPacket());
         com.coint.ui.network.PollNetwork.request();
         if (root != null) root.post(this::consumePendingPollBuilder);
@@ -731,6 +736,7 @@ public final class DesignFragment extends Fragment {
         if (tabAccent != null) tabAccent.setAccent(accent);
         if (cornerGlow != null) cornerGlow.setAccent(accent);
         if (ambient != null) ambient.setAccent(accent);
+        if (motes != null) motes.setAccent(accent);
     }
 
     private View buildPanel() {
@@ -772,6 +778,9 @@ public final class DesignFragment extends Fragment {
         cornerGlow.setCornerRadius(d(PANEL_RADIUS) - 1F);
         panel.addView(cornerGlow, new AbsoluteLayout.LayoutParams(
                 d(PANEL_W) - 2, d(PANEL_H) - 2, 1, 1));
+        motes = new AmbientMotesView(ctx);
+        panel.addView(motes, new AbsoluteLayout.LayoutParams(
+                d(PANEL_W) - 2, d(PANEL_H) - 2, 1, 1));
         panel.setOnHoverListener((v, event) -> {
             if (cornerGlow != null) {
                 int action = event.getActionMasked();
@@ -810,6 +819,7 @@ public final class DesignFragment extends Fragment {
                     d(86), d(24), d(360), d(31)));
         }
         addProjectEditor(panel);
+        addLimitedServerBanner(panel);
         bellButton = buildBell();
         panel.addView(bellButton, new AbsoluteLayout.LayoutParams(d(46), d(46),
                 d(PANEL_W - 70F), d(22)));
@@ -913,7 +923,9 @@ public final class DesignFragment extends Fragment {
 
         if (activeTab == 2) {
             if (casesView == null || Math.abs(casesScale - s) > 1e-4F) {
-                casesView = new CasesTabView(ctx, s);
+                casesView = new CasesTabView(ctx, s, lines -> {
+                    if (tooltipSurface != null) tooltipSurface.setText(lines);
+                });
                 casesScale = s;
             }
             if (casesView.getParent() instanceof ViewGroup oldParent) {
@@ -921,6 +933,10 @@ public final class DesignFragment extends Fragment {
             }
             resetForTab(casesView);
             panel.addView(casesView, at(1086F, 490F, 30F, 165F));
+            if (!casesShowcasePlayed) {
+                casesShowcasePlayed = true;
+                casesView.playShowcase();
+            }
         }
 
         if (activeTab == 3) {
@@ -1006,6 +1022,7 @@ public final class DesignFragment extends Fragment {
         });
 
         tab.setOnClickListener(v -> switchTab(index));
+        MuiAnim.press(tab);
         return tab;
     }
 
@@ -1035,6 +1052,38 @@ public final class DesignFragment extends Fragment {
             });
         });
         panel.addView(button, new AbsoluteLayout.LayoutParams(d(202), d(44), d(PANEL_W - 288F), d(23)));
+    }
+
+    /** Orange notice shown when the current server does not run COINT UI (hub / foreign server). */
+    private void addLimitedServerBanner(AbsoluteLayout panel) {
+        if (com.coint.ui.client.ServerCompat.isHomeServer()) return;
+        AbsoluteLayout banner = new AbsoluteLayout(ctx);
+        GradientDrawable bg = new GradientDrawable(
+                GradientDrawable.Orientation.LEFT_RIGHT,
+                new int[]{0xE62C1D0A, 0xE61A120A});
+        bg.setCornerRadius(d(12));
+        bg.setStroke(Math.max(1, d(1)), 0xCCFFA53A);
+        banner.setBackground(bg);
+
+        View bar = new View(ctx);
+        bar.setBackground(MuiUi.solid(0xFFFFB020, d(2)));
+        banner.addView(bar, at(4F, 26F, 0F, 10F));
+
+        TextView title = MuiUi.textFixed(ctx, L10n.tr("coint_ui.server.limited.title"),
+                12F * s, 0xFFFFC24A, MuiUi.alumniBold());
+        title.setSingleLine(true);
+        title.setGravity(Gravity.START | Gravity.CENTER_VERTICAL);
+        MuiUi.fitToWidth(title, d(352F));
+        banner.addView(title, new AbsoluteLayout.LayoutParams(d(352F), d(16F), d(16F), d(5F)));
+
+        TextView text = MuiUi.text(ctx, L10n.tr("coint_ui.server.limited.text"),
+                d(12.5F), 0xFFEAF0FF, MuiUi.alumni());
+        text.setSingleLine(true);
+        text.setGravity(Gravity.START | Gravity.CENTER_VERTICAL);
+        MuiUi.fitToWidth(text, d(352F));
+        banner.addView(text, new AbsoluteLayout.LayoutParams(d(352F), d(16F), d(16F), d(23F)));
+
+        panel.addView(banner, at(384F, 46F, 462F, 22F));
     }
 
     /** Bell in the top-right corner: opens the notification inbox and shows the unread count. */
@@ -1073,6 +1122,7 @@ public final class DesignFragment extends Fragment {
             if (notificationsOpen) pollBuilderOpen = false;
             rebuild();
         });
+        MuiAnim.press(bell);
         updateBell();
         return bell;
     }
@@ -1258,9 +1308,13 @@ public final class DesignFragment extends Fragment {
         String nick = Minecraft.getInstance().player != null
                 ? Minecraft.getInstance().player.getName().getString()
                 : "PLAYER";
-        addText(layer, nick, 34F, MuiUi.alumniBold(), WHITE,
+        profileNick = addText(layer, nick, 34F, MuiUi.alumniBold(), WHITE,
                 d(262), d(158), d(340), d(44));
+        profileNick.setSingleLine(true);
+        profileNick.setEllipsize(icyllis.modernui.text.TextUtils.TruncateAt.END);
+        profileNickBasePx = profileNick.getTextSize();
         buildProfileCoins(layer);
+        fitProfileNick();
 
         View dot = new View(ctx);
         dot.setBackground(MuiUi.solid(GREEN, d(5)));
@@ -1317,6 +1371,31 @@ public final class DesignFragment extends Fragment {
     private void applyProfileCoins() {
         if (profileCoins == null) return;
         profileCoins.setText(coinText());
+        fitProfileNick();
+    }
+
+    /**
+     * Keeps the nickname left of the gluon chip: the chip grows leftwards from COINS_RIGHT, so
+     * a long nickname shrinks/truncates to the free width instead of running under the chip.
+     */
+    private void fitProfileNick() {
+        if (profileNick == null || profileCoins == null) return;
+        float sSafe = Math.max(0.0001F, s);
+        int coinPx = MuiUi.textWidth(profileCoins);
+        int extraPx = d(24F) + d(8F) + (profileCoinsChip != null
+                && profileCoinsChip.getChildCount() > 1 ? d(32F) : 0);
+        float chipDesign = (coinPx + extraPx) / sSafe;
+        float avail = COINS_RIGHT - 262F - chipDesign - 14F;
+        float nickW = Math.max(120F, Math.min(420F, avail));
+        int wPx = Math.max(1, d(nickW));
+        if (profileNick.getLayoutParams() instanceof AbsoluteLayout.LayoutParams lp
+                && lp.width != wPx) {
+            lp.width = wPx;
+            profileNick.setLayoutParams(lp);
+        }
+        profileNick.setTextSize(icyllis.modernui.resources.TypedValue.COMPLEX_UNIT_PX,
+                profileNickBasePx);
+        MuiUi.fitToWidth(profileNick, wPx);
     }
 
     private View buildAvatarCard() {        FrameLayout card = new FrameLayout(ctx);
@@ -1762,6 +1841,7 @@ public final class DesignFragment extends Fragment {
             UiSounds.click();
             openExternal(com.coint.ui.client.ClientPrefs.link(urlKey));
         });
+        MuiAnim.press(button);
         layer.addView(button, at(w, h, x, y));
     }
 
@@ -1788,14 +1868,15 @@ public final class DesignFragment extends Fragment {
         return new AbsoluteLayout.LayoutParams(d(w), d(h), d(x), d(y));
     }
 
-    private void addText(AbsoluteLayout parent, String value, float fontPx, Typeface face,
-                         int color, int x, int y, int w, int h) {
+    private TextView addText(AbsoluteLayout parent, String value, float fontPx, Typeface face,
+                             int color, int x, int y, int w, int h) {
         int boxH = Math.max(h, Math.round(fontPx * s * 1.4F));
         int boxY = y + (h - boxH) / 2;
         TextView tv = MuiUi.text(ctx, value, Math.max(1F, fontPx * s), color, face);
         tv.setGravity(Gravity.START | Gravity.CENTER_VERTICAL);
         if (w > 0) MuiUi.fitToWidth(tv, w);
         parent.addView(tv, new AbsoluteLayout.LayoutParams(w, boxH, x, boxY));
+        return tv;
     }
 
     /** Wordmark variant: fixed face/size, immune to the font picker and the text-size preset. */

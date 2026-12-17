@@ -137,7 +137,7 @@ public final class WalletTabView extends AbsoluteLayout {
         public void run() {
             if (!isAttachedToWindow()) return;
             // the economy owns the money: poll its snapshot while the tab is visible
-            BpNetwork.CHANNEL.sendToServer(new BpNetwork.WalletRequestPacket());
+            BpNetwork.sendToServer(new BpNetwork.WalletRequestPacket());
             apply();
             postDelayed(this, 3000L);
         }
@@ -159,7 +159,7 @@ public final class WalletTabView extends AbsoluteLayout {
         super.onAttachedToWindow();
         ClientWallet.addListener(refresh);
         icyllis.modernui.mc.MuiModApi.addOnScrollListener(wheel);
-        BpNetwork.CHANNEL.sendToServer(new BpNetwork.WalletRequestPacket());
+        BpNetwork.sendToServer(new BpNetwork.WalletRequestPacket());
         post(tick);
         apply();
     }
@@ -272,7 +272,7 @@ public final class WalletTabView extends AbsoluteLayout {
                 CYAN, 0xFF0A1A33);
         refreshButton.setOnClickListener(v -> {
             UiSounds.click();
-            BpNetwork.CHANNEL.sendToServer(new BpNetwork.WalletRequestPacket());
+            BpNetwork.sendToServer(new BpNetwork.WalletRequestPacket());
         });
         card.addView(refreshButton, at(96F, 26F, 242F, 14F));
     }
@@ -530,7 +530,7 @@ public final class WalletTabView extends AbsoluteLayout {
         }
 
         setDropdown(false);
-        BpNetwork.CHANNEL.sendToServer(new BpNetwork.WalletTransferPacket(name, units));
+        BpNetwork.sendToServer(new BpNetwork.WalletTransferPacket(name, units));
         apply();
     }
 
@@ -931,6 +931,7 @@ public final class WalletTabView extends AbsoluteLayout {
                     : "coint_ui.wallet.reason.console");
             case "console-refund": return L10n.tr("coint_ui.wallet.reason.console_refund");
             case "contract": return L10n.tr("coint_ui.wallet.reason.contract");
+            case "token_purchase": return L10n.tr("coint_ui.wallet.reason.token_purchase");
             case "achievement": return L10n.tr("coint_ui.wallet.reason.achievement");
             default: break;
         }

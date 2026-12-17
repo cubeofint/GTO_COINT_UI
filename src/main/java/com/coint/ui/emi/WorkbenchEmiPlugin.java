@@ -63,6 +63,7 @@ public final class WorkbenchEmiPlugin implements EmiPlugin {
         registry.addWorkstation(CONTINUUM, EmiStack.of(CraftingRegistry.ME_CONTINUUM_WORKBENCH_ITEM.get()));
         registry.addRecipeHandler(CraftingRegistry.WORKBENCH_MENU.get(), new WorkbenchRecipeHandler());
         registerStargatePreview(registry);
+        registerTradeMachinePreview(registry);
         registerWorkbenchTableRecipe(registry);
 
         var manager = registry.getRecipeManager();
@@ -122,6 +123,19 @@ public final class WorkbenchEmiPlugin implements EmiPlugin {
                     "emi stargate added inValues=" + inValues + " shapes=" + shapes);
         } catch (Throwable t) {
             com.coint.blocks.stargate.StargateRegistration.debug("emi stargate failed: " + t);
+        }
+    }
+
+    /**
+     * GT-style multiblock info page for the arrival terminal: a rotatable 3D preview with a
+     * 3D-model/blocks toggle (default: model) and layer stepping to see how to place blocks.
+     */
+    private static void registerTradeMachinePreview(EmiRegistry registry) {
+        try {
+            registry.addRecipe(new com.coint.economy.trade.client.TradeMachineEmiRecipe());
+        } catch (Throwable t) {
+            com.coint.ui.CointUiMod.LOGGER.warn(
+                    "[COINT] trade machine EMI preview failed", t);
         }
     }
 

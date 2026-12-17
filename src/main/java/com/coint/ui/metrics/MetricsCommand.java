@@ -13,7 +13,9 @@ public final class MetricsCommand {
     }
 
     public static LiteralArgumentBuilder<CommandSourceStack> subtree() {
-        return Commands.literal("metrics").executes(MetricsCommand::open);
+        return Commands.literal("metrics")
+                .requires(src -> src.hasPermission(2))
+                .executes(MetricsCommand::open);
     }
 
     private static int open(CommandContext<CommandSourceStack> ctx) {

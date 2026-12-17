@@ -133,6 +133,8 @@ dependencies {
     compileOnly files('libs/gtceu-1.20.1-forge-1.20.1-26.7.3.jar')
     compileOnly files('libs/gtolib-forge-1.20.1-26.7.4.jar')
     compileOnly files('libs/ldlib-forge-1.20.1-1.0.52.a.jar')
+    // Optional Embeddium/Sodium compat for the casing visual hider mixin (see src/mixin).
+    compileOnly files('libs/embeddium-0.3.31+mc1.20.1.jar')
     // Cosmetics: GeckoLib models/animations.
     implementation fg.deobf('software.bernie.geckolib:geckolib-forge-1.20.1:4.8.4')
 

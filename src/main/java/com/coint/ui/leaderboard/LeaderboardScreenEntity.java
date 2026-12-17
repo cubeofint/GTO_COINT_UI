@@ -25,8 +25,9 @@ import java.util.UUID;
 import java.util.WeakHashMap;
 
 /**
- * Invisible anchor for a flat leaderboard screen. The renderer draws one textured quad on the
- * wall; the server keeps the payload fresh and pushes each viewer their own rank.
+ * Invisible anchor for a flat leaderboard panel. The renderer draws the vector glass panel on
+ * the wall (procedurally, in the shared COINT board style); the server keeps the payload fresh
+ * and pushes each viewer their own rank.
  */
 public class LeaderboardScreenEntity extends Entity {
     private static final EntityDataAccessor<String> DATA_TYPE =
@@ -176,7 +177,9 @@ public class LeaderboardScreenEntity extends Entity {
 
     @Override
     public AABB getBoundingBoxForCulling() {
-        return super.getBoundingBoxForCulling().inflate(7.0D, 4.0D, 7.0D);
+        // Main panel is 11x7 blocks and the self plate hangs below it; inflate generously so
+        // frustum culling never drops a visible edge.
+        return super.getBoundingBoxForCulling().inflate(7.0D, 8.0D, 7.0D);
     }
 
     @Override

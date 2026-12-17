@@ -50,7 +50,7 @@ public final class CaseService {
 
         ThreadLocalRandom random = ThreadLocalRandom.current();
         int pity = CaseInventory.pity(player, def.id);
-        boolean guarantee = hasLegendary(def) && pity >= GUARANTEE_OPENS - 1;
+        boolean guarantee = CaseCatalog.guaranteeActive(def) && pity >= GUARANTEE_OPENS - 1;
         CaseDefinition.Reward picked = guarantee ? pickLegendary(def, random) : null;
         boolean guaranteed = picked != null;
         if (picked == null) picked = def.pick(random);
@@ -79,7 +79,7 @@ public final class CaseService {
         String rarity = CaseCatalog.rewardRarity(picked, def.totalWeight());
         boolean mystical = "mystical".equalsIgnoreCase(rarity);
         PENDING.put(player.getUUID(), new Pending(def.id, picked.copy(), reward.copy(), mystical));
-        if (hasLegendary(def)) {
+        if (CaseCatalog.guaranteeActive(def)) {
             // Only the forced guarantee consumes the counter: a natural mystical drop
             // does not "burn" the progress the player already earned.
             int nextPity = guaranteed
@@ -88,7 +88,7 @@ public final class CaseService {
         }
         List<ItemStack> reel = buildReel(def, reward, random, guaranteed);
         int remaining = CaseInventory.count(player, def.id);
-        CaseNetwork.result(player, def.id, reward, RESULT_INDEX, reel, remaining);
+        CaseNetwork.result(player, def.id, reward, RESULT_INDEX, reel, remaining, guaranteed);
         CaseNetwork.sync(player);
         com.coint.ui.metrics.MetricsData.caseOpened(player);
 
@@ -242,7 +242,12 @@ public final class CaseService {
         return part;
     }
 
-    /** True when the whole stack can be merged into an existing stack or an empty slot. */
+    /**
+     * True when the whole stack can be merged into an existing stack or an empty slot of the
+     * player's main inventory (0..35). The offhand is deliberately not counted: vanilla
+     * {@code Inventory#add} never puts picked-up/granted items there, so counting it made
+     * {@code canFit} true while the grant failed and dropped the reward on the ground.
+     */
     public static boolean canFit(ServerPlayer player, ItemStack stack) {
         if (stack.isEmpty()) return true;
         int remaining = stack.getCount();
@@ -255,14 +260,6 @@ public final class CaseService {
             } else if (ItemStack.isSameItemSameTags(slot, stack)) {
                 int space = Math.max(0, max - slot.getCount());
                 remaining -= Math.min(remaining, space);
-            }
-        }
-        if (remaining > 0) {
-            ItemStack offhand = inventory.getItem(40);
-            if (offhand.isEmpty()) {
-                remaining -= max;
-            } else if (ItemStack.isSameItemSameTags(offhand, stack)) {
-                remaining -= Math.min(remaining, Math.max(0, max - offhand.getCount()));
             }
         }
         return remaining <= 0;

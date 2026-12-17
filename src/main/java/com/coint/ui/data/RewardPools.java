@@ -16,6 +16,8 @@ import java.io.FileWriter;
 import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.security.MessageDigest;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
@@ -39,6 +41,9 @@ public final class RewardPools {
             FMLPaths.CONFIGDIR.get().resolve("coint_ui_rewards.json").toFile();
     /** Bundled default battle-pass rewards, used when no external config exists. */
     private static final String DEFAULT_RESOURCE = "/assets/coint_ui/bp_rewards.json";
+    /** Hash of the bundled default last written to config/coint_ui_rewards.json. */
+    private static final File DEFAULT_MARKER =
+            FMLPaths.CONFIGDIR.get().resolve("coint_ui_rewards.bundled.sha256").toFile();
 
     private static final BpReward[] FREE = empty();
     private static final BpReward[] PREM = empty();
@@ -161,12 +166,62 @@ public final class RewardPools {
         return n;
     }
 
+    private static String sha256Hex(byte[] data) {
+        try {
+            byte[] digest = MessageDigest.getInstance("SHA-256").digest(data);
+            StringBuilder sb = new StringBuilder(digest.length * 2);
+            for (byte b : digest) {
+                sb.append(Character.forDigit((b >>> 4) & 0xF, 16));
+                sb.append(Character.forDigit(b & 0xF, 16));
+            }
+            return sb.toString();
+        } catch (Exception ignored) {
+            return "";
+        }
+    }
+
+    /**
+     * Writes the bundled default over config/coint_ui_rewards.json once per distinct bundled
+     * revision. Later edits made in game or in the admin panel survive restarts until a new
+     * bundled default ships in an updated jar.
+     */
+    private static void syncBundledDefault() {
+        byte[] bundled;
+        try (InputStream in = RewardPools.class.getResourceAsStream(DEFAULT_RESOURCE)) {
+            if (in == null) return;
+            bundled = in.readAllBytes();
+        } catch (Exception ignored) {
+            return;
+        }
+        if (bundled.length == 0) return;
+        String hash = sha256Hex(bundled);
+        if (hash.isEmpty()) return;
+        try {
+            if (DEFAULT_MARKER.exists() && FILE.exists()) {
+                String seen = new String(Files.readAllBytes(DEFAULT_MARKER.toPath()), StandardCharsets.UTF_8).trim();
+                if (hash.equals(seen)) return;
+            }
+            File parent = FILE.getParentFile();
+            if (parent != null && !parent.exists()) parent.mkdirs();
+            boolean same = false;
+            if (FILE.exists() && FILE.length() == bundled.length) {
+                same = java.util.Arrays.equals(Files.readAllBytes(FILE.toPath()), bundled);
+            }
+            if (!same) Files.write(FILE.toPath(), bundled);
+            Files.write(DEFAULT_MARKER.toPath(), (hash + "\n").getBytes(StandardCharsets.UTF_8));
+        } catch (Exception ignored) {
+            // Read-only config or I/O error: keep loading the existing external config.
+        }
+    }
+
     public static void load() {
         seasonStart = DEFAULT_SEASON_START;
         seasonEnd = DEFAULT_SEASON_END;
         configured = false;
         java.util.Arrays.fill(FREE, BpReward.empty());
         java.util.Arrays.fill(PREM, BpReward.empty());
+
+        syncBundledDefault();
 
         JsonObject obj = null;
         if (FILE.exists()) {
