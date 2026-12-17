@@ -19,8 +19,11 @@ public class TextLabelEntity extends Entity {
 
     private static final EntityDataAccessor<String> DATA_TEXT =
             SynchedEntityData.defineId(TextLabelEntity.class, EntityDataSerializers.STRING);
+    private static final EntityDataAccessor<String> DATA_STYLE =
+            SynchedEntityData.defineId(TextLabelEntity.class, EntityDataSerializers.STRING);
 
     private static final String TAG_TEXT = "Text";
+    private static final String TAG_STYLE = "StyleData";
 
     public TextLabelEntity(EntityType<? extends TextLabelEntity> type, Level level) {
         super(type, level);
@@ -33,6 +36,7 @@ public class TextLabelEntity extends Entity {
     @Override
     protected void defineSynchedData() {
         entityData.define(DATA_TEXT, "");
+        entityData.define(DATA_STYLE, "");
     }
 
     public String getText() {
@@ -43,14 +47,40 @@ public class TextLabelEntity extends Entity {
         entityData.set(DATA_TEXT, text == null ? "" : text);
     }
 
+    public String getStyleData() {
+        String json = entityData.get(DATA_STYLE);
+        return json == null ? "" : json;
+    }
+
+    public boolean hasCustomStyle() {
+        return !getStyleData().isBlank();
+    }
+
+    private void setStyleData(String json) {
+        entityData.set(DATA_STYLE, json == null ? "" : json);
+    }
+
+    public TitleDoc getDocument() {
+        return TitleDoc.parse(getText(), getStyleData());
+    }
+
+    public void setDocument(TitleDoc doc) {
+        if (doc == null) return;
+        TitleDoc normalized = TitleDoc.of(doc.text, doc.perChar());
+        setText(normalized.text);
+        setStyleData(normalized.toJson());
+    }
+
     @Override
     protected void addAdditionalSaveData(CompoundTag tag) {
         tag.putString(TAG_TEXT, getText());
+        tag.putString(TAG_STYLE, getStyleData());
     }
 
     @Override
     protected void readAdditionalSaveData(CompoundTag tag) {
         if (tag.contains(TAG_TEXT)) setText(tag.getString(TAG_TEXT));
+        if (tag.contains(TAG_STYLE)) setStyleData(tag.getString(TAG_STYLE));
     }
 
     @Override

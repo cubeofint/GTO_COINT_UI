@@ -3,6 +3,8 @@ package com.coint.ui.client.npc;
 import com.coint.ui.client.leaderboard.BoardFonts;
 import com.coint.ui.client.leaderboard.BoardStyle;
 import com.coint.ui.npc.TextLabelEntity;
+import com.coint.ui.npc.TitleDoc;
+import com.coint.ui.client.TitleFonts;
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
@@ -61,6 +63,11 @@ public final class TextLabelRenderer extends EntityRenderer<TextLabelEntity> {
         Minecraft mc = Minecraft.getInstance();
         if (mc.player == null || mc.player.distanceToSqr(entity) > 64.0D * 64.0D) return;
 
+        if (entity.hasCustomStyle()) {
+            renderStyled(entity, pose, buffer);
+            return;
+        }
+
         List<TagLine> lines = layout(raw);
         if (lines.isEmpty()) return;
 
@@ -99,6 +106,155 @@ public final class TextLabelRenderer extends EntityRenderer<TextLabelEntity> {
         pose.scale(-NpcNameTagArt.SCALE, -NpcNameTagArt.SCALE, NpcNameTagArt.SCALE);
         NpcNameTagArt.drawPanel(pose, buffer, w, h, 0xFF62D7FF, 4.8F, now, labels);
         pose.popPose();
+    }
+
+    private static final float STYLED_MAX_WIDTH = 250.0F;
+
+    private static void renderStyled(TextLabelEntity entity, PoseStack pose,
+                                     MultiBufferSource buffer) {
+        TitleDoc doc = entity.getDocument();
+        if (doc.text == null || doc.text.isBlank()) return;
+        Font font = Minecraft.getInstance().font;
+        List<StyledLine> lines = layoutStyled(doc, font);
+        if (lines.isEmpty()) return;
+        List<NpcNameTagArt.Label> labels = new ArrayList<>();
+        float maxW = 0.0F;
+        float cursorY = FIRST_Y;
+        for (StyledLine line : lines) {
+            float x = PAD_LEFT;
+            for (StyledPiece piece : line.pieces) {
+                Style st = TitleFonts.styleFor(piece.style.font)
+                        .withBold(piece.style.bold)
+                        .withItalic(piece.style.italic);
+                Component comp = Component.literal(piece.text).withStyle(st);
+                labels.add(new NpcNameTagArt.Label(comp, x, cursorY,
+                        piece.style.size, piece.style.color));
+                x += piece.width;
+            }
+            maxW = Math.max(maxW, x - PAD_LEFT);
+            cursorY += 9.0F * line.maxSize + LINE_GAP;
+        }
+        float w = Math.max(72.0F, PAD_LEFT + maxW + PAD_RIGHT);
+        float h = cursorY - LINE_GAP + BOTTOM_PAD;
+        float now = ((System.currentTimeMillis() % 600_000L) / 1000.0F)
+                + (entity.getId() & 0x7F) * 0.13F;
+        pose.pushPose();
+        pose.mulPose(Minecraft.getInstance().getEntityRenderDispatcher().cameraOrientation());
+        pose.scale(-NpcNameTagArt.SCALE, -NpcNameTagArt.SCALE, NpcNameTagArt.SCALE);
+        NpcNameTagArt.drawPanel(pose, buffer, w, h, 0xFF62D7FF, FIRST_Y, now, labels);
+        pose.popPose();
+    }
+
+    private static List<StyledLine> layoutStyled(TitleDoc doc, Font font) {
+        List<TitleDoc.CharStyle> chars = doc.perChar();
+        String text = doc.text;
+        List<StyledLine> lines = new ArrayList<>();
+        int pos = 0;
+        while (pos <= text.length()) {
+            int nl = text.indexOf('\n', pos);
+            int end = nl < 0 ? text.length() : nl;
+            layoutStyledParagraph(text, pos, end, chars, font, lines);
+            if (nl < 0) break;
+            pos = nl + 1;
+        }
+        return lines;
+    }
+
+    private static void layoutStyledParagraph(String text, int start, int end,
+                                               List<TitleDoc.CharStyle> chars, Font font,
+                                               List<StyledLine> lines) {
+        if (end <= start) return;
+        StyledLine line = new StyledLine();
+        float lineW = 0.0F;
+        int i = start;
+        while (i < end) {
+            boolean hadSpace = false;
+            TitleDoc.CharStyle spaceStyle = null;
+            while (i < end && Character.isWhitespace(text.charAt(i))) {
+                if (!hadSpace) spaceStyle = chars.get(i);
+                hadSpace = true;
+                i++;
+            }
+            if (i >= end) break;
+            int ws = i;
+            while (i < end && !Character.isWhitespace(text.charAt(i))) i++;
+            int we = i;
+            List<StyledPiece> word = new ArrayList<>();
+            float wordW = 0.0F;
+            float wordMax = 1.0F;
+            int p = ws;
+            while (p < we) {
+                int q = p + 1;
+                while (q < we && chars.get(q).sameAs(chars.get(p))) q++;
+                TitleDoc.CharStyle st = chars.get(p);
+                String s = text.substring(p, q);
+                float w = measure(font, s, st);
+                word.add(new StyledPiece(s, st, w));
+                wordW += w;
+                wordMax = Math.max(wordMax, st.size);
+                p = q;
+            }
+            StyledPiece space = hadSpace && spaceStyle != null
+                    ? new StyledPiece(" ", spaceStyle, measure(font, " ", spaceStyle)) : null;
+            float spaceW = space == null ? 0.0F : space.width;
+            if (!line.pieces.isEmpty() && lineW + spaceW + wordW > STYLED_MAX_WIDTH) {
+                lines.add(line);
+                line = new StyledLine();
+                lineW = 0.0F;
+                space = null;
+                spaceW = 0.0F;
+            }
+            if (space != null) {
+                appendPiece(line, space);
+                lineW += spaceW;
+            }
+            for (StyledPiece wp : word) {
+                appendPiece(line, wp);
+                lineW += wp.width;
+                line.maxSize = Math.max(line.maxSize, wp.style.size);
+            }
+            line.maxSize = Math.max(line.maxSize, wordMax);
+        }
+        if (!line.pieces.isEmpty()) lines.add(line);
+    }
+
+    private static void appendPiece(StyledLine line, StyledPiece piece) {
+        if (!line.pieces.isEmpty()) {
+            StyledPiece last = line.pieces.get(line.pieces.size() - 1);
+            if (last.style.sameAs(piece.style)) {
+                last.text += piece.text;
+                last.width += piece.width;
+                return;
+            }
+        }
+        line.pieces.add(new StyledPiece(piece.text, piece.style.copy(), piece.width));
+    }
+
+    private static float measure(Font font, String text, TitleDoc.CharStyle st) {
+        try {
+            Style style = TitleFonts.styleFor(st.font)
+                    .withBold(st.bold).withItalic(st.italic);
+            return font.width(Component.literal(text).withStyle(style)) * st.size;
+        } catch (Throwable ignored) {
+            return font.width(text) * st.size;
+        }
+    }
+
+    private static final class StyledLine {
+        final List<StyledPiece> pieces = new ArrayList<>();
+        float maxSize = 1.0F;
+    }
+
+    private static final class StyledPiece {
+        String text;
+        final TitleDoc.CharStyle style;
+        float width;
+
+        StyledPiece(String text, TitleDoc.CharStyle style, float width) {
+            this.text = text;
+            this.style = style;
+            this.width = width;
+        }
     }
 
     /** Parses heading markers ({@code #}, {@code ##}, {@code ###}) and wraps paragraphs into lines. */

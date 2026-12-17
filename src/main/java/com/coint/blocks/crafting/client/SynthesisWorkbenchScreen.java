@@ -83,8 +83,24 @@ public final class SynthesisWorkbenchScreen extends AbstractContainerScreen<Synt
             Slot hovered = slotUnderMouse(mouseX, mouseY);
             if (hovered != null) {
                 graphics.renderTooltip(this.font, hovered.getItem(), mouseX, mouseY);
+            } else if (isOverRecipesArrow(inverseX(mouseX), inverseY(mouseY))) {
+                graphics.renderTooltip(this.font,
+                        Component.translatable("coint_blocks.workbench.recipes"), mouseX, mouseY);
             }
         }
+    }
+
+    private int arrowBoxX() {
+        return this.leftPos + this.layout.resultX() - 11;
+    }
+
+    private int arrowBoxY() {
+        return this.topPos + this.layout.resultY() + 1;
+    }
+
+    private boolean isOverRecipesArrow(double mouseX, double mouseY) {
+        return mouseX >= arrowBoxX() && mouseX < arrowBoxX() + 10
+                && mouseY >= arrowBoxY() && mouseY < arrowBoxY() + 15;
     }
 
     private Slot slotUnderMouse(int mouseX, int mouseY) {
@@ -103,7 +119,13 @@ public final class SynthesisWorkbenchScreen extends AbstractContainerScreen<Synt
 
     @Override
     public boolean mouseClicked(double mouseX, double mouseY, int button) {
-        return super.mouseClicked(inverseX(mouseX), inverseY(mouseY), button);
+        double mx = inverseX(mouseX);
+        double my = inverseY(mouseY);
+        if (button == 0 && isOverRecipesArrow(mx, my)) {
+            com.coint.ui.emi.EmiClientHooks.openWorkbenchRecipes(this.menu.tier());
+            return true;
+        }
+        return super.mouseClicked(mx, my, button);
     }
 
     @Override
@@ -146,11 +168,17 @@ public final class SynthesisWorkbenchScreen extends AbstractContainerScreen<Synt
                     0.0F, 0.0F, 18, 18, 18, 18);
         }
 
+        boolean overArrow = isOverRecipesArrow(mouseX, mouseY);
+        if (overArrow) {
+            graphics.fill(arrowBoxX(), arrowBoxY(), arrowBoxX() + 10, arrowBoxY() + 15, 0x3362D7FF);
+            graphics.renderOutline(arrowBoxX(), arrowBoxY(), 10, 15, EDGE);
+        }
+        int arrowColor = overArrow ? 0xFFFFFFFF : ACCENT;
         int arrowX = x + this.layout.resultX() - 9;
         int arrowY = y + this.layout.resultY() + 4;
-        graphics.fill(arrowX, arrowY + 4, arrowX + 6, arrowY + 6, ACCENT);
-        graphics.fill(arrowX + 6, arrowY + 3, arrowX + 7, arrowY + 7, ACCENT);
-        graphics.fill(arrowX + 7, arrowY + 4, arrowX + 8, arrowY + 6, ACCENT);
+        graphics.fill(arrowX, arrowY + 4, arrowX + 6, arrowY + 6, arrowColor);
+        graphics.fill(arrowX + 6, arrowY + 3, arrowX + 7, arrowY + 7, arrowColor);
+        graphics.fill(arrowX + 7, arrowY + 4, arrowX + 8, arrowY + 6, arrowColor);
     }
 
     @Override
@@ -167,6 +195,7 @@ public final class SynthesisWorkbenchScreen extends AbstractContainerScreen<Synt
         graphics.drawString(this.font, Component.translatable("container.inventory"),
                 this.layout.inventoryX(), this.layout.inventoryY() - 10, MUTED, false);
         graphics.drawString(this.font, ">", this.layout.resultX() - 9,
-                this.layout.resultY() + 5, GOLD, false);
+                this.layout.resultY() + 5,
+                isOverRecipesArrow(mouseX, mouseY) ? 0xFFFFFFFF : GOLD, false);
     }
 }

@@ -158,6 +158,22 @@ public final class BpNetwork {
                 .encoder(com.coint.ui.branding.BrandingPacket::encode)
                 .decoder(com.coint.ui.branding.BrandingPacket::decode)
                 .consumerMainThread(com.coint.ui.branding.BrandingPacket::handle).add();
+        CHANNEL.messageBuilder(TitleEditPackets.RequestPacket.class, 43)
+                .encoder(TitleEditPackets.RequestPacket::encode)
+                .decoder(TitleEditPackets.RequestPacket::decode)
+                .consumerMainThread(TitleEditPackets.RequestPacket::handle).add();
+        CHANNEL.messageBuilder(TitleEditPackets.OpenPacket.class, 44)
+                .encoder(TitleEditPackets.OpenPacket::encode)
+                .decoder(TitleEditPackets.OpenPacket::decode)
+                .consumerMainThread(TitleEditPackets.OpenPacket::handle).add();
+        CHANNEL.messageBuilder(TitleEditPackets.SavePacket.class, 45)
+                .encoder(TitleEditPackets.SavePacket::encode)
+                .decoder(TitleEditPackets.SavePacket::decode)
+                .consumerMainThread(TitleEditPackets.SavePacket::handle).add();
+        CHANNEL.messageBuilder(TitleEditPackets.DeletePacket.class, 46)
+                .encoder(TitleEditPackets.DeletePacket::encode)
+                .decoder(TitleEditPackets.DeletePacket::decode)
+                .consumerMainThread(TitleEditPackets.DeletePacket::handle).add();
     }
 
     /** C2S helper: on a server without COINT UI packets are silently dropped. */

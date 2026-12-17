@@ -11,4 +11,13 @@ public final class EmiClientHooks {
             // EMI not present / not ready yet
         }
     }
+
+    /** Opens the EMI recipe category page for the workbench tier (9/11/13). */
+    public static void openWorkbenchRecipes(int tier) {
+        try {
+            WorkbenchEmiPlugin.openCategoryForTier(tier);
+        } catch (Throwable ignored) {
+            // EMI absent / not ready
+        }
+    }
 }

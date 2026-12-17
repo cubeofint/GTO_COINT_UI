@@ -159,6 +159,19 @@ public final class WorkbenchEmiPlugin implements EmiPlugin {
         }
     }
 
+    /** Opens the EMI recipe page for the matching workbench tier (9/11/13). */
+    public static void openCategoryForTier(int tier) {
+        EmiRecipeCategory cat = switch (tier) {
+            case 9 -> PHOTONIC;
+            case 11 -> SPACETIME;
+            case 13 -> CONTINUUM;
+            default -> null;
+        };
+        if (cat != null) {
+            dev.emi.emi.api.EmiApi.displayRecipeCategory(cat);
+        }
+    }
+
     /** True when the page belongs to one of the three Synthesis Horizon benches. */
     public static boolean isWorkbenchRecipe(EmiRecipe recipe) {        ResourceLocation id = recipe.getCategory().getId();
         return id.equals(PHOTONIC_ID) || id.equals(SPACETIME_ID) || id.equals(CONTINUUM_ID);

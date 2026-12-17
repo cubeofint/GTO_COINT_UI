@@ -47,5 +47,6 @@
   "coint_blocks.workbench_pattern.not_found": "Nothing found",
   "coint_blocks.workbench_pattern.selected": "Selected recipe: %s",
   "coint_blocks.workbench_pattern.hold_required": "Hold the Workbench Pattern in your hand",
+  "coint_blocks.workbench.recipes": "Recipes",
   "block.coint_blocks.electric_drill": "Electric Drill"
 }
