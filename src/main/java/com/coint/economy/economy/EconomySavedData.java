@@ -27,6 +27,20 @@ public final class EconomySavedData extends SavedData {
     private List<LedgerEntry> entries = new ArrayList<>();
     private long minted;
     private long burned;
+    // Keep the paid watermark in the same NBT snapshot as the balance. A repeated SQL
+    // snapshot after reconnect or crash can then credit only the as-yet unpaid delta.
+    private CompoundTag gatePayments = new CompoundTag();
+
+    public int creditGateTotal(UUID player, UUID run, int total) {
+        if (total < 0 || total > 11750) return -1;
+        String key = run + "/" + player;
+        int delta = total - gatePayments.getInt(key);
+        if (delta <= 0) return 0;
+        if (!GluonStore.credit(player, delta * GluonMath.UNITS_PER_GLUON, "Ремонт Параллакса " + run)) return -1;
+        gatePayments.putInt(key, total);
+        setDirty();
+        return delta;
+    }
 
     public static EconomySavedData get(MinecraftServer server) {
         return server.overworld().getDataStorage()
@@ -35,6 +49,7 @@ public final class EconomySavedData extends SavedData {
 
     public static EconomySavedData load(CompoundTag tag) {
         EconomySavedData data = new EconomySavedData();
+        data.gatePayments = tag.getCompound("gatePayments").copy();
 
         CompoundTag balanceTag = tag.getCompound("balances");
         for (String key : balanceTag.getAllKeys()) {
@@ -83,6 +98,7 @@ public final class EconomySavedData extends SavedData {
         burned = Ledger.burnedTotal();
 
         tag.putInt("dataVersion", VERSION);
+        tag.put("gatePayments", gatePayments.copy());
 
         CompoundTag balanceTag = new CompoundTag();
         for (Map.Entry<UUID, Long> e : balances.entrySet()) {

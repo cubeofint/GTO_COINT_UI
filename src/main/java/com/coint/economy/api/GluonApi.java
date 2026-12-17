@@ -42,6 +42,13 @@ public final class GluonApi {
         return GluonMath.UNITS_PER_GLUON;
     }
 
+    /** Cumulative whole gluons owed on this world for a seasonal repair, including podium bonuses. */
+    public static int creditGateTotal(UUID player, UUID run, int total) {
+        var server = ServerLifecycleHooks.getCurrentServer();
+        if (server == null || !server.isSameThread() || !com.coint.economy.economy.EconomyPersistence.loaded()) return -1;
+        return com.coint.economy.economy.EconomySavedData.get(server).creditGateTotal(player, run, total);
+    }
+
     /** Current balance of a player in internal units. */
     public static long balance(UUID playerId) {
         return GluonStore.balanceOf(playerId);
