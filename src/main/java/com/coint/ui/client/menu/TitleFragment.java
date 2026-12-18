@@ -204,7 +204,7 @@ public final class TitleFragment extends Fragment {
         at(canvas, reactorCaption, 1097, 803, 640, 36);
 
         MenuButton news = MenuButton.title(ctx, s, L10n.tr("coint_ui.menu.news"), VectorIcon.BELL,
-                null, () -> openExternal("https://cubeofinterest.ru/news"));
+                null, () -> openExternal("https://cubeofinterest.ru/news/gto-rassvet"));
         news.setTooltipText(L10n.tr("coint_ui.menu.news_hint"));
         at(canvas, news, 1285, LAST_ROW + 4, 264, ROW_H - 8);
     }

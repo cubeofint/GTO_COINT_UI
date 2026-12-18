@@ -618,7 +618,7 @@
   "coint_ui.menu.tagline": "Cube of Interest is more than a community",
   "coint_ui.menu.welcome": "Welcome, %s",
   "coint_ui.menu.news": "NEWS",
-  "coint_ui.menu.news_hint": "Updates and changes on the website",
+  "coint_ui.menu.news_hint": "Dawn · What's new in GregTech Odyssey",
   "coint_ui.menu.reactor.collecting": "Reactor  ·  Materials %s",
   "coint_ui.menu.reactor.paused": "Reactor  ·  Paused  ·  Materials %s",
   "coint_ui.menu.reactor.waiting": "Reactor  ·  Materials %s  ·  Awaiting launch",

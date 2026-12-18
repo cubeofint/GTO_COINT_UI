@@ -618,7 +618,7 @@
   "coint_ui.menu.tagline": "Куб интересов — больше, чем просто сообщество",
   "coint_ui.menu.welcome": "Привет, %s",
   "coint_ui.menu.news": "НОВОСТИ",
-  "coint_ui.menu.news_hint": "Обновления и изменения на сайте",
+  "coint_ui.menu.news_hint": "Рассвет · Что нового в GregTech Odyssey",
   "coint_ui.menu.reactor.collecting": "Реактор  ·  Материалы %s",
   "coint_ui.menu.reactor.paused": "Реактор  ·  Пауза  ·  Материалы %s",
   "coint_ui.menu.reactor.waiting": "Реактор  ·  Материалы %s  ·  Ожидание запуска",
