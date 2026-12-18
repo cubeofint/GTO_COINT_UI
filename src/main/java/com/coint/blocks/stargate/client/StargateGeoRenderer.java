@@ -50,8 +50,6 @@ public class StargateGeoRenderer extends GeoBlockRenderer<StargateMachineBlockEn
                                MultiBufferSource bufferSource, VertexConsumer buffer,
                                boolean isReRender, float partialTick, int packedLight,
                                int packedOverlay, float red, float green, float blue, float alpha) {
-        // Never draw the gate model inside GTOCore's preview dummy world (EMI page).
-        if (isPreviewWorld(animatable)) return;
         // Without shaders the BER can be called with a zero lightmap, turning the dark gate
         // texture pitch black. Draw it full-bright; shaders keep their own lighting anyway.
         super.actuallyRender(poseStack, animatable, model, renderType, bufferSource, buffer,
@@ -65,8 +63,9 @@ public class StargateGeoRenderer extends GeoBlockRenderer<StargateMachineBlockEn
                                   VertexConsumer buffer, boolean isReRender, float partialTick,
                                   int packedLight, int packedOverlay, float red, float green,
                                   float blue, float alpha) {
-        // Nothing is drawn until the multiblock is actually formed.
-        if (isPreviewWorld(animatable) || !animatable.isGateFormed()) return;
+        // Nothing is drawn until the multiblock is actually formed (the EMI preview dummy
+        // BE overrides isGateFormed() to switch the 3D model on/off with its own button).
+        if (!animatable.isGateFormed()) return;
         super.renderRecursively(poseStack, animatable, bone, renderType, bufferSource, buffer,
                 isReRender, partialTick, packedLight, packedOverlay, red, green, blue, alpha);
     }

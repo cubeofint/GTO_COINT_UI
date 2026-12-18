@@ -1,5 +1,6 @@
 package com.coint.ui.mixin;
 
+import com.coint.blocks.stargate.client.StargateClientHiding;
 import com.coint.economy.trade.ExchangerBlock;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -26,7 +27,8 @@ public class EmbeddiumHiddenCasingCull {
                                                     CallbackInfoReturnable<Boolean> cir) {
         try {
             BlockPos neighborPos = pos.relative(direction);
-            if (ExchangerBlock.isHiddenCasingVisual(level, neighborPos,
+            if (StargateClientHiding.isHidden(neighborPos)
+                    || ExchangerBlock.isHiddenCasingVisual(level, neighborPos,
                     level.getBlockState(neighborPos))) {
                 cir.setReturnValue(true);
             }

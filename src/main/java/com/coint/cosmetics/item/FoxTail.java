@@ -20,7 +20,7 @@ public class FoxTail extends CosmeticItemBase {
     private static final RawAnimation IDLE = RawAnimation.begin().thenLoop("idle");
 
     public FoxTail(Properties properties) {
-        super(properties);
+        super(properties, true); // donate cosmetic
     }
 
     @Override

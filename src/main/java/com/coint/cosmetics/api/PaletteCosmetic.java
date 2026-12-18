@@ -25,6 +25,19 @@ public interface PaletteCosmetic {
         return all.isEmpty() ? null : all.get(0);
     }
 
+    /** Menu label language key for the swatch row ("COLOR" by default, pets use "SEAT"). */
+    default String menuLabelKey() {
+        return "coint_cosmetics.menu.color";
+    }
+
+    /**
+     * Render the variants as labelled buttons instead of colour dots. Used by pets whose
+     * palette is a seat choice (Left shoulder / Head / Right shoulder).
+     */
+    default boolean variantsAsButtons() {
+        return false;
+    }
+
     /** Variant this legacy standalone item stands for, or {@code null} for the canonical item. */
     default String legacyVariantId() {
         return null;

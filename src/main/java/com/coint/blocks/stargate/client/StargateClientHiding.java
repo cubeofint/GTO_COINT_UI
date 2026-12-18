@@ -4,7 +4,6 @@ import com.coint.blocks.stargate.StargateRegistry;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.core.BlockPos;
-import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 
 import java.util.HashMap;
@@ -15,12 +14,12 @@ import java.util.Map;
  * Client-only memory of the blocks a formed Stargate hides.
  *
  * <p>The server never replaces any block: it only tells the client which cells are covered by the
- * animated gate. Every tick the invisible stand-ins are re-applied, so a stray block update (for
- * example the one produced when a structure check invalidates and re-forms the machine) can never
- * leave the real structure rendered on top of the model.</p>
+ * animated gate. Like the trading machine's hidden casings, the real blocks stay untouched in the
+ * client world; only their rendering is cancelled by the visual-hider mixins. That keeps WAILA /
+ * Jade names, collision and breaking intact while the GeckoLib gate model replaces the visuals.</p>
  */
 public final class StargateClientHiding {
-    /** Pos -> the real server-side state that must come back when the gate opens. */
+    /** Pos -> the real server-side state covered by the gate. */
     private static final Map<BlockPos, BlockState> HIDDEN = new HashMap<>();
     private static ClientLevel trackedLevel;
 
@@ -36,8 +35,9 @@ public final class StargateClientHiding {
             BlockPos pos = positions.get(i);
             BlockState real = i < states.size() ? states.get(i) : level.getBlockState(pos);
             if (real.isAir()) continue;
-            HIDDEN.put(pos, real);
-            applyShell(level, pos);
+            boolean changed = !HIDDEN.containsKey(pos);
+            HIDDEN.put(pos.immutable(), real);
+            if (changed) markSectionsDirty(level, pos);
         }
     }
 
@@ -45,39 +45,50 @@ public final class StargateClientHiding {
         ClientLevel level = level();
         HIDDEN.keySet().removeAll(positions);
         if (level == null) return;
-        for (int i = 0; i < positions.size(); i++) {
-            BlockPos pos = positions.get(i);
-            BlockState current = level.getBlockState(pos);
-            if (!current.is(StargateRegistry.SHELL.get()) && !current.isAir()) continue;
-            BlockState real = i < states.size() ? states.get(i) : Blocks.AIR.defaultBlockState();
-            level.setBlock(pos, real, 2);
+        for (BlockPos pos : positions) {
+            markSectionsDirty(level, pos);
         }
     }
 
-    /** True while this cell is covered by a formed gate (used to swallow right-clicks). */
+    /** True while this cell is covered by a formed gate (visual hiding + right-click guard). */
     public static boolean isHidden(BlockPos pos) {
-        return HIDDEN.containsKey(pos);
+        return pos != null && HIDDEN.containsKey(pos);
     }
 
-    /** Re-applies the stand-ins; anything that leaked through a block update is hidden again. */
+    /** Re-applies the visual hiding after a world change; real blocks never need restoring. */
     public static void tick() {
         ClientLevel level = level();
         if (level != trackedLevel) {
             HIDDEN.clear();
             trackedLevel = level;
         }
-        if (level == null || HIDDEN.isEmpty()) return;
-        for (BlockPos pos : HIDDEN.keySet()) {
-            BlockState current = level.getBlockState(pos);
-            if (current.isAir() || current.is(StargateRegistry.SHELL.get())) continue;
-            applyShell(level, pos);
-        }
     }
 
-    private static void applyShell(ClientLevel level, BlockPos pos) {
-        if (!level.getBlockState(pos).is(StargateRegistry.SHELL.get())) {
-            level.setBlock(pos, StargateRegistry.SHELL.get().defaultBlockState(), 2);
+    private static void markSectionsDirty(ClientLevel level, BlockPos pos) {
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.levelRenderer == null) return;
+        int minX = (pos.getX() - 1) >> 4;
+        int maxX = (pos.getX() + 1) >> 4;
+        int minY = Math.max(level.getMinBuildHeight(), pos.getY() - 1) >> 4;
+        int maxY = Math.min(level.getMaxBuildHeight() - 1, pos.getY() + 1) >> 4;
+        int minZ = (pos.getZ() - 1) >> 4;
+        int maxZ = (pos.getZ() + 1) >> 4;
+        for (int sx = minX; sx <= maxX; sx++) {
+            for (int sy = minY; sy <= maxY; sy++) {
+                for (int sz = minZ; sz <= maxZ; sz++) {
+                    mc.levelRenderer.setSectionDirty(sx, sy, sz);
+                }
+            }
         }
+        lastLevel(level);
+    }
+
+    private static void lastLevel(ClientLevel level) {
+        trackedLevel = level;
+    }
+
+    private static boolean isShell(BlockState state) {
+        return state != null && state.is(StargateRegistry.SHELL.get());
     }
 
     private static ClientLevel level() {

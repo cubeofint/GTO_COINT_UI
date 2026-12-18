@@ -40,7 +40,8 @@ public final class StargateClientEvents {
     @SubscribeEvent
     public static void onRightClickBlock(PlayerInteractEvent.RightClickBlock event) {
         if (!event.getLevel().isClientSide) return;
-        if (event.getLevel().getBlockState(event.getPos()).is(StargateRegistry.SHELL.get())) {
+        if (StargateClientHiding.isHidden(event.getPos())
+                || event.getLevel().getBlockState(event.getPos()).is(StargateRegistry.SHELL.get())) {
             event.setCanceled(true);
             event.setUseBlock(Event.Result.DENY);
             event.setUseItem(Event.Result.DENY);
@@ -55,7 +56,8 @@ public final class StargateClientEvents {
         Minecraft mc = Minecraft.getInstance();
         if (mc.level == null) return;
         if (mc.hitResult instanceof BlockHitResult hit
-                && mc.level.getBlockState(hit.getBlockPos()).is(StargateRegistry.SHELL.get())) {
+                && (StargateClientHiding.isHidden(hit.getBlockPos())
+                || mc.level.getBlockState(hit.getBlockPos()).is(StargateRegistry.SHELL.get()))) {
             event.setCanceled(true);
             event.setSwingHand(false);
         }

@@ -4,6 +4,7 @@ import com.coint.cosmetics.api.CosmeticItem;
 import com.coint.cosmetics.item.ChrisAntlers;
 import com.coint.cosmetics.item.CointThermovisor;
 import com.coint.cosmetics.item.CointVisor;
+import com.coint.cosmetics.item.Drakosha;
 import com.coint.cosmetics.item.DroneBackpack;
 import com.coint.cosmetics.item.FoxEars;
 import com.coint.cosmetics.item.FoxTail;
@@ -75,6 +76,9 @@ public final class CosmeticMod {
 
     public static final RegistryObject<Item> WINTER_FOX = ITEMS.register("winter_fox",
             () -> new WinterFox(new Item.Properties().stacksTo(1)));
+
+    public static final RegistryObject<Item> DRAKOSHA = ITEMS.register("drakosha",
+            () -> new Drakosha(new Item.Properties().stacksTo(1)));
 
     public static final RegistryObject<Item> FOX_EARS = ITEMS.register("fox_ears",
             () -> new FoxEars(new Item.Properties().stacksTo(1)));

@@ -118,7 +118,32 @@ public final class WorkbenchEmiPlugin implements EmiPlugin {
             boolean inValues = com.gregtechceu.gtceu.api.registry.GTRegistries.MACHINES
                     .values().contains(gate);
             int shapes = gate.getMatchingShapes().size();
-            registry.addRecipe(new com.gregtechceu.gtceu.integration.emi.multipage.MultiblockInfoEmiRecipe(gate));
+            // This plugin is appended last to EMI's plugin list (EmiAgnosPluginsMixin), so the
+            // GTCEu / GTOCore generated Stargate preview pages are already registered. Remove
+            // every existing Stargate multiblock page so only our custom 3D-toggle page remains.
+            var gateItem = gate.asItem();
+            registry.removeRecipes(recipe -> {
+                if (recipe == null) return false;
+                try {
+                    if (recipe instanceof com.coint.blocks.stargate.client.StargateEmiRecipe) {
+                        return true;
+                    }
+                    var id = recipe.getId();
+                    if (id != null && "coint_recipes".equals(id.getNamespace())
+                            && id.getPath().contains("stargate")) {
+                        return true;
+                    }
+                    for (var stack : recipe.getOutputs()) {
+                        if (stack != null && stack.getItemStack().getItem() == gateItem) {
+                            return true;
+                        }
+                    }
+                } catch (Throwable ignored) {
+                    // foreign recipe implementation: leave it alone
+                }
+                return false;
+            });
+            registry.addRecipe(new com.coint.blocks.stargate.client.StargateEmiRecipe());
             com.coint.blocks.stargate.StargateRegistration.debug(
                     "emi stargate added inValues=" + inValues + " shapes=" + shapes);
         } catch (Throwable t) {

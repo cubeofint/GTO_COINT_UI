@@ -4,6 +4,9 @@ import com.coint.cosmetics.CosmeticMod;
 import com.coint.cosmetics.api.CosmeticAccess;
 import com.coint.cosmetics.api.CosmeticItem;
 import com.coint.cosmetics.api.CosmeticOwnership;
+import com.coint.cosmetics.api.CosmeticPlacement;
+import com.coint.cosmetics.api.CosmeticPlacementKey;
+import com.coint.cosmetics.api.PaletteCosmetic;
 import com.coint.cosmetics.network.CosmeticNetwork;
 import com.coint.cosmetics.network.S2CTuneCosmeticPacket;
 import com.coint.cosmetics.slot.CosmeticSlots;
@@ -69,8 +72,8 @@ public final class CosmeticCommands {
                                         EntityArgument.getPlayer(ctx, "player")))))
                 .then(Commands.literal("tune")
                         .requires(CosmeticCommands::canDebug)
-                        .then(Commands.argument("item", StringArgumentType.word())
-                                .suggests(CosmeticCommands::suggestItems)
+                        .then(Commands.argument("item", StringArgumentType.string())
+                                .suggests(CosmeticCommands::suggestTuneKeys)
                                 .executes(ctx -> tune(ctx, ""))
                                 .then(Commands.argument("values", StringArgumentType.greedyString())
                                         .executes(ctx -> tune(ctx,
@@ -90,8 +93,8 @@ public final class CosmeticCommands {
                                     CosmeticNetwork.requestConfirm(player);
                                     return 1;
                                 }))
-                        .then(Commands.argument("item", StringArgumentType.word())
-                                .suggests(CosmeticCommands::suggestItems)
+                        .then(Commands.argument("item", StringArgumentType.string())
+                                .suggests(CosmeticCommands::suggestTuneKeys)
                                 .executes(ctx -> tune(ctx, ""))
                                 .then(Commands.argument("values", StringArgumentType.greedyString())
                                         .executes(ctx -> tune(ctx,
@@ -281,28 +284,71 @@ public final class CosmeticCommands {
         if (player == null) {
             return 0;
         }
-        String itemId = StringArgumentType.getString(ctx, "item");
-        if (CosmeticMod.getCosmeticById(itemId).isEmpty()) {
+        String rawKey = StringArgumentType.getString(ctx, "item");
+        String itemId = CosmeticPlacementKey.itemId(rawKey);
+        String variantId = CosmeticPlacementKey.variantId(rawKey);
+        Item item = CosmeticMod.getCosmeticById(itemId).orElse(null);
+        if (item == null) {
             player.displayClientMessage(Component.literal("[XYZ] Unknown cosmetic: " + itemId)
+                    .withStyle(ChatFormatting.RED), false);
+            return 0;
+        }
+
+        // Palette cosmetics (pet seats: head / left / right) tune a specific variant; the plain
+        // item id targets the default variant (right shoulder for pets) and keeps old keys working.
+        String key = itemId;
+        CosmeticPlacement base = CosmeticItem.class.isInstance(item)
+                ? ((CosmeticItem) item).placement() : CosmeticPlacement.NONE;
+        if (item instanceof PaletteCosmetic palette) {
+            if (variantId.isEmpty()) {
+                PaletteCosmetic.Variant def = palette.defaultVariant();
+                variantId = def == null ? "" : def.id();
+            } else {
+                boolean found = false;
+                for (PaletteCosmetic.Variant variant : palette.palette()) {
+                    if (variant.id().equals(variantId)) {
+                        found = true;
+                        break;
+                    }
+                }
+                if (!found) {
+                    StringBuilder options = new StringBuilder();
+                    for (PaletteCosmetic.Variant variant : palette.palette()) {
+                        if (options.length() > 0) options.append(", ");
+                        options.append(variant.id());
+                    }
+                    player.displayClientMessage(Component.literal("[XYZ] Unknown variant '"
+                                    + variantId + "' for " + itemId + " (use: " + options + ")")
+                            .withStyle(ChatFormatting.RED), false);
+                    return 0;
+                }
+            }
+            if (!variantId.isEmpty()) {
+                key = CosmeticPlacementKey.of(itemId, variantId);
+                base = ((CosmeticItem) item).placementForVariant(variantId);
+            }
+        } else if (!variantId.isEmpty()) {
+            player.displayClientMessage(Component.literal("[XYZ] " + itemId
+                            + " has no variants; use /coint cos debug " + itemId + " ...")
                     .withStyle(ChatFormatting.RED), false);
             return 0;
         }
 
         String values = rawValues == null ? "" : rawValues.trim();
         if (values.equalsIgnoreCase("clear")) {
-            CosmeticNetwork.sendTune(player, new S2CTuneCosmeticPacket(itemId, true, 0, 0, 0, 0));
+            CosmeticNetwork.sendTune(player, new S2CTuneCosmeticPacket(key, true, 0, 0, 0, 0));
             return 1;
         }
 
         if (values.isEmpty()) {
-            CosmeticNetwork.sendTune(player, new S2CTuneCosmeticPacket(itemId, false, 0, 0, 0, 0));
+            CosmeticNetwork.sendTune(player, new S2CTuneCosmeticPacket(key, false, 0, 0, 0, 0));
             return 1;
         }
 
         String[] parts = values.split("\\s+");
         if (parts.length < 3 || parts.length > 4) {
             player.displayClientMessage(Component.literal(
-                    "[XYZ] Usage: /cointcosmetics debug <item> [x y z [scale] | clear]")
+                            "[XYZ] Usage: /coint cos debug <item>[@seat] [x y z [scale] | clear]")
                     .withStyle(ChatFormatting.RED), false);
             return 0;
         }
@@ -310,14 +356,31 @@ public final class CosmeticCommands {
             float x = Float.parseFloat(parts[0]);
             float y = Float.parseFloat(parts[1]);
             float z = Float.parseFloat(parts[2]);
-            float scale = parts.length == 4 ? Float.parseFloat(parts[3]) : 1.0F;
-            CosmeticNetwork.sendTune(player, new S2CTuneCosmeticPacket(itemId, false, x, y, z, scale));
+            float scale = parts.length == 4 ? Float.parseFloat(parts[3]) : base.scale();
+            CosmeticNetwork.sendTune(player, new S2CTuneCosmeticPacket(key, false, x, y, z, scale));
             return 1;
         } catch (NumberFormatException e) {
             player.displayClientMessage(Component.literal("[XYZ] Numbers expected: x y z [scale]")
                     .withStyle(ChatFormatting.RED), false);
             return 0;
         }
+    }
+
+    /** Suggestions for the debug tuner: plain ids plus item@variant keys for palette cosmetics. */
+    private static CompletableFuture<Suggestions> suggestTuneKeys(CommandContext<CommandSourceStack> ctx,
+                                                                   SuggestionsBuilder builder) {
+        List<String> keys = new ArrayList<>();
+        for (Item item : CosmeticMod.allCosmetics()) {
+            String id = ForgeRegistries.ITEMS.getKey(item).getPath();
+            keys.add(id);
+            if (item instanceof PaletteCosmetic palette) {
+                for (PaletteCosmetic.Variant variant : palette.palette()) {
+                    keys.add(CosmeticPlacementKey.of(id, variant.id()));
+                }
+            }
+        }
+        keys.sort(String::compareTo);
+        return SharedSuggestionProvider.suggest(keys, builder);
     }
 
     private static CompletableFuture<Suggestions> suggestItems(CommandContext<CommandSourceStack> ctx,

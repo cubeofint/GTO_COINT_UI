@@ -1,5 +1,6 @@
 package com.coint.ui.mixin;
 
+import com.coint.blocks.stargate.client.StargateClientHiding;
 import com.coint.economy.trade.ExchangerBlock;
 import me.jellysquid.mods.sodium.client.render.chunk.compile.ChunkBuildBuffers;
 import me.jellysquid.mods.sodium.client.render.chunk.compile.pipeline.BlockRenderContext;
@@ -25,8 +26,8 @@ public class EmbeddiumCasingVisualHider {
                                                CallbackInfo ci) {
         try {
             if (context != null
-                    && ExchangerBlock.isHiddenCasingVisual(context.localSlice(),
-                    context.pos(), context.state())) {
+                    && (ExchangerBlock.isHiddenCasingVisual(context.localSlice(),
+                    context.pos(), context.state()) || StargateClientHiding.isHidden(context.pos()))) {
                 ci.cancel();
             }
         } catch (Throwable ignored) {

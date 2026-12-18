@@ -136,10 +136,15 @@ public class ExchangerBlock extends BaseEntityBlock {
         return (lvl, pos, st, be) -> {
             if (!(be instanceof ExchangerBlockEntity console)) return;
             long time = lvl.getGameTime();
-            if ((time & 7L) == 0L) {
+            // Integrity is already re-checked immediately on neighbour changes / placement, so
+            // the periodic safety check can run once every 2 seconds instead of every 8 ticks.
+            // syncDisplay is also staggered to once per second (the old `(time & 19) == 0`
+            // bitmask fired every 8 ticks together with the integrity check and scanned ME
+            // storage / sent block updates too often).
+            if (time % 40L == 20L) {
                 refreshFormed(lvl, pos, lvl.getBlockState(pos));
             }
-            if ((time & 19L) == 0L) {
+            if (time % 20L == 0L) {
                 console.syncDisplay();
             }
         };

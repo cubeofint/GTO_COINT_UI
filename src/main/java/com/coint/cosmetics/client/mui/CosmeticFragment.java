@@ -3,6 +3,7 @@ package com.coint.cosmetics.client.mui;
 import com.coint.cosmetics.CosmeticMod;
 import com.coint.cosmetics.api.CosmeticCategory;
 import com.coint.cosmetics.api.CosmeticItem;
+import com.coint.cosmetics.api.CosmeticPlacementKey;
 import com.coint.cosmetics.api.CosmeticRarity;
 import com.coint.cosmetics.api.CosmeticVariants;
 import com.coint.cosmetics.api.PaletteCosmetic;
@@ -86,7 +87,7 @@ public final class CosmeticFragment extends Fragment {
     /** Cosmetics that have their own product page in the shop; key = registry path. */
     private static final Set<String> SHOP_ITEMS = Set.of(
             "coint_thermovisor", "coint_visor", "drone_backpack", "winter_wings",
-            "robot_valera", "snow_aura", "winter_fox");
+            "robot_valera", "snow_aura", "winter_fox", "drakosha");
 
     private final MuiModApi.OnWindowResizeListener resizeListener =
             (width, height, oldWidth, oldHeight) -> {
@@ -445,6 +446,9 @@ public final class CosmeticFragment extends Fragment {
             image.setImageDrawable(art);
             image.setScaleType(ImageView.ScaleType.FIT_CENTER);
             card.addView(image, at(CARD_W - 20F, CARD_H - 46F, 10F, 6F));
+            if (isDonate(item)) {
+                card.addView(new CardSparklesView(ctx), at(CARD_W - 20F, CARD_H - 46F, 10F, 6F));
+            }
         }
 
         boolean canUse = canUse(item);
@@ -462,6 +466,11 @@ public final class CosmeticFragment extends Fragment {
             addBadge(card, "card_lock");
         }
         return card;
+    }
+
+    /** Donate cosmetics get the golden-glow card art and code-animated sparkles. */
+    private static boolean isDonate(Item item) {
+        return item instanceof CosmeticItem cosmetic && cosmetic.rarity() == CosmeticRarity.DONATE;
     }
 
     private void addBadge(AbsoluteLayout card, String icon) {
@@ -501,6 +510,9 @@ public final class CosmeticFragment extends Fragment {
             artView.setImageDrawable(art);
             artView.setScaleType(ImageView.ScaleType.FIT_CENTER);
             detail.addView(artView, at(76F, 76F, 16F, 14F));
+            if (isDonate(selected)) {
+                detail.addView(new CardSparklesView(ctx), at(76F, 76F, 16F, 14F));
+            }
             hoverTargets.add(artView);
         }
 
@@ -526,29 +538,61 @@ public final class CosmeticFragment extends Fragment {
         // cosmetic slot. Keeps the row spanning the full card instead of leaving a dead half.
         float rightEdge = CARD_W * 3 + CARD_GAP * 2 - 16F;
         if (selected instanceof PaletteCosmetic palette && palette.palette().size() > 1) {
-            int count = palette.palette().size();
-            float dotsW = count * 28F - 6F;
-            float dotX = rightEdge - dotsW;
-            float labelX = dotX - 54F;
-            detail.addView(CosmeticsDesign.text(ctx, tr("coint_cosmetics.menu.color"), 13F * s,
-                    CosmeticsDesign.MUTED, CosmeticsDesign.alumni()), at(44F, 26F, labelX, 54F));
             String current = previewVariantId();
-            float x = dotX;
-            for (PaletteCosmetic.Variant variant : palette.palette()) {
-                boolean active = variant.id().equals(current);
-                View dot = new View(ctx);
-                GradientDrawable dotBg = CosmeticsDesign.solid(variant.swatch(), d(11F));
-                dotBg.setStroke(Math.max(1, d(active ? 3F : 2F)),
-                        active ? CosmeticsDesign.WHITE : CosmeticsDesign.CARD_EDGE);
-                dot.setBackground(dotBg);
-                dot.setClickable(true);
-                dot.setOnClickListener(v -> {
-                    click();
-                    chooseVariant(palette, variant);
-                });
-                detail.addView(dot, at(22F, 22F, x, 56F));
-                hoverTargets.add(dot);
-                x += 28F;
+            if (palette.variantsAsButtons()) {
+                // Seat selector (pets): text buttons "Левое плечо | Голова | Правое плечо"
+                // instead of colour dots; the label stays on one line.
+                float labelX = 192F;
+                float labelW = 54F;
+                TextView seatLabel = CosmeticsDesign.text(ctx, tr(palette.menuLabelKey()),
+                        13F * s, CosmeticsDesign.MUTED, CosmeticsDesign.alumni());
+                seatLabel.setSingleLine(true);
+                seatLabel.setGravity(Gravity.CENTER_VERTICAL);
+                detail.addView(seatLabel, at(labelW, 28F, labelX, 54F));
+
+                int count = palette.palette().size();
+                float gap = 6F;
+                float btnX = labelX + labelW + 8F;
+                float btnW = (rightEdge - btnX - gap * (count - 1)) / count;
+                float x = btnX;
+                for (PaletteCosmetic.Variant variant : palette.palette()) {
+                    boolean active = variant.id().equals(current);
+                    AbsoluteLayout chip = seatButton(tr(variant.nameKey()), btnW, 28F, active);
+                    chip.setOnClickListener(v -> {
+                        click();
+                        chooseVariant(palette, variant);
+                    });
+                    detail.addView(chip, at(btnW, 28F, x, 54F));
+                    hoverTargets.add(chip);
+                    x += btnW + gap;
+                }
+            } else {
+                int count = palette.palette().size();
+                float dotsW = count * 28F - 6F;
+                float dotX = rightEdge - dotsW;
+                float labelX = dotX - 54F;
+                TextView colorLabel = CosmeticsDesign.text(ctx, tr(palette.menuLabelKey()),
+                        13F * s, CosmeticsDesign.MUTED, CosmeticsDesign.alumni());
+                colorLabel.setSingleLine(true);
+                detail.addView(colorLabel, at(46F, 26F, labelX, 54F));
+                float x = dotX;
+                for (PaletteCosmetic.Variant variant : palette.palette()) {
+                    boolean active = variant.id().equals(current);
+                    View dot = new View(ctx);
+                    GradientDrawable dotBg = CosmeticsDesign.solid(variant.swatch(), d(11F));
+                    dotBg.setStroke(Math.max(1, d(active ? 3F : 2F)),
+                            active ? CosmeticsDesign.WHITE : CosmeticsDesign.CARD_EDGE);
+                    dot.setBackground(dotBg);
+                    dot.setClickable(true);
+                    dot.setTooltipText(tr(variant.nameKey()));
+                    dot.setOnClickListener(v -> {
+                        click();
+                        chooseVariant(palette, variant);
+                    });
+                    detail.addView(dot, at(22F, 22F, x, 56F));
+                    hoverTargets.add(dot);
+                    x += 28F;
+                }
             }
         } else if (selected instanceof CosmeticItem cosmetic) {
             TextView slot = CosmeticsDesign.text(ctx,
@@ -754,6 +798,25 @@ public final class CosmeticFragment extends Fragment {
         return view;
     }
 
+    /** Compact labelled seat chip (pet palette): active uses the tab accent fill. */
+    private AbsoluteLayout seatButton(String label, float width, float height, boolean active) {
+        AbsoluteLayout view = new AbsoluteLayout(ctx);
+        GradientDrawable bg = CosmeticsDesign.solid(
+                active ? CosmeticsDesign.TAB_ACTIVE : CosmeticsDesign.BUTTON_FILL, d(9F));
+        int edge = active ? CosmeticsDesign.TAB_ACTIVE : CosmeticsDesign.BUTTON_EDGE;
+        bg.setStroke(Math.max(1, d(2F)), edge);
+        view.setBackground(bg);
+        TextView text = CosmeticsDesign.text(ctx, label, 13F * s,
+                active ? CosmeticsDesign.WHITE : CosmeticsDesign.MUTED,
+                active ? CosmeticsDesign.alumniBold() : CosmeticsDesign.alumni());
+        text.setSingleLine(true);
+        text.setGravity(Gravity.CENTER);
+        view.addView(text, at(width, height, 0F, 0F));
+        hoverBorder(view, bg, edge,
+                active ? CosmeticsDesign.TAB_ACTIVE_HOVER_EDGE : CosmeticsDesign.HOVER_EDGE, 2F, 2F);
+        return view;
+    }
+
     /** Selected state (active chip / toggle): solid #175CFF, hover only lightens the border. */
     private AbsoluteLayout accentButton(String label, float width, float height) {
         AbsoluteLayout view = new AbsoluteLayout(ctx);
@@ -933,24 +996,39 @@ public final class CosmeticFragment extends Fragment {
         if (this.tuneCoords == null || selected == null) {
             return;
         }
-        var p = com.coint.cosmetics.client.ClientOffsetOverrides.current(itemId(selected));
+        var p = com.coint.cosmetics.client.ClientOffsetOverrides.current(tuneKey(selected));
         this.tuneCoords.setText(String.format(Locale.ROOT, "x %.3f   y %.3f   z %.3f",
                 p.offsetX(), p.offsetY(), p.offsetZ()));
     }
 
-    /** Keeps the gizmo pointed at the selected item; only visible in tuner mode. */
+    /** Placement key for the selected item, including the active variant for palette pets. */
+    private String tuneKey(Item item) {
+        String id = itemId(item);
+        if (item instanceof PaletteCosmetic palette) {
+            String variant = previewVariantId();
+            if (variant.isEmpty()) {
+                PaletteCosmetic.Variant def = palette.defaultVariant();
+                variant = def == null ? "" : def.id();
+            }
+            return CosmeticPlacementKey.of(id, variant);
+        }
+        return id;
+    }
+
+    /** Keeps the gizmo pointed at the selected item (and active seat); visible in tuner mode. */
     private void syncTune() {
         if (selected == null) {
             return;
         }
         String id = itemId(selected);
+        String key = tuneKey(selected);
         if (tuneMode) {
-            com.coint.cosmetics.client.ClientOffsetOverrides.debugItem = id;
+            com.coint.cosmetics.client.ClientOffsetOverrides.debugItem = key;
         }
-        boolean show = tuneMode
-                || id.equals(com.coint.cosmetics.client.ClientOffsetOverrides.debugItem);
+        String debug = com.coint.cosmetics.client.ClientOffsetOverrides.debugItem;
+        boolean show = tuneMode || key.equals(debug) || id.equals(debug);
         if (gizmo != null) {
-            gizmo.setItem(id);
+            gizmo.setItem(key);
             gizmo.setVisibility(show ? View.VISIBLE : View.GONE);
         }
     }
@@ -998,6 +1076,8 @@ public final class CosmeticFragment extends Fragment {
             CosmeticNetwork.sendSelectCosmeticFromClient(new C2SSelectCosmeticPacket(id, variant.id()));
         }
         buildDetail();
+        syncTune();
+        updateTuneCoords();
     }
 
     /** Palette variant currently shown in the preview (empty string = default). */

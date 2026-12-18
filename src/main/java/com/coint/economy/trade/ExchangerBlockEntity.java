@@ -964,8 +964,7 @@ public class ExchangerBlockEntity extends BlockEntity implements IInWorldGridNod
 
     @Override
     public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
-        controllers.add(new AnimationController<>(this, "work", 0,
-                state -> state.setAndContinue(WORK)));
+        // Animation disabled for performance: the terminal is rendered in its static pose only.
     }
 
     @Override

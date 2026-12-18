@@ -54,4 +54,12 @@ public interface CosmeticItem extends Cosmetic, GeoItem {
     default float guiScale() {
         return 2.5F;
     }
+
+    /**
+     * Placement for a specific palette variant id (for example a pet seat: {@code head},
+     * {@code left}, {@code right}). Non-variant cosmetics just use {@link #placement()}.
+     */
+    default CosmeticPlacement placementForVariant(String variantId) {
+        return placement();
+    }
 }

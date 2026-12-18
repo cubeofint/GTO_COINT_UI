@@ -21,7 +21,7 @@ public class ValkyrieWings extends CosmeticItemBase {
             RawAnimation.begin().thenLoop("animation.valkyrie_wings.idle");
 
     public ValkyrieWings(Properties properties) {
-        super(properties);
+        super(properties, true); // donate cosmetic
     }
 
     @Override

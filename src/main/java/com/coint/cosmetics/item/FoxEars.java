@@ -20,7 +20,7 @@ public class FoxEars extends CosmeticItemBase {
     private static final RawAnimation IDLE = RawAnimation.begin().thenLoop("idle");
 
     public FoxEars(Properties properties) {
-        super(properties);
+        super(properties, true); // donate cosmetic
     }
 
     @Override

@@ -3,9 +3,13 @@ package com.coint.cosmetics.client.renderer;
 import com.coint.cosmetics.api.CosmeticAnchor;
 import com.coint.cosmetics.api.CosmeticItem;
 import com.coint.cosmetics.api.CosmeticPlacement;
+import com.coint.cosmetics.api.CosmeticPlacementKey;
+import com.coint.cosmetics.api.CosmeticVariants;
 import com.coint.cosmetics.api.CosmeticCategory;
+import com.coint.cosmetics.api.PaletteCosmetic;
 import com.coint.cosmetics.client.ClientCosmeticCache;
 import com.coint.cosmetics.client.ClientOffsetOverrides;
+import com.coint.cosmetics.client.PaletteVariantContext;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import net.minecraft.client.model.PlayerModel;
@@ -59,7 +63,8 @@ public class CosmeticLayer extends RenderLayer<AbstractClientPlayer, PlayerModel
         }
 
         for (Map.Entry<CosmeticCategory, ItemStack> entry : toRender.entrySet()) {
-            if (!(entry.getValue().getItem() instanceof CosmeticItem cosmetic)) {
+            ItemStack stack = entry.getValue();
+            if (!(stack.getItem() instanceof CosmeticItem cosmetic)) {
                 continue;
             }
             CosmeticRenderer renderer = CosmeticRenderers.get(entry.getKey());
@@ -67,11 +72,18 @@ public class CosmeticLayer extends RenderLayer<AbstractClientPlayer, PlayerModel
                 continue;
             }
 
-            CosmeticPlacement placement = cosmetic.placement();
             String cosmeticId = net.minecraftforge.registries.ForgeRegistries.ITEMS
-                    .getKey(entry.getValue().getItem()).getPath();
-            placement = com.coint.cosmetics.client.ClientPlacementSync.apply(cosmeticId, placement);
-            placement = ClientOffsetOverrides.apply(cosmeticId, placement);            poseStack.pushPose();
+                    .getKey(stack.getItem()).getPath();
+            // Palette variants also drive placement (pet seats: head / left / right). Resolve
+            // the active variant once from the worn stack so the tuned override key matches it.
+            PaletteCosmetic.Variant variant = cosmetic instanceof PaletteCosmetic palette
+                    ? CosmeticVariants.variantOfStack(stack, palette) : null;
+            String variantId = variant == null ? null : variant.id();
+            String placementKey = CosmeticPlacementKey.of(cosmeticId, variantId);
+            CosmeticPlacement placement = cosmetic.placementForVariant(variantId);
+            placement = com.coint.cosmetics.client.ClientPlacementSync.apply(placementKey, placement);
+            placement = ClientOffsetOverrides.apply(placementKey, placement);
+            poseStack.pushPose();
             switch (placement.anchor()) {
                 case HEAD -> getParentModel().head.translateAndRotate(poseStack);
                 case BODY -> getParentModel().body.translateAndRotate(poseStack);
@@ -82,7 +94,7 @@ public class CosmeticLayer extends RenderLayer<AbstractClientPlayer, PlayerModel
             // Gizmo at the anchor (neck/origin), not at the offset point: the geo vertices sit far
             // from their origin, so the raw placement origin lands near the player's feet.
             // Menu preview only - the axes must never leak into the world render.
-            if (cosmeticId.equals(ClientOffsetOverrides.debugItem)
+            if (placementKey.equals(ClientOffsetOverrides.debugItem)
                     && com.coint.cosmetics.api.CosmeticPreviewState.PREVIEWING) {
                 drawAxes(poseStack, bufferSource);
             }
@@ -93,7 +105,7 @@ public class CosmeticLayer extends RenderLayer<AbstractClientPlayer, PlayerModel
             float followLag = cosmetic.followLag();
             if (followLag > 0.0F) {
                 float targetYaw = Mth.rotLerp(partialTick, player.yBodyRotO, player.yBodyRot);
-                float laggedYaw = PetYawLag.smooth(player.getUUID(), cosmeticId, targetYaw, followLag);
+                float laggedYaw = PetYawLag.smooth(player.getUUID(), placementKey, targetYaw, followLag);
                 float swing = Mth.wrapDegrees(laggedYaw - targetYaw);
                 if (swing != 0.0F) {
                     poseStack.mulPose(Axis.YP.rotationDegrees(swing));
@@ -120,12 +132,10 @@ public class CosmeticLayer extends RenderLayer<AbstractClientPlayer, PlayerModel
 
             // Palette variants live on the stack, not on the shared item instance: publish the
             // variant for the duration of this render so the GeckoLib model picks the texture.
-            if (cosmetic instanceof com.coint.cosmetics.api.PaletteCosmetic palette) {
-                com.coint.cosmetics.api.PaletteCosmetic.Variant variant =
-                        com.coint.cosmetics.api.CosmeticVariants.variantOfStack(entry.getValue(), palette);
-                com.coint.cosmetics.client.PaletteVariantContext.set(variant == null ? null : variant.id());
+            if (variant != null) {
+                PaletteVariantContext.set(variant.id());
             } else {
-                com.coint.cosmetics.client.PaletteVariantContext.clear();
+                PaletteVariantContext.clear();
             }
 
             // Defensive: a broken/unloaded model (common in large modpacks) must not crash the game.
@@ -135,7 +145,7 @@ public class CosmeticLayer extends RenderLayer<AbstractClientPlayer, PlayerModel
                 warnOnce("Failed to render cosmetic " + entry.getKey().id()
                         + " (" + cosmetic.getClass().getSimpleName() + "): " + t);
             } finally {
-                com.coint.cosmetics.client.PaletteVariantContext.clear();
+                PaletteVariantContext.clear();
             }
             poseStack.popPose();
         }

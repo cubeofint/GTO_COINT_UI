@@ -27,7 +27,7 @@ public final class CosmeticTextures {
             "medal_trainee", "medal_admin_v2", "medal_moderator_v2", "medal_helper_v2",
             "medal_curator_v2", "medal_glmod_v2", "snow_aura", "winter_wings",
             "winter_wings_krasnoe_i_beloe", "winter_wings_black_and_teal", "valkyrie_wings",
-            "coint_visor", "coint_thermovisor", "winter_fox", "fox_ears", "fox_tail",
+            "coint_visor", "coint_thermovisor", "winter_fox", "drakosha", "fox_ears", "fox_tail",
             "white_winter_scarf", "chris_antlers", "robot_valera", "wrench_legs",
             "drone_backpack", "drone_backpack_black", "drone_backpack_blue", "drone_backpack_red"
     };
@@ -59,7 +59,7 @@ public final class CosmeticTextures {
         for (String card : new String[]{"medal_trainee", "medal_admin", "medal_moderator",
                 "medal_helper", "medal_curator", "medal_glmod", "snow_aura", "winter_wings",
                 "winter_wings_krasnoe_i_beloe", "winter_wings_black_and_teal", "valkyrie_wings",
-                "coint_visor", "coint_thermovisor", "winter_fox", "fox_ears", "fox_tail",
+                "coint_visor", "coint_thermovisor", "winter_fox", "drakosha", "fox_ears", "fox_tail",
                 "white_winter_scarf", "chris_antlers", "robot_valera", "wrench_legs",
                 "drone_backpack"}) {
             registerOne("textures/gui/cards", card);

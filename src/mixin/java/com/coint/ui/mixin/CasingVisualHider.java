@@ -1,5 +1,6 @@
 package com.coint.ui.mixin;
 
+import com.coint.blocks.stargate.client.StargateClientHiding;
 import com.coint.economy.trade.ExchangerBlock;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
@@ -38,7 +39,8 @@ public class CasingVisualHider {
                                                RandomSource random, ModelData modelData,
                                                RenderType renderType, CallbackInfo ci) {
         try {
-            if (ExchangerBlock.isHiddenCasingVisual(level, pos, state)) {
+            if (ExchangerBlock.isHiddenCasingVisual(level, pos, state)
+                    || StargateClientHiding.isHidden(pos)) {
                 ci.cancel();
             }
         } catch (Throwable ignored) {

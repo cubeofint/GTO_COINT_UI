@@ -3,6 +3,8 @@ package com.coint.cosmetics.client;
 import com.coint.cosmetics.CosmeticMod;
 import com.coint.cosmetics.api.CosmeticItem;
 import com.coint.cosmetics.api.CosmeticPlacement;
+import com.coint.cosmetics.api.CosmeticPlacementKey;
+import com.coint.cosmetics.api.PaletteCosmetic;
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import com.google.gson.reflect.TypeToken;
@@ -29,7 +31,10 @@ public final class ClientOffsetOverrides {
     private static final Map<String, float[]> OVERRIDES = new HashMap<>();
     private static boolean loaded;
 
-    /** Item currently being tuned with {@code /cointcosmetics debug}; draws the XYZ axes. */
+    /**
+     * Tuning key currently active ({@code itemId} or {@code itemId@variantId} for palette
+     * cosmetics such as pet seats); draws the XYZ axes.
+     */
     public static String debugItem;
 
     private ClientOffsetOverrides() {
@@ -115,10 +120,24 @@ public final class ClientOffsetOverrides {
                 .withStyle(ChatFormatting.AQUA), false);
     }
 
-    private static CosmeticPlacement basePlacement(String itemId) {
+    private static CosmeticPlacement basePlacement(String key) {
+        String itemId = CosmeticPlacementKey.itemId(key);
+        String variantId = CosmeticPlacementKey.variantId(key);
         return CosmeticMod.getCosmeticById(itemId)
                 .filter(item -> item instanceof CosmeticItem)
-                .map(item -> ((CosmeticItem) item).placement())
+                .map(item -> {
+                    CosmeticItem cosmetic = (CosmeticItem) item;
+                    if (!variantId.isEmpty()) {
+                        return cosmetic.placementForVariant(variantId);
+                    }
+                    if (cosmetic instanceof PaletteCosmetic palette) {
+                        PaletteCosmetic.Variant def = palette.defaultVariant();
+                        if (def != null) {
+                            return cosmetic.placementForVariant(def.id());
+                        }
+                    }
+                    return cosmetic.placement();
+                })
                 .orElse(CosmeticPlacement.NONE);
     }
 
