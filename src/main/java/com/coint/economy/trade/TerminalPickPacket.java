@@ -32,8 +32,8 @@ import java.util.function.Supplier;
  */
 public final class TerminalPickPacket {
     public static final int PAGE_SIZE = 36;
+    /** Only the ME network can be a picker source; legacy inventory packets are rejected. */
     public static final int SOURCE_ME = 0;
-    public static final int SOURCE_INVENTORY = 1;
 
     private final BlockPos pos;
     private final int source;
@@ -47,8 +47,9 @@ public final class TerminalPickPacket {
         this.query = query == null ? "" : query;
     }
 
-    public static void request(BlockPos pos, int source, int page, String query) {
-        EconomyNetwork.CHANNEL.sendToServer(new TerminalPickPacket(pos, source, page, query));
+    public static void request(BlockPos pos, int page, String query) {
+        EconomyNetwork.CHANNEL.sendToServer(
+                new TerminalPickPacket(pos, SOURCE_ME, page, query));
     }
 
     public static void encode(TerminalPickPacket m, FriendlyByteBuf buf) {
@@ -81,9 +82,12 @@ public final class TerminalPickPacket {
             if (!(be instanceof ExchangerBlockEntity console) || !console.canEdit(player)) {
                 return;
             }
+            if (m.source != SOURCE_ME) {
+                Notices.error(player, "Выбор предметов доступен только из МЭ.");
+                return;
+            }
 
-            List<MEContent> all = m.source == SOURCE_INVENTORY
-                    ? inventoryContents(player) : meContents(console);
+            List<MEContent> all = meContents(console);
             String query = TradeText.query(m.query);
             List<MEContent> filtered = new ArrayList<>();
             for (MEContent content : all) {
@@ -109,7 +113,7 @@ public final class TerminalPickPacket {
             List<MEContent> rows = all.isEmpty() ? List.of() : all.subList(from, to);
 
             EconomyNetwork.CHANNEL.send(PacketDistributor.PLAYER.with(() -> player),
-                    new S2CPickerPacket(m.pos, m.source, page, pages, all.size(),
+                    new S2CPickerPacket(m.pos, page, pages, all.size(),
                             new ArrayList<>(rows)));
         });
         c.setPacketHandled(true);
@@ -141,29 +145,6 @@ public final class TerminalPickPacket {
         result.sort(Comparator.comparingLong(MEContent::amount).reversed()
                 .thenComparing(content -> names.getOrDefault(content, "")));
         return result;
-    }
-
-    /**
-     * 36 fixed slots: main inventory 9..35 first, hotbar 0..8 on the bottom row, so the picker
-     * keeps the familiar 9×4 shape. Empty slots are sent as empty stacks to hold the position.
-     */
-    private static List<MEContent> inventoryContents(ServerPlayer player) {
-        var inventory = player.getInventory();
-        List<MEContent> result = new ArrayList<>(36);
-        for (int slot = 9; slot < 36; slot++) {
-            result.add(inventoryRow(inventory.items.get(slot)));
-        }
-        for (int slot = 0; slot < 9; slot++) {
-            result.add(inventoryRow(inventory.items.get(slot)));
-        }
-        return result;
-    }
-
-    private static MEContent inventoryRow(ItemStack stack) {
-        if (stack == null || stack.isEmpty() || TradeRules.isBlocked(stack)) {
-            return new MEContent(ItemStack.EMPTY, 0L, 0L);
-        }
-        return new MEContent(stack.copyWithCount(1), stack.getCount(), basePrice(stack));
     }
 
     private static long basePrice(ItemStack stack) {

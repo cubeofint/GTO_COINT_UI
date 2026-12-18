@@ -52,10 +52,8 @@ public final class TerminalLang {
         put("НОВЫЙ ЛОТ", "NEW LOT");
         put("Поиск предмета", "Search item");
         put("ИЗ МЭ", "FROM ME");
-        put("ИЗ ИНВ", "FROM INV");
         put("Предмет не выбран", "No item selected");
         put("Клик по предмету из МЭ", "Click an item from the ME");
-        put("Клик по предмету из инвентаря", "Click an item from the inventory");
         put("ЦЕНА ЗА 1 ШТ, ГЛЮОНЫ", "PRICE PER ITEM, GLUONS");
         put("МАКС ЗА СДЕЛКУ", "MAX PER TRADE");
         put("БЕЗ ТИРА", "NO TIER");
@@ -84,12 +82,12 @@ public final class TerminalLang {
         put("Подключи консоль кабелем к МЭ.", "Cable the console to your ME network.");
         put("Кошелёк", "Wallet");
         put("КАК ЭТО РАБОТАЕТ", "HOW IT WORKS");
-        put("1. Выбери предмет из МЭ или инвентаря.\n"
+        put("1. Выбери предмет из МЭ.\n"
                         + "2. Задай цену, тир и лимит.\n"
                         + "3. Лот уходит в общую сеть.\n"
                         + "4. Покупатель платит глюонами.\n"
                         + "5. Товар едет из МЭ в МЭ.",
-                "1. Pick an item from the ME or inventory.\n"
+                "1. Pick an item from the ME.\n"
                         + "2. Set price, tier and limit.\n"
                         + "3. The lot goes to the shared network.\n"
                         + "4. The buyer pays gluons.\n"
@@ -131,7 +129,6 @@ public final class TerminalLang {
         put("В МЭ продавца: ", "Seller's ME: ");
         put(" шт", " pcs");
         put("Цена: ", "Price: ");
-        put("В инвентаре: ", "In inventory: ");
         put("Своя консоль: ", "Own console: ");
         put("онлайн", "online");
         put("офлайн", "offline");
@@ -152,7 +149,6 @@ public final class TerminalLang {
         put("ЗАЯВКИ НА СКУПКУ", "BUY REQUESTS");
         put("ЗАЯВКИ СЕТИ", "NETWORK ORDERS");
         put("НОВАЯ ЗАЯВКА", "NEW ORDER");
-        put("ИЗ РУК", "FROM INV");
         put("СКОЛЬКО КУПИТЬ", "WANTED QTY");
         put("СОЗДАТЬ ЗАЯВКУ", "CREATE ORDER");
         put("СНЯТЬ ЗАЯВКУ", "CANCEL ORDER");

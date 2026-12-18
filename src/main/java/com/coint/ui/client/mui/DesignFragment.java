@@ -71,9 +71,6 @@ public final class DesignFragment extends Fragment {
     private static final float ICON_SIZE = 24F;
     private static final float ICON_GAP = 10F;
 
-    /** Decoded UI icons; decoding PNGs again on every menu open was pure waste. */
-    private static final Map<String, ImageDrawable> IMAGE_CACHE = new HashMap<>();
-
     private static final int WHITE = 0xFFFFFFFF;
     private static final int MUTED = 0xFF8FA4C8;
     private static final int DIM = 0xFFA9BEE2;
@@ -160,6 +157,10 @@ public final class DesignFragment extends Fragment {
     private AmbientMotesView motes;
     private View panelFill;
     private View canvasView;
+    private AbsoluteLayout contentLayer;
+    /** Tab whose content is currently attached to {@link #contentLayer} (-1 before build). */
+    private int shownTab = -1;
+    private int profileBuildToken;
     private int builtScalePct = 100;
     private TextView profileLevelValue;
     private Bar profileXpBar;
@@ -240,11 +241,160 @@ public final class DesignFragment extends Fragment {
         if (index == activeTab) return;
         UiSounds.click();
         activeTab = index;
-        animateContentIn = true;
         if (root != null) {
-            root.post(this::rebuild);
+            root.post(this::applyTabSwitch);
         } else {
             updateTabs();
+        }
+    }
+
+    /** Swaps only the content area; the shell/tab strip/fx views stay alive between clicks. */
+    private void applyTabSwitch() {
+        if (root == null || panelView == null || contentLayer == null) {
+            rebuild();
+            return;
+        }
+        if (shownTab == activeTab) return;
+        View previous = shownTab >= 0 ? contentView(shownTab) : null;
+        if (previous != null && previous.getParent() == contentLayer) {
+            contentLayer.removeView(previous);
+        }
+        shownTab = activeTab;
+        attachContent(activeTab);
+        fireTabWave();
+        applyTabAccent();
+        updateTabs();
+        applyUiOpacity();
+        animateContentIn = false;
+        if (activeTab == 0 && canvasView != null) {
+            canvasView.postDelayed(this::animateContentIn, 16L);
+        } else {
+            animateContentIn();
+        }
+    }
+
+    /** Attaches the content view for {@code tab} into the persistent content layer. */
+    private void attachContent(int tab) {
+        if (contentLayer == null) return;
+        View content = ensureContentView(tab);
+        if (content == null) return;
+        if (content.getParent() instanceof ViewGroup oldParent) oldParent.removeView(content);
+        resetForTab(content);
+        if (tab == 0) {
+            contentLayer.addView(content, new AbsoluteLayout.LayoutParams(
+                    d(PANEL_W), d(PANEL_H), 0, 0));
+        } else {
+            contentLayer.addView(content, at(1086F, 490F, 30F, 165F));
+        }
+        shownTab = tab;
+        if (tab == 2 && !casesShowcasePlayed && casesView != null) {
+            casesShowcasePlayed = true;
+            casesView.playShowcase();
+        }
+    }
+
+    private void fireTabWave() {
+        if (tabWave == null || activeTab < 0 || activeTab >= tabViews.size()) return;
+        AbsoluteLayout.LayoutParams lp =
+                (AbsoluteLayout.LayoutParams) tabViews.get(activeTab).getLayoutParams();
+        if (lp != null) {
+            tabWave.start(lp.x + lp.width / 2F, d(116F), accentFor(activeTab));
+        }
+    }
+
+    /** Returns the cached (or pre-warmed, or freshly built) view for a tab. */
+    private View ensureContentView(int tab) {
+        if (tab == 0) return ensureProfileLayer();
+        if (tab == 1) {
+            if (bpView == null || Math.abs(bpScale - s) > 1e-4F) {
+                View warmed = MuiTabWarmup.take(1, ctx, s);
+                bpView = warmed instanceof BpTabView bp ? bp
+                        : (BpTabView) MuiTabWarmup.createTab(1, ctx, s);
+                bpScale = s;
+            }
+            return bpView;
+        }
+        if (tab == 2) {
+            if (casesView == null || Math.abs(casesScale - s) > 1e-4F) {
+                View warmed = MuiTabWarmup.take(2, ctx, s);
+                casesView = warmed instanceof CasesTabView cv ? cv
+                        : (CasesTabView) MuiTabWarmup.createTab(2, ctx, s);
+                casesScale = s;
+            }
+            return casesView;
+        }
+        if (tab == 3) {
+            if (questsView == null || Math.abs(questsScale - s) > 1e-4F) {
+                View warmed = MuiTabWarmup.take(3, ctx, s);
+                questsView = warmed instanceof QuestsTabView qv ? qv
+                        : (QuestsTabView) MuiTabWarmup.createTab(3, ctx, s);
+                questsScale = s;
+            }
+            return questsView;
+        }
+        if (tab == 4) {
+            if (achievementsView == null || Math.abs(achievementsScale - s) > 1e-4F) {
+                View warmed = MuiTabWarmup.take(4, ctx, s);
+                achievementsView = warmed instanceof AchievementsTabView av ? av
+                        : (AchievementsTabView) MuiTabWarmup.createTab(4, ctx, s);
+                achievementsScale = s;
+            }
+            return achievementsView;
+        }
+        if (tab == 5) {
+            if (exchangeView == null || Math.abs(exchangeScale - s) > 1e-4F) {
+                View warmed = MuiTabWarmup.take(5, ctx, s);
+                exchangeView = warmed instanceof ExchangeTabView ev ? ev
+                        : (ExchangeTabView) MuiTabWarmup.createTab(5, ctx, s);
+                exchangeScale = s;
+            }
+            return exchangeView;
+        }
+        if (tab == 6) {
+            if (walletView == null || Math.abs(walletScale - s) > 1e-4F) {
+                View warmed = MuiTabWarmup.take(6, ctx, s);
+                walletView = warmed instanceof WalletTabView wv ? wv
+                        : (WalletTabView) MuiTabWarmup.createTab(6, ctx, s);
+                walletScale = s;
+            }
+            return walletView;
+        }
+        if (tab == 7) {
+            if (settingsView == null || Math.abs(settingsScale - s) > 1e-4F) {
+                View warmed = MuiTabWarmup.take(7, ctx, s);
+                settingsView = warmed instanceof SettingsTabView sv ? sv
+                        : (SettingsTabView) MuiTabWarmup.createTab(7, ctx, s);
+                settingsScale = s;
+            }
+            return settingsView;
+        }
+        return null;
+    }
+
+    private View ensureProfileLayer() {
+        if (profileLayer != null) return profileLayer;
+        AbsoluteLayout layer = new AbsoluteLayout(ctx);
+        profileLayer = layer;
+        int token = ++profileBuildToken;
+        root.postDelayed(() -> buildProfileStage(layer, token, 0), 16L);
+        return profileLayer;
+    }
+
+    /** Builds the profile page in small UI-thread slices so first open never blocks on it. */
+    private void buildProfileStage(AbsoluteLayout layer, int token, int stage) {
+        if (token != profileBuildToken || layer != profileLayer || ctx == null) return;
+        switch (stage) {
+            case 0 -> buildProfileHeader(layer);
+            case 1 -> buildProfileStats(layer);
+            case 2 -> buildProfileLower(layer);
+            default -> {
+                applyUiOpacity();
+                return;
+            }
+        }
+        applyUiOpacity();
+        if (root != null) {
+            root.postDelayed(() -> buildProfileStage(layer, token, stage + 1), 16L);
         }
     }
 
@@ -320,6 +470,8 @@ public final class DesignFragment extends Fragment {
     @Override
     public void onStop() {
         if (CURRENT == this) CURRENT = null;
+        profileBuildToken++;
+        MuiTabWarmup.invalidate();
         if (root != null) root.getViewTreeObserver().removeOnGlobalFocusChangeListener(focusListener);
         TEXT_FOCUS = false;
         MuiModApi.removeOnWindowResizeListener(resizeListener);
@@ -622,6 +774,8 @@ public final class DesignFragment extends Fragment {
         if (!sig.equals(textPrefsSig)) {
             textPrefsSig = sig;
             bpView = null;
+            casesView = null;
+            casesScale = -1F;
             questsView = null;
             exchangeView = null;
             walletView = null;
@@ -634,6 +788,24 @@ public final class DesignFragment extends Fragment {
         hoveredTab = -1;
         popupQueue.clear();
         popupBusy = false;
+        contentLayer = null;
+        shownTab = -1;
+        profileBuildToken++;
+        profileLayer = null;
+        settingsView = null;
+        settingsScale = -1F;
+        profileCoins = null;
+        profileCoinsChip = null;
+        profileNick = null;
+        profileLevelValue = null;
+        profileXpBar = null;
+        profileXpText = null;
+        profileReputation = null;
+        profileMemberSince = null;
+        statKills = null;
+        statDeaths = null;
+        statTime = null;
+        questPopup = null;
 
         DisplayMetrics dm = ctx.getResources().getDisplayMetrics();
         int vw = dm.widthPixels;
@@ -700,7 +872,7 @@ public final class DesignFragment extends Fragment {
             }
         }
 
-        if (tooltipSurface == null) tooltipSurface = new TooltipSurface(ctx);
+        tooltipSurface = MuiUi.sharedTooltip(ctx);
         if (tooltipSurface.getParent() instanceof ViewGroup oldParent) {
             oldParent.removeView(tooltipSurface);
         }
@@ -828,19 +1000,10 @@ public final class DesignFragment extends Fragment {
         bellButton = buildBell();
         panel.addView(bellButton, new AbsoluteLayout.LayoutParams(d(46), d(46),
                 d(PANEL_W - 70F), d(22)));
-        profileLayer = null;
-        if (activeTab == 0) {
-            // ~70 views worth of cards and text. Show the shell first and fill it on the next
-            // frame, so opening the menu never blocks on one big build.
-            AbsoluteLayout layer = new AbsoluteLayout(ctx);
-            profileLayer = layer;
-            panel.addView(layer, new AbsoluteLayout.LayoutParams(d(PANEL_W), d(PANEL_H), 0, 0));
-            panel.postDelayed(() -> {
-                if (panelView != panel || layer.getParent() != panel) return;
-                buildProfileInto(layer);
-                applyUiOpacity();
-            }, 16L);
-        }
+        // All tab content lives in one persistent layer; switching tabs only swaps its child.
+        contentLayer = new AbsoluteLayout(ctx);
+        panel.addView(contentLayer, new AbsoluteLayout.LayoutParams(
+                d(PANEL_W), d(PANEL_H), 0, 0));
 
         // Uniform tab strip: equal widths and equal gaps, margins 30 on both sides.
         float navGap = 12F;
@@ -854,113 +1017,13 @@ public final class DesignFragment extends Fragment {
                     d(navLeft + i * (navWidth + navGap)), d(91)));
         }
 
-        // The panel is rebuilt on every tab click, so the bloom is fired here rather than in the
-        // click handler: it starts from the middle of the newly active button.
-        if (tabWave != null && activeTab < tabViews.size()) {
-            AbsoluteLayout.LayoutParams tabLp =
-                    (AbsoluteLayout.LayoutParams) tabViews.get(activeTab).getLayoutParams();
-            tabWave.start(tabLp.x + tabLp.width / 2F, d(116F), accentFor(activeTab));
-        }
-
-        if (activeTab == 1) {
-            if (bpView == null || Math.abs(bpScale - s) > 1e-4F) {
-                bpView = new BpTabView(ctx, s, tooltipSurface, this::flyClaimReward);
-                bpScale = s;
-            }
-            if (bpView.getParent() instanceof ViewGroup oldParent) {
-                oldParent.removeView(bpView);
-            }
-            resetForTab(bpView);
-            panel.addView(bpView, at(1086F, 490F, 30F, 165F));
-        }
-
-        if (activeTab == 4) {
-            if (achievementsView == null || Math.abs(achievementsScale - s) > 1e-4F) {
-                achievementsView = new AchievementsTabView(ctx, s, lines -> {
-                    if (tooltipSurface != null) tooltipSurface.setText(lines);
-                });
-                achievementsScale = s;
-            }
-            if (achievementsView.getParent() instanceof ViewGroup oldParent) {
-                oldParent.removeView(achievementsView);
-            }
-            resetForTab(achievementsView);
-            panel.addView(achievementsView, at(1086F, 490F, 30F, 165F));
-        }
-
-        if (activeTab == 5) {
-            if (exchangeView == null || Math.abs(exchangeScale - s) > 1e-4F) {
-                exchangeView = new ExchangeTabView(ctx, s);
-                exchangeScale = s;
-            }
-            if (exchangeView.getParent() instanceof ViewGroup oldParent) {
-                oldParent.removeView(exchangeView);
-            }
-            resetForTab(exchangeView);
-            panel.addView(exchangeView, at(1086F, 490F, 30F, 165F));
-        }
-
-        if (activeTab == 6) {
-            if (walletView == null || Math.abs(walletScale - s) > 1e-4F) {
-                walletView = new WalletTabView(ctx, s, tooltipSurface);
-                walletScale = s;
-            }
-            if (walletView.getParent() instanceof ViewGroup oldParent) {
-                oldParent.removeView(walletView);
-            }
-            resetForTab(walletView);
-            panel.addView(walletView, at(1086F, 490F, 30F, 165F));
-        }
-
-        if (activeTab == 7) {
-            // recreated every rebuild so slider values and toggles always match the prefs
-            settingsView = new SettingsTabView(ctx, s,
-                    () -> { if (root != null) root.post(this::rebuild); },
-                    this::previewMenuOpacity,
-                    null);
-            settingsScale = s;
-            if (settingsView.getParent() instanceof ViewGroup oldParent) {
-                oldParent.removeView(settingsView);
-            }
-            resetForTab(settingsView);
-            panel.addView(settingsView, at(1086F, 490F, 30F, 165F));
-        }
-
-        if (activeTab == 2) {
-            if (casesView == null || Math.abs(casesScale - s) > 1e-4F) {
-                casesView = new CasesTabView(ctx, s, lines -> {
-                    if (tooltipSurface != null) tooltipSurface.setText(lines);
-                });
-                casesScale = s;
-            }
-            if (casesView.getParent() instanceof ViewGroup oldParent) {
-                oldParent.removeView(casesView);
-            }
-            resetForTab(casesView);
-            panel.addView(casesView, at(1086F, 490F, 30F, 165F));
-            if (!casesShowcasePlayed) {
-                casesShowcasePlayed = true;
-                casesView.playShowcase();
-            }
-        }
-
-        if (activeTab == 3) {
-            if (questsView == null || Math.abs(questsScale - s) > 1e-4F) {
-                questsView = new QuestsTabView(ctx, s, tooltipSurface);
-                questsScale = s;
-            }
-            if (questsView.getParent() instanceof ViewGroup oldParent) {
-                oldParent.removeView(questsView);
-            }
-            resetForTab(questsView);
-            panel.addView(questsView, at(1086F, 490F, 30F, 165F));
-        }
-
         placeholder = MuiUi.text(ctx, L10n.tr("coint_ui.placeholder"), 22F * s, MUTED, MuiUi.alumni());
         ((TextView) placeholder).setGravity(Gravity.CENTER);
         placeholder.setVisibility(View.GONE);
         panel.addView(placeholder, new AbsoluteLayout.LayoutParams(d(PANEL_W), d(60), 0, d(330)));
 
+        attachContent(activeTab);
+        fireTabWave();
         updateTabs();
         applyUiOpacity();   // after every tab and card is attached
         if (sessionLevel < 0) sessionLevel = ClientBpCache.getLevel();
@@ -1302,7 +1365,8 @@ public final class DesignFragment extends Fragment {
 
     /* ------------------------------------------------------------- profile */
 
-    private void buildProfileInto(AbsoluteLayout layer) {
+    /** Profile slice 1: avatar, membership, nick + gluon balance. */
+    private void buildProfileHeader(AbsoluteLayout layer) {
         // The avatar is a MinecraftSurfaceView: surfaces are drawn in their own pass and
         // would sit on top of modal overlays (notifications, poll builder). Skip it there.
         if (!notificationsOpen && !pollBuilderOpen) {
@@ -1326,9 +1390,16 @@ public final class DesignFragment extends Fragment {
         layer.addView(dot, at(10F, 10F, 262F, 216F));
         addText(layer, L10n.tr("coint_ui.profile.online"), 22F, MuiUi.alumni(), GREEN,
                 d(282), d(206), d(240), d(30));
+    }
 
+    /** Profile slice 2: level card and the three stat cards. */
+    private void buildProfileStats(AbsoluteLayout layer) {
         layer.addView(buildLevelCard(), at(540F, 150F, 262F, 246F));
         buildStats(layer);
+    }
+
+    /** Profile slice 3: collection, customization button and external links. */
+    private void buildProfileLower(AbsoluteLayout layer) {
         layer.addView(buildCollection(), at(294F, 231F, 822F, 165F));
         layer.addView(buildCustomization(), at(294F, 120F, 822F, 412F));
         buildSocialButtons(layer);
@@ -1417,20 +1488,18 @@ public final class DesignFragment extends Fragment {
 
         // The live 3D surface brings its own framebuffer and shader pipeline: create it after the
         // first layout pass so the menu appears immediately and the avatar pops in a frame later.
-        if (activeTab == 0) {
-            card.post(() -> {
-                try {
-                    PreviewSurface surface = new PreviewSurface(ctx);
-                    surface.setAlpha(0F);
-                    card.addView(surface, new FrameLayout.LayoutParams(
-                            ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT,
-                            Gravity.CENTER));
-                    fadeIn(surface, 0L);
-                } catch (Throwable t) {
-                    CointUiMod.LOGGER.warn("[D2C] preview unavailable: {}", t.toString());
-                }
-            });
-        }
+        card.post(() -> {
+            try {
+                PreviewSurface surface = new PreviewSurface(ctx);
+                surface.setAlpha(0F);
+                card.addView(surface, new FrameLayout.LayoutParams(
+                        ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT,
+                        Gravity.CENTER));
+                fadeIn(surface, 0L);
+            } catch (Throwable t) {
+                CointUiMod.LOGGER.warn("[D2C] preview unavailable: {}", t.toString());
+            }
+        });
         return card;
     }
 
@@ -1911,18 +1980,8 @@ public final class DesignFragment extends Fragment {
 
     /** Same as {@link #image(String)} but with a path relative to the mod assets. */
     private ImageView imageResource(String relative) {
-        ImageDrawable drawable = IMAGE_CACHE.get(relative);
-        if (drawable == null) {
-            String path = "/assets/coint_ui/" + relative;
-            try (InputStream in = DesignFragment.class.getResourceAsStream(path)) {
-                if (in == null) return null;
-                drawable = new ImageDrawable(new ByteArrayInputStream(in.readAllBytes()));
-                IMAGE_CACHE.put(relative, drawable);
-            } catch (Throwable t) {
-                CointUiMod.LOGGER.warn("[D2C] cannot load {}: {}", path, t.toString());
-                return null;
-            }
-        }
+        ImageDrawable drawable = MuiAssets.load("/assets/coint_ui/" + relative);
+        if (drawable == null) return null;
         ImageView view = new ImageView(ctx);
         view.setImageDrawable(drawable);
         view.setScaleType(ImageView.ScaleType.FIT_XY);
@@ -1978,6 +2037,23 @@ public final class DesignFragment extends Fragment {
             anim.addUpdateListener(a -> view.setAlpha((float) a.getAnimatedValue()));
             anim.start();
         }, delay);
+    }
+
+    /* ------------------------------------------------- callbacks for warm views */
+
+    static void claimRewardToCurrent(int tier, boolean premium) {
+        DesignFragment f = CURRENT;
+        if (f != null) f.flyClaimReward(tier, premium);
+    }
+
+    static void rebuildCurrentScreen() {
+        DesignFragment f = CURRENT;
+        if (f != null && f.root != null) f.root.post(f::rebuild);
+    }
+
+    static void previewOpacityCurrent(int pct) {
+        DesignFragment f = CURRENT;
+        if (f != null) f.previewMenuOpacity(pct);
     }
 
     private void closeScreen() {

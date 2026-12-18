@@ -44,8 +44,18 @@ public final class MuiUi {
     private static Typeface condensed;
     private static Typeface brand;
     private static Typeface brandLight;
+    private static TooltipSurface sharedTooltip;
 
     private MuiUi() {}
+
+    /**
+     * One tooltip surface shared by the dashboard and its pre-built tab views. It is created on
+     * the ModernUI UI thread and moved between menu roots in {@code DesignFragment.rebuild}.
+     */
+    public static TooltipSurface sharedTooltip(Context ctx) {
+        if (sharedTooltip == null) sharedTooltip = new TooltipSurface(ctx);
+        return sharedTooltip;
+    }
 
     /** Loads every face once so the first menu frame does not pay for font parsing. */
     public static void preload() {

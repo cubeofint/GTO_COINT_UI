@@ -14,6 +14,7 @@ import icyllis.modernui.util.DataSet;
 import icyllis.modernui.util.DisplayMetrics;
 import icyllis.modernui.view.Gravity;
 import icyllis.modernui.view.LayoutInflater;
+import icyllis.modernui.view.MotionEvent;
 import icyllis.modernui.view.View;
 import icyllis.modernui.view.ViewGroup;
 import icyllis.modernui.widget.AbsoluteLayout;
@@ -42,6 +43,7 @@ public final class TitleFragment extends Fragment {
 
     private Context ctx;
     private FrameLayout root;
+    private final MenuClickGuard clickGuard = new MenuClickGuard();
     private View dot;
     private View signal;
     private TextView statusView;
@@ -103,7 +105,15 @@ public final class TitleFragment extends Fragment {
     @Override
     public View onCreateView(LayoutInflater inflater, ViewGroup container, DataSet savedInstanceState) {
         this.ctx = requireContext();
-        this.root = new FrameLayout(ctx);
+        this.root = new FrameLayout(ctx) {
+            @Override
+            public boolean dispatchTouchEvent(MotionEvent event) {
+                if (clickGuard.beforeDispatch(event)) return true;
+                boolean handled = super.dispatchTouchEvent(event);
+                clickGuard.afterDispatch(event);
+                return handled;
+            }
+        };
         this.root.setBackground(MuiUi.solid(0xFF03060C, 0F));
         rebuild();
         // ModernUI's DisplayMetrics can be in a different density than the view coordinates, which
@@ -118,6 +128,12 @@ public final class TitleFragment extends Fragment {
             }
         });
         return root;
+    }
+
+    @Override
+    public void onResume() {
+        super.onResume();
+        clickGuard.onResume();
     }
 
     private void rebuild() {

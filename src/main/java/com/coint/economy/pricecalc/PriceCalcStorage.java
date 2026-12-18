@@ -620,7 +620,7 @@ public final class PriceCalcStorage {
    }
 
    private static final class Settings {
-      private double pricePerEu;
+      private double pricePerEu = 0.0D;
       private int maxDepth = 64;
       private String tooltipPriceFormat = "\u0420\u0430\u0441\u0447\u0451\u0442\u043d\u0430\u044f \u0441\u0442\u043e\u0438\u043c\u043e\u0441\u0442\u044c: {price}";
       private String tooltipBasePriceFormat = "\u0411\u0430\u0437\u043e\u0432\u0430\u044f \u0441\u0442\u043e\u0438\u043c\u043e\u0441\u0442\u044c: {price}";

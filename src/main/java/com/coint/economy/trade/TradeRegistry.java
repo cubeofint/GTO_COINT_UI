@@ -52,6 +52,8 @@ public final class TradeRegistry {
                     super.appendHoverText(stack, level, tooltip, flag);
                     tooltip.add(Component.translatable("item.coint_economy.trade_token.desc")
                             .withStyle(net.minecraft.ChatFormatting.GRAY));
+                    tooltip.add(Component.translatable("item.coint_economy.trade_token.source")
+                            .withStyle(net.minecraft.ChatFormatting.YELLOW));
                 }
             });
 

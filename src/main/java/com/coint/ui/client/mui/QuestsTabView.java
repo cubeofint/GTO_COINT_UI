@@ -74,6 +74,7 @@ public final class QuestsTabView extends AbsoluteLayout {
         this.s = scale;
         this.tooltip = tooltip;
         build();
+        apply();
     }
 
     @Override
@@ -125,7 +126,6 @@ public final class QuestsTabView extends AbsoluteLayout {
     /* ------------------------------------------------------------- snapshot */
 
     private void apply() {
-        if (!isAttachedToWindow()) return;
         List<Quests.Entry> daily = ClientQuests.daily();
         List<Quests.Entry> weekly = ClientQuests.weekly();
 

@@ -4,11 +4,11 @@ import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.world.item.ItemStack;
 
 /** One page of the terminal picker, already filtered and sorted on the server. */
-public record S2CPickerPacket(net.minecraft.core.BlockPos consolePos, int source, int page,
+public record S2CPickerPacket(net.minecraft.core.BlockPos consolePos, int page,
                               int pages, int total, java.util.List<MEContent> rows) {
 
     public S2CPickerPacket(FriendlyByteBuf buf) {
-        this(buf.readBlockPos(), buf.readVarInt(), buf.readVarInt(), buf.readVarInt(),
+        this(buf.readBlockPos(), buf.readVarInt(), buf.readVarInt(),
                 buf.readVarInt(), readRows(buf));
     }
 
@@ -23,7 +23,6 @@ public record S2CPickerPacket(net.minecraft.core.BlockPos consolePos, int source
 
     public void encode(FriendlyByteBuf buf) {
         buf.writeBlockPos(consolePos);
-        buf.writeVarInt(source);
         buf.writeVarInt(page);
         buf.writeVarInt(pages);
         buf.writeVarInt(total);

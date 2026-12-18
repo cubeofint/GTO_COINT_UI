@@ -272,7 +272,7 @@ public class ExchangerBlockEntity extends BlockEntity implements IInWorldGridNod
     }
 
     public enum AddResult {
-        OK, NO_ME, NO_STOCK, NO_SPACE, DUPLICATE, FULL, BAD_ITEM, BAD_PRICE, BAD_QUANTITY,
+        OK, NO_ME, NO_STOCK, DUPLICATE, FULL, BAD_ITEM, BAD_PRICE, BAD_QUANTITY,
         BLOCKED_ITEM, BELOW_MIN_PRICE
     }
 
@@ -342,87 +342,6 @@ public class ExchangerBlockEntity extends BlockEntity implements IInWorldGridNod
         offers.add(new TradeOffer(stack, price, withItemEra(stack, tier), limit));
         setChangedAndSync();
         publishToMarket();
-        return AddResult.OK;
-    }
-
-    /**
-     * Publishes an item that is currently in the owner's inventory: the stack is moved into the
-     * owner's ME network first (the block still stores nothing), then the lot is created.
-     */
-    public AddResult addOfferFromInventory(ServerPlayer player, ItemStack wanted, long price,
-                                           String tier, int limit) {
-        if (player == null || wanted == null || wanted.isEmpty()) {
-            return AddResult.BAD_ITEM;
-        }
-        if (TradeRules.isBlocked(wanted)) {
-            return AddResult.BLOCKED_ITEM;
-        }
-        AddResult priceCheck = checkPrice(wanted, price);
-        if (priceCheck != AddResult.OK) {
-            return priceCheck;
-        }
-        if (offers.size() >= TradeTiers.maxLots(player)) {
-            return AddResult.FULL;
-        }
-        for (TradeOffer offer : offers) {
-            if (offer.sameItem(wanted)) {
-                return AddResult.DUPLICATE;
-            }
-        }
-        MEStorage storage = storage();
-        if (storage == null) {
-            return AddResult.NO_ME;
-        }
-        var inventory = player.getInventory();
-        int slot = -1;
-        for (int i = 0; i < inventory.items.size(); i++) {
-            ItemStack candidate = inventory.items.get(i);
-            if (!candidate.isEmpty() && ItemStack.isSameItemSameTags(candidate, wanted)) {
-                slot = i;
-                break;
-            }
-        }
-        if (slot < 0) {
-            for (int i = 0; i < inventory.offhand.size(); i++) {
-                ItemStack candidate = inventory.offhand.get(i);
-                if (!candidate.isEmpty() && ItemStack.isSameItemSameTags(candidate, wanted)) {
-                    slot = inventory.items.size() + i;
-                    break;
-                }
-            }
-        }
-        if (slot < 0) {
-            return AddResult.NO_STOCK;
-        }
-        ItemStack source = slot < inventory.items.size()
-                ? inventory.items.get(slot)
-                : inventory.offhand.get(slot - inventory.items.size());
-        int count = source.getCount();
-        AEItemKey key = AEItemKey.of(source);
-        if (key == null) {
-            return AddResult.BAD_ITEM;
-        }
-        if (storage.insert(key, count, Actionable.SIMULATE, actionSource()) != count) {
-            return AddResult.NO_SPACE;
-        }
-        long moved = storage.insert(key, count, Actionable.MODULATE, actionSource());
-        if (moved <= 0L) {
-            return AddResult.NO_SPACE;
-        }
-        source.shrink((int) moved);
-        if (source.isEmpty()) {
-            if (slot < inventory.items.size()) {
-                inventory.items.set(slot, ItemStack.EMPTY);
-            } else {
-                inventory.offhand.set(slot - inventory.items.size(), ItemStack.EMPTY);
-            }
-        }
-        ItemStack reference = source.isEmpty() ? wanted.copy() : source.copy();
-        reference.setCount(1);
-        offers.add(new TradeOffer(reference, price, withItemEra(reference, tier), limit));
-        setChangedAndSync();
-        publishToMarket();
-        player.containerMenu.broadcastChanges();
         return AddResult.OK;
     }
 

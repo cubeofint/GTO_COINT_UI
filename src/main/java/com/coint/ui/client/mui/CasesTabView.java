@@ -86,8 +86,7 @@ public final class CasesTabView extends AbsoluteLayout {
     private ValueAnimator showcaseAnim;
     private boolean showcasePending;
     private final Runnable showcaseStart = this::startShowcase;
-
-    private static final Map<String, ImageDrawable> ART = new HashMap<>();
+    private String builtSig = "";
 
     private final float s;
     private final java.util.function.Consumer<java.util.List<net.minecraft.network.chat.Component>> tooltip;
@@ -109,7 +108,8 @@ public final class CasesTabView extends AbsoluteLayout {
     protected void onAttachedToWindow() {
         super.onAttachedToWindow();
         ClientCases.addListener(refresh);
-        rebuild();
+        // Rebuilding on every attach would recreate all cards even for a pre-warmed/same view.
+        if (!signature(CaseCatalog.visible()).equals(builtSig)) rebuild();
         startFx();
         if (showcasePending) {
             showcasePending = false;
@@ -195,6 +195,7 @@ public final class CasesTabView extends AbsoluteLayout {
         while (getChildCount() > 2) removeViewAt(getChildCount() - 1);
         cardsFx.clear();
         List<CaseDefinition> cases = CaseCatalog.visible();
+        builtSig = signature(cases);
         if (cases.isEmpty()) {
             addText(this, "Кейсы не загружены.", 18F, MuiUi.alumni(), MUTED,
                     d(0), d(90), d(600), d(30), Gravity.START);
@@ -231,6 +232,18 @@ public final class CasesTabView extends AbsoluteLayout {
             MuiAnim.staggerIn(card, i, d(10F));
         }
         addView(scroll, at(areaW, areaH, 0F, 82F));
+    }
+
+    /** Everything the built card grid depends on; skip rebuilds when it did not change. */
+    private static String signature(List<CaseDefinition> cases) {
+        StringBuilder sb = new StringBuilder();
+        for (CaseDefinition def : cases) {
+            sb.append(def.id).append(':').append(CaseCatalog.artFile(def))
+                    .append(':').append(def.name).append(':').append(def.grade)
+                    .append(':').append(ClientCases.count(def.id))
+                    .append(':').append(ClientCases.pity(def.id)).append('|');
+        }
+        return sb.toString();
     }
 
     private static int rarityPercent(CaseDefinition def, String rarity) {
@@ -557,17 +570,7 @@ public final class CasesTabView extends AbsoluteLayout {
     }
 
     public static ImageDrawable caseArt(String name) {
-        ImageDrawable cached = ART.get(name);
-        if (cached != null) return cached;
-        String path = "/assets/coint_ui/textures/gui/cases/" + name + ".png";
-        try (InputStream in = CasesTabView.class.getResourceAsStream(path)) {
-            if (in == null) return null;
-            ImageDrawable drawable = new ImageDrawable(new ByteArrayInputStream(in.readAllBytes()));
-            ART.put(name, drawable);
-            return drawable;
-        } catch (Throwable ignored) {
-            return null;
-        }
+        return MuiAssets.load("/assets/coint_ui/textures/gui/cases/" + name + ".png");
     }
 
     private AbsoluteLayout button(String label, int color, boolean enabled) {

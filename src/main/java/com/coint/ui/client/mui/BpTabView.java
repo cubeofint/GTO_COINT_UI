@@ -72,8 +72,6 @@ public final class BpTabView extends AbsoluteLayout {
     private static final int GREEN = 0xFF2FE18A;
     private static final int GOLD = 0xFFFFD166;
 
-    private static final Map<String, ImageDrawable> COSMETIC_CARDS = new HashMap<>();
-
     private final float s;
     private int page;
     private View claimAllButton;
@@ -105,6 +103,7 @@ public final class BpTabView extends AbsoluteLayout {
     private int lastLevel = -1;
     private int lastFreeCount = -1;
     private int lastPremCount = -1;
+    private int lastRewardsRevision = -1;
     private final TooltipSurface tooltipSurface;
     private long lastScrollAt;
     /** Shift state captured on mouse-down, because the click may arrive after the key is released. */
@@ -114,6 +113,7 @@ public final class BpTabView extends AbsoluteLayout {
     private static final long CLAIM_TIMEOUT_MS = 6000L;
     private final Runnable refresh = () -> post(this::onSync);
     private final Runnable rewardsRefresh = () -> post(() -> {
+        lastRewardsRevision = com.coint.ui.client.ClientRewards.revision();
         page = Math.min(page, pages() - 1);
         rebuildPage(0F, false);
     });
@@ -132,6 +132,7 @@ public final class BpTabView extends AbsoluteLayout {
         this.tooltipSurface = tooltip;
         this.claimFx = claimFx;
         build();
+        this.lastRewardsRevision = com.coint.ui.client.ClientRewards.revision();
     }
 
     @Override
@@ -141,6 +142,8 @@ public final class BpTabView extends AbsoluteLayout {
         com.coint.ui.client.ClientRewards.addListener(rewardsRefresh);
         MuiModApi.addOnScrollListener(scrollListener);
         post(seasonTick);
+        // A pre-built/previously detached view catches up on data that arrived meanwhile.
+        post(this::onSync);
     }
 
     @Override
@@ -587,8 +590,11 @@ public final class BpTabView extends AbsoluteLayout {
         int prevLevel = lastLevel;
         int freeCount = ClientBpCache.claimedCount(false);
         int premCount = ClientBpCache.claimedCount(true);
+        int rewardsRevision = com.coint.ui.client.ClientRewards.revision();
         boolean structural = level != lastLevel
-                || freeCount != lastFreeCount || premCount != lastPremCount;
+                || freeCount != lastFreeCount || premCount != lastPremCount
+                || rewardsRevision != lastRewardsRevision;
+        lastRewardsRevision = rewardsRevision;
         if (level != prevLevel && levelLabel != null) {
             levelLabel.setText(String.valueOf(level));
             if (level > prevLevel && prevLevel > 0) popScale(levelLabel);
@@ -1120,26 +1126,9 @@ public final class BpTabView extends AbsoluteLayout {
 
     /* --------------------------------------------------------------- helpers */
 
-    /** Card art published by COINT Cosmetics: textures/gui/cards/<item path>.png */
-    /** Wallet crystal used on money reward cards; loaded once and shared by every card. */
-    private static ImageDrawable GLUON_ART;
-    private static boolean GLUON_ART_FAILED;
-
+    /** Wallet crystal used on money reward cards; shared through the dashboard cache. */
     private ImageDrawable gluonArt() {
-        if (GLUON_ART == null && !GLUON_ART_FAILED) {
-            String path = "/assets/coint_ui/textures/gui/design/gluon.png";
-            try (InputStream in = BpTabView.class.getResourceAsStream(path)) {
-                if (in == null) {
-                    GLUON_ART_FAILED = true;
-                } else {
-                    GLUON_ART = new ImageDrawable(new ByteArrayInputStream(in.readAllBytes()));
-                }
-            } catch (Throwable t) {
-                GLUON_ART_FAILED = true;
-                CointUiMod.LOGGER.warn("[BP] cannot load gluon art: {}", t.toString());
-            }
-        }
-        return GLUON_ART;
+        return MuiAssets.load("/assets/coint_ui/textures/gui/design/gluon.png");
     }
 
     /** Tooltip for a case reward: the case is virtual, so the lines are built by hand. */
@@ -1167,21 +1156,7 @@ public final class BpTabView extends AbsoluteLayout {
     private ImageDrawable cosmeticCard(ItemStack stack) {
         ResourceLocation key = ForgeRegistries.ITEMS.getKey(stack.getItem());
         if (key == null || !"coint_cosmetics".equals(key.getNamespace())) return null;
-        String id = key.getPath();
-        ImageDrawable cached = COSMETIC_CARDS.get(id);
-        if (cached != null) return cached;
-        try {
-            ResourceLocation png = new ResourceLocation("coint_cosmetics", "textures/gui/cards/" + id + ".png");
-            var resource = Minecraft.getInstance().getResourceManager().getResource(png);
-            if (resource.isEmpty()) return null;
-            try (InputStream in = resource.get().open()) {
-                ImageDrawable drawable = new ImageDrawable(new ByteArrayInputStream(in.readAllBytes()));
-                COSMETIC_CARDS.put(id, drawable);
-                return drawable;
-            }
-        } catch (Throwable t) {
-            return null;
-        }
+        return MuiAssets.load("/assets/coint_cosmetics/textures/gui/cards/" + key.getPath() + ".png");
     }
 
     private GradientDrawable cardBg(float radius, int top, int bottom, int border, float borderWidth) {

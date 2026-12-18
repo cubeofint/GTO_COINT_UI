@@ -32,7 +32,7 @@ import java.util.Locale;
 public final class EconomyConfig {
     private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
 
-    private static volatile boolean flatMode = true;
+    private static volatile boolean flatMode = false;
     private static volatile double flatPrice = 1D;
     private static volatile int autoReloadSeconds = 30;
 

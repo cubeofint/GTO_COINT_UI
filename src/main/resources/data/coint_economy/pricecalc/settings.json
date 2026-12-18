@@ -1,4 +1,7 @@
 {
-  "price_per_eu": 0.00001,
-  "max_depth": 64
+  "price_per_eu": 0.0,
+  "max_depth": 64,
+  "tooltip_price_format": "Расчётная стоимость: {price}",
+  "tooltip_base_price_format": "Базовая стоимость: {price}",
+  "tooltip_uncalculated_text": "[P] — рассчитать стоимость"
 }

@@ -47,10 +47,12 @@ public final class TerminalOfferPacket {
         this.item = item == null ? ItemStack.EMPTY : item.copyWithCount(1);
     }
 
-    /** {@code source}: 0 = the item already sits in the ME network, 1 = move it from the inventory. */
-    public static void add(BlockPos pos, ItemStack item, long price, String tier, int limit,
-                           int source) {
-        send(new TerminalOfferPacket(pos, ADD, -1, price, limit, source, tier, item));
+    /**
+     * Adds a lot sourced strictly from the owner's ME network. {@code source} is kept on the wire
+     * only to reject legacy/inventory packets: 0 means ME, anything else is refused.
+     */
+    public static void add(BlockPos pos, ItemStack item, long price, String tier, int limit) {
+        send(new TerminalOfferPacket(pos, ADD, -1, price, limit, 0, tier, item));
     }
 
     public static void remove(BlockPos pos, int index, ItemStack item) {
@@ -118,21 +120,21 @@ public final class TerminalOfferPacket {
             if (!console.canEdit(player)) {
                 return;
             }
+            if (m.source != 0) {
+                fail(player, "Лоты создаются только из МЭ.");
+                S2COpenTerminalPacket.refresh(player, console);
+                return;
+            }
 
             switch (m.action) {
                 case ADD -> {
-                    boolean fromInventory = m.source == 1;
-                    ExchangerBlockEntity.AddResult result = fromInventory
-                            ? console.addOfferFromInventory(player, m.item, m.price, m.tier, m.limit)
-                            : console.addOffer(player, m.item, m.price, m.tier, m.limit);
+                    ExchangerBlockEntity.AddResult result = console.addOffer(player, m.item,
+                            m.price, m.tier, m.limit);
                     switch (result) {
                         case OK -> info(player, "Лот опубликован: "
                                 + ItemNames.display(m.item));
                         case NO_ME -> fail(player, "Терминал не подключён к МЭ.");
-                        case NO_STOCK -> fail(player, fromInventory
-                                ? "Этого предмета нет в инвентаре."
-                                : "Этого предмета нет в твоей МЭ.");
-                        case NO_SPACE -> fail(player, "В МЭ нет места под этот стак.");
+                        case NO_STOCK -> fail(player, "Этого предмета нет в твоей МЭ.");
                         case DUPLICATE -> fail(player, "Этот предмет уже в лотах.");
                         case FULL -> fail(player, "Лимит лотов для твоей эпохи: "
                                 + TradeTiers.maxLots(player) + ".");

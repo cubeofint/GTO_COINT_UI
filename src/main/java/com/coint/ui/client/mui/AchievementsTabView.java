@@ -67,6 +67,7 @@ public final class AchievementsTabView extends AbsoluteLayout {
     private View nextButton;
 
     private long lastWheelAt;
+    private String builtPageSig = "";
     private EditText search;
     private AbsoluteLayout sortChip;
     private String query = "";
@@ -96,7 +97,8 @@ public final class AchievementsTabView extends AbsoluteLayout {
         super.onAttachedToWindow();
         ClientAchievements.addListener(refresh);
         MuiModApi.addOnScrollListener(wheel);
-        renderPage(1);
+        if (!pageSig(defs()).equals(builtPageSig)) renderPage(1);
+        else apply();
     }
 
     @Override
@@ -262,12 +264,19 @@ public final class AchievementsTabView extends AbsoluteLayout {
         renderPage(direction);
     }
 
+    private static String pageSig(List<Achievements.Def> defs) {
+        StringBuilder sb = new StringBuilder();
+        for (Achievements.Def def : defs) sb.append(def.id()).append(',');
+        return sb.toString();
+    }
+
     private void renderPage(int direction) {
-        if (!isAttachedToWindow()) return;
         clearTooltip();
+        if (cardsLayer == null) return;
         cardsLayer.removeAllViews();
         cards.clear();
         List<Achievements.Def> defs = defs();
+        builtPageSig = pageSig(defs);
         int pages = Math.max(1, (defs.size() + PER_PAGE - 1) / PER_PAGE);
         page = Math.floorMod(page, pages);
         pageLabel.setText((page + 1) + " / " + pages);
@@ -365,7 +374,6 @@ public final class AchievementsTabView extends AbsoluteLayout {
     }
 
     private void apply() {
-        if (!isAttachedToWindow()) return;
         for (Card card : cards) {
             update(card, ClientAchievements.find(card.def.id()));
         }

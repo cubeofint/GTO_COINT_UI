@@ -68,6 +68,15 @@ public final class L10n {
         }
     }
 
+    /** Loads the active language dictionary ahead of the first menu frame. */
+    public static void warm() {
+        try {
+            ensure();
+        } catch (Throwable ignored) {
+            // a broken lang file must never prevent startup
+        }
+    }
+
     /** Resolve a key (returns the key itself when missing). */
     public static String tr(String key) {
         ensure();

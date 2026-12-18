@@ -211,7 +211,6 @@ public final class TerminalFragment extends Fragment {
     private long removePendingAt;
     private String pickerAnimKey = "";
     private int pickerPage;
-    private int pickerSource;         // 0 = ME network, 1 = player inventory
     private int autoTierIndex;        // 0 = none, detected era index + 1
     private long lastWheelAt;
     private boolean pickerHovered;
@@ -927,25 +926,10 @@ public final class TerminalFragment extends Fragment {
         }));
         editor.addView(pickerSearch, at(300F, 40F, 16F, 12F));
 
-        AbsoluteLayout fromMe = button("ИЗ МЭ", 104F, 40F, pickerSource == 0);
-        fromMe.setOnClickListener(v -> {
-            pickerSource = 0;
-            pickerItem = ItemStack.EMPTY;
-            autoTierIndex = 0;
-            pickerPage = 0;
-            rebuild();
-        });
+        // Source is always the ME network; there is no inventory picker anymore.
+        AbsoluteLayout fromMe = button("ИЗ МЭ", 104F, 40F, true);
+        fromMe.setOnTouchListener(null);
         editor.addView(fromMe, at(104F, 40F, 324F, 12F));
-
-        AbsoluteLayout fromInv = button("ИЗ ИНВ", 112F, 40F, pickerSource == 1);
-        fromInv.setOnClickListener(v -> {
-            pickerSource = 1;
-            pickerItem = ItemStack.EMPTY;
-            autoTierIndex = 0;
-            pickerPage = 0;
-            rebuild();
-        });
-        editor.addView(fromInv, at(112F, 40F, 436F, 12F));
 
         pickerGrid = new LinearLayout(ctx);
         pickerGrid.setOrientation(LinearLayout.VERTICAL);
@@ -1008,8 +992,7 @@ public final class TerminalFragment extends Fragment {
                 return;
             }
             int cap = (int) Math.max(1L, Math.min(65_536L, parseLimit(limit.getText().toString())));
-            TerminalOfferPacket.add(data.selfPos(), pickerItem, unitPrice, currentTier(), cap,
-                    pickerSource);
+            TerminalOfferPacket.add(data.selfPos(), pickerItem, unitPrice, currentTier(), cap);
         });
         editor.addView(publish, at(464F, 50F, 560F, 258F));
 
@@ -1259,13 +1242,13 @@ public final class TerminalFragment extends Fragment {
             return;
         }
         pickerPage = Math.max(0, page);
-        TerminalPickPacket.request(data.selfPos(), pickerSource, pickerPage, pickerQuery);
+        TerminalPickPacket.request(data.selfPos(), pickerPage, pickerQuery);
     }
 
     private List<MEContent> pickerSourceRows() {
         S2COpenTerminalPacket data = data();
         S2CPickerPacket packet = ClientPickerData.get();
-        if (data == null || packet == null || packet.source() != pickerSource
+        if (data == null || packet == null
                 || !packet.consolePos().equals(data.selfPos())) {
             return List.of();
         }
@@ -1275,7 +1258,7 @@ public final class TerminalFragment extends Fragment {
     private int pickerPages() {
         S2COpenTerminalPacket data = data();
         S2CPickerPacket packet = ClientPickerData.get();
-        if (data == null || packet == null || packet.source() != pickerSource
+        if (data == null || packet == null
                 || !packet.consolePos().equals(data.selfPos())) {
             return 1;
         }
@@ -1309,7 +1292,6 @@ public final class TerminalFragment extends Fragment {
         S2CPickerPacket packet = ClientPickerData.get();
         S2COpenTerminalPacket terminal = data();
         int serverPage = packet != null && terminal != null
-                && packet.source() == pickerSource
                 && packet.consolePos().equals(terminal.selfPos()) ? packet.page() : pickerPage;
         pickerPage = Math.max(0, Math.min(serverPage, pages - 1));
 
@@ -1343,7 +1325,7 @@ public final class TerminalFragment extends Fragment {
             pickerIconSurface.setStack(pickerItem);
             attachTooltip(pickerIconSurface, pickerItem, null);
         }
-        if (rows.isEmpty() && pickerSource == 0) {
+        if (rows.isEmpty()) {
             String hint = data() != null && data().meOnline()
                     ? "Ничего не найдено" : "МЭ не подключена — подведи кабель";
             pickerGrid.addView(text(hint, 13F, MUTED, TerminalFonts.body()),
@@ -1365,9 +1347,8 @@ public final class TerminalFragment extends Fragment {
             pickerHovered = in;
             if (hasItem) {
                 if (in) {
-                    String where = pickerSource == 0 ? tr("В МЭ: ") : tr("В инвентаре: ");
                     tooltip.setStack(content.item(), Component.literal(
-                            where + formatCount(content.amount()) + tr(" шт")));
+                            tr("В МЭ: ") + formatCount(content.amount()) + tr(" шт")));
                 } else {
                     tooltip.setStack(ItemStack.EMPTY);
                 }
@@ -1497,11 +1478,9 @@ public final class TerminalFragment extends Fragment {
 
     private String pickerStockLine() {
         if (pickerItem.isEmpty()) {
-            return pickerSource == 0 ? tr("Клик по предмету из МЭ")
-                    : tr("Клик по предмету из инвентаря");
+            return tr("Клик по предмету из МЭ");
         }
-        String where = pickerSource == 0 ? tr("В МЭ: ") : tr("В инвентаре: ");
-        String line = where + formatCount(pickerAmount()) + tr(" шт");
+        String line = tr("В МЭ: ") + formatCount(pickerAmount()) + tr(" шт");
         long base = pickerBasePrice();
         if (base > 0L) {
             line += " · " + tr("база ") + money(base) + " G";
@@ -1587,25 +1566,10 @@ public final class TerminalFragment extends Fragment {
         }));
         editor.addView(pickerSearch, at(300F, 40F, 16F, 12F));
 
-        AbsoluteLayout fromMe = button("ИЗ МЭ", 104F, 40F, pickerSource == 0);
-        fromMe.setOnClickListener(v -> {
-            pickerSource = 0;
-            pickerItem = ItemStack.EMPTY;
-            buyAutoTierIndex = 0;
-            pickerPage = 0;
-            rebuild();
-        });
+        // Source is always the ME network; there is no inventory picker anymore.
+        AbsoluteLayout fromMe = button("ИЗ МЭ", 104F, 40F, true);
+        fromMe.setOnTouchListener(null);
         editor.addView(fromMe, at(104F, 40F, 324F, 12F));
-
-        AbsoluteLayout fromInv = button("ИЗ РУК", 112F, 40F, pickerSource == 1);
-        fromInv.setOnClickListener(v -> {
-            pickerSource = 1;
-            pickerItem = ItemStack.EMPTY;
-            buyAutoTierIndex = 0;
-            pickerPage = 0;
-            rebuild();
-        });
-        editor.addView(fromInv, at(112F, 40F, 436F, 12F));
 
         pickerGrid = new LinearLayout(ctx);
         pickerGrid.setOrientation(LinearLayout.VERTICAL);
@@ -2385,7 +2349,7 @@ public final class TerminalFragment extends Fragment {
     }
 
     private void animatePicker() {
-        String key = pickerSource + "|" + pickerPage + "|" + pickerQuery;
+        String key = pickerPage + "|" + pickerQuery;
         if (key.equals(pickerAnimKey)) {
             return;
         }

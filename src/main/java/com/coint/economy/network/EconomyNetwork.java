@@ -34,7 +34,7 @@ import java.util.function.Supplier;
  * </ul>
  */
 public final class EconomyNetwork {
-    private static final String PROTOCOL = "2";
+    private static final String PROTOCOL = "3";
     public static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(
             new ResourceLocation(CointEconomyMod.MOD_ID, "main"),
             () -> PROTOCOL, NetworkRegistry.acceptMissingOr(PROTOCOL), PROTOCOL::equals);

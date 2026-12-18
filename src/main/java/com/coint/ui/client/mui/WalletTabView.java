@@ -84,7 +84,6 @@ public final class WalletTabView extends AbsoluteLayout {
     private static final int FILTER_OUT = 2;
 
     private static final DateTimeFormatter HHMM = DateTimeFormatter.ofPattern("HH:mm");
-    private static final java.util.Map<String, ImageDrawable> IMAGE_CACHE = new java.util.HashMap<>();
 
     private final float s;
 
@@ -121,6 +120,7 @@ public final class WalletTabView extends AbsoluteLayout {
     private int filter = FILTER_ALL;
     private int scrollOffset;
     private List<ClientWallet.Entry> filtered = new ArrayList<>();
+    private String renderedRowsSig = "";
     private String localText;
     private boolean localOk;
     private long localAt;
@@ -583,7 +583,6 @@ public final class WalletTabView extends AbsoluteLayout {
     /* ------------------------------------------------------------------ state */
 
     private void apply() {
-        if (!isAttachedToWindow()) return;
         applyBalance();
         applyHistory();
         applyChart();
@@ -732,6 +731,15 @@ public final class WalletTabView extends AbsoluteLayout {
         if (historyRows == null) return;
         List<ClientWallet.Entry> rows = filtered;
         scrollOffset = Math.max(0, Math.min(Math.max(0, rows.size() - VISIBLE_ROWS), scrollOffset));
+        StringBuilder sig = new StringBuilder(filter).append('|').append(historyQuery)
+                .append('|').append(scrollOffset).append('|');
+        for (ClientWallet.Entry entry : rows) sig.append(entry).append(';');
+        String nextSig = sig.toString();
+        if (nextSig.equals(renderedRowsSig) && historyRows.getChildCount() > 0) {
+            updateScrollbar();
+            return;
+        }
+        renderedRowsSig = nextSig;
 
         historyRows.removeAllViews();
         if (rows.isEmpty()) {
@@ -1031,24 +1039,12 @@ public final class WalletTabView extends AbsoluteLayout {
     }
 
     private ImageView gluonIcon(int width, int height) {
-        try {
-            ImageDrawable drawable = IMAGE_CACHE.get("gluon");
-            if (drawable == null) {
-                String path = "/assets/coint_ui/textures/gui/design/gluon.png";
-                try (InputStream in = WalletTabView.class.getResourceAsStream(path)) {
-                    if (in == null) return null;
-                    drawable = new ImageDrawable(new ByteArrayInputStream(in.readAllBytes()));
-                    IMAGE_CACHE.put("gluon", drawable);
-                }
-            }
-            ImageView view = new ImageView(getContext());
-            view.setImageDrawable(drawable);
-            view.setScaleType(ImageView.ScaleType.FIT_CENTER);
-            return view;
-        } catch (Throwable t) {
-            CointUiMod.LOGGER.warn("[WALLET] cannot load gluon icon: {}", t.toString());
-            return null;
-        }
+        ImageDrawable drawable = MuiAssets.load("/assets/coint_ui/textures/gui/design/gluon.png");
+        if (drawable == null) return null;
+        ImageView view = new ImageView(getContext());
+        view.setImageDrawable(drawable);
+        view.setScaleType(ImageView.ScaleType.FIT_CENTER);
+        return view;
     }
 
     private void addText(AbsoluteLayout parent, String value, float fontPx,

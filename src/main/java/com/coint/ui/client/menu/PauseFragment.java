@@ -49,6 +49,7 @@ public final class PauseFragment extends Fragment {
 
     private Context ctx;
     private FrameLayout root;
+    private final MenuClickGuard clickGuard = new MenuClickGuard();
     private float s = 1F;
     private int builtW = -1;
     private int builtH = -1;
@@ -71,47 +72,9 @@ public final class PauseFragment extends Fragment {
         this.root = new FrameLayout(ctx) {
             @Override
             public boolean dispatchTouchEvent(icyllis.modernui.view.MotionEvent event) {
-                int action = event.getActionMasked();
-                long now = System.currentTimeMillis();
-                // A sub-screen (options, stats, LAN) closes on mouse release; that release is
-                // delivered to this menu right after resume and looks like a second click.
-                if (swallowGesture) {
-                    if (now > swallowGestureUntil) {
-                        swallowGesture = false;
-                    } else {
-                        if (action == icyllis.modernui.view.MotionEvent.ACTION_UP) {
-                            swallowGesture = false;
-                        }
-                        return true;
-                    }
-                }
-                // Double-click guard: a second press within 180 ms of the previous release is
-                // swallowed together with its release, so pause-menu buttons fire once.
-                if (action == icyllis.modernui.view.MotionEvent.ACTION_DOWN) {
-                    if (lastTouchUpAt > 0L && now - lastTouchUpAt < REPEAT_CLICK_MS) {
-                        swallowRepeatGesture = true;
-                        return true;
-                    }
-                    swallowRepeatGesture = false;
-                } else if (swallowRepeatGesture) {
-                    if (action == icyllis.modernui.view.MotionEvent.ACTION_UP
-                            || action == icyllis.modernui.view.MotionEvent.ACTION_CANCEL) {
-                        swallowRepeatGesture = false;
-                        if (action == icyllis.modernui.view.MotionEvent.ACTION_UP) {
-                            lastTouchUpAt = now;
-                        }
-                    }
-                    return true;
-                } else if (action == icyllis.modernui.view.MotionEvent.ACTION_UP
-                        && lastTouchUpAt > 0L && now - lastTouchUpAt < REPEAT_CLICK_MS) {
-                    // Duplicate release without a fresh press (leftover from a sub-screen).
-                    lastTouchUpAt = now;
-                    return true;
-                }
+                if (clickGuard.beforeDispatch(event)) return true;
                 boolean handled = super.dispatchTouchEvent(event);
-                if (action == icyllis.modernui.view.MotionEvent.ACTION_UP) {
-                    lastTouchUpAt = now;
-                }
+                clickGuard.afterDispatch(event);
                 return handled;
             }
         };
@@ -541,52 +504,13 @@ public final class PauseFragment extends Fragment {
         return chip;
     }
 
-    /**
-     * Menu buttons open vanilla sub-screens (options, stats, LAN). When such a screen closes,
-     * the release of the closing click is delivered to the pause menu below it, which looks
-     * like a double click (settings -> back -> settings again). Ignore clicks for a short
-     * moment only when returning from a sub-screen; opening the pause menu itself via ESC
-     * stays instant, so a fast ESC -> Settings click works on the first try.
-     */
-    private static long suppressClicksUntil;
-    /** True while the first leftover gesture after a sub-screen is swallowed. */
-    private static volatile boolean swallowGesture;
-    private static long swallowGestureUntil;
-    private static boolean awaitingSubscreenReturn;
-
-    /** Repeat-press guard window for pause-menu buttons. */
-    private static final long REPEAT_CLICK_MS = 180L;
-    private long lastTouchUpAt;
-    private boolean swallowRepeatGesture;
-
     @Override
     public void onResume() {
         super.onResume();
-        lastTouchUpAt = 0L;
-        swallowRepeatGesture = false;
-        if (awaitingSubscreenReturn) {
-            awaitingSubscreenReturn = false;
-            long now = System.currentTimeMillis();
-            suppressClicksUntil = now + 300L;
-            swallowGesture = true;
-            swallowGestureUntil = now + 250L;
-        } else {
-            // Fresh pause menu (ESC / unfocus): no startup cooldown or leftover swallow.
-            suppressClicksUntil = 0L;
-            swallowGesture = false;
-            swallowGestureUntil = 0L;
-        }
+        clickGuard.onResume();
     }
 
     private void openLater(java.util.function.Supplier<net.minecraft.client.gui.screens.Screen> factory) {
-        if (System.currentTimeMillis() < suppressClicksUntil) {
-            return;
-        }
-        // The release that closes the sub-screen arrives at this menu; swallow one gesture,
-        // but only for a short window so a keyboard exit (ESC) does not eat the next click.
-        awaitingSubscreenReturn = true;
-        swallowGesture = true;
-        swallowGestureUntil = System.currentTimeMillis() + 250L;
         Minecraft mc = Minecraft.getInstance();
         mc.execute(() -> {
             try {

@@ -44,7 +44,8 @@ import icyllis.modernui.widget.ImageView;
  */
 public final class ItemIcons {
     private static final int SIZE = 128;
-    private static final int PER_TICK = 2;
+    private static final int PER_TICK = 1;
+    private static final long IDLE_INTERVAL_MS = 180L;
     private static final int CACHE_LIMIT = 1024;
 
     private static final Map<String, ImageDrawable> CACHE = new LinkedHashMap<>(64, 0.75F, true) {
@@ -56,11 +57,12 @@ public final class ItemIcons {
     private static final Map<String, ItemStack> PENDING = new LinkedHashMap<>();
     private static final Map<String, List<Consumer<ImageDrawable>>> WAITERS = new HashMap<>();
     private static final Deque<String> ORDER = new ArrayDeque<>();
-    private static boolean bakingFailed;
-    private static boolean probeLogged;
-    private static boolean queueLogged;
+    private static volatile boolean bakingFailed;
+    private static volatile boolean probeLogged;
+    private static volatile boolean queueLogged;
     private static int baked;
     private static int lastOpaque;
+    private static volatile long lastIdleBake;
 
     private ItemIcons() {}
 
@@ -72,90 +74,144 @@ public final class ItemIcons {
             return;
         }
         String key = key(stack);
-        ImageDrawable cached = CACHE.get(key);
+        ImageDrawable cached;
+        boolean queued = false;
+        synchronized (ItemIcons.class) {
+            cached = CACHE.get(key);
+            if (cached == null) {
+                WAITERS.computeIfAbsent(key, k -> new ArrayList<>()).add(icon ->
+                        view.post(() -> view.setImageDrawable(icon)));
+                if (!PENDING.containsKey(key)) {
+                    PENDING.put(key, stack.copy());
+                    ORDER.addLast(key);
+                    queued = true;
+                    if (!queueLogged) {
+                        queueLogged = true;
+                        com.coint.ui.CointUiMod.LOGGER.info("[UI] icon queued: {} (order={})",
+                                key, ORDER.size());
+                    }
+                }
+            }
+        }
         if (cached != null) {
             view.setImageDrawable(cached);
             return;
         }
         view.setImageDrawable(null);
-        WAITERS.computeIfAbsent(key, k -> new ArrayList<>()).add(icon ->
-                view.post(() -> view.setImageDrawable(icon)));
-        if (!PENDING.containsKey(key)) {
-            PENDING.put(key, stack.copy());
-            ORDER.addLast(key);
-            if (!queueLogged) {
-                queueLogged = true;
-                com.coint.ui.CointUiMod.LOGGER.info("[UI] icon queued: {} (order={})", key, ORDER.size());
-            }
-        }
     }
 
     /** True when this stack already has a baked icon (no queue wait needed). */
     public static boolean ready(ItemStack stack) {
         if (stack == null || stack.isEmpty()) return true;
-        return CACHE.containsKey(key(stack));
+        String key = key(stack);
+        synchronized (ItemIcons.class) {
+            return CACHE.containsKey(key);
+        }
     }
 
     /** Cached icon for custom drawing; null until the bake finishes. */
     public static ImageDrawable drawable(ItemStack stack) {
         if (stack == null || stack.isEmpty()) return null;
-        return CACHE.get(key(stack));
+        String key = key(stack);
+        synchronized (ItemIcons.class) {
+            return CACHE.get(key);
+        }
     }
 
     /** Queues a bake without an ImageView (custom-drawn reels). */
     public static void warm(ItemStack stack) {
         if (stack == null || stack.isEmpty()) return;
         String key = key(stack);
-        if (CACHE.containsKey(key) || PENDING.containsKey(key)) return;
-        PENDING.put(key, stack.copy());
-        ORDER.addLast(key);
+        synchronized (ItemIcons.class) {
+            if (CACHE.containsKey(key) || PENDING.containsKey(key)) return;
+            PENDING.put(key, stack.copy());
+            ORDER.addLast(key);
+        }
     }
 
-    /** Called from the client tick: bakes at most {@link #PER_TICK} new icons. */
+    /** Called from the rendered menu frame: bakes at most one new icon per frame. */
     public static void pump() {
-        if (ORDER.isEmpty() || bakingFailed) return;
+        if (bakingFailed || !hasPendingIcons()) return;
         Minecraft mc = Minecraft.getInstance();
         if (mc.level == null || mc.getWindow() == null) return;
-        if (!probeLogged) {
-            probeLogged = true;
-            com.coint.ui.CointUiMod.LOGGER.info("[UI] icon queue started: {} item(s), screen={}",
-                    ORDER.size(), mc.screen);
+        for (int i = 0; i < PER_TICK && bakeNextIcon(mc); i++) {
+            // one icon per frame keeps the offscreen render spike small
         }
+    }
 
-        for (int i = 0; i < PER_TICK && !ORDER.isEmpty(); i++) {
-            String key = ORDER.pollFirst();
-            ItemStack stack = PENDING.remove(key);
-            if (stack == null) continue;
-            byte[] png;
-            try {
-                png = bakePng(stack);
-            } catch (Throwable t) {
-                bakingFailed = true;
-                com.coint.ui.CointUiMod.LOGGER.warn("[UI] icon bake failed: {}", t.toString());
-                return;
+    /** Called while the HUD renders: slow background bake so pre-warmed tabs show icons at once. */
+    public static void pumpIdle() {
+        if (bakingFailed || !hasPendingIcons()) return;
+        long now = System.currentTimeMillis();
+        if (now - lastIdleBake < IDLE_INTERVAL_MS) return;
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.level == null || mc.getWindow() == null) return;
+        if (bakeNextIcon(mc)) lastIdleBake = now;
+    }
+
+    private static synchronized boolean hasPendingIcons() {
+        return !ORDER.isEmpty();
+    }
+
+    private static boolean bakeNextIcon(Minecraft mc) {
+        final String key;
+        final ItemStack stack;
+        synchronized (ItemIcons.class) {
+            if (ORDER.isEmpty()) return false;
+            if (!probeLogged) {
+                probeLogged = true;
+                com.coint.ui.CointUiMod.LOGGER.info("[UI] icon queue started: {} item(s), screen={}",
+                        ORDER.size(), mc.screen);
             }
-            // ModernUI guards drawable creation: the texture object must be made on its UI thread.
-            final String doneKey = key;
-            MuiModApi.postToUiThread(() -> {
-                try {
-                    ImageDrawable icon = new ImageDrawable(new ByteArrayInputStream(png));
+            String foundKey = null;
+            ItemStack foundStack = null;
+            while (!ORDER.isEmpty()) {
+                String candidate = ORDER.pollFirst();
+                ItemStack candidateStack = PENDING.remove(candidate);
+                if (candidateStack != null) {
+                    foundKey = candidate;
+                    foundStack = candidateStack;
+                    break;
+                }
+            }
+            if (foundStack == null) return false;
+            key = foundKey;
+            stack = foundStack;
+        }
+        byte[] png;
+        try {
+            png = bakePng(stack);
+        } catch (Throwable t) {
+            bakingFailed = true;
+            com.coint.ui.CointUiMod.LOGGER.warn("[UI] icon bake failed: {}", t.toString());
+            return false;
+        }
+        // ModernUI guards drawable creation: the texture object must be made on its UI thread.
+        final String doneKey = key;
+        MuiModApi.postToUiThread(() -> {
+            try {
+                ImageDrawable icon = new ImageDrawable(new ByteArrayInputStream(png));
+                List<Consumer<ImageDrawable>> waiters;
+                synchronized (ItemIcons.class) {
                     CACHE.put(doneKey, icon);
                     if (baked++ < 3) {
                         com.coint.ui.CointUiMod.LOGGER.info("[UI] icon {}: opaque={} bytes={}",
                                 doneKey, lastOpaque, png.length);
-                    }                    List<Consumer<ImageDrawable>> waiters = WAITERS.remove(doneKey);
-                    if (waiters != null) {
-                        for (Consumer<ImageDrawable> waiter : waiters) waiter.accept(icon);
                     }
-                } catch (Throwable t) {
-                    com.coint.ui.CointUiMod.LOGGER.warn("[UI] icon decode failed: {}", t.toString());
+                    waiters = WAITERS.remove(doneKey);
                 }
-            });
-        }
+                if (waiters != null) {
+                    for (Consumer<ImageDrawable> waiter : waiters) waiter.accept(icon);
+                }
+            } catch (Throwable t) {
+                com.coint.ui.CointUiMod.LOGGER.warn("[UI] icon decode failed: {}", t.toString());
+            }
+        });
+        return true;
     }
 
     /** Drops everything: called when the world is left, the client memory can be reused. */
-    public static void clear() {
+    public static synchronized void clear() {
         CACHE.clear();
         PENDING.clear();
         WAITERS.clear();

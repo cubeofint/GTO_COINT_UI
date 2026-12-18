@@ -8,6 +8,7 @@ public final class ClientRewards {
     private static final BpReward[] FREE = empty();
     private static final BpReward[] PREM = empty();
     private static boolean configured = false;
+    private static volatile int revision;
     private static java.time.LocalDateTime seasonStart = RewardPools.DEFAULT_SEASON_START;
     private static java.time.LocalDateTime seasonEnd = RewardPools.DEFAULT_SEASON_END;
     private static final java.util.List<Runnable> LISTENERS =
@@ -34,8 +35,12 @@ public final class ClientRewards {
         ClientRewards.configured = configured;
         seasonStart = RewardPools.parseSeason(startIso, RewardPools.DEFAULT_SEASON_START);
         seasonEnd = RewardPools.parseSeason(endIso, RewardPools.DEFAULT_SEASON_END);
+        revision++;
         for (Runnable listener : LISTENERS) listener.run();
     }
+
+    /** Bumped whenever the reward pool changes, so detached/pre-warmed views can refresh. */
+    public static int revision() { return revision; }
 
     public static java.time.LocalDateTime seasonStart() { return seasonStart; }
     public static java.time.LocalDateTime seasonEnd() { return seasonEnd; }

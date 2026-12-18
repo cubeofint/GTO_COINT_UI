@@ -23,7 +23,10 @@ public final class ClientSetup {
 
     @SubscribeEvent
     public static void onClientSetup(FMLClientSetupEvent event) {
-        event.enqueueWork(com.coint.ui.client.mui.MuiUi::preload);
+        event.enqueueWork(() -> {
+            com.coint.ui.client.mui.MuiUi.preload();
+            com.coint.ui.client.L10n.warm();
+        });
     }
 
     @SubscribeEvent
@@ -51,7 +54,14 @@ public final class ClientSetup {
 
         if (mc.level == null) {
             com.coint.ui.client.mui.ItemIcons.clear();
+            com.coint.ui.client.mui.MuiTabWarmup.invalidate();
             return;
+        }
+
+        // Warm image drawables and tab views on the idle ModernUI UI thread while playing.
+        if (mc.screen == null && mc.player != null) {
+            com.coint.ui.client.mui.MuiAssets.pump(mc);
+            com.coint.ui.client.mui.MuiTabWarmup.pump(mc);
         }
 
         if (OPEN_HUD.consumeClick() && mc.screen == null) {
@@ -67,12 +77,22 @@ public final class ClientSetup {
         com.coint.ui.client.menu.CointTitleHook.handle(event);
         com.coint.ui.client.menu.CointPauseHook.handle(event);
         com.coint.ui.client.menu.CointWorldLoading.onOpening(event);
+        com.coint.ui.client.menu.MenuClickGuard.onScreenOpening(event);
     }
 
-    /** Bakes a couple of item icons per rendered menu frame: the GUI state is valid here. */
+    /** Bakes one queued item icon per rendered menu frame: the GUI state is valid here. */
     @SubscribeEvent
     public static void onScreenRender(net.minecraftforge.client.event.ScreenEvent.Render.Post event) {
         com.coint.ui.client.mui.ItemIcons.pump();
+    }
+
+    /** Pre-bakes queued item icons slowly while the HUD is drawn (no menu open). */
+    @SubscribeEvent
+    public static void onRenderGui(net.minecraftforge.client.event.RenderGuiOverlayEvent.Post event) {
+        if (event.getOverlay() == null || event.getOverlay().id() == null) return;
+        if (!"hotbar".equals(event.getOverlay().id().getPath())) return;
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.screen == null) com.coint.ui.client.mui.ItemIcons.pumpIdle();
     }
 
     /** Menu hotkeys: ← → page the battle pass / switch tabs, Tab cycles tabs. */

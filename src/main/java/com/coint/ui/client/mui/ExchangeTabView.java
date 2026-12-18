@@ -284,7 +284,6 @@ public final class ExchangeTabView extends AbsoluteLayout {
     }
 
     private void apply() {
-        if (!isAttachedToWindow()) return;
         applyStatus();
         applyReputation();
         rebuildOnline();

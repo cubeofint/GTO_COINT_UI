@@ -16,5 +16,6 @@
   "coint_economy.sale.sold": "Lot sold: %s × %s for",
   "coint_economy.sale.buyer": "Buyer: %s",
   "item.coint_economy.trade_token": "Trade Token",
-  "item.coint_economy.trade_token.desc": "Used to craft the Trading Machine Controller."
+  "item.coint_economy.trade_token.desc": "Used to craft the Trading Machine Controller.",
+  "item.coint_economy.trade_token.source": "Bought from Engineer Igor at spawn"
 }
