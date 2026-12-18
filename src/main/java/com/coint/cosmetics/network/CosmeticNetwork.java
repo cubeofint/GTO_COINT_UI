@@ -11,7 +11,7 @@ import net.minecraftforge.network.PacketDistributor;
 import net.minecraftforge.network.simple.SimpleChannel;
 
 public final class CosmeticNetwork {
-    private static final String PROTOCOL = "3";
+    private static final String PROTOCOL = "4";
 
     public static final SimpleChannel CHANNEL = NetworkRegistry.ChannelBuilder
             .named(new ResourceLocation(CosmeticMod.MOD_ID, "main"))
@@ -150,7 +150,8 @@ public final class CosmeticNetwork {
     /** Server: answer a one-shot availability request. */
     public static void sendUsable(ServerPlayer player) {
         CHANNEL.send(PacketDistributor.PLAYER.with(() -> player),
-                new S2CUsableUpdatePacket(S2COpenCosmeticMenuPacket.usableFor(player)));
+                new S2CUsableUpdatePacket(S2COpenCosmeticMenuPacket.allowedMedalsFor(player),
+                        S2COpenCosmeticMenuPacket.usableFor(player)));
     }
 
     /** Asks the server to wear the cosmetic with the given registry id. */

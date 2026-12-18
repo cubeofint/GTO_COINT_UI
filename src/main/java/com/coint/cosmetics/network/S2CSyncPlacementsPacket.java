@@ -22,6 +22,7 @@ public record S2CSyncPlacementsPacket(Map<String, float[]> placements) {
 
     private static Map<String, float[]> read(FriendlyByteBuf buf) {
         int count = buf.readVarInt();
+        if (count < 0 || count > 512) throw new IllegalArgumentException("bad placements: " + count);
         Map<String, float[]> map = new HashMap<>();
         for (int i = 0; i < count; i++) {
             String id = buf.readUtf(64);

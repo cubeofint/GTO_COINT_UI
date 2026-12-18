@@ -27,6 +27,13 @@ public enum CosmeticCategory {
     HEAD_FACE("head_face", new CosmeticPlacement(CosmeticAnchor.HEAD,
             0.0F, -9.0F * CosmeticPlacement.PIXEL, 0.0F, 0.0F, 0.0F, 0.0F, 1.0F)),
 
+    /**
+     * Fourth head slot (grouped under HEAD in the menu): eye/face visors, independent from hats,
+     * horns, halos and head accessories so a visor can be worn together with them.
+     */
+    HEAD_VISOR("head_visor", new CosmeticPlacement(CosmeticAnchor.HEAD,
+            0.0F, -9.0F * CosmeticPlacement.PIXEL, 0.0F, 0.0F, 0.0F, 0.0F, 1.0F)),
+
     /** Necklaces, scarves, ties. Hangs on the front of the chest. */
     NECK("neck", new CosmeticPlacement(CosmeticAnchor.BODY,
             0.0F, 3.0F * CosmeticPlacement.PIXEL, -5.0F * CosmeticPlacement.PIXEL, 0.0F, 0.0F, 0.0F, 1.0F)),

@@ -70,7 +70,7 @@ public record S2COpenTerminalPacket(BlockPos selfPos, String owner, boolean canE
     }
 
     private static List<BuyOrderEntry> readBuys(FriendlyByteBuf buf) {
-        int size = Math.min(buf.readVarInt(), MarketCatalog.MAX_BUY_ROWS);
+        int size = Math.max(0, Math.min(buf.readVarInt(), MarketCatalog.MAX_BUY_ROWS));
         List<BuyOrderEntry> orders = new ArrayList<>(size);
         for (int i = 0; i < size; i++) {
             orders.add(BuyOrderEntry.read(buf));
@@ -79,7 +79,7 @@ public record S2COpenTerminalPacket(BlockPos selfPos, String owner, boolean canE
     }
 
     private static List<CatalogEntry> readEntries(FriendlyByteBuf buf) {
-        int size = Math.min(buf.readVarInt(), 1024);
+        int size = Math.max(0, Math.min(buf.readVarInt(), 1024));
         List<CatalogEntry> entries = new ArrayList<>(size);
         for (int i = 0; i < size; i++) {
             entries.add(CatalogEntry.read(buf));

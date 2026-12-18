@@ -116,7 +116,7 @@ public class LeaderboardScreenEntity extends Entity {
 
     /**
      * Rebuilds every screen once and pushes each online player their own place in the boards.
-     * Called on join/leave and on a slow timer.
+     * Called by the 5-minute timer and by the OP {@code /coint board refresh} command.
      */
     public static void refreshAll(MinecraftServer server) {
         if (server == null) return;

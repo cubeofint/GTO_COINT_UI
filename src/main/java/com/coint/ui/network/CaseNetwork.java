@@ -11,6 +11,7 @@ import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
+import net.minecraftforge.network.NetworkDirection;
 import net.minecraftforge.network.NetworkEvent;
 import net.minecraftforge.network.NetworkRegistry;
 import net.minecraftforge.network.PacketDistributor;
@@ -31,25 +32,25 @@ public final class CaseNetwork {
     }
 
     public static void register() {
-        CHANNEL.messageBuilder(CaseListPacket.class, 0)
+        CHANNEL.messageBuilder(CaseListPacket.class, 0, NetworkDirection.PLAY_TO_CLIENT)
                 .encoder(CaseListPacket::encode).decoder(CaseListPacket::decode)
                 .consumerMainThread(CaseListPacket::handle).add();
-        CHANNEL.messageBuilder(OpenCasePacket.class, 1)
+        CHANNEL.messageBuilder(OpenCasePacket.class, 1, NetworkDirection.PLAY_TO_SERVER)
                 .encoder(OpenCasePacket::encode).decoder(OpenCasePacket::decode)
                 .consumerMainThread(OpenCasePacket::handle).add();
-        CHANNEL.messageBuilder(CaseResultPacket.class, 2)
+        CHANNEL.messageBuilder(CaseResultPacket.class, 2, NetworkDirection.PLAY_TO_CLIENT)
                 .encoder(CaseResultPacket::encode).decoder(CaseResultPacket::decode)
                 .consumerMainThread(CaseResultPacket::handle).add();
-        CHANNEL.messageBuilder(CaseErrorPacket.class, 3)
+        CHANNEL.messageBuilder(CaseErrorPacket.class, 3, NetworkDirection.PLAY_TO_CLIENT)
                 .encoder(CaseErrorPacket::encode).decoder(CaseErrorPacket::decode)
                 .consumerMainThread(CaseErrorPacket::handle).add();
-        CHANNEL.messageBuilder(ClaimCasePacket.class, 4)
+        CHANNEL.messageBuilder(ClaimCasePacket.class, 4, NetworkDirection.PLAY_TO_SERVER)
                 .encoder(ClaimCasePacket::encode).decoder(ClaimCasePacket::decode)
                 .consumerMainThread(ClaimCasePacket::handle).add();
-        CHANNEL.messageBuilder(CaseClaimedPacket.class, 5)
+        CHANNEL.messageBuilder(CaseClaimedPacket.class, 5, NetworkDirection.PLAY_TO_CLIENT)
                 .encoder(CaseClaimedPacket::encode).decoder(CaseClaimedPacket::decode)
                 .consumerMainThread(CaseClaimedPacket::handle).add();
-        CHANNEL.messageBuilder(CaseCatalogPacket.class, 6)
+        CHANNEL.messageBuilder(CaseCatalogPacket.class, 6, NetworkDirection.PLAY_TO_CLIENT)
                 .encoder(CaseCatalogPacket::encode).decoder(CaseCatalogPacket::decode)
                 .consumerMainThread(CaseCatalogPacket::handle).add();
     }
@@ -146,15 +147,31 @@ public final class CaseNetwork {
 
         static void handle(CaseCatalogPacket packet, Supplier<NetworkEvent.Context> ctx) {
             NetworkEvent.Context context = ctx.get();
+            if (!context.getDirection().getReceptionSide().isClient()) {
+                context.setPacketHandled(true);
+                return;
+            }
             context.enqueueWork(() -> acceptPart(packet.index, packet.total, packet.chunk));
             context.setPacketHandled(true);
         }
 
         private static synchronized void acceptPart(int index, int total, String chunk) {
+            if (index < 0 || total < 1 || total > 64) {
+                BUFFER.setLength(0);
+                expectedParts = 0;
+                receivedParts = 0;
+                return;
+            }
             if (index == 0 || total != expectedParts) {
                 BUFFER.setLength(0);
                 expectedParts = total;
                 receivedParts = 0;
+            }
+            if ((long) BUFFER.length() + chunk.length() > 2_000_000L) {
+                BUFFER.setLength(0);
+                expectedParts = 0;
+                receivedParts = 0;
+                return;
             }
             BUFFER.append(chunk);
             receivedParts++;
@@ -186,7 +203,9 @@ public final class CaseNetwork {
         }
 
         static CaseListPacket decode(FriendlyByteBuf buf) {
-            int size = Math.min(buf.readVarInt(), 256);
+            int rawSize = buf.readVarInt();
+            if (rawSize < 0) rawSize = 0;
+            int size = Math.min(rawSize, 256);
             List<Entry> entries = new ArrayList<>(size);
             for (int i = 0; i < size; i++) {
                 entries.add(new Entry(buf.readUtf(64), buf.readVarInt(), buf.readVarInt()));
@@ -196,6 +215,10 @@ public final class CaseNetwork {
 
         static void handle(CaseListPacket packet, Supplier<NetworkEvent.Context> ctx) {
             NetworkEvent.Context context = ctx.get();
+            if (!context.getDirection().getReceptionSide().isClient()) {
+                context.setPacketHandled(true);
+                return;
+            }
             context.enqueueWork(() -> {
                 boolean hadSnapshot = ClientCases.initialized();
                 java.util.Map<String, Integer> before = new java.util.HashMap<>();
@@ -286,7 +309,9 @@ public final class CaseNetwork {
             String caseId = buf.readUtf(64);
             ItemStack reward = buf.readItem();
             int index = buf.readVarInt();
-            int size = Math.min(buf.readVarInt(), 256);
+            int rawSize = buf.readVarInt();
+            if (rawSize < 0) rawSize = 0;
+            int size = Math.min(rawSize, 256);
             List<ItemStack> reel = new ArrayList<>(size);
             for (int i = 0; i < size; i++) reel.add(buf.readItem());
             int remaining = buf.readVarInt();
@@ -296,6 +321,10 @@ public final class CaseNetwork {
 
         static void handle(CaseResultPacket packet, Supplier<NetworkEvent.Context> ctx) {
             NetworkEvent.Context context = ctx.get();
+            if (!context.getDirection().getReceptionSide().isClient()) {
+                context.setPacketHandled(true);
+                return;
+            }
             context.enqueueWork(() -> ClientCases.applyResult(new ClientCases.Result(
                     packet.caseId, packet.reward, packet.index, packet.reel, packet.remaining,
                     packet.guaranteed)));
@@ -320,6 +349,10 @@ public final class CaseNetwork {
 
         static void handle(CaseErrorPacket packet, Supplier<NetworkEvent.Context> ctx) {
             NetworkEvent.Context context = ctx.get();
+            if (!context.getDirection().getReceptionSide().isClient()) {
+                context.setPacketHandled(true);
+                return;
+            }
             context.enqueueWork(() -> {
                 ClientCases.applyError(packet.message);
                 if (net.minecraft.client.Minecraft.getInstance().screen == null) {
@@ -374,6 +407,10 @@ public final class CaseNetwork {
 
         static void handle(CaseClaimedPacket packet, Supplier<NetworkEvent.Context> ctx) {
             NetworkEvent.Context context = ctx.get();
+            if (!context.getDirection().getReceptionSide().isClient()) {
+                context.setPacketHandled(true);
+                return;
+            }
             context.enqueueWork(() -> ClientCases.applyClaimed(packet.caseId));
             context.setPacketHandled(true);
         }

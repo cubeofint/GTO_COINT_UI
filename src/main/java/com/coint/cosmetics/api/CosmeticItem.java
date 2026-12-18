@@ -62,4 +62,9 @@ public interface CosmeticItem extends Cosmetic, GeoItem {
     default CosmeticPlacement placementForVariant(String variantId) {
         return placement();
     }
+
+    /** Whether this cosmetic ships a {@code <texture>_glowmask.png} emissive layer. */
+    default boolean hasGlowMask() {
+        return false;
+    }
 }

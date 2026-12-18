@@ -10,6 +10,7 @@ import com.google.gson.GsonBuilder;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraftforge.network.NetworkDirection;
 import net.minecraftforge.network.NetworkEvent;
 import net.minecraftforge.network.NetworkRegistry;
 import net.minecraftforge.network.PacketDistributor;
@@ -35,19 +36,19 @@ public final class PollNetwork {
     private PollNetwork() {}
 
     public static void register() {
-        CHANNEL.messageBuilder(S2CListPacket.class, 0)
+        CHANNEL.messageBuilder(S2CListPacket.class, 0, NetworkDirection.PLAY_TO_CLIENT)
                 .encoder(S2CListPacket::encode).decoder(S2CListPacket::decode)
                 .consumerMainThread(S2CListPacket::handle).add();
-        CHANNEL.messageBuilder(C2SVotePacket.class, 1)
+        CHANNEL.messageBuilder(C2SVotePacket.class, 1, NetworkDirection.PLAY_TO_SERVER)
                 .encoder(C2SVotePacket::encode).decoder(C2SVotePacket::decode)
                 .consumerMainThread(C2SVotePacket::handle).add();
-        CHANNEL.messageBuilder(C2SCreatePacket.class, 2)
+        CHANNEL.messageBuilder(C2SCreatePacket.class, 2, NetworkDirection.PLAY_TO_SERVER)
                 .encoder(C2SCreatePacket::encode).decoder(C2SCreatePacket::decode)
                 .consumerMainThread(C2SCreatePacket::handle).add();
-        CHANNEL.messageBuilder(C2SRequestPacket.class, 3)
+        CHANNEL.messageBuilder(C2SRequestPacket.class, 3, NetworkDirection.PLAY_TO_SERVER)
                 .encoder(C2SRequestPacket::encode).decoder(C2SRequestPacket::decode)
                 .consumerMainThread(C2SRequestPacket::handle).add();
-        CHANNEL.messageBuilder(S2CBuildPacket.class, 4)
+        CHANNEL.messageBuilder(S2CBuildPacket.class, 4, NetworkDirection.PLAY_TO_CLIENT)
                 .encoder(S2CBuildPacket::encode).decoder(S2CBuildPacket::decode)
                 .consumerMainThread(S2CBuildPacket::handle).add();
     }

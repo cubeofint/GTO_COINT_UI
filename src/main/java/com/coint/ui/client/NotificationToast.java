@@ -107,7 +107,8 @@ public final class NotificationToast {
         BufferedImage layout = cooked;
         if (layout == null) return;
         int w = Math.round(PANEL_W * k);
-        int h = Math.round(layout.getHeight() * (pw / PANEL_W) / gs);
+        // The texture is rendered at designHeight * k * gs pixels; convert back to GUI units.
+        int h = Math.max(1, Math.round(layout.getHeight() / (float) gs));
 
         int x = Math.round(22F * k);
         // slide in from the left

@@ -26,10 +26,10 @@ public final class SharedFonts {
 
     public static String current() {
         String id = UiPrefs.font();
-        if (id == null || id.isBlank()) return ALUMNI;
+        if (id == null || id.isBlank()) return TEKTUR;
         if (ALUMNI.equals(id) || INTER.equals(id) || BARLOW.equals(id) || TEKTUR.equals(id)) return id;
         if (id.startsWith("sys:")) return id;
-        return ALUMNI;
+        return TEKTUR;
     }
 
     /** Body face for regular text. */
@@ -45,7 +45,10 @@ public final class SharedFonts {
     /** Extra multiplier so wider families do not overflow the fixed artboard boxes. */
     public static float familyFactor() {
         String id = current();
-        if (ALUMNI.equals(id) || BARLOW.equals(id)) return 1F;
+        // Must match MuiFonts.familyFactor() in COINT UI so the cosmetics artboard scales
+        // identically to the rest of the menu on a clean client.
+        if (ALUMNI.equals(id)) return 0.88F;
+        if (BARLOW.equals(id)) return 0.94F;
         if (TEKTUR.equals(id)) return 0.86F;   // ~1.5x wider than Alumni at the same px
         return 0.92F;
     }
@@ -73,6 +76,10 @@ public final class SharedFonts {
     }
 
     private static Typeface resolve(String id, boolean bold) {
+        if (ALUMNI.equals(id)) {
+            return load(bold ? "/assets/coint_cosmetics/fonts/AlumniSans-SemiBold.ttf"
+                    : "/assets/coint_cosmetics/fonts/AlumniSans-Medium.ttf");
+        }
         if (INTER.equals(id)) {
             return load(bold ? "/assets/coint_cosmetics/fonts/Inter-SemiBold.ttf"
                     : "/assets/coint_cosmetics/fonts/Inter-Regular.ttf");
@@ -92,8 +99,9 @@ public final class SharedFonts {
                 // fall through to the bundled family
             }
         }
-        return load(bold ? "/assets/coint_cosmetics/fonts/AlumniSans-SemiBold.ttf"
-                : "/assets/coint_cosmetics/fonts/AlumniSans-Medium.ttf");
+        // Unknown/disabled preference: the COINT default is Tektur, not Alumni.
+        return load(bold ? "/assets/coint_cosmetics/fonts/Tektur-SemiBold.ttf"
+                : "/assets/coint_cosmetics/fonts/Tektur-Regular.ttf");
     }
 
     /** Loads a bundled ttf; falls back to ModernUI's default face. */

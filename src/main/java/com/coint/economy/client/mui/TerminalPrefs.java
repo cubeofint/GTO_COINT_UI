@@ -18,7 +18,7 @@ public final class TerminalPrefs {
     }
 
     public static int uiScalePct() {
-        return clamp(readInt("uiScalePct", 100), 40, 200);
+        return clamp(readInt("uiScalePct", 125), 40, 200);
     }
 
     public static float uiScale() {
@@ -33,9 +33,9 @@ public final class TerminalPrefs {
         return opacityPct() / 100F;
     }
 
-    /** Font id from COINT UI: {@code coint:alumni}, {@code coint:inter}, {@code coint:barlow}, {@code sys:<family>}. */
+    /** Font id from COINT UI: {@code coint:tektur}, {@code coint:alumni}, {@code coint:inter}, {@code coint:barlow}, {@code sys:<family>}. */
     public static String font() {
-        return readString("font", "coint:alumni");
+        return readString("font", "coint:tektur");
     }
 
     /** Shared COINT UI motion switches. */

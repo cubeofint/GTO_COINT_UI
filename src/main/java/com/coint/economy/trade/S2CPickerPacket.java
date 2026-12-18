@@ -13,7 +13,7 @@ public record S2CPickerPacket(net.minecraft.core.BlockPos consolePos, int source
     }
 
     private static java.util.List<MEContent> readRows(FriendlyByteBuf buf) {
-        int size = Math.min(buf.readVarInt(), TerminalPickPacket.PAGE_SIZE);
+        int size = Math.max(0, Math.min(buf.readVarInt(), TerminalPickPacket.PAGE_SIZE));
         java.util.List<MEContent> rows = new java.util.ArrayList<>(size);
         for (int i = 0; i < size; i++) {
             rows.add(MEContent.read(buf));

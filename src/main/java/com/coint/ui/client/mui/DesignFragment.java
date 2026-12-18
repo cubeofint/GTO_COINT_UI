@@ -668,30 +668,35 @@ public final class DesignFragment extends Fragment {
         flyLayer.setFocusable(false);
         canvas.addView(flyLayer, new AbsoluteLayout.LayoutParams(d(DW), d(DH), 0, 0));
 
+        // Full-window modal overlays: the dim covers the whole window on ultrawide monitors
+        // instead of only the centred 16:9 artboard; cards centre themselves in the window.
         if (notificationsOpen) {
-            canvas.addView(new NotificationsPanel(ctx, s,
+            root.addView(new NotificationsPanel(ctx, s,
                             () -> {
                                 notificationsOpen = false;
                                 rebuild();
                             },
                             this::rebuild),
-                    new AbsoluteLayout.LayoutParams(d(DW), d(DH), 0, 0));
+                    new FrameLayout.LayoutParams(
+                            ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
         }
         if (pollBuilderOpen) {
-            canvas.addView(new PollBuilderPanel(ctx, s,
+            root.addView(new PollBuilderPanel(ctx, s,
                             () -> {
                                 pollBuilderOpen = false;
                                 rebuild();
                             },
                             this::rebuild),
-                    new AbsoluteLayout.LayoutParams(d(DW), d(DH), 0, 0));
+                    new FrameLayout.LayoutParams(
+                            ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
         }
         if (pollPopupOpen) {
             com.coint.ui.polls.PollView poll = com.coint.ui.client.ClientPolls.byId(pollPopupId);
             if (poll != null) {
-                canvas.addView(new PollPopupPanel(ctx, s, poll, pollPopupMore(poll.id),
+                root.addView(new PollPopupPanel(ctx, s, poll, pollPopupMore(poll.id),
                                 this::closePollPopup, () -> { }),
-                        new AbsoluteLayout.LayoutParams(d(DW), d(DH), 0, 0));
+                        new FrameLayout.LayoutParams(
+                                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
             }
         }
 

@@ -4,6 +4,7 @@ import com.coint.ui.CointUiMod;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraftforge.network.NetworkDirection;
 import net.minecraftforge.network.NetworkEvent;
 import net.minecraftforge.network.NetworkRegistry;
 import net.minecraftforge.network.PacketDistributor;
@@ -23,10 +24,10 @@ public final class EditorNetwork {
     }
 
     public static void register() {
-        CHANNEL.messageBuilder(OpenGtEditorPacket.class, 0)
+        CHANNEL.messageBuilder(OpenGtEditorPacket.class, 0, NetworkDirection.PLAY_TO_CLIENT)
                 .encoder(OpenGtEditorPacket::encode).decoder(OpenGtEditorPacket::decode)
                 .consumerMainThread(OpenGtEditorPacket::handle).add();
-        CHANNEL.messageBuilder(OpenWorkbenchEditorPacket.class, 1)
+        CHANNEL.messageBuilder(OpenWorkbenchEditorPacket.class, 1, NetworkDirection.PLAY_TO_CLIENT)
                 .encoder(OpenWorkbenchEditorPacket::encode).decoder(OpenWorkbenchEditorPacket::decode)
                 .consumerMainThread(OpenWorkbenchEditorPacket::handle).add();
     }
@@ -54,6 +55,7 @@ public final class EditorNetwork {
 
         static void handle(OpenGtEditorPacket packet, Supplier<NetworkEvent.Context> ctx) {
             ctx.get().setPacketHandled(true);
+            if (!ctx.get().getDirection().getReceptionSide().isClient()) return;
             com.coint.ui.client.editor.GtRecipeEditorClient.open();
         }
     }
@@ -75,6 +77,7 @@ public final class EditorNetwork {
 
         static void handle(OpenWorkbenchEditorPacket packet, Supplier<NetworkEvent.Context> ctx) {
             ctx.get().setPacketHandled(true);
+            if (!ctx.get().getDirection().getReceptionSide().isClient()) return;
             com.coint.ui.client.editor.RecipeEditorClient.open(packet.tier);
         }
     }

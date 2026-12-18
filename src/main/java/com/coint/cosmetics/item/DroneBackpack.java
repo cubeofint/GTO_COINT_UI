@@ -37,6 +37,9 @@ public class DroneBackpack extends CosmeticItemBase implements PaletteCosmetic {
             new Variant("red", "coint_cosmetics.variant.red",
                     texture("drone_backpack_red"), 0xFFC8453F));
 
+    /** TEMP: black/blue/red variants are disabled for now; only the white one is offered. */
+    private static final List<Variant> ACTIVE_PALETTE = List.of(PALETTE.get(0));
+
     public DroneBackpack(Properties properties) {
         super(properties);
     }
@@ -47,7 +50,7 @@ public class DroneBackpack extends CosmeticItemBase implements PaletteCosmetic {
 
     @Override
     public List<Variant> palette() {
-        return PALETTE;
+        return ACTIVE_PALETTE;
     }
 
     /** The texture is chosen by the palette; geo and animation stay the same for every colour. */

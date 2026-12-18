@@ -29,7 +29,11 @@ public final class CosmeticTextures {
             "winter_wings_krasnoe_i_beloe", "winter_wings_black_and_teal", "valkyrie_wings",
             "coint_visor", "coint_thermovisor", "winter_fox", "drakosha", "fox_ears", "fox_tail",
             "white_winter_scarf", "chris_antlers", "robot_valera", "wrench_legs",
-            "drone_backpack", "drone_backpack_black", "drone_backpack_blue", "drone_backpack_red"
+            "drone_backpack", "drone_backpack_black", "drone_backpack_blue", "drone_backpack_red",
+            "ryzhik", "barsik", "dymok", "vaska", "ugolek", "snezhok",
+            "demon_horns", "halo", "ice_crown", "royal_crown", "fire_aura", "spark_aura",
+            "demon_horns_glowmask", "halo_glowmask", "ice_crown_glowmask",
+            "royal_crown_glowmask", "fire_aura_glowmask", "spark_aura_glowmask"
     };
 
     /** Registers all cosmetic model textures. Call on the client setup thread. */
@@ -61,7 +65,9 @@ public final class CosmeticTextures {
                 "winter_wings_krasnoe_i_beloe", "winter_wings_black_and_teal", "valkyrie_wings",
                 "coint_visor", "coint_thermovisor", "winter_fox", "drakosha", "fox_ears", "fox_tail",
                 "white_winter_scarf", "chris_antlers", "robot_valera", "wrench_legs",
-                "drone_backpack"}) {
+                "drone_backpack", "ryzhik", "barsik", "dymok", "vaska", "ugolek", "snezhok",
+                "demon_horns", "halo", "ice_crown", "royal_crown",
+                "fire_aura", "spark_aura"}) {
             registerOne("textures/gui/cards", card);
         }
     }

@@ -23,14 +23,22 @@ public record C2SConfirmPlacementsPacket(Map<String, float[]> placements) {
 
     private static Map<String, float[]> read(FriendlyByteBuf buf) {
         int count = buf.readVarInt();
+        if (count < 0 || count > 512) {
+            throw new IllegalArgumentException("bad placement count: " + count);
+        }
         Map<String, float[]> map = new HashMap<>();
         for (int i = 0; i < count; i++) {
             String id = buf.readUtf(64);
+            if (!id.matches("[a-z0-9_:.@-]{1,64}")) continue;
             float[] values = new float[7];
+            boolean finite = true;
             for (int v = 0; v < 7; v++) {
                 values[v] = buf.readFloat();
+                finite &= Float.isFinite(values[v]);
             }
-            map.put(id, values);
+            if (finite && values[6] > 0.001F && values[6] <= 100F) {
+                map.put(id, values);
+            }
         }
         return map;
     }
@@ -49,7 +57,11 @@ public record C2SConfirmPlacementsPacket(Map<String, float[]> placements) {
     public static void handle(C2SConfirmPlacementsPacket packet, Supplier<NetworkEvent.Context> ctx) {
         NetworkEvent.Context context = ctx.get();
         ServerPlayer player = context.getSender();
-        if (player != null && player.isCreative()) {
+        if (player != null && (player.hasPermissions(2) || player.isCreative())) {
+            if (packet.placements() == null || packet.placements().size() > 512) {
+                context.setPacketHandled(true);
+                return;
+            }
             ServerPlacements.putAll(packet.placements());
             S2CSyncPlacementsPacket sync = S2CSyncPlacementsPacket.current();
             CosmeticNetwork.CHANNEL.send(PacketDistributor.ALL.noArg(), sync);

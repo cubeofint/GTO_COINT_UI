@@ -59,15 +59,20 @@ public record S2COpenCosmeticMenuPacket(List<String> allowedMedals, List<String>
     }
 
     public static S2COpenCosmeticMenuPacket forPlayer(ServerPlayer player, boolean tune) {
+        return new S2COpenCosmeticMenuPacket(allowedMedalsFor(player), usableFor(player), tune);
+    }
+
+    /** Staff medals this player may see in the menu (OP / LuckPerms staff / explicit nodes). */
+    public static List<String> allowedMedalsFor(ServerPlayer player) {
         CosmeticAccess.invalidateRank(player.getUUID());
-        boolean all = player.hasPermissions(2) || player.isCreative();
+        boolean all = player.hasPermissions(2);
         List<String> allowed = new ArrayList<>();
         for (String id : CosmeticAccess.STAFF_MEDAL_IDS) {
             if (all || CosmeticAccess.canUseMedal(player, id)) {
                 allowed.add(id);
             }
         }
-        return new S2COpenCosmeticMenuPacket(allowed, usableFor(player), tune);
+        return allowed;
     }
 
     /** Every cosmetic this player can equip right now (mirrors the equip-time validation). */
@@ -82,9 +87,9 @@ public record S2COpenCosmeticMenuPacket(List<String> allowedMedals, List<String>
                 boolean allowed;
                 if (cosmetic.rarity() == CosmeticRarity.STAFF) {
                     allowed = CosmeticAccess.canUseMedal(player, id)
-                            && CosmeticAccess.canUse(player, cosmetic);
+                            && CosmeticAccess.canEquipFromMenu(player, cosmetic);
                 } else {
-                    allowed = CosmeticAccess.canUse(player, cosmetic);
+                    allowed = CosmeticAccess.canEquipFromMenu(player, cosmetic);
                 }
                 if (allowed) {
                     ids.add(id);

@@ -31,6 +31,10 @@ public final class BrandingPacket {
 
     public static void handle(BrandingPacket packet, Supplier<NetworkEvent.Context> context) {
         NetworkEvent.Context ctx = context.get();
+        if (!ctx.getDirection().getReceptionSide().isClient()) {
+            ctx.setPacketHandled(true);
+            return;
+        }
         ctx.enqueueWork(() -> DistExecutor.unsafeRunWhenOn(Dist.CLIENT,
                 () -> () -> com.coint.ui.client.ClientBranding.apply(
                         packet.badge, packet.serverLine, packet.edition)));

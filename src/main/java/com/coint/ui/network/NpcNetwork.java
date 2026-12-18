@@ -10,6 +10,7 @@ import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraftforge.network.NetworkDirection;
 import net.minecraftforge.network.NetworkEvent;
 import net.minecraftforge.network.NetworkRegistry;
 import net.minecraftforge.network.PacketDistributor;
@@ -31,34 +32,34 @@ public final class NpcNetwork {
     private NpcNetwork() {}
 
     public static void register() {
-        CHANNEL.messageBuilder(OpenPacket.class, 0)
+        CHANNEL.messageBuilder(OpenPacket.class, 0, NetworkDirection.PLAY_TO_CLIENT)
                 .encoder(OpenPacket::encode).decoder(OpenPacket::decode)
                 .consumerMainThread(OpenPacket::handle).add();
-        CHANNEL.messageBuilder(ClaimPacket.class, 1)
+        CHANNEL.messageBuilder(ClaimPacket.class, 1, NetworkDirection.PLAY_TO_SERVER)
                 .encoder(ClaimPacket::encode).decoder(ClaimPacket::decode)
                 .consumerMainThread(ClaimPacket::handle).add();
-        CHANNEL.messageBuilder(RevealPacket.class, 2)
+        CHANNEL.messageBuilder(RevealPacket.class, 2, NetworkDirection.PLAY_TO_SERVER)
                 .encoder(RevealPacket::encode).decoder(RevealPacket::decode)
                 .consumerMainThread(RevealPacket::handle).add();
-        CHANNEL.messageBuilder(RefreshPacket.class, 3)
+        CHANNEL.messageBuilder(RefreshPacket.class, 3, NetworkDirection.PLAY_TO_SERVER)
                 .encoder(RefreshPacket::encode).decoder(RefreshPacket::decode)
                 .consumerMainThread(RefreshPacket::handle).add();
-        CHANNEL.messageBuilder(AdminRequestPacket.class, 4)
+        CHANNEL.messageBuilder(AdminRequestPacket.class, 4, NetworkDirection.PLAY_TO_SERVER)
                 .encoder(AdminRequestPacket::encode).decoder(AdminRequestPacket::decode)
                 .consumerMainThread(AdminRequestPacket::handle).add();
-        CHANNEL.messageBuilder(AdminDataPacket.class, 5)
+        CHANNEL.messageBuilder(AdminDataPacket.class, 5, NetworkDirection.PLAY_TO_CLIENT)
                 .encoder(AdminDataPacket::encode).decoder(AdminDataPacket::decode)
                 .consumerMainThread(AdminDataPacket::handle).add();
-        CHANNEL.messageBuilder(AdminSavePacket.class, 6)
+        CHANNEL.messageBuilder(AdminSavePacket.class, 6, NetworkDirection.PLAY_TO_SERVER)
                 .encoder(AdminSavePacket::encode).decoder(AdminSavePacket::decode)
                 .consumerMainThread(AdminSavePacket::handle).add();
-        CHANNEL.messageBuilder(AdminResultPacket.class, 7)
+        CHANNEL.messageBuilder(AdminResultPacket.class, 7, NetworkDirection.PLAY_TO_CLIENT)
                 .encoder(AdminResultPacket::encode).decoder(AdminResultPacket::decode)
                 .consumerMainThread(AdminResultPacket::handle).add();
-        CHANNEL.messageBuilder(BuyTokenPacket.class, 8)
+        CHANNEL.messageBuilder(BuyTokenPacket.class, 8, NetworkDirection.PLAY_TO_SERVER)
                 .encoder(BuyTokenPacket::encode).decoder(BuyTokenPacket::decode)
                 .consumerMainThread(BuyTokenPacket::handle).add();
-        CHANNEL.messageBuilder(BuyTokenResultPacket.class, 9)
+        CHANNEL.messageBuilder(BuyTokenResultPacket.class, 9, NetworkDirection.PLAY_TO_CLIENT)
                 .encoder(BuyTokenResultPacket::encode).decoder(BuyTokenResultPacket::decode)
                 .consumerMainThread(BuyTokenResultPacket::handle).add();
         CHANNEL.messageBuilder(Repair.class, 10, net.minecraftforge.network.NetworkDirection.PLAY_TO_SERVER)
@@ -96,6 +97,12 @@ public final class NpcNetwork {
             var player=ctx.get().getSender();
             ctx.get().setPacketHandled(true);
             if(player==null || player instanceof net.minecraftforge.common.util.FakePlayer) return;
+            if (packet.run == null || packet.run.isBlank() || packet.item == null || packet.item.isBlank()
+                    || packet.amount <= 0 || packet.amount > 4096) {
+                CHANNEL.send(PacketDistributor.PLAYER.with(() -> player), new RepairReply(
+                        java.util.Map.of("notice", "Некорректный запрос ремонта.")));
+                return;
+            }
             int now=player.server.getTickCount();
             if(now-last.getOrDefault(player,now-3)<3) {
                 CHANNEL.send(PacketDistributor.PLAYER.with(()->player),new RepairReply(
@@ -120,6 +127,10 @@ public final class NpcNetwork {
             return new RepairReply(map);
         }
         static void handle(RepairReply packet, Supplier<NetworkEvent.Context> ctx) {
+            if (!ctx.get().getDirection().getReceptionSide().isClient()) {
+                ctx.get().setPacketHandled(true);
+                return;
+            }
             ctx.get().setPacketHandled(true);
             com.coint.ui.client.mui.NpcFragment.repairReply(packet.values);
         }
@@ -248,6 +259,10 @@ public final class NpcNetwork {
         }
 
         static void handle(OpenPacket packet, Supplier<NetworkEvent.Context> ctx) {
+            if (!ctx.get().getDirection().getReceptionSide().isClient()) {
+                ctx.get().setPacketHandled(true);
+                return;
+            }
             ctx.get().setPacketHandled(true);
             com.coint.ui.client.mui.NpcFragment.open(packet.data);
         }
@@ -389,6 +404,10 @@ public final class NpcNetwork {
         }
 
         static void handle(AdminDataPacket packet, Supplier<NetworkEvent.Context> ctx) {
+            if (!ctx.get().getDirection().getReceptionSide().isClient()) {
+                ctx.get().setPacketHandled(true);
+                return;
+            }
             ctx.get().setPacketHandled(true);
             com.coint.ui.client.mui.ContractAdminFragment.open(packet.json);
         }
@@ -447,6 +466,10 @@ public final class NpcNetwork {
         }
 
         static void handle(AdminResultPacket packet, Supplier<NetworkEvent.Context> ctx) {
+            if (!ctx.get().getDirection().getReceptionSide().isClient()) {
+                ctx.get().setPacketHandled(true);
+                return;
+            }
             ctx.get().setPacketHandled(true);
             com.coint.ui.client.mui.ContractAdminFragment.result(packet.errors, packet.json);
         }

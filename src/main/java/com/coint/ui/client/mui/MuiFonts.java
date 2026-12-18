@@ -69,7 +69,7 @@ public final class MuiFonts {
         for (Option option : options()) {
             if (option.id().equals(id)) return id;
         }
-        return ALUMNI;
+        return TEKTUR;
     }
 
     public static String currentLabel() {
@@ -77,7 +77,7 @@ public final class MuiFonts {
         for (Option option : options()) {
             if (option.id().equals(id)) return option.label();
         }
-        return "Alumni Sans";
+        return "Tektur";
     }
 
     public static void select(String id) {

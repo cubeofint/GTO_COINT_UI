@@ -55,7 +55,7 @@ public final class RadioFonts {
 
     private static void sync() {
         String fontId = ClientPrefs.font();
-        if (fontId == null) fontId = "coint:alumni";
+        if (fontId == null) fontId = "coint:tektur";
         String sig = fontId + ":" + ClientPrefs.textSize();
         if (sig.equals(cachedId) && cachedRegular != null) return;
 

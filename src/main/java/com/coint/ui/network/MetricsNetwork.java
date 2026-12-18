@@ -4,6 +4,7 @@ import com.coint.ui.CointUiMod;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraftforge.network.NetworkDirection;
 import net.minecraftforge.network.NetworkEvent;
 import net.minecraftforge.network.NetworkRegistry;
 import net.minecraftforge.network.PacketDistributor;
@@ -23,7 +24,7 @@ public final class MetricsNetwork {
     }
 
     public static void register() {
-        CHANNEL.messageBuilder(MetricsDataPacket.class, 0)
+        CHANNEL.messageBuilder(MetricsDataPacket.class, 0, NetworkDirection.PLAY_TO_CLIENT)
                 .encoder(MetricsDataPacket::encode).decoder(MetricsDataPacket::decode)
                 .consumerMainThread(MetricsDataPacket::handle).add();
     }
@@ -50,6 +51,7 @@ public final class MetricsNetwork {
 
         static void handle(MetricsDataPacket packet, Supplier<NetworkEvent.Context> ctx) {
             ctx.get().setPacketHandled(true);
+            if (!ctx.get().getDirection().getReceptionSide().isClient()) return;
             com.coint.ui.client.mui.MuiDashboard.openMetrics(packet.json);
         }
     }

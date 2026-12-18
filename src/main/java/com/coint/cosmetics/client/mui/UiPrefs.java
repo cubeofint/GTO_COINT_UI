@@ -17,9 +17,9 @@ public final class UiPrefs {
     private UiPrefs() {
     }
 
-    /** 40..200 %, canvas 1920x1080 == 100 %. */
+    /** 40..200 %, canvas 1920x1080 == 100 %. Matches the COINT UI default (125 %). */
     public static int uiScalePct() {
-        return clamp(readInt("uiScalePct", 100), 40, 200);
+        return clamp(readInt("uiScalePct", 125), 40, 200);
     }
 
     public static float uiScale() {
@@ -35,9 +35,9 @@ public final class UiPrefs {
         return opacityPct() / 100F;
     }
 
-    /** Font id chosen in COINT UI: "coint:alumni", "coint:inter", "coint:barlow" or "sys:&lt;family&gt;". */
+    /** Font id chosen in COINT UI: "coint:tektur", "coint:alumni", "coint:inter", "coint:barlow" or "sys:&lt;family&gt;". */
     public static String font() {
-        return readString("font", "coint:alumni");
+        return readString("font", "coint:tektur");
     }
 
     /** Text size preset chosen in COINT UI: 0 = small, 1 = medium, 2 = large. */

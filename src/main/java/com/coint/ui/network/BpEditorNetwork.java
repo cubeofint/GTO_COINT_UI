@@ -5,6 +5,7 @@ import com.coint.ui.data.RewardPools;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraftforge.network.NetworkDirection;
 import net.minecraftforge.network.NetworkEvent;
 import net.minecraftforge.network.NetworkRegistry;
 import net.minecraftforge.network.PacketDistributor;
@@ -25,13 +26,13 @@ public final class BpEditorNetwork {
     private BpEditorNetwork() {}
 
     public static void register() {
-        CHANNEL.messageBuilder(OpenPacket.class, 0)
+        CHANNEL.messageBuilder(OpenPacket.class, 0, NetworkDirection.PLAY_TO_CLIENT)
                 .encoder(OpenPacket::encode).decoder(OpenPacket::decode)
                 .consumerMainThread(OpenPacket::handle).add();
-        CHANNEL.messageBuilder(SavePacket.class, 1)
+        CHANNEL.messageBuilder(SavePacket.class, 1, NetworkDirection.PLAY_TO_SERVER)
                 .encoder(SavePacket::encode).decoder(SavePacket::decode)
                 .consumerMainThread(SavePacket::handle).add();
-        CHANNEL.messageBuilder(ResultPacket.class, 2)
+        CHANNEL.messageBuilder(ResultPacket.class, 2, NetworkDirection.PLAY_TO_CLIENT)
                 .encoder(ResultPacket::encode).decoder(ResultPacket::decode)
                 .consumerMainThread(ResultPacket::handle).add();
     }

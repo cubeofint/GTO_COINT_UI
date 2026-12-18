@@ -12,6 +12,7 @@ import net.minecraft.world.item.crafting.CraftingRecipe;
 import net.minecraft.world.level.Level;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.fml.DistExecutor;
+import net.minecraftforge.network.NetworkDirection;
 import net.minecraftforge.network.NetworkEvent;
 import net.minecraftforge.network.NetworkRegistry;
 import net.minecraftforge.network.PacketDistributor;
@@ -40,12 +41,12 @@ public final class WorkbenchPatternNetwork {
     private WorkbenchPatternNetwork() {}
 
     public static void register() {
-        CHANNEL.messageBuilder(OpenSelectorPacket.class, 0)
+        CHANNEL.messageBuilder(OpenSelectorPacket.class, 0, NetworkDirection.PLAY_TO_CLIENT)
                 .encoder(OpenSelectorPacket::encode)
                 .decoder(OpenSelectorPacket::decode)
                 .consumerMainThread(OpenSelectorPacket::handle)
                 .add();
-        CHANNEL.messageBuilder(SelectRecipePacket.class, 1)
+        CHANNEL.messageBuilder(SelectRecipePacket.class, 1, NetworkDirection.PLAY_TO_SERVER)
                 .encoder(SelectRecipePacket::encode)
                 .decoder(SelectRecipePacket::decode)
                 .consumerMainThread(SelectRecipePacket::handle)
@@ -120,6 +121,7 @@ public final class WorkbenchPatternNetwork {
 
         static void handle(OpenSelectorPacket packet, Supplier<NetworkEvent.Context> ctx) {
             ctx.get().setPacketHandled(true);
+            if (!ctx.get().getDirection().getReceptionSide().isClient()) return;
             DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () ->
                     com.coint.blocks.crafting.client.WorkbenchPatternSelectScreen.open(
                             packet.options, packet.currentRecipeId));

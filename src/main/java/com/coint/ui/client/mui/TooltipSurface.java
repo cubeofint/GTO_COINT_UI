@@ -53,10 +53,10 @@ public final class TooltipSurface extends AbsoluteLayout {
         return visibleAnywhere;
     }
 
-    /** Screen rect of the visible card in UI units: {x, y, w, h}, or {@code null}. */
+    /** Screen rect of the visible card in view pixels: {x, y, w, h}, or {@code null}. */
     private static volatile float[] shownRect;
 
-    /** @return {x, y, w, h} in UI units while a tooltip is visible, else {@code null} */
+    /** @return {x, y, w, h} in view pixels while a tooltip is visible, else {@code null} */
     public static float[] shownRect() {
         return visibleAnywhere ? shownRect : null;
     }
@@ -65,6 +65,15 @@ public final class TooltipSurface extends AbsoluteLayout {
     private List<Component> pendingLines;
     private ItemStack currentStack = ItemStack.EMPTY;
     private List<Component> currentLines = List.of();
+
+    /**
+     * Cursor position in this view's own coordinates, captured from the hover events ModernUI
+     * already dispatches. This avoids any framebuffer/display-scale/GUI-scale conversions, so it
+     * stays exact on 1080p, 2K and 4K monitors alike.
+     */
+    private float hoverX;
+    private float hoverY;
+    private boolean hasHover;
 
     private final Runnable reveal = this::revealNow;
     private final Runnable follow = this::followCursor;
@@ -93,8 +102,9 @@ public final class TooltipSurface extends AbsoluteLayout {
         content = new LinearLayout(context);
         content.setOrientation(LinearLayout.VERTICAL);
         panel.addView(content, new AbsoluteLayout.LayoutParams(0, 0, 0, 0));
-
-        setVisibility(View.GONE);
+        // Stay VISIBLE (but empty and transparent) while idle so hover events keep feeding the
+        // cursor position. Touch and hover dispatch both return false, so the menu underneath
+        // receives every event as before.
     }
 
     /** Item tooltip: converted to the same styled card. */
@@ -146,7 +156,6 @@ public final class TooltipSurface extends AbsoluteLayout {
         pendingStack = ItemStack.EMPTY;
         showing = true;
         visibleAnywhere = true;
-        setVisibility(View.VISIBLE);
         panel.setVisibility(View.VISIBLE);
         panel.setAlpha(0F);
         panel.setScaleX(0.94F);
@@ -188,7 +197,6 @@ public final class TooltipSurface extends AbsoluteLayout {
         visibleAnywhere = false;
         shownRect = null;
         panel.setVisibility(View.GONE);
-        setVisibility(View.GONE);
     }
 
     /** Rebuilds the content and sizes the card to fit it. */
@@ -231,17 +239,14 @@ public final class TooltipSurface extends AbsoluteLayout {
         panel.setLayoutParams(new AbsoluteLayout.LayoutParams(panelW, panelH, 0, 0));
     }
 
-    private void followCursor() {        if (!showing) return;
-        Minecraft mc = Minecraft.getInstance();
-        double guiScale = mc.getWindow().getGuiScale();
-        float gs = guiScale <= 0D ? 1F : (float) guiScale;
-        int[] loc = new int[2];
-        getLocationInWindow(loc);
-        float mx = (float) (mc.mouseHandler.xpos() / gs) - loc[0] / gs;
-        float my = (float) (mc.mouseHandler.ypos() / gs) - loc[1] / gs;
+    private void followCursor() {
+        if (!showing) return;
+        float mx = hasHover ? hoverX : getWidth() * 0.5F;
+        float my = hasHover ? hoverY : getHeight() * 0.5F;
 
-        int pw = panel.getLayoutParams().width;
-        int ph = panel.getLayoutParams().height;
+        AbsoluteLayout.LayoutParams lp = (AbsoluteLayout.LayoutParams) panel.getLayoutParams();
+        int pw = lp.width;
+        int ph = lp.height;
         // One fixed anchor: a bit right/below the cursor, flipped only to stay on screen.
         float x = mx + px(10F);
         float y = my + px(12F);
@@ -250,14 +255,17 @@ public final class TooltipSurface extends AbsoluteLayout {
         x = Math.max(px(4F), x);
         y = Math.max(px(4F), y);
 
-        panel.setX(x);
-        panel.setY(y);
-        // Rect for 3D item surfaces (they paint after the view tree and must leave these pixels).
-        // The panel's own window location lags a frame after setX/setY, so compose it from the
-        // stable surface origin plus the layout offset instead.
-        int[] oloc = new int[2];
-        getLocationInWindow(oloc);
-        shownRect = new float[]{oloc[0] / gs + panel.getX(), oloc[1] / gs + panel.getY(), pw, ph};
+        // Move the panel via layout coordinates, not setX/setY: ModernUI 3.12 applies
+        // RenderNode translations twice, which made the tooltip land at 2x the cursor.
+        int left = Math.round(x);
+        int top = Math.round(y);
+        if (lp.x != left || lp.y != top) {
+            lp.x = left;
+            lp.y = top;
+            panel.layout(left, top, left + pw, top + ph);
+        }
+        // Rect for 3D item surfaces, in this overlay's view pixels.
+        shownRect = new float[]{left, top, pw, ph};
         // the overlay must be repainted or the previous position leaves a ghost trail
         invalidate();
         postOnAnimation(follow);
@@ -357,6 +365,13 @@ public final class TooltipSurface extends AbsoluteLayout {
     /** Tooltips are display-only: never steal hover or clicks from the menu underneath. */
     @Override
     protected boolean dispatchHoverEvent(icyllis.modernui.view.MotionEvent event) {
+        int action = event.getActionMasked();
+        if (action == icyllis.modernui.view.MotionEvent.ACTION_HOVER_ENTER
+                || action == icyllis.modernui.view.MotionEvent.ACTION_HOVER_MOVE) {
+            hoverX = event.getX();
+            hoverY = event.getY();
+            hasHover = true;
+        }
         return false;
     }
 

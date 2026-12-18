@@ -10,10 +10,10 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Supplier;
 
-/** Server to client: the availability list (answer to one {@link C2SRequestUsablePacket}). */
-public record S2CUsableUpdatePacket(List<String> usable) {
+/** Server to client: the availability lists (answer to one {@link C2SRequestUsablePacket}). */
+public record S2CUsableUpdatePacket(List<String> allowedMedals, List<String> usable) {
     public S2CUsableUpdatePacket(FriendlyByteBuf buf) {
-        this(read(buf));
+        this(read(buf), read(buf));
     }
 
     private static List<String> read(FriendlyByteBuf buf) {
@@ -25,18 +25,24 @@ public record S2CUsableUpdatePacket(List<String> usable) {
         return values;
     }
 
-    public void encode(FriendlyByteBuf buf) {
-        buf.writeVarInt(this.usable.size());
-        for (String value : this.usable) {
+    private static void write(FriendlyByteBuf buf, List<String> values) {
+        List<String> list = values == null ? List.of() : values;
+        buf.writeVarInt(list.size());
+        for (String value : list) {
             buf.writeUtf(value, 64);
         }
+    }
+
+    public void encode(FriendlyByteBuf buf) {
+        write(buf, this.allowedMedals);
+        write(buf, this.usable);
     }
 
     public static void handle(S2CUsableUpdatePacket packet, Supplier<NetworkEvent.Context> ctx) {
         NetworkEvent.Context context = ctx.get();
         context.enqueueWork(() -> {
             if (FMLEnvironment.dist == Dist.CLIENT) {
-                CosmeticClientPacketHandler.handleUsableUpdate(packet.usable());
+                CosmeticClientPacketHandler.handleUsableUpdate(packet.allowedMedals(), packet.usable());
             }
         });
         context.setPacketHandled(true);

@@ -72,7 +72,6 @@ public final class BpTabView extends AbsoluteLayout {
     private static final int GREEN = 0xFF2FE18A;
     private static final int GOLD = 0xFFFFD166;
 
-    private static final String PREMIUM_URL = "https://cubeofinterest.ru/shop";
     private static final Map<String, ImageDrawable> COSMETIC_CARDS = new HashMap<>();
 
     private final float s;
@@ -303,7 +302,8 @@ public final class BpTabView extends AbsoluteLayout {
             button.setOnClickListener(v -> {
                 UiSounds.click();
                 try {
-                    net.minecraft.Util.getPlatform().openUri(PREMIUM_URL);
+                    net.minecraft.Util.getPlatform().openUri(
+                            com.coint.ui.client.ShopLinks.battlePass());
                 } catch (Throwable t) {
                     CointUiMod.LOGGER.warn("[BP] cannot open store: {}", t.toString());
                 }

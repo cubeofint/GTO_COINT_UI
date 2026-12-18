@@ -34,8 +34,6 @@ import java.util.concurrent.CompletableFuture;
  * cosmetics mod - the battle pass or events simply call {@link CosmeticOwnership#grant}.
  */
 public final class CosmeticCommands {
-    private static final String COMMAND = "cointcosmetics";
-
     private CosmeticCommands() {
     }
 
@@ -102,7 +100,7 @@ public final class CosmeticCommands {
                 .build();
     }
 
-    /** Bulk grant/revoke; the cosmetic id argument is shared with the old single-player path. */
+    /** Bulk grant/revoke for {@code /coint cos give|take}. */
     private static int setOwnedMany(CommandContext<CommandSourceStack> ctx, boolean grant) {
         java.util.Collection<ServerPlayer> targets;
         try {
@@ -137,64 +135,6 @@ public final class CosmeticCommands {
                         verb + ": " + id + " × " + targets.size() + " игр.")
                 .withStyle(ChatFormatting.GOLD), true);
         return targets.size();
-    }
-
-    // ---------- ownership ----------
-
-    private static int give(CommandContext<CommandSourceStack> ctx) {
-        return setOwned(ctx, true);
-    }
-
-    private static int revoke(CommandContext<CommandSourceStack> ctx) {
-        return setOwned(ctx, false);
-    }
-
-    private static int setOwned(CommandContext<CommandSourceStack> ctx, boolean grant) {
-        ServerPlayer target;
-        try {
-            target = EntityArgument.getPlayer(ctx, "player");
-        } catch (Exception e) {
-            ctx.getSource().sendFailure(Component.literal("Игрок не найден.").withStyle(ChatFormatting.RED));
-            return 0;
-        }
-        String id = StringArgumentType.getString(ctx, "cosmetic");
-        Item item = CosmeticMod.getCosmeticById(id).orElse(null);
-        if (item == null) {
-            ctx.getSource().sendFailure(Component.literal("Неизвестная косметика: " + id)
-                    .withStyle(ChatFormatting.RED));
-            return 0;
-        }
-        if (grant) {
-            CosmeticOwnership.grant(target, id,
-                    ctx.getSource().getEntity() instanceof ServerPlayer
-                            ? "Выдача (админ)" : "Покупка (магазин)");
-        } else {
-            CosmeticOwnership.revoke(target, id);
-            // If it is currently worn, take it off so it stops rendering.
-            if (item instanceof CosmeticItem cosmetic) {
-                CosmeticSlots.unequip(target, cosmetic.category());
-                CosmeticNetwork.broadcast(target);
-            }
-        }
-        String verb = grant ? "Выдано" : "Забрано";
-        ctx.getSource().sendSuccess(() -> Component.literal(String.format("%s: %s -> %s", verb, id,
-                target.getScoreboardName())).withStyle(ChatFormatting.GOLD), true);
-        return 1;
-    }
-
-    private static int testPlayer(CommandContext<CommandSourceStack> ctx, ServerPlayer target) {
-        if (target == null) {
-            ctx.getSource().sendFailure(Component.literal("Игрок не найден.").withStyle(ChatFormatting.RED));
-            return 0;
-        }
-        boolean simulated = CosmeticOwnership.toggleSimulated(target);
-        ctx.getSource().sendSuccess(() -> Component.literal(
-                simulated
-                        ? "Симуляция обычного игрока ВКЛ для " + target.getScoreboardName()
-                        + " (OP/креатив больше не дают косметику)."
-                        : "Симуляция ВЫКЛ для " + target.getScoreboardName() + ".")
-                .withStyle(ChatFormatting.AQUA), true);
-        return 1;
     }
 
     /**

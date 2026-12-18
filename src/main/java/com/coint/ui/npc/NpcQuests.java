@@ -201,15 +201,17 @@ public final class NpcQuests {
         int g = entry.getInt("g");
         if (g > 0 && !EconomyBridge.available()) return Result.ECONOMY;
 
+        List<NpcContracts.Line> removedLines = new ArrayList<>(lines.size());
         for (NpcContracts.Line line : lines) {
             if (!removeLine(player, line)) {
-                giveBackLines(player, lines);
+                giveBackLines(player, removedLines);
                 return Result.ITEMS;
             }
+            removedLines.add(line);
         }
 
         if (g > 0 && !EconomyBridge.credit(player.getUUID(), g * 1000L, "contract")) {
-            giveBackLines(player, lines);
+            giveBackLines(player, removedLines);
             return Result.ECONOMY;
         }
 
@@ -632,15 +634,22 @@ public final class NpcQuests {
 
     private static boolean removeLine(Player player, NpcContracts.Line line) {
         if (line.fluid()) {
-            takeFluid(player, line.fluidId(), line.amount());
+            if (countFluid(player, line.fluidId()) < line.amount()) return false;
+            int taken = takeFluid(player, line.fluidId(), line.amount());
+            if (taken < line.amount()) {
+                if (taken > 0) giveBackFluid(player, line.fluidId(), taken);
+                return false;
+            }
             return true;
         }
         ItemStack template = line.stack();
         if (template != null && !template.isEmpty()) {
+            if (countStack(player, template) < line.amount()) return false;
             return removeStack(player, template, line.amount());
         }
         Item item = item(line.itemId());
-        return item != null && removeItem(player, item, line.amount());
+        if (item == null || countItem(player, line.itemId()) < line.amount()) return false;
+        return removeItem(player, item, line.amount());
     }
 
     private static int countStack(Player player, ItemStack template) {

@@ -115,14 +115,14 @@ public final class TitleEditPackets {
             if (player != null) {
                 Entity e = player.level().getEntity(m.entityId);
                 if (!(e instanceof TextLabelEntity label)) {
-                    player.displayClientMessage(Component.literal("????? ?? ??????."), true);
+                    player.displayClientMessage(Component.literal("Тайтл не найден."), true);
                 } else if (!player.hasPermissions(2)) {
-                    player.displayClientMessage(Component.literal("????? OP-????? (2)."), true);
+                    player.displayClientMessage(Component.literal("Нужны OP-права (2)."), true);
                 } else if (player.distanceToSqr(label) > 32.0D * 32.0D) {
-                    player.displayClientMessage(Component.literal("????? ??????? ??????."), true);
+                    player.displayClientMessage(Component.literal("Тайтл слишком далеко."), true);
                 } else {
                     label.discard();
-                    player.displayClientMessage(Component.literal("????? ??????."), true);
+                    player.displayClientMessage(Component.literal("Тайтл удалён."), true);
                 }
             }
             c.setPacketHandled(true);
@@ -160,6 +160,8 @@ public final class TitleEditPackets {
                     player.displayClientMessage(Component.literal("Тайтл не найден."), true);
                 } else if (!player.hasPermissions(2)) {
                     player.displayClientMessage(Component.literal("Нужны OP-права (2)."), true);
+                } else if (player.distanceToSqr(label) > 32.0D * 32.0D) {
+                    player.displayClientMessage(Component.literal("Тайтл слишком далеко."), true);
                 } else if (m.text.trim().isEmpty()) {
                     player.displayClientMessage(Component.literal("Текст тайтла не может быть пустым."), true);
                 } else {

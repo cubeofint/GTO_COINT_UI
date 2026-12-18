@@ -19,7 +19,10 @@ import software.bernie.geckolib.core.animation.AnimationState;
 import software.bernie.geckolib.model.GeoModel;
 import software.bernie.geckolib.renderer.GeoRenderer;
 
+import software.bernie.geckolib.renderer.layer.GeoRenderLayer;
+
 import javax.annotation.Nullable;
+import java.util.List;
 
 /**
  * Default renderer for every cosmetic category: draws the cosmetic's GeckoLib model.
@@ -44,8 +47,20 @@ public class GeoCosmeticRenderer implements GeoRenderer<CosmeticItemBase>, Cosme
     private double auraAnimTime;
     private long auraLastNano;
 
+    /** Emissive glow-mask layer used only by items that ship a glowmask texture. */
+    private final List<GeoRenderLayer<CosmeticItemBase>> glowLayers =
+            List.of(new CosmeticGlowLayer(this));
+
     public GeoCosmeticRenderer(CosmeticCategory category) {
         this.category = category;
+    }
+
+    @Override
+    public List<GeoRenderLayer<CosmeticItemBase>> getRenderLayers() {
+        if (this.current != null && this.current.hasGlowMask()) {
+            return glowLayers;
+        }
+        return List.of();
     }
 
     @Override
@@ -149,7 +164,8 @@ public class GeoCosmeticRenderer implements GeoRenderer<CosmeticItemBase>, Cosme
     @Override
     public RenderType getRenderType(CosmeticItemBase animatable, ResourceLocation texture,
                                     @Nullable MultiBufferSource bufferSource, float partialTick) {
-        if (this.category == CosmeticCategory.AURA || this.category == CosmeticCategory.BACK) {
+        if (this.category == CosmeticCategory.AURA || this.category == CosmeticCategory.BACK
+                || animatable.hasGlowMask()) {
             // Valkyrie feathers use hard cutout tips (alpha 0/255); cutoutNoCull keeps them crisp
             // and depth-sorted without translucent overlap artefacts. Other backs (winter wings,
             // drone pack) rely on translucent blending for their soft edges.

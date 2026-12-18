@@ -52,6 +52,9 @@ public final class PollPopupPanel extends AbsoluteLayout {
     private final Runnable onVoted;
     private final Set<Integer> picked = new HashSet<>();
     private boolean first = true;
+    private View dim;
+    private AbsoluteLayout card;
+    private float cardHDesign;
 
     public PollPopupPanel(Context ctx, float scale, PollView poll, int more,
                           Runnable onClose, Runnable onVoted) {
@@ -69,6 +72,25 @@ public final class PollPopupPanel extends AbsoluteLayout {
         build();
     }
 
+    private void fitOverlay(int vw, int vh) {
+        if (vw <= 0 || vh <= 0) return;
+        if (dim != null) {
+            dim.setLayoutParams(new AbsoluteLayout.LayoutParams(vw, vh, 0, 0));
+        }
+        if (card != null) {
+            int cw = d(CARD_W);
+            int ch = d(cardHDesign);
+            card.setLayoutParams(new AbsoluteLayout.LayoutParams(cw, ch,
+                    Math.round((vw - cw) / 2F), Math.round((vh - ch) / 2F)));
+        }
+    }
+
+    @Override
+    protected void onSizeChanged(int w, int h, int oldw, int oldh) {
+        super.onSizeChanged(w, h, oldw, oldh);
+        fitOverlay(w, h);
+    }
+
     private void build() {
         removeAllViews();
         if (poll == null) return;
@@ -77,20 +99,24 @@ public final class PollPopupPanel extends AbsoluteLayout {
         float statusY = OPTIONS_Y + optionCount * OPT_H + 12F;
         float buttonsY = statusY + 54F;
         float cardH = Math.max(430F, buttonsY + 66F);
+        cardHDesign = cardH;
 
-        View dim = new View(getContext());
+        var dm = getContext().getResources().getDisplayMetrics();
+        dim = new View(getContext());
         dim.setBackground(MuiUi.solid(0xC803070C, 0F));
         dim.setClickable(true);
         dim.setOnClickListener(v -> close());
-        addView(dim, at(1920F, 1080F, 0F, 0F));
+        addView(dim, new AbsoluteLayout.LayoutParams(dm.widthPixels, dm.heightPixels, 0, 0));
 
-        AbsoluteLayout card = new AbsoluteLayout(getContext());
+        card = new AbsoluteLayout(getContext());
         GradientDrawable bg = MuiUi.gradient(CARD_TOP, CARD_BOTTOM, d(20));
         bg.setStroke(Math.max(1, d(2)), 0xFF2F6BD8);
         card.setBackground(bg);
         card.setClickable(true);
         card.setOnClickListener(v -> { });
         addView(card, at(CARD_W, cardH, (1920F - CARD_W) / 2F, (1080F - cardH) / 2F));
+        fitOverlay(getWidth() > 0 ? getWidth() : dm.widthPixels,
+                getHeight() > 0 ? getHeight() : dm.heightPixels);
 
         // header: icon tile + eyebrow + title
         AbsoluteLayout tile = new AbsoluteLayout(getContext());

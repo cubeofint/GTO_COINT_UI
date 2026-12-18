@@ -80,7 +80,7 @@ public final class CosmeticAccess {
     /** Menu-level grouping: HEAD_EXTRA/HEAD_FACE are part of "head", body anchors part of "body". */
     private static String categoryGroup(CosmeticCategory category) {
         return switch (category) {
-            case HEAD_EXTRA, HEAD_FACE -> "head";
+            case HEAD_EXTRA, HEAD_FACE, HEAD_VISOR -> "head";
             case BODY_ANCHOR_1, BODY_ANCHOR_2, BODY_ANCHOR_3 -> "body";
             case MEDAL_ANCHOR -> "medal";
             default -> category.id();
@@ -113,6 +113,35 @@ public final class CosmeticAccess {
                 || granted(player, PREMIUM_NODE);
     }
 
+    /**
+     * True when the cosmetic is actually owned/unlocked by this player (or is free), without the
+     * OP/creative testing bypass. The menu uses this for its equip/buy state so an admin who has
+     * not bought a donate cosmetic still sees "Buy" and the locked card, exactly like a regular
+     * player, while {@link #canUse} remains the server-side equip check.
+     */
+    public static boolean canEquipFromMenu(ServerPlayer player, CosmeticItem cosmetic) {
+        var key = ForgeRegistries.ITEMS.getKey((net.minecraft.world.item.Item) cosmetic);
+        if (key == null) return false;
+        String id = key.getPath();
+        if (CosmeticOwnership.has(player, id)) {
+            return true;
+        }
+        if (!cosmetic.isPremium()) {
+            return true;
+        }
+        try {
+            if (hasUnlockPermission(player, cosmetic, id)) {
+                return true;
+            }
+        } catch (Throwable ignored) {
+            // unregistered/dynamic permission nodes must not fail the whole menu
+        }
+        if (CosmeticOwnership.isSimulated(player)) {
+            return false;
+        }
+        return PREMIUM_USERS.contains(player.getUUID()) || granted(player, PREMIUM_NODE);
+    }
+
     /** Grant paid cosmetics to a specific player (e.g. after a store purchase). */
     public static void grantPremium(UUID playerId) {
         PREMIUM_USERS.add(playerId);
@@ -126,15 +155,6 @@ public final class CosmeticAccess {
     public static final PermissionNode<Boolean> STAFF_NODE = new PermissionNode<>(
             "coint_cosmetics", "staff", PermissionTypes.BOOLEAN,
             (player, playerUUID, context) -> player != null && player.hasPermissions(2));
-
-    /**
-     * Whether a player counts as staff. Ops and creative players always qualify; on a server the
-     * {@code coint_cosmetics.staff} permission node (provided by e.g. LuckPerms) is checked.
-     */
-    public static boolean isStaff(ServerPlayer player) {
-        return player.hasPermissions(2) || player.isCreative()
-                || Boolean.TRUE.equals(PermissionAPI.getPermission(player, STAFF_NODE));
-    }
 
     /** Staff medal registry ids, in menu order. */
     public static final String[] STAFF_MEDAL_IDS = {
@@ -282,7 +302,10 @@ public final class CosmeticAccess {
         if (CosmeticOwnership.isSimulated(player)) {
             return false;
         }
-        if (player.hasPermissions(2) || player.isCreative()) {
+        // Staff medals are for staff only: OP, an explicit LuckPerms staff group, or an
+        // explicitly granted coint_cosmetics.medal.<rank> permission. Creative mode alone
+        // does not reveal them (a regular player testing in creative must not see staff cards).
+        if (player.hasPermissions(2)) {
             return true;
         }
         String rank = staffRank(player);
@@ -290,7 +313,11 @@ public final class CosmeticAccess {
             // No LuckPerms staff group: keep the legacy per-node fallback for custom setups.
             for (int i = 0; i < STAFF_MEDAL_IDS.length; i++) {
                 if (STAFF_MEDAL_IDS[i].equals(medalId)) {
-                    return Boolean.TRUE.equals(PermissionAPI.getPermission(player, MEDAL_NODES[i]));
+                    try {
+                        return Boolean.TRUE.equals(PermissionAPI.getPermission(player, MEDAL_NODES[i]));
+                    } catch (Throwable ignored) {
+                        return false;
+                    }
                 }
             }
             return false;

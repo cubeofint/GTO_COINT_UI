@@ -51,4 +51,28 @@ public final class MuiAnim {
             anim.start();
         }, Math.max(0L, index * 26L));
     }
+
+    /**
+     * Page swap entrance: fade + horizontal slide from the travel direction, with a small
+     * stagger per card. No-op when motion or page animation is disabled in settings.
+     */
+    public static void pageIn(View view, int index, float slideX) {
+        if (!UiPrefs.motionFx() || !UiPrefs.pageAnimation()) {
+            view.setAlpha(1F);
+            view.setTranslationX(0F);
+            return;
+        }
+        view.setAlpha(0F);
+        view.setTranslationX(slideX);
+        view.postDelayed(() -> {
+            ValueAnimator anim = spring(ValueAnimator.ofFloat(0F, 1F));
+            anim.setDuration(260L);
+            anim.addUpdateListener(a -> {
+                float p = (float) a.getAnimatedValue();
+                view.setAlpha(Math.min(1F, p * 1.8F));
+                view.setTranslationX(slideX * (1F - p));
+            });
+            anim.start();
+        }, Math.max(0L, index * 22L));
+    }
 }

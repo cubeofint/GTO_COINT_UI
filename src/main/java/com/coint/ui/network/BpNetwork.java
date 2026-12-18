@@ -9,6 +9,7 @@ import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
+import net.minecraftforge.network.NetworkDirection;
 import net.minecraftforge.network.NetworkEvent;
 import net.minecraftforge.network.NetworkRegistry;
 import net.minecraftforge.network.PacketDistributor;
@@ -28,149 +29,149 @@ public final class BpNetwork {
     private BpNetwork() {}
 
     public static void register() {
-        CHANNEL.messageBuilder(SyncPacket.class, 0)
+        CHANNEL.messageBuilder(SyncPacket.class, 0, NetworkDirection.PLAY_TO_CLIENT)
                 .encoder(SyncPacket::encode).decoder(SyncPacket::decode)
                 .consumerMainThread(SyncPacket::handle).add();
-        CHANNEL.messageBuilder(ClaimPacket.class, 1)
+        CHANNEL.messageBuilder(ClaimPacket.class, 1, NetworkDirection.PLAY_TO_SERVER)
                 .encoder(ClaimPacket::encode).decoder(ClaimPacket::decode)
                 .consumerMainThread(ClaimPacket::handle).add();
-        CHANNEL.messageBuilder(FxPacket.class, 2)
+        CHANNEL.messageBuilder(FxPacket.class, 2, NetworkDirection.PLAY_TO_CLIENT)
                 .encoder(FxPacket::encode).decoder(FxPacket::decode)
                 .consumerMainThread(FxPacket::handle).add();
-        CHANNEL.messageBuilder(RewardsPacket.class, 3)
+        CHANNEL.messageBuilder(RewardsPacket.class, 3, NetworkDirection.PLAY_TO_CLIENT)
                 .encoder(RewardsPacket::encode).decoder(RewardsPacket::decode)
                 .consumerMainThread(RewardsPacket::handle).add();
-        CHANNEL.messageBuilder(OpenUiPacket.class, 4)
+        CHANNEL.messageBuilder(OpenUiPacket.class, 4, NetworkDirection.PLAY_TO_CLIENT)
                 .encoder(OpenUiPacket::encode).decoder(OpenUiPacket::decode)
                 .consumerMainThread(OpenUiPacket::handle).add();
-        CHANNEL.messageBuilder(OpenCosmeticsPacket.class, 5)
+        CHANNEL.messageBuilder(OpenCosmeticsPacket.class, 5, NetworkDirection.PLAY_TO_SERVER)
                 .encoder(OpenCosmeticsPacket::encode).decoder(OpenCosmeticsPacket::decode)
                 .consumerMainThread(OpenCosmeticsPacket::handle).add();
-        CHANNEL.messageBuilder(QuestSyncPacket.class, 6)
+        CHANNEL.messageBuilder(QuestSyncPacket.class, 6, NetworkDirection.PLAY_TO_CLIENT)
                 .encoder(QuestSyncPacket::encode).decoder(QuestSyncPacket::decode)
                 .consumerMainThread(QuestSyncPacket::handle).add();
-        CHANNEL.messageBuilder(QuestDonePacket.class, 7)
+        CHANNEL.messageBuilder(QuestDonePacket.class, 7, NetworkDirection.PLAY_TO_CLIENT)
                 .encoder(QuestDonePacket::encode).decoder(QuestDonePacket::decode)
                 .consumerMainThread(QuestDonePacket::handle).add();
-        CHANNEL.messageBuilder(NotificationPacket.class, 8)
+        CHANNEL.messageBuilder(NotificationPacket.class, 8, NetworkDirection.PLAY_TO_CLIENT)
                 .encoder(NotificationPacket::encode).decoder(NotificationPacket::decode)
                 .consumerMainThread(NotificationPacket::handle).add();
-        CHANNEL.messageBuilder(ClaimDeniedPacket.class, 9)
+        CHANNEL.messageBuilder(ClaimDeniedPacket.class, 9, NetworkDirection.PLAY_TO_CLIENT)
                 .encoder(ClaimDeniedPacket::encode).decoder(ClaimDeniedPacket::decode)
                 .consumerMainThread(ClaimDeniedPacket::handle).add();
-        CHANNEL.messageBuilder(StatsPacket.class, 10)
+        CHANNEL.messageBuilder(StatsPacket.class, 10, NetworkDirection.PLAY_TO_CLIENT)
                 .encoder(StatsPacket::encode).decoder(StatsPacket::decode)
                 .consumerMainThread(StatsPacket::handle).add();
-        CHANNEL.messageBuilder(AchievementsPacket.class, 11)
+        CHANNEL.messageBuilder(AchievementsPacket.class, 11, NetworkDirection.PLAY_TO_CLIENT)
                 .encoder(AchievementsPacket::encode).decoder(AchievementsPacket::decode)
                 .consumerMainThread(AchievementsPacket::handle).add();
-        CHANNEL.messageBuilder(AchievementUnlockedPacket.class, 12)
+        CHANNEL.messageBuilder(AchievementUnlockedPacket.class, 12, NetworkDirection.PLAY_TO_CLIENT)
                 .encoder(AchievementUnlockedPacket::encode).decoder(AchievementUnlockedPacket::decode)
                 .consumerMainThread(AchievementUnlockedPacket::handle).add();
-        CHANNEL.messageBuilder(TradeRequestPacket.class, 13)
+        CHANNEL.messageBuilder(TradeRequestPacket.class, 13, NetworkDirection.PLAY_TO_SERVER)
                 .encoder(TradeRequestPacket::encode).decoder(TradeRequestPacket::decode)
                 .consumerMainThread(TradeRequestPacket::handle).add();
-        CHANNEL.messageBuilder(TradeAnswerPacket.class, 14)
+        CHANNEL.messageBuilder(TradeAnswerPacket.class, 14, NetworkDirection.PLAY_TO_SERVER)
                 .encoder(TradeAnswerPacket::encode).decoder(TradeAnswerPacket::decode)
                 .consumerMainThread(TradeAnswerPacket::handle).add();
-        CHANNEL.messageBuilder(TradeSentPacket.class, 15)
+        CHANNEL.messageBuilder(TradeSentPacket.class, 15, NetworkDirection.PLAY_TO_CLIENT)
                 .encoder(TradeSentPacket::encode).decoder(TradeSentPacket::decode)
                 .consumerMainThread(TradeSentPacket::handle).add();
-        CHANNEL.messageBuilder(TradeIncomingPacket.class, 16)
+        CHANNEL.messageBuilder(TradeIncomingPacket.class, 16, NetworkDirection.PLAY_TO_CLIENT)
                 .encoder(TradeIncomingPacket::encode).decoder(TradeIncomingPacket::decode)
                 .consumerMainThread(TradeIncomingPacket::handle).add();
-        CHANNEL.messageBuilder(TradeResultPacket.class, 17)
+        CHANNEL.messageBuilder(TradeResultPacket.class, 17, NetworkDirection.PLAY_TO_CLIENT)
                 .encoder(TradeResultPacket::encode).decoder(TradeResultPacket::decode)
                 .consumerMainThread(TradeResultPacket::handle).add();
-        CHANNEL.messageBuilder(OnlinePlayersPacket.class, 18)
+        CHANNEL.messageBuilder(OnlinePlayersPacket.class, 18, NetworkDirection.PLAY_TO_CLIENT)
                 .encoder(OnlinePlayersPacket::encode).decoder(OnlinePlayersPacket::decode)
                 .consumerMainThread(OnlinePlayersPacket::handle).add();
-        CHANNEL.messageBuilder(ClaimAllPacket.class, 19)
+        CHANNEL.messageBuilder(ClaimAllPacket.class, 19, NetworkDirection.PLAY_TO_SERVER)
                 .encoder(ClaimAllPacket::encode).decoder(ClaimAllPacket::decode)
                 .consumerMainThread(ClaimAllPacket::handle).add();
-        CHANNEL.messageBuilder(TradeOfferPacket.class, 20)
+        CHANNEL.messageBuilder(TradeOfferPacket.class, 20, NetworkDirection.PLAY_TO_SERVER)
                 .encoder(TradeOfferPacket::encode).decoder(TradeOfferPacket::decode)
                 .consumerMainThread(TradeOfferPacket::handle).add();
-        CHANNEL.messageBuilder(TradeConfirmPacket.class, 21)
+        CHANNEL.messageBuilder(TradeConfirmPacket.class, 21, NetworkDirection.PLAY_TO_SERVER)
                 .encoder(TradeConfirmPacket::encode).decoder(TradeConfirmPacket::decode)
                 .consumerMainThread(TradeConfirmPacket::handle).add();
-        CHANNEL.messageBuilder(TradeCancelPacket.class, 22)
+        CHANNEL.messageBuilder(TradeCancelPacket.class, 22, NetworkDirection.PLAY_TO_SERVER)
                 .encoder(TradeCancelPacket::encode).decoder(TradeCancelPacket::decode)
                 .consumerMainThread(TradeCancelPacket::handle).add();
-        CHANNEL.messageBuilder(TradeOpenPacket.class, 23)
+        CHANNEL.messageBuilder(TradeOpenPacket.class, 23, NetworkDirection.PLAY_TO_CLIENT)
                 .encoder(TradeOpenPacket::encode).decoder(TradeOpenPacket::decode)
                 .consumerMainThread(TradeOpenPacket::handle).add();
-        CHANNEL.messageBuilder(TradeStatePacket.class, 24)
+        CHANNEL.messageBuilder(TradeStatePacket.class, 24, NetworkDirection.PLAY_TO_CLIENT)
                 .encoder(TradeStatePacket::encode).decoder(TradeStatePacket::decode)
                 .consumerMainThread(TradeStatePacket::handle).add();
-        CHANNEL.messageBuilder(TradeClosedPacket.class, 25)
+        CHANNEL.messageBuilder(TradeClosedPacket.class, 25, NetworkDirection.PLAY_TO_CLIENT)
                 .encoder(TradeClosedPacket::encode).decoder(TradeClosedPacket::decode)
                 .consumerMainThread(TradeClosedPacket::handle).add();
-        CHANNEL.messageBuilder(TradeChatSendPacket.class, 26)
+        CHANNEL.messageBuilder(TradeChatSendPacket.class, 26, NetworkDirection.PLAY_TO_SERVER)
                 .encoder(TradeChatSendPacket::encode).decoder(TradeChatSendPacket::decode)
                 .consumerMainThread(TradeChatSendPacket::handle).add();
-        CHANNEL.messageBuilder(TradeChatPacket.class, 27)
+        CHANNEL.messageBuilder(TradeChatPacket.class, 27, NetworkDirection.PLAY_TO_CLIENT)
                 .encoder(TradeChatPacket::encode).decoder(TradeChatPacket::decode)
                 .consumerMainThread(TradeChatPacket::handle).add();
-        CHANNEL.messageBuilder(WalletRequestPacket.class, 28)
+        CHANNEL.messageBuilder(WalletRequestPacket.class, 28, NetworkDirection.PLAY_TO_SERVER)
                 .encoder(WalletRequestPacket::encode).decoder(WalletRequestPacket::decode)
                 .consumerMainThread(WalletRequestPacket::handle).add();
-        CHANNEL.messageBuilder(WalletTransferPacket.class, 29)
+        CHANNEL.messageBuilder(WalletTransferPacket.class, 29, NetworkDirection.PLAY_TO_SERVER)
                 .encoder(WalletTransferPacket::encode).decoder(WalletTransferPacket::decode)
                 .consumerMainThread(WalletTransferPacket::handle).add();
-        CHANNEL.messageBuilder(WalletStatePacket.class, 30)
+        CHANNEL.messageBuilder(WalletStatePacket.class, 30, NetworkDirection.PLAY_TO_CLIENT)
                 .encoder(WalletStatePacket::encode).decoder(WalletStatePacket::decode)
                 .consumerMainThread(WalletStatePacket::handle).add();
-        CHANNEL.messageBuilder(WalletBalancePacket.class, 31)
+        CHANNEL.messageBuilder(WalletBalancePacket.class, 31, NetworkDirection.PLAY_TO_CLIENT)
                 .encoder(WalletBalancePacket::encode).decoder(WalletBalancePacket::decode)
                 .consumerMainThread(WalletBalancePacket::handle).add();
-        CHANNEL.messageBuilder(WalletResultPacket.class, 32)
+        CHANNEL.messageBuilder(WalletResultPacket.class, 32, NetworkDirection.PLAY_TO_CLIENT)
                 .encoder(WalletResultPacket::encode).decoder(WalletResultPacket::decode)
                 .consumerMainThread(WalletResultPacket::handle).add();
-        CHANNEL.messageBuilder(ReputationPacket.class, 33)
+        CHANNEL.messageBuilder(ReputationPacket.class, 33, NetworkDirection.PLAY_TO_CLIENT)
                 .encoder(ReputationPacket::encode).decoder(ReputationPacket::decode)
                 .consumerMainThread(ReputationPacket::handle).add();
-        CHANNEL.messageBuilder(BoardSelfPacket.class, 34)
+        CHANNEL.messageBuilder(BoardSelfPacket.class, 34, NetworkDirection.PLAY_TO_CLIENT)
                 .encoder(BoardSelfPacket::encode).decoder(BoardSelfPacket::decode)
                 .consumerMainThread(BoardSelfPacket::handle).add();
-        CHANNEL.messageBuilder(CardRequestPacket.class, 35)
+        CHANNEL.messageBuilder(CardRequestPacket.class, 35, NetworkDirection.PLAY_TO_SERVER)
                 .encoder(CardRequestPacket::encode).decoder(CardRequestPacket::decode)
                 .consumerMainThread(CardRequestPacket::handle).add();
-        CHANNEL.messageBuilder(PlayRewardsRequestPacket.class, 37)
+        CHANNEL.messageBuilder(PlayRewardsRequestPacket.class, 37, NetworkDirection.PLAY_TO_SERVER)
                 .encoder(PlayRewardsRequestPacket::encode).decoder(PlayRewardsRequestPacket::decode)
                 .consumerMainThread(PlayRewardsRequestPacket::handle).add();
-        CHANNEL.messageBuilder(PlayRewardsPacket.class, 38)
+        CHANNEL.messageBuilder(PlayRewardsPacket.class, 38, NetworkDirection.PLAY_TO_CLIENT)
                 .encoder(PlayRewardsPacket::encode).decoder(PlayRewardsPacket::decode)
                 .consumerMainThread(PlayRewardsPacket::handle).add();
-        CHANNEL.messageBuilder(PlayRewardsClaimPacket.class, 39)
+        CHANNEL.messageBuilder(PlayRewardsClaimPacket.class, 39, NetworkDirection.PLAY_TO_SERVER)
                 .encoder(PlayRewardsClaimPacket::encode).decoder(PlayRewardsClaimPacket::decode)
                 .consumerMainThread(PlayRewardsClaimPacket::handle).add();
-        CHANNEL.messageBuilder(HologramsPacket.class, 40)
+        CHANNEL.messageBuilder(HologramsPacket.class, 40, NetworkDirection.PLAY_TO_CLIENT)
                 .encoder(HologramsPacket::encode).decoder(HologramsPacket::decode)
                 .consumerMainThread(HologramsPacket::handle).add();
-        CHANNEL.messageBuilder(HideBlocksPacket.class, 41)
+        CHANNEL.messageBuilder(HideBlocksPacket.class, 41, NetworkDirection.PLAY_TO_CLIENT)
                 .encoder(HideBlocksPacket::encode).decoder(HideBlocksPacket::decode)
                 .consumerMainThread(HideBlocksPacket::handle).add();
-        CHANNEL.messageBuilder(PlayerCardPacket.class, 36)
+        CHANNEL.messageBuilder(PlayerCardPacket.class, 36, NetworkDirection.PLAY_TO_CLIENT)
                 .encoder(PlayerCardPacket::encode).decoder(PlayerCardPacket::decode)
                 .consumerMainThread(PlayerCardPacket::handle).add();
-        CHANNEL.messageBuilder(com.coint.ui.branding.BrandingPacket.class, 42)
+        CHANNEL.messageBuilder(com.coint.ui.branding.BrandingPacket.class, 42, NetworkDirection.PLAY_TO_CLIENT)
                 .encoder(com.coint.ui.branding.BrandingPacket::encode)
                 .decoder(com.coint.ui.branding.BrandingPacket::decode)
                 .consumerMainThread(com.coint.ui.branding.BrandingPacket::handle).add();
-        CHANNEL.messageBuilder(TitleEditPackets.RequestPacket.class, 43)
+        CHANNEL.messageBuilder(TitleEditPackets.RequestPacket.class, 43, NetworkDirection.PLAY_TO_SERVER)
                 .encoder(TitleEditPackets.RequestPacket::encode)
                 .decoder(TitleEditPackets.RequestPacket::decode)
                 .consumerMainThread(TitleEditPackets.RequestPacket::handle).add();
-        CHANNEL.messageBuilder(TitleEditPackets.OpenPacket.class, 44)
+        CHANNEL.messageBuilder(TitleEditPackets.OpenPacket.class, 44, NetworkDirection.PLAY_TO_CLIENT)
                 .encoder(TitleEditPackets.OpenPacket::encode)
                 .decoder(TitleEditPackets.OpenPacket::decode)
                 .consumerMainThread(TitleEditPackets.OpenPacket::handle).add();
-        CHANNEL.messageBuilder(TitleEditPackets.SavePacket.class, 45)
+        CHANNEL.messageBuilder(TitleEditPackets.SavePacket.class, 45, NetworkDirection.PLAY_TO_SERVER)
                 .encoder(TitleEditPackets.SavePacket::encode)
                 .decoder(TitleEditPackets.SavePacket::decode)
                 .consumerMainThread(TitleEditPackets.SavePacket::handle).add();
-        CHANNEL.messageBuilder(TitleEditPackets.DeletePacket.class, 46)
+        CHANNEL.messageBuilder(TitleEditPackets.DeletePacket.class, 46, NetworkDirection.PLAY_TO_SERVER)
                 .encoder(TitleEditPackets.DeletePacket::encode)
                 .decoder(TitleEditPackets.DeletePacket::decode)
                 .consumerMainThread(TitleEditPackets.DeletePacket::handle).add();
@@ -242,8 +243,9 @@ public final class BpNetwork {
 
         static HologramsPacket decode(FriendlyByteBuf buf) {
             int count = buf.readVarInt();
-            List<com.coint.ui.hologram.Holograms.Entry> list = new ArrayList<>(Math.max(0, count));
-            for (int i = 0; i < count && i < 128; i++) {
+            if (count < 0 || count > 128) throw new IllegalArgumentException("bad hologram count: " + count);
+            List<com.coint.ui.hologram.Holograms.Entry> list = new ArrayList<>(count);
+            for (int i = 0; i < count; i++) {
                 list.add(new com.coint.ui.hologram.Holograms.Entry(
                         buf.readUtf(96), buf.readDouble(), buf.readDouble(), buf.readDouble(),
                         buf.readFloat(), buf.readFloat()));
@@ -313,10 +315,11 @@ public final class BpNetwork {
         static HideBlocksPacket decode(FriendlyByteBuf buf) {
             boolean hide = buf.readBoolean();
             int count = buf.readVarInt();
-            List<net.minecraft.core.BlockPos> positions = new ArrayList<>(Math.max(0, count));
+            if (count < 0 || count > 4096) throw new IllegalArgumentException("bad hidden block count: " + count);
+            List<net.minecraft.core.BlockPos> positions = new ArrayList<>(count);
             List<net.minecraft.world.level.block.state.BlockState> states =
-                    new ArrayList<>(Math.max(0, count));
-            for (int i = 0; i < count && i < 4096; i++) {
+                    new ArrayList<>(count);
+            for (int i = 0; i < count; i++) {
                 positions.add(buf.readBlockPos());
                 states.add(net.minecraft.world.level.block.Block.stateById(buf.readVarInt()));
             }
@@ -663,7 +666,9 @@ public final class BpNetwork {
         static WalletStatePacket decode(FriendlyByteBuf buf) {
             long balance = buf.readLong();
             boolean available = buf.readBoolean();
-            int size = Math.min(buf.readVarInt(), com.coint.economy.trade.Wallet.HISTORY_LIMIT);
+            int rawSize = buf.readVarInt();
+            if (rawSize < 0) rawSize = 0;
+            int size = Math.min(rawSize, com.coint.economy.trade.Wallet.HISTORY_LIMIT);
             java.util.List<com.coint.ui.client.ClientWallet.Entry> rows = new java.util.ArrayList<>(size);
             for (int i = 0; i < size; i++) {
                 rows.add(new com.coint.ui.client.ClientWallet.Entry(
@@ -1023,7 +1028,6 @@ public final class BpNetwork {
         boolean full = false;
         boolean economyDown = false;
 
-        outer:
         for (int tier = 1; tier <= BpRewards.MAX_TIER; tier++) {
             for (boolean premium : new boolean[]{false, true}) {
                 if (premium && !BpData.isPremium(player)) continue;
@@ -1063,7 +1067,7 @@ public final class BpNetwork {
                 }
                 if (!hasRoom(player, stack)) {
                     full = true;
-                    break outer;
+                    continue;
                 }
                 player.getInventory().add(stack);
                 BpData.setClaimed(player, tier, premium);
@@ -1184,11 +1188,6 @@ public final class BpNetwork {
         player.playSound(net.minecraft.sounds.SoundEvents.EXPERIENCE_ORB_PICKUP, 1.0F, 1.0F);
         sync(player);
         return AwardResult.OK;
-    }
-
-    /** Display name of the reward for one tier (used by admin output). */
-    public static String rewardName(int tier, boolean premium) {
-        return rewardFor(tier, premium).display();
     }
 
     /* ------------------------------------------------------------- trading */

@@ -19,7 +19,8 @@ public class CointVisor extends CosmeticItemBase {
 
     @Override
     public CosmeticCategory category() {
-        return CosmeticCategory.HEAD;
+        // Dedicated visor slot: can be worn together with horns, halo, crowns, ears and respirator.
+        return CosmeticCategory.HEAD_VISOR;
     }
 
     /**

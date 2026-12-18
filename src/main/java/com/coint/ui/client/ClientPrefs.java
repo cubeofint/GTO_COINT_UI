@@ -279,15 +279,15 @@ public final class ClientPrefs {
 
     /* ------------------------------------------------------------- typography */
 
-    /** Font id ("coint:alumni", "coint:inter", "coint:barlow" or "sys:&lt;family&gt;"). */
+    /** Font id ("coint:tektur", "coint:alumni", "coint:inter", "coint:barlow" or "sys:&lt;family&gt;"). */
     public static String font() {
         ensure();
-        return data.font == null || data.font.isBlank() ? "coint:alumni" : data.font;
+        return data.font == null || data.font.isBlank() ? "coint:tektur" : data.font;
     }
 
     public static void setFont(String id) {
         ensure();
-        data.font = id == null || id.isBlank() ? "coint:alumni" : id;
+        data.font = id == null || id.isBlank() ? "coint:tektur" : id;
         save();
     }
 

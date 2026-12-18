@@ -1,11 +1,14 @@
 package com.coint.cosmetics;
 
 import com.coint.cosmetics.api.CosmeticItem;
+import com.coint.cosmetics.item.ArcanaHeadCosmetic;
 import com.coint.cosmetics.item.ChrisAntlers;
 import com.coint.cosmetics.item.CointThermovisor;
 import com.coint.cosmetics.item.CointVisor;
+import com.coint.cosmetics.item.CatPet;
 import com.coint.cosmetics.item.Drakosha;
 import com.coint.cosmetics.item.DroneBackpack;
+import com.coint.cosmetics.item.FireAura;
 import com.coint.cosmetics.item.FoxEars;
 import com.coint.cosmetics.item.FoxTail;
 import com.coint.cosmetics.item.MedalTrainee;
@@ -13,6 +16,7 @@ import com.coint.cosmetics.item.MedalVariation;
 import com.coint.cosmetics.item.RespiratorHomyak;
 import com.coint.cosmetics.item.RobotValera;
 import com.coint.cosmetics.item.SnowAura;
+import com.coint.cosmetics.item.SparkAura;
 import com.coint.cosmetics.item.ValkyrieWings;
 import com.coint.cosmetics.item.WinterFox;
 import com.coint.cosmetics.item.WinterWings;
@@ -58,6 +62,20 @@ public final class CosmeticMod {
     public static final RegistryObject<Item> SNOW_AURA = ITEMS.register("snow_aura",
             () -> new SnowAura(new Item.Properties().stacksTo(1)));
 
+    // Arcana Lite: donate head cosmetics and auras.
+    public static final RegistryObject<Item> DEMON_HORNS = ITEMS.register("demon_horns",
+            () -> new ArcanaHeadCosmetic(new Item.Properties().stacksTo(1)));
+    public static final RegistryObject<Item> HALO = ITEMS.register("halo",
+            () -> new ArcanaHeadCosmetic(new Item.Properties().stacksTo(1)));
+    public static final RegistryObject<Item> ICE_CROWN = ITEMS.register("ice_crown",
+            () -> new ArcanaHeadCosmetic(new Item.Properties().stacksTo(1)));
+    public static final RegistryObject<Item> ROYAL_CROWN = ITEMS.register("royal_crown",
+            () -> new ArcanaHeadCosmetic(new Item.Properties().stacksTo(1)));
+    public static final RegistryObject<Item> FIRE_AURA = ITEMS.register("fire_aura",
+            () -> new FireAura(new Item.Properties().stacksTo(1)));
+    public static final RegistryObject<Item> SPARK_AURA = ITEMS.register("spark_aura",
+            () -> new SparkAura(new Item.Properties().stacksTo(1)));
+
     public static final RegistryObject<Item> WINTER_WINGS = ITEMS.register("winter_wings",
             () -> new WinterWings(new Item.Properties().stacksTo(1)));
 
@@ -79,6 +97,20 @@ public final class CosmeticMod {
 
     public static final RegistryObject<Item> DRAKOSHA = ITEMS.register("drakosha",
             () -> new Drakosha(new Item.Properties().stacksTo(1)));
+
+    // COINT cats: Ryzhik the Maine Coon and five colourways (shared rig/animations, per-cat atlas).
+    public static final RegistryObject<Item> CAT_RYZHIK = ITEMS.register("ryzhik",
+            () -> new CatPet(new Item.Properties().stacksTo(1)));
+    public static final RegistryObject<Item> CAT_BARSIK = ITEMS.register("barsik",
+            () -> new CatPet(new Item.Properties().stacksTo(1)));
+    public static final RegistryObject<Item> CAT_DYMOK = ITEMS.register("dymok",
+            () -> new CatPet(new Item.Properties().stacksTo(1)));
+    public static final RegistryObject<Item> CAT_VASKA = ITEMS.register("vaska",
+            () -> new CatPet(new Item.Properties().stacksTo(1)));
+    public static final RegistryObject<Item> CAT_UGOLEK = ITEMS.register("ugolek",
+            () -> new CatPet(new Item.Properties().stacksTo(1)));
+    public static final RegistryObject<Item> CAT_SNEZHOK = ITEMS.register("snezhok",
+            () -> new CatPet(new Item.Properties().stacksTo(1)));
 
     public static final RegistryObject<Item> FOX_EARS = ITEMS.register("fox_ears",
             () -> new FoxEars(new Item.Properties().stacksTo(1)));

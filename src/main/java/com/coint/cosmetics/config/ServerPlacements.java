@@ -34,24 +34,39 @@ public final class ServerPlacements {
 
     public static Map<String, float[]> all() {
         load();
-        return new HashMap<>(PLACEMENTS);
+        Map<String, float[]> copy = new HashMap<>();
+        for (Map.Entry<String, float[]> entry : PLACEMENTS.entrySet()) {
+            copy.put(entry.getKey(), entry.getValue().clone());
+        }
+        return copy;
     }
 
     public static void putAll(Map<String, float[]> values) {
         load();
+        if (values == null) return;
+        boolean changed = false;
         for (Map.Entry<String, float[]> entry : values.entrySet()) {
-            if (entry.getValue() != null && entry.getValue().length == 7) {
-                PLACEMENTS.put(entry.getKey(), entry.getValue());
-            }
+            if (!valid(entry.getKey(), entry.getValue())) continue;
+            PLACEMENTS.put(entry.getKey(), entry.getValue().clone());
+            changed = true;
         }
-        save();
+        if (changed) save();
+    }
+
+    private static boolean valid(String id, float[] values) {
+        if (id == null || !id.matches("[a-z0-9_:.@-]{1,64}")) return false;
+        if (values == null || values.length != 7) return false;
+        for (float value : values) {
+            if (!Float.isFinite(value)) return false;
+        }
+        return values[6] > 0.001F && values[6] <= 100F;
     }
 
     /** Applies the confirmed placement on top of the item's own values. */
     public static CosmeticPlacement apply(String itemId, CosmeticPlacement base) {
         load();
         float[] v = PLACEMENTS.get(itemId);
-        if (v == null) {
+        if (v == null || v.length != 7) {
             return base;
         }
         return new CosmeticPlacement(base.anchor(), v[0], v[1], v[2], v[3], v[4], v[5], v[6]);
@@ -74,7 +89,11 @@ public final class ServerPlacements {
             Map<String, float[]> parsed = GSON.fromJson(reader,
                     new TypeToken<Map<String, float[]>>() { }.getType());
             if (parsed != null) {
-                PLACEMENTS.putAll(parsed);
+                for (Map.Entry<String, float[]> entry : parsed.entrySet()) {
+                    if (valid(entry.getKey(), entry.getValue())) {
+                        PLACEMENTS.put(entry.getKey(), entry.getValue().clone());
+                    }
+                }
             }
         } catch (Exception e) {
             CosmeticMod.LOGGER.warn("[Placements] Failed to read {}: {}", path, e.toString());

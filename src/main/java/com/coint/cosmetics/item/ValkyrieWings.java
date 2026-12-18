@@ -29,6 +29,12 @@ public class ValkyrieWings extends CosmeticItemBase {
         return CosmeticCategory.BACK;
     }
 
+    /** Temporarily hidden from the cosmetics menu; the item/assets stay registered. */
+    @Override
+    public boolean hiddenFromMenu() {
+        return true;
+    }
+
     @Override
     public CosmeticPlacement placement() {
         return new CosmeticPlacement(CosmeticAnchor.BODY,

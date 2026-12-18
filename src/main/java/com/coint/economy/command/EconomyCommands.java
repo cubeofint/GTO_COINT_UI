@@ -38,12 +38,8 @@ import java.util.UUID;
  * Player + admin commands for the gluon economy.
  *
  * <pre>
- * /pay &lt;player&gt; &lt;amount&gt;                 — transfer gluons to another player
- * /cointeconomy balance                   — show your balance
- * /cointeconomy dashboard                 — open the admin dashboard (permission 2)
- * /cointeconomy grant &lt;player&gt; &lt;amount&gt;   — mint gluons to a player      (permission 2)
- * /cointeconomy price set &lt;item&gt; &lt;price&gt;  — set an item price            (permission 2)
- * /cointeconomy price remove &lt;item&gt;       — drop an item price             (permission 2)
+ * /pay &lt;player&gt; &lt;amount&gt;  - transfer gluons to another player
+ * /coint econ ...         - admin economy tree (permission 2)
  * </pre>
  *
  * <p>Planned: {@code /trade} lives in COINT_UI, and a {@code coint_economy.admin} LuckPerms
@@ -251,44 +247,6 @@ public final class EconomyCommands {
         return 1;
     }
 
-    /* ------------------------------------------------------------- rmbalance */
-
-    /** Admin: drops a player's balance to zero (works for offline players too). */
-    private static int removeBalance(CommandContext<CommandSourceStack> ctx) {
-        String name = StringArgumentType.getString(ctx, "name");
-        net.minecraft.server.MinecraftServer server = ctx.getSource().getServer();
-        ServerPlayer online = server.getPlayerList().getPlayerByName(name);
-        java.util.UUID id = online != null ? online.getUUID() : resolveUuid(server, name);
-        if (id == null) {
-            ctx.getSource().sendFailure(Component.literal("Игрок не найден: " + name));
-            return 0;
-        }
-
-        long balance = GluonStore.balanceOf(id);
-        if (balance <= 0L) {
-            ctx.getSource().sendFailure(Component.literal(
-                    "У игрока " + name + " и так пустой баланс."));
-            return 0;
-        }
-        if (!GluonStore.debit(id, balance, "admin rmbalance")) {
-            ctx.getSource().sendFailure(Component.literal("Не удалось обнулить баланс."));
-            return 0;
-        }
-
-        if (online != null) {
-            EconomyNetwork.syncBalance(online);
-            online.sendSystemMessage(Component.literal(
-                            "Администратор обнулил ваш баланс глюонов.")
-                    .withStyle(ChatFormatting.RED));
-        }
-        pushToCaller(ctx);
-        ctx.getSource().sendSuccess(() -> Component.literal(
-                        "Баланс " + name + " обнулён (списано "
-                                + GluonMath.format(balance) + " глюонов)")
-                .withStyle(ChatFormatting.GOLD), true);
-        return 1;
-    }
-
     /** Player-name suggestions for the admin commands that accept a nickname. */
     private static java.util.concurrent.CompletableFuture<com.mojang.brigadier.suggestion.Suggestions>
     suggestPlayers(CommandContext<CommandSourceStack> ctx,
@@ -297,63 +255,6 @@ public final class EconomyCommands {
             builder.suggest(p.getGameProfile().getName());
         }
         return builder.buildFuture();
-    }
-
-    /** UUID by nickname: online first, then the profile cache (works for offline players). */
-    private static java.util.UUID resolveUuid(net.minecraft.server.MinecraftServer server,
-                                              String name) {
-        if (server.getProfileCache() == null) return null;
-        return server.getProfileCache().get(name)
-                .map(com.mojang.authlib.GameProfile::getId).orElse(null);
-    }
-
-    /* ----------------------------------------------------------------- grant */
-    private static int grant(CommandContext<CommandSourceStack> ctx) throws CommandSyntaxException {
-        ServerPlayer target = EntityArgument.getPlayer(ctx, "target");
-        long units = GluonMath.fromDisplay(DoubleArgumentType.getDouble(ctx, "amount"));
-        if (!GluonStore.credit(target.getUUID(), units, "admin grant")) {
-            ctx.getSource().sendFailure(Component.literal("Не удалось начислить глюоны."));
-            return 0;
-        }
-        EconomyNetwork.syncBalance(target);
-        pushToCaller(ctx);
-
-        ctx.getSource().sendSuccess(() -> Component.literal(
-                        "Начислено " + GluonMath.format(units) + " глюонов игроку "
-                                + target.getGameProfile().getName()
-                                + " (баланс: " + GluonMath.format(GluonStore.balanceOf(target.getUUID()))
-                                + ")")
-                .withStyle(ChatFormatting.GOLD), true);
-        target.sendSystemMessage(Component.literal(
-                        "Вам начислено " + GluonMath.format(units) + " глюонов")
-                .withStyle(ChatFormatting.GOLD));
-        return 1;
-    }
-
-    /* ----------------------------------------------------------------- price */
-
-    private static int setPrice(CommandContext<CommandSourceStack> ctx) {
-        String item = StringArgumentType.getString(ctx, "item").toLowerCase(Locale.ROOT);
-        long price = GluonMath.fromDisplay(DoubleArgumentType.getDouble(ctx, "price"));
-        PriceRegistry.set(item, price, "command");
-        pushToCaller(ctx);
-        ctx.getSource().sendSuccess(() -> Component.literal(
-                        "Цена " + item + " = " + GluonMath.format(price) + " глюонов")
-                .withStyle(ChatFormatting.GOLD), true);
-        return 1;
-    }
-
-    private static int removePrice(CommandContext<CommandSourceStack> ctx) {
-        String item = StringArgumentType.getString(ctx, "item").toLowerCase(Locale.ROOT);
-        boolean removed = PriceRegistry.remove(item);
-        if (!removed) {
-            ctx.getSource().sendFailure(Component.literal("Цена для " + item + " не найдена."));
-            return 0;
-        }
-        pushToCaller(ctx);
-        ctx.getSource().sendSuccess(() -> Component.literal(
-                "Цена " + item + " удалена").withStyle(ChatFormatting.GOLD), true);
-        return 1;
     }
 
     /* ---------------------------------------------------------------- prices */
@@ -365,15 +266,6 @@ public final class EconomyCommands {
                         "Цены перезагружены: " + count + " позиций · источник "
                                 + PriceRegistry.computedSource())
                 .withStyle(ChatFormatting.GOLD), true);
-        return 1;
-    }
-
-    private static int priceStatus(CommandContext<CommandSourceStack> ctx) {
-        for (String line : PriceImporter.describe()) {
-            String text = line;
-            ctx.getSource().sendSuccess(() -> Component.literal(text)
-                    .withStyle(ChatFormatting.GRAY), false);
-        }
         return 1;
     }
 

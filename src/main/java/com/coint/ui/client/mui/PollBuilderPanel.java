@@ -40,6 +40,8 @@ public final class PollBuilderPanel extends AbsoluteLayout {
     private final float s;
     private final Runnable onClose;
     private final Runnable onChanged;
+    private View dim;
+    private AbsoluteLayout card;
 
     private EditText titleField;
     private EditText descField;
@@ -60,20 +62,41 @@ public final class PollBuilderPanel extends AbsoluteLayout {
         build();
     }
 
+    private void fitOverlay(int vw, int vh) {
+        if (vw <= 0 || vh <= 0) return;
+        if (dim != null) {
+            dim.setLayoutParams(new AbsoluteLayout.LayoutParams(vw, vh, 0, 0));
+        }
+        if (card != null) {
+            int cw = d(CARD_W);
+            int ch = d(CARD_H);
+            card.setLayoutParams(new AbsoluteLayout.LayoutParams(cw, ch,
+                    Math.round((vw - cw) / 2F), Math.round((vh - ch) / 2F)));
+        }
+    }
+
+    @Override
+    protected void onSizeChanged(int w, int h, int oldw, int oldh) {
+        super.onSizeChanged(w, h, oldw, oldh);
+        fitOverlay(w, h);
+    }
+
     private void build() {
-        View dim = new View(getContext());
+        var dm = getContext().getResources().getDisplayMetrics();
+        dim = new View(getContext());
         dim.setBackground(MuiUi.solid(0xB803070C, 0F));
         dim.setClickable(true);
         dim.setOnClickListener(v -> close());
-        addView(dim, at(1920F, 1080F, 0F, 0F));
+        addView(dim, new AbsoluteLayout.LayoutParams(dm.widthPixels, dm.heightPixels, 0, 0));
 
-        AbsoluteLayout card = new AbsoluteLayout(getContext());
+        card = new AbsoluteLayout(getContext());
         GradientDrawable bg = MuiUi.gradient(0xFF0C1830, 0xFF060C17, d(18));
         bg.setStroke(Math.max(1, d(2)), 0xFF21428F);
         card.setBackground(bg);
         card.setClickable(true);
         card.setOnClickListener(v -> { });
         addView(card, at(CARD_W, CARD_H, (1920F - CARD_W) / 2F, (1080F - CARD_H) / 2F));
+        fitOverlay(dm.widthPixels, dm.heightPixels);
 
         card.addView(new VectorIcon(getContext(), VectorIcon.CHART, GOLD, d(26F)),
                 at(26F, 26F, 24F, 20F));

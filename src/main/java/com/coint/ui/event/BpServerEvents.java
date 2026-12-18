@@ -27,8 +27,9 @@ public final class BpServerEvents {
 
     private static int ticker;
     private static int beat;
-    private static int lastOnline = -1;
-    /** Screens are rebuilt on join/leave and on a slow timer. */
+    /** Seconds since the last board rebuild (kept separate: ticker wraps every 30 s). */
+    private static int boardSeconds;
+    /** Screens are rebuilt only every 5 minutes and by the OP `/coint board refresh` command. */
     private static final int BOARD_REFRESH_SECONDS = 300;
 
     private BpServerEvents() {}
@@ -84,10 +85,16 @@ public final class BpServerEvents {
         com.coint.economy.trade.TradeSessions.tick(server);
 
         if (ticker % SECOND_TICKS == 0) {
-            // Screens: refresh when the online roster changes, plus a slow periodic rebuild.
-            int playerCount = server.getPlayerList().getPlayerCount();
-            if (playerCount != lastOnline || ticker % (SECOND_TICKS * BOARD_REFRESH_SECONDS) == 0) {
-                lastOnline = playerCount;
+            // Playtime first, so a player joining this second is already in LeaderboardData
+            // when the join-triggered rebuild below builds the payload.
+            com.coint.ui.leaderboard.LeaderboardData.tick(server);
+            com.coint.ui.leaderboard.TechRaceService.tick(server);
+
+            // Screens: refresh only every 5 minutes (and on the OP refresh command).
+            // (ticker wraps at 600 ticks, so the old ticker % 6000 check never fired.)
+            boardSeconds++;
+            if (boardSeconds >= BOARD_REFRESH_SECONDS) {
+                boardSeconds = 0;
                 com.coint.ui.leaderboard.LeaderboardScreenEntity.refreshAll(server);
             }
             // quests: roll over the period and pay finished quests
@@ -107,8 +114,6 @@ public final class BpServerEvents {
             }
             com.coint.economy.trade.TradeRequests.tick(server);
             com.coint.ui.polls.Polls.tick(server);
-            com.coint.ui.leaderboard.LeaderboardData.tick(server);
-            com.coint.ui.leaderboard.TechRaceService.tick(server);
             com.coint.ui.event.PlayRewards.tick(server);
             for (ServerPlayer player : server.getPlayerList().getPlayers()) {
                 BpNetwork.sendPlayRewards(player,

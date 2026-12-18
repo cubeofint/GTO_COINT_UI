@@ -3,11 +3,11 @@ package com.coint.cosmetics.client.mui;
 import icyllis.modernui.core.Context;
 import icyllis.modernui.graphics.drawable.GradientDrawable;
 import icyllis.modernui.view.MeasureSpec;
+import icyllis.modernui.view.MotionEvent;
 import icyllis.modernui.view.View;
 import icyllis.modernui.widget.AbsoluteLayout;
 import icyllis.modernui.widget.LinearLayout;
 import icyllis.modernui.widget.TextView;
-import net.minecraft.client.Minecraft;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -34,6 +34,10 @@ public final class CosmeticTooltip extends AbsoluteLayout {
     private boolean showing;
     private String pendingTitle;
     private String pendingBody;
+    /** Cursor position in this view's own coordinates, captured from ModernUI hover events. */
+    private float hoverX;
+    private float hoverY;
+    private boolean hasHover;
 
     private final Runnable reveal = this::revealNow;
     private final Runnable follow = this::followCursor;
@@ -63,8 +67,8 @@ public final class CosmeticTooltip extends AbsoluteLayout {
         content = new LinearLayout(context);
         content.setOrientation(LinearLayout.VERTICAL);
         panel.addView(content, new AbsoluteLayout.LayoutParams(0, 0, 0, 0));
-
-        setVisibility(View.GONE);
+        // Keep the overlay VISIBLE but empty so it can observe hover coordinates; it never
+        // handles hover or touch, so all interaction still goes to the menu underneath.
     }
 
     /** Shows (after the dwell delay) a title line plus a muted description line. */
@@ -91,7 +95,6 @@ public final class CosmeticTooltip extends AbsoluteLayout {
         pendingBody = null;
         showing = false;
         panel.setVisibility(View.GONE);
-        setVisibility(View.GONE);
     }
 
     private void revealNow() {
@@ -100,7 +103,6 @@ public final class CosmeticTooltip extends AbsoluteLayout {
         }
         build();
         showing = true;
-        setVisibility(View.VISIBLE);
         panel.setVisibility(View.VISIBLE);
         panel.setAlpha(0F);
         panel.setScaleX(0.94F);
@@ -179,16 +181,12 @@ public final class CosmeticTooltip extends AbsoluteLayout {
         if (!showing) {
             return;
         }
-        Minecraft mc = Minecraft.getInstance();
-        double guiScale = mc.getWindow().getGuiScale();
-        float gs = guiScale <= 0D ? 1F : (float) guiScale;
-        int[] loc = new int[2];
-        getLocationInWindow(loc);
-        float mx = (float) (mc.mouseHandler.xpos() / gs) - loc[0] / gs;
-        float my = (float) (mc.mouseHandler.ypos() / gs) - loc[1] / gs;
+        float mx = hasHover ? hoverX : getWidth() * 0.5F;
+        float my = hasHover ? hoverY : getHeight() * 0.5F;
 
-        int pw = panel.getLayoutParams().width;
-        int ph = panel.getLayoutParams().height;
+        AbsoluteLayout.LayoutParams lp = (AbsoluteLayout.LayoutParams) panel.getLayoutParams();
+        int pw = lp.width;
+        int ph = lp.height;
         float x = mx + px(10F);
         float y = my + px(12F);
         if (x + pw > getWidth() - px(6F)) {
@@ -200,8 +198,14 @@ public final class CosmeticTooltip extends AbsoluteLayout {
         x = Math.max(px(4F), x);
         y = Math.max(px(4F), y);
 
-        panel.setX(x);
-        panel.setY(y);
+        // Layout coordinates instead of setX/setY (ModernUI 3.12 doubles translationX/Y).
+        int left = Math.round(x);
+        int top = Math.round(y);
+        if (lp.x != left || lp.y != top) {
+            lp.x = left;
+            lp.y = top;
+            panel.layout(left, top, left + pw, top + ph);
+        }
         // Without a repaint the previous position leaves a ghost trail.
         invalidate();
         postOnAnimation(follow);
@@ -213,12 +217,18 @@ public final class CosmeticTooltip extends AbsoluteLayout {
 
     /** Never steal hover or clicks from the menu underneath. */
     @Override
-    protected boolean dispatchHoverEvent(icyllis.modernui.view.MotionEvent event) {
+    protected boolean dispatchHoverEvent(MotionEvent event) {
+        int action = event.getActionMasked();
+        if (action == MotionEvent.ACTION_HOVER_ENTER || action == MotionEvent.ACTION_HOVER_MOVE) {
+            hoverX = event.getX();
+            hoverY = event.getY();
+            hasHover = true;
+        }
         return false;
     }
 
     @Override
-    public boolean dispatchTouchEvent(icyllis.modernui.view.MotionEvent event) {
+    public boolean dispatchTouchEvent(MotionEvent event) {
         return false;
     }
 }

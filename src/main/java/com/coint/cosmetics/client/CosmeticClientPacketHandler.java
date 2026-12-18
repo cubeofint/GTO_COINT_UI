@@ -86,7 +86,13 @@ public final class CosmeticClientPacketHandler {
     }
 
     /** One-shot availability answer (after an explicit refresh request). */
-    public static void handleUsableUpdate(java.util.List<String> usable) {
-        ClientMenuData.setUsable(usable);
+    public static void handleUsableUpdate(java.util.List<String> allowedMedals,
+                                         java.util.List<String> usable) {
+        ClientMenuData.set(allowedMedals, usable);
+        try {
+            com.coint.cosmetics.client.mui.CosmeticFragment.refreshAvailability();
+        } catch (Throwable ignored) {
+            // menu not open / ModernUI unavailable
+        }
     }
 }

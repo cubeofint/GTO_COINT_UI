@@ -9,6 +9,7 @@ import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraftforge.network.NetworkDirection;
 import net.minecraftforge.network.NetworkEvent;
 import net.minecraftforge.network.NetworkRegistry;
 import net.minecraftforge.network.PacketDistributor;
@@ -41,67 +42,67 @@ public final class EconomyNetwork {
     private EconomyNetwork() {}
 
     public static void register() {
-        CHANNEL.messageBuilder(SyncBalancePacket.class, 0)
+        CHANNEL.messageBuilder(SyncBalancePacket.class, 0, NetworkDirection.PLAY_TO_CLIENT)
                 .encoder(SyncBalancePacket::encode).decoder(SyncBalancePacket::decode)
                 .consumerMainThread(SyncBalancePacket::handle).add();
-        CHANNEL.messageBuilder(OpenDashboardPacket.class, 1)
+        CHANNEL.messageBuilder(OpenDashboardPacket.class, 1, NetworkDirection.PLAY_TO_CLIENT)
                 .encoder(OpenDashboardPacket::encode).decoder(OpenDashboardPacket::decode)
                 .consumerMainThread(OpenDashboardPacket::handle).add();
-        CHANNEL.messageBuilder(EconomySnapshotPacket.class, 2)
+        CHANNEL.messageBuilder(EconomySnapshotPacket.class, 2, NetworkDirection.PLAY_TO_CLIENT)
                 .encoder(EconomySnapshotPacket::encode).decoder(EconomySnapshotPacket::decode)
                 .consumerMainThread(EconomySnapshotPacket::handle).add();
-        CHANNEL.messageBuilder(RequestSnapshotPacket.class, 3)
+        CHANNEL.messageBuilder(RequestSnapshotPacket.class, 3, NetworkDirection.PLAY_TO_SERVER)
                 .encoder(RequestSnapshotPacket::encode).decoder(RequestSnapshotPacket::decode)
                 .consumerMainThread(RequestSnapshotPacket::handle).add();
-        CHANNEL.messageBuilder(com.coint.economy.trade.S2COpenTerminalPacket.class, 7)
+        CHANNEL.messageBuilder(com.coint.economy.trade.S2COpenTerminalPacket.class, 7, NetworkDirection.PLAY_TO_CLIENT)
                 .encoder(com.coint.economy.trade.S2COpenTerminalPacket::encode)
                 .decoder(com.coint.economy.trade.S2COpenTerminalPacket::new)
                 .consumerMainThread(com.coint.economy.trade.S2COpenTerminalPacket::handle).add();
-        CHANNEL.messageBuilder(com.coint.economy.trade.TerminalBuyPacket.class, 8)
+        CHANNEL.messageBuilder(com.coint.economy.trade.TerminalBuyPacket.class, 8, NetworkDirection.PLAY_TO_SERVER)
                 .encoder(com.coint.economy.trade.TerminalBuyPacket::encode)
                 .decoder(com.coint.economy.trade.TerminalBuyPacket::decode)
                 .consumerMainThread(com.coint.economy.trade.TerminalBuyPacket::handle).add();
-        CHANNEL.messageBuilder(com.coint.economy.trade.TerminalOfferPacket.class, 9)
+        CHANNEL.messageBuilder(com.coint.economy.trade.TerminalOfferPacket.class, 9, NetworkDirection.PLAY_TO_SERVER)
                 .encoder(com.coint.economy.trade.TerminalOfferPacket::encode)
                 .decoder(com.coint.economy.trade.TerminalOfferPacket::decode)
                 .consumerMainThread(com.coint.economy.trade.TerminalOfferPacket::handle).add();
-        CHANNEL.messageBuilder(com.coint.economy.trade.TerminalPickPacket.class, 10)
+        CHANNEL.messageBuilder(com.coint.economy.trade.TerminalPickPacket.class, 10, NetworkDirection.PLAY_TO_SERVER)
                 .encoder(com.coint.economy.trade.TerminalPickPacket::encode)
                 .decoder(com.coint.economy.trade.TerminalPickPacket::decode)
                 .consumerMainThread(com.coint.economy.trade.TerminalPickPacket::handle).add();
-        CHANNEL.messageBuilder(com.coint.economy.trade.S2CPickerPacket.class, 11)
+        CHANNEL.messageBuilder(com.coint.economy.trade.S2CPickerPacket.class, 11, NetworkDirection.PLAY_TO_CLIENT)
                 .encoder(com.coint.economy.trade.S2CPickerPacket::encode)
                 .decoder(com.coint.economy.trade.S2CPickerPacket::new)
                 .consumerMainThread(com.coint.economy.trade.S2CPickerPacket::handle).add();
-        CHANNEL.messageBuilder(com.coint.economy.trade.S2CSaleNotificationPacket.class, 12)
+        CHANNEL.messageBuilder(com.coint.economy.trade.S2CSaleNotificationPacket.class, 12, NetworkDirection.PLAY_TO_CLIENT)
                 .encoder(com.coint.economy.trade.S2CSaleNotificationPacket::encode)
                 .decoder(com.coint.economy.trade.S2CSaleNotificationPacket::new)
                 .consumerMainThread(com.coint.economy.trade.S2CSaleNotificationPacket::handle).add();
-        CHANNEL.messageBuilder(com.coint.economy.trade.S2CBuySoundPacket.class, 13)
+        CHANNEL.messageBuilder(com.coint.economy.trade.S2CBuySoundPacket.class, 13, NetworkDirection.PLAY_TO_CLIENT)
                 .encoder(com.coint.economy.trade.S2CBuySoundPacket::encode)
                 .decoder(com.coint.economy.trade.S2CBuySoundPacket::new)
                 .consumerMainThread(com.coint.economy.trade.S2CBuySoundPacket::handle).add();
-        CHANNEL.messageBuilder(com.coint.economy.trade.TerminalAdminRemovePacket.class, 14)
+        CHANNEL.messageBuilder(com.coint.economy.trade.TerminalAdminRemovePacket.class, 14, NetworkDirection.PLAY_TO_SERVER)
                 .encoder(com.coint.economy.trade.TerminalAdminRemovePacket::encode)
                 .decoder(com.coint.economy.trade.TerminalAdminRemovePacket::decode)
                 .consumerMainThread(com.coint.economy.trade.TerminalAdminRemovePacket::handle).add();
-        CHANNEL.messageBuilder(com.coint.economy.trade.S2CNoticePacket.class, 15)
+        CHANNEL.messageBuilder(com.coint.economy.trade.S2CNoticePacket.class, 15, NetworkDirection.PLAY_TO_CLIENT)
                 .encoder(com.coint.economy.trade.S2CNoticePacket::encode)
                 .decoder(com.coint.economy.trade.S2CNoticePacket::new)
                 .consumerMainThread(com.coint.economy.trade.S2CNoticePacket::handle).add();
-        CHANNEL.messageBuilder(com.coint.economy.trade.S2CPurchasePopupPacket.class, 16)
+        CHANNEL.messageBuilder(com.coint.economy.trade.S2CPurchasePopupPacket.class, 16, NetworkDirection.PLAY_TO_CLIENT)
                 .encoder(com.coint.economy.trade.S2CPurchasePopupPacket::encode)
                 .decoder(com.coint.economy.trade.S2CPurchasePopupPacket::new)
                 .consumerMainThread(com.coint.economy.trade.S2CPurchasePopupPacket::handle).add();
-        CHANNEL.messageBuilder(com.coint.economy.trade.TerminalBuyOrderPacket.class, 17)
+        CHANNEL.messageBuilder(com.coint.economy.trade.TerminalBuyOrderPacket.class, 17, NetworkDirection.PLAY_TO_SERVER)
                 .encoder(com.coint.economy.trade.TerminalBuyOrderPacket::encode)
                 .decoder(com.coint.economy.trade.TerminalBuyOrderPacket::decode)
                 .consumerMainThread(com.coint.economy.trade.TerminalBuyOrderPacket::handle).add();
-        CHANNEL.messageBuilder(com.coint.economy.trade.TerminalSellPacket.class, 18)
+        CHANNEL.messageBuilder(com.coint.economy.trade.TerminalSellPacket.class, 18, NetworkDirection.PLAY_TO_SERVER)
                 .encoder(com.coint.economy.trade.TerminalSellPacket::encode)
                 .decoder(com.coint.economy.trade.TerminalSellPacket::decode)
                 .consumerMainThread(com.coint.economy.trade.TerminalSellPacket::handle).add();
-        CHANNEL.messageBuilder(com.coint.economy.trade.OpenBoardDebugPacket.class, 19)
+        CHANNEL.messageBuilder(com.coint.economy.trade.OpenBoardDebugPacket.class, 19, NetworkDirection.PLAY_TO_CLIENT)
                 .encoder(com.coint.economy.trade.OpenBoardDebugPacket::encode)
                 .decoder(com.coint.economy.trade.OpenBoardDebugPacket::decode)
                 .consumerMainThread(com.coint.economy.trade.OpenBoardDebugPacket::handle).add();
@@ -146,6 +147,10 @@ public final class EconomyNetwork {
         static SyncBalancePacket decode(FriendlyByteBuf buf) { return new SyncBalancePacket(buf.readLong()); }
 
         static void handle(SyncBalancePacket m, Supplier<NetworkEvent.Context> ctx) {
+            if (!ctx.get().getDirection().getReceptionSide().isClient()) {
+                ctx.get().setPacketHandled(true);
+                return;
+            }
             ClientEconomyCache.update(m.balance);
             ctx.get().setPacketHandled(true);
         }
@@ -159,6 +164,10 @@ public final class EconomyNetwork {
         static OpenDashboardPacket decode(FriendlyByteBuf buf) { return new OpenDashboardPacket(); }
 
         static void handle(OpenDashboardPacket m, Supplier<NetworkEvent.Context> ctx) {
+            if (!ctx.get().getDirection().getReceptionSide().isClient()) {
+                ctx.get().setPacketHandled(true);
+                return;
+            }
             com.coint.economy.client.mui.EconomyDashboard.open();
             ctx.get().setPacketHandled(true);
         }
@@ -235,24 +244,24 @@ public final class EconomyNetwork {
             int priceCount = buf.readVarInt();
             String priceSource = buf.readUtf(16);
 
-            int chartLen = Math.min(buf.readVarInt(), EconomySnapshot.CHART_POINTS);
+            int chartLen = Math.max(0, Math.min(buf.readVarInt(), EconomySnapshot.CHART_POINTS));
             long[] chart = new long[chartLen];
             for (int i = 0; i < chartLen; i++) chart[i] = buf.readLong();
 
-            int topLen = Math.min(buf.readVarInt(), 256);
+            int topLen = Math.max(0, Math.min(buf.readVarInt(), 256));
             List<EconomySnapshot.TopPlayer> top = new ArrayList<>(topLen);
             for (int i = 0; i < topLen; i++) {
                 top.add(new EconomySnapshot.TopPlayer(buf.readUtf(32), buf.readLong(), buf.readDouble()));
             }
 
-            int txLen = Math.min(buf.readVarInt(), 256);
+            int txLen = Math.max(0, Math.min(buf.readVarInt(), 256));
             List<EconomySnapshot.Transaction> tx = new ArrayList<>(txLen);
             for (int i = 0; i < txLen; i++) {
                 tx.add(new EconomySnapshot.Transaction(buf.readUtf(16), buf.readUtf(32),
                         buf.readUtf(32), buf.readLong(), buf.readUtf(128), buf.readLong()));
             }
 
-            int priceLen = Math.min(buf.readVarInt(), 512);
+            int priceLen = Math.max(0, Math.min(buf.readVarInt(), 512));
             List<EconomySnapshot.PriceRow> prices = new ArrayList<>(priceLen);
             for (int i = 0; i < priceLen; i++) {
                 prices.add(new EconomySnapshot.PriceRow(buf.readUtf(160), buf.readLong(),
@@ -267,6 +276,10 @@ public final class EconomyNetwork {
         }
 
         static void handle(EconomySnapshotPacket m, Supplier<NetworkEvent.Context> ctx) {
+            if (!ctx.get().getDirection().getReceptionSide().isClient()) {
+                ctx.get().setPacketHandled(true);
+                return;
+            }
             ClientEconomyCache.setSnapshot(m.snapshot);
             com.coint.economy.client.mui.EconomyFragment.onSnapshotUpdated();
             ctx.get().setPacketHandled(true);

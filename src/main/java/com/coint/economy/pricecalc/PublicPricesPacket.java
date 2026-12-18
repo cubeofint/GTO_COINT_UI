@@ -25,7 +25,7 @@ public record PublicPricesPacket(Map<String, Long> prices) {
     }
 
     public static PublicPricesPacket decode(FriendlyByteBuf buf) {
-        int size = Math.min(buf.readVarInt(), 50_000);
+        int size = Math.max(0, Math.min(buf.readVarInt(), 50_000));
         Map<String, Long> map = new LinkedHashMap<>(size);
         for (int i = 0; i < size; i++) {
             map.put(buf.readUtf(200), buf.readVarLong());
@@ -35,6 +35,10 @@ public record PublicPricesPacket(Map<String, Long> prices) {
 
     public static void handle(PublicPricesPacket packet, Supplier<NetworkEvent.Context> contextSupplier) {
         NetworkEvent.Context context = contextSupplier.get();
+        if (!context.getDirection().getReceptionSide().isClient()) {
+            context.setPacketHandled(true);
+            return;
+        }
         context.enqueueWork(() -> PublicPrices.apply(packet.prices()));
         context.setPacketHandled(true);
     }

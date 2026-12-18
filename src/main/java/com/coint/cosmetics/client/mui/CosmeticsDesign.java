@@ -41,6 +41,8 @@ public final class CosmeticsDesign {
     public static final int CARD_TOP = 0xFF0A1A33;
     public static final int CARD_BOTTOM = 0xFF061020;
     public static final int CARD_EDGE = 0xFF13264E;
+    /** Rim of a card the player can equip right now (available / unlocked). */
+    public static final int CARD_AVAILABLE_EDGE = 0xFF2FE18A;
     public static final int CARD_INNER = 0xFF04101F;
     public static final int TAB_ACTIVE = 0xFF175CFF;
     public static final int TAB_ACTIVE_HOVER_EDGE = 0xFF8FC5FF;
@@ -80,7 +82,7 @@ public final class CosmeticsDesign {
     /** Accent of the category, mirroring the COINT UI tab accents. */
     public static int accentFor(com.coint.cosmetics.api.CosmeticCategory category) {
         return switch (category) {
-            case HEAD, HEAD_EXTRA, HEAD_FACE -> ACCENT_CYAN;
+            case HEAD, HEAD_EXTRA, HEAD_FACE, HEAD_VISOR -> ACCENT_CYAN;
             case NECK -> ACCENT_MINT;
             case BODY, MEDAL_ANCHOR, BODY_ANCHOR_1, BODY_ANCHOR_2, BODY_ANCHOR_3 -> ACCENT_GOLD;
             case BACK -> ACCENT_VIOLET;

@@ -19,6 +19,7 @@ import icyllis.modernui.mc.MuiModApi;
 import icyllis.modernui.util.DisplayMetrics;
 import icyllis.modernui.view.Gravity;
 import icyllis.modernui.view.LayoutInflater;
+import icyllis.modernui.view.MotionEvent;
 import icyllis.modernui.view.View;
 import icyllis.modernui.view.ViewGroup;
 import icyllis.modernui.widget.AbsoluteLayout;
@@ -80,14 +81,13 @@ public final class CosmeticFragment extends Fragment {
     /** Preview ends on the same baseline as the rail and the detail buttons. */
     private static final float PREVIEW_H = CONTENT_H;
     private static final float CONTENT_Y = 92F;
+    /** 3 columns x 2 rows per page of the cosmetic grid. */
+    private static final int PAGE_SIZE = 6;
 
     /** Selected cosmetic, also rendered as a phantom in the preview. */
     static ItemStack previewStack = ItemStack.EMPTY;
-
-    /** Cosmetics that have their own product page in the shop; key = registry path. */
-    private static final Set<String> SHOP_ITEMS = Set.of(
-            "coint_thermovisor", "coint_visor", "drone_backpack", "winter_wings",
-            "robot_valera", "snow_aura", "winter_fox", "drakosha");
+    /** Currently mounted menu, refreshed when the server sends its availability list. */
+    private static volatile CosmeticFragment active;
 
     private final MuiModApi.OnWindowResizeListener resizeListener =
             (width, height, oldWidth, oldHeight) -> {
@@ -100,6 +100,10 @@ public final class CosmeticFragment extends Fragment {
     private FrameLayout root;
     private float s = 1F;
     private int categoryIndex;
+    private int page;
+    private int pendingPageSlide;
+    private long lastPageWheelAt;
+    private AbsoluteLayout pager;
     private boolean settingsOpen;
     private final boolean tuneMode;
     private PlacementGizmo gizmo;
@@ -137,13 +141,33 @@ public final class CosmeticFragment extends Fragment {
     @Override
     public void onStart() {
         super.onStart();
+        active = this;
         MuiModApi.addOnWindowResizeListener(resizeListener);
+        // The menu can be opened client-side (profile card) without the server open packet;
+        // ask for the availability list once so Equip/Buy states are always personal and fresh.
+        CosmeticNetwork.requestUsable();
     }
 
     @Override
     public void onStop() {
+        if (active == this) active = null;
         MuiModApi.removeOnWindowResizeListener(resizeListener);
         super.onStop();
+    }
+
+    /** Called on the client when the server answers the usability request. */
+    public static void refreshAvailability() {
+        CosmeticFragment fragment = active;
+        if (fragment == null) return;
+        MuiModApi.postToUiThread(() -> {
+            if (active != fragment || fragment.root == null
+                    || fragment.rail == null || fragment.center == null) {
+                return;
+            }
+            fragment.entrance = false;
+            fragment.buildRail();
+            fragment.buildCenter();
+        });
     }
 
     /* --------------------------------------------------------------- layout */
@@ -173,8 +197,10 @@ public final class CosmeticFragment extends Fragment {
         root.addView(canvas, new FrameLayout.LayoutParams(d(DW), d(DH), Gravity.CENTER));
 
         // Styled hover card, above the whole menu (same look as the COINT UI tooltips).
+        // Full-window overlay so it receives hover coordinates in its own view space.
         this.tooltip = new CosmeticTooltip(ctx, s);
-        root.addView(tooltip, new FrameLayout.LayoutParams(d(DW), d(DH), Gravity.CENTER));
+        root.addView(tooltip, new FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
 
         if (tuneMode) {
             TextView debug = CosmeticsDesign.text(ctx, "DEBUG  •  POSITION TUNER", 30F * s,
@@ -259,6 +285,27 @@ public final class CosmeticFragment extends Fragment {
         buildRail();
 
         this.center = new AbsoluteLayout(ctx);
+        // Mouse wheel over the card grid flips pages; wheel over the 3D preview still zooms it.
+        this.center.setOnGenericMotionListener((v, event) -> {
+            if (event.getActionMasked() == MotionEvent.ACTION_SCROLL) {
+                float delta = event.getAxisValue(MotionEvent.AXIS_VSCROLL);
+                if (Math.abs(delta) > 0.01F) {
+                    long now = System.currentTimeMillis();
+                    if (now - lastPageWheelAt < 130L) {
+                        return true;
+                    }
+                    lastPageWheelAt = now;
+                    List<Item> items = itemsFor(CATEGORIES[categoryIndex]);
+                    int totalPages = Math.max(1, (items.size() + PAGE_SIZE - 1) / PAGE_SIZE);
+                    if (totalPages > 1) {
+                        click();
+                        turnPage(delta < 0F ? 1 : -1, totalPages);
+                    }
+                    return true;
+                }
+            }
+            return false;
+        });
         view.addView(center, new AbsoluteLayout.LayoutParams(d(CARD_W * 3 + CARD_GAP * 2),
                 d(CONTENT_H), d(CENTER_X), d(CONTENT_Y)));
 
@@ -308,6 +355,10 @@ public final class CosmeticFragment extends Fragment {
             close.addView(icon, at(16F, 16F, 12F, 12F));
         }
         panel.addView(close, at(40F, 40F, PANEL_W - 64F, HEADER_Y));
+
+        // Pagination controls for categories with more than one page (3x2 cards per page).
+        this.pager = new AbsoluteLayout(ctx);
+        panel.addView(pager, at(148F, 36F, PANEL_W - 64F - 16F - 148F, HEADER_Y + 2F));
     }
 
     private void buildRail() {
@@ -338,6 +389,7 @@ public final class CosmeticFragment extends Fragment {
             row.setOnClickListener(v -> {
                 click();
                 categoryIndex = index;
+                page = 0;
                 settingsOpen = false;
                 selected = null;
                 // accent + ink bloom for the new category (DESIGN_SYSTEM §6, TabWaveView)
@@ -385,14 +437,34 @@ public final class CosmeticFragment extends Fragment {
         center.removeAllViews();
 
         List<Item> items = itemsFor(CATEGORIES[categoryIndex]);
+        int slide = pendingPageSlide;
+        pendingPageSlide = 0;
+        int totalPages = Math.max(1, (items.size() + PAGE_SIZE - 1) / PAGE_SIZE);
+        if (page < 0) page = 0;
+        if (page >= totalPages) page = totalPages - 1;
+        int start = page * PAGE_SIZE;
+        int pageCount = Math.min(PAGE_SIZE, Math.max(0, items.size() - start));
         if (items.isEmpty()) {
             TextView empty = CosmeticsDesign.text(ctx, tr("coint_cosmetics.menu.empty"), 24F * s,
                     CosmeticsDesign.MUTED, CosmeticsDesign.alumni());
             empty.setGravity(Gravity.CENTER);
             center.addView(empty, at(CARD_W * 3 + CARD_GAP * 2, CARD_H * 2, 0F, 0F));
+        } else if (pageCount > 0) {
+            boolean selectedVisible = false;
+            for (int i = start; i < start + pageCount; i++) {
+                if (items.get(i) == selected) {
+                    selectedVisible = true;
+                    break;
+                }
+            }
+            if (!selectedVisible) {
+                selected = items.get(start);
+                settingsOpen = false;
+                previewStack = previewOf(selected);
+            }
         }
-        for (int slot = 0; slot < Math.min(6, items.size()); slot++) {
-            Item item = items.get(slot);
+        for (int slot = 0; slot < pageCount; slot++) {
+            Item item = items.get(start + slot);
             int col = slot % 3;
             int row = slot / 3;
             AbsoluteLayout card = buildCard(item, item == selected);
@@ -400,8 +472,11 @@ public final class CosmeticFragment extends Fragment {
                     at(CARD_W, CARD_H, col * (CARD_W + CARD_GAP), row * (CARD_H + CARD_GAP)));
             if (entrance) {
                 MuiAnim.staggerIn(card, slot + 1, d(12F));
+            } else if (slide != 0) {
+                MuiAnim.pageIn(card, slot, slide * d(34F));
             }
         }
+        updatePager(page, totalPages, slide);
 
         float detailY = CARD_H * 2 + CARD_GAP + 10F;
         this.detail = new AbsoluteLayout(ctx);
@@ -409,19 +484,79 @@ public final class CosmeticFragment extends Fragment {
         buildDetail();
         if (entrance) {
             MuiAnim.staggerIn(detail, 7, d(12F));
+        } else if (slide != 0) {
+            MuiAnim.pageIn(detail, Math.min(pageCount, 3), slide * d(24F));
         }
         syncTune();
     }
 
+    private void updatePager(int currentPage, int totalPages, int slide) {
+        if (pager == null) {
+            return;
+        }
+        pager.removeAllViews();
+        if (totalPages <= 1) {
+            pager.setVisibility(View.GONE);
+            return;
+        }
+        pager.setVisibility(View.VISIBLE);
+        AbsoluteLayout prev = roundButton("ui_prev");
+        prev.setTooltipText("Предыдущая страница");
+        prev.setOnClickListener(v -> {
+            click();
+            turnPage(-1, totalPages);
+        });
+        pager.addView(prev, at(34F, 34F, 0F, 1F));
+        TextView label = CosmeticsDesign.text(ctx, (currentPage + 1) + " / " + totalPages,
+                17F * s, CosmeticsDesign.TEXT, CosmeticsDesign.alumniBold());
+        label.setGravity(Gravity.CENTER);
+        pager.addView(label, at(68F, 34F, 40F, 1F));
+        if (slide != 0) {
+            MuiAnim.pageIn(label, 0, slide * d(12F));
+        }
+        AbsoluteLayout next = roundButton("ui_next");
+        next.setTooltipText("Следующая страница");
+        next.setOnClickListener(v -> {
+            click();
+            turnPage(1, totalPages);
+        });
+        pager.addView(next, at(34F, 34F, 114F, 1F));
+    }
+
+    private void turnPage(int delta, int totalPages) {
+        if (totalPages <= 1) {
+            return;
+        }
+        int newPage = (page + delta + totalPages) % totalPages;
+        if (newPage == page) {
+            return;
+        }
+        page = newPage;
+        pendingPageSlide = delta > 0 ? 1 : -1;
+        List<Item> items = itemsFor(CATEGORIES[categoryIndex]);
+        int start = page * PAGE_SIZE;
+        if (start < items.size()) {
+            selected = items.get(start);
+            settingsOpen = false;
+            previewStack = previewOf(selected);
+        }
+        buildCenter();
+    }
+
     private AbsoluteLayout buildCard(Item item, boolean active) {
         AbsoluteLayout card = new AbsoluteLayout(ctx);
-        GradientDrawable bg = CosmeticsDesign.card(d(14F), d(2F), CosmeticsDesign.CARD_EDGE);
+        boolean canUse = canUse(item);
+        // Available cards (the player can equip them now) get a green rim; locked cards keep the
+        // neutral card edge and show the lock badge instead.
+        int idleEdge = active ? accent
+                : canUse ? CosmeticsDesign.CARD_AVAILABLE_EDGE : CosmeticsDesign.CARD_EDGE;
+        GradientDrawable bg = CosmeticsDesign.card(d(14F), d(2F), idleEdge);
         if (active) {
             bg.setStroke(Math.max(1, d(2F)), accent);
         }
         card.setBackground(bg);
         // One hover owner for the whole card (handoff p.5): only the border changes.
-        hoverBorder(card, bg, active ? accent : CosmeticsDesign.CARD_EDGE,
+        hoverBorder(card, bg, idleEdge,
                 active ? CosmeticsDesign.TAB_ACTIVE_HOVER_EDGE : CosmeticsDesign.HOVER_EDGE, 2F, 2F);
 
         // Equipped card keeps a soft breathing rim (DESIGN_SYSTEM §6, PulseGlowView).
@@ -451,7 +586,6 @@ public final class CosmeticFragment extends Fragment {
             }
         }
 
-        boolean canUse = canUse(item);
         TextView name = CosmeticsDesign.text(ctx, cardName(item), 16F * s,
                 canUse ? CosmeticsDesign.TEXT : CosmeticsDesign.MUTED, CosmeticsDesign.alumni());
         name.setGravity(Gravity.CENTER);
@@ -720,7 +854,8 @@ public final class CosmeticFragment extends Fragment {
         });
         detail.addView(back, at(84F, 34F, CARD_W * 3 + CARD_GAP * 2 - 96F, 10F));
 
-        if ("snow_aura".equals(id)) {
+        if (selected instanceof CosmeticItem auraItem
+                && auraItem.category() == CosmeticCategory.AURA) {
             detail.addView(CosmeticsDesign.text(ctx, tr("coint_cosmetics.settings.aura_speed"), 16F * s,
                     CosmeticsDesign.MUTED, CosmeticsDesign.alumni()), at(280F, 24F, 16F, 52F));
             float current = com.coint.cosmetics.client.ClientCosmeticSettings.auraSpeed(id);
@@ -1098,7 +1233,9 @@ public final class CosmeticFragment extends Fragment {
             if (anchorFor(cosmetic.category()) != category) {
                 continue;
             }
-            if (cosmetic.rarity() == CosmeticRarity.STAFF && !canUse(item)) {
+            if (cosmetic.rarity() == CosmeticRarity.STAFF
+                    && (!canUse(item)
+                    || !ClientMenuData.allowedMedals().contains(itemId(item)))) {
                 continue;
             }
             if (cosmetic.hiddenFromMenu()) {
@@ -1112,14 +1249,17 @@ public final class CosmeticFragment extends Fragment {
     private static CosmeticCategory anchorFor(CosmeticCategory category) {
         return switch (category) {
             case MEDAL_ANCHOR, BODY_ANCHOR_1, BODY_ANCHOR_2, BODY_ANCHOR_3 -> CosmeticCategory.BODY;
-            case HEAD_EXTRA, HEAD_FACE -> CosmeticCategory.HEAD;
+            case HEAD_EXTRA, HEAD_FACE, HEAD_VISOR -> CosmeticCategory.HEAD;
             default -> category;
         };
     }
 
     private boolean canUse(Item item) {
         Set<String> usable = ClientMenuData.usable();
-        return usable == null || usable.contains(itemId(item));
+        if (usable != null) return usable.contains(itemId(item));
+        // Before the server list arrives only free cosmetics are assumed available; donate and
+        // staff items stay locked/buyable until confirmed instead of flashing "Equip".
+        return item instanceof CosmeticItem cosmetic && cosmetic.rarity() == CosmeticRarity.FREE;
     }
 
     /** True only for the exact item in the slot (medals/visors share one category). */
@@ -1164,13 +1304,9 @@ public final class CosmeticFragment extends Fragment {
 
     private void openShop() {
         try {
-            String id = selected == null ? "" : itemId(selected);
-            // The shop addresses cosmetics by registry path, so palette/legacy subclasses resolve
-            // to their canonical item automatically.
-            String url = SHOP_ITEMS.contains(id)
-                    ? "https://cubeofinterest.ru/shop/catalog/servers/4/cosmetics?item=" + id
-                    : "https://cubeofinterest.ru/shop";
-            net.minecraft.Util.getPlatform().openUri(url);
+            // Cosmetics are shared between Normal and Expert, so the link has no mode param.
+            net.minecraft.Util.getPlatform().openUri(
+                    com.coint.ui.client.ShopLinks.cosmetics());
         } catch (Throwable ignored) {
             // no browser
         }

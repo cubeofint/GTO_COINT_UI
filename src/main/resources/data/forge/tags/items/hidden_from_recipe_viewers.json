@@ -15,6 +15,12 @@
     "coint_cosmetics:drone_backpack",
     "coint_cosmetics:winter_fox",
     "coint_cosmetics:drakosha",
+    "coint_cosmetics:ryzhik",
+    "coint_cosmetics:barsik",
+    "coint_cosmetics:dymok",
+    "coint_cosmetics:vaska",
+    "coint_cosmetics:ugolek",
+    "coint_cosmetics:snezhok",
     "coint_cosmetics:fox_ears",
     "coint_cosmetics:fox_tail",
     "coint_cosmetics:white_winter_scarf",
@@ -23,6 +29,12 @@
     "coint_cosmetics:wrench_legs",
     "coint_cosmetics:coint_visor",
     "coint_cosmetics:coint_thermovisor",
-    "coint_cosmetics:respirator_homyak"
+    "coint_cosmetics:respirator_homyak",
+    "coint_cosmetics:demon_horns",
+    "coint_cosmetics:halo",
+    "coint_cosmetics:ice_crown",
+    "coint_cosmetics:royal_crown",
+    "coint_cosmetics:fire_aura",
+    "coint_cosmetics:spark_aura"
   ]
 }

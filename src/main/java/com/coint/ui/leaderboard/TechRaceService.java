@@ -77,7 +77,6 @@ public final class TechRaceService {
         TechRaceData data = TechRaceData.get(server);
         LeaderboardData playtime = LeaderboardData.get(server);
         long now = System.currentTimeMillis();
-        boolean changed = false;
         for (ServerPlayer player : server.getPlayerList().getPlayers()) {
             try {
                 UUID id = player.getUUID();
@@ -96,17 +95,14 @@ public final class TechRaceService {
                                 player.getScoreboardName(), epochName(previous.epoch), previous.epoch);
                     }
                 }
-                if (data.observe(id, player.getScoreboardName(), epoch, epochName(epoch),
-                        playtime.playSeconds(id), now)) {
-                    changed = true;
-                }
+                data.observe(id, player.getScoreboardName(), epoch, epochName(epoch),
+                        playtime.playSeconds(id), now);
             } catch (Throwable ignored) {
                 // one player must not stop the whole board
             }
         }
-        if (changed) {
-            LeaderboardScreenEntity.refreshAll(server);
-        }
+        // No immediate refreshAll here: the boards update only on the 5-minute timer
+        // or via the OP `/coint board refresh` command.
     }
 
     /**

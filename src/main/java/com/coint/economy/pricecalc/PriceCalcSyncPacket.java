@@ -31,7 +31,7 @@ public record PriceCalcSyncPacket(Map<String, PriceCalcResultEntry> prices) {
     }
 
     public static PriceCalcSyncPacket decode(FriendlyByteBuf buf) {
-        int size = Math.min(buf.readVarInt(), 20_000);
+        int size = Math.max(0, Math.min(buf.readVarInt(), 20_000));
         Map<String, PriceCalcResultEntry> map = new LinkedHashMap<>(size);
         for (int i = 0; i < size; i++) {
             String key = buf.readUtf(200);

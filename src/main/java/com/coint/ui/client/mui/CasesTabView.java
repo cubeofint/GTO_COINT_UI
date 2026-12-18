@@ -385,10 +385,9 @@ public final class CasesTabView extends AbsoluteLayout {
             buy.setBackground(MuiUi.solid(0xFF0A1A33, d(10)));
             buy.setOnClickListener(v -> {
                 UiSounds.click();
-                String url = ClientPrefs.link("site");
-                if (url == null || url.isBlank()) url = "https://cubeofinterest.ru";
                 try {
-                    net.minecraft.Util.getPlatform().openUri(url);
+                    net.minecraft.Util.getPlatform().openUri(
+                            com.coint.ui.client.ShopLinks.cases());
                 } catch (Throwable ignored) {
                 }
             });

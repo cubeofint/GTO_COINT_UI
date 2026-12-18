@@ -23,6 +23,7 @@ public final class CosmeticClientEvents {
     @SubscribeEvent
     public static void onLoggingOut(ClientPlayerNetworkEvent.LoggingOut event) {
         ClientCosmeticCache.clear();
+        com.coint.cosmetics.client.ClientMenuData.clear();
     }
 
     /** Winter Wings trail: leaves behind every flying wing wearer, not just the local player. */
