@@ -44,6 +44,9 @@ public final class TitleFragment extends Fragment {
     private Context ctx;
     private FrameLayout root;
     private final MenuClickGuard clickGuard = new MenuClickGuard();
+    private AbsoluteLayout actions, routes;
+    private boolean choosingRoute;
+    private TextView directPing, mirrorPing;
     private View dot;
     private View signal;
     private TextView statusView;
@@ -58,6 +61,10 @@ public final class TitleFragment extends Fragment {
     /** Called on the ModernUI thread while the title screen is open. */
     public void updateStatus() {
         if (onlineView == null) return;
+        if (choosingRoute) {
+            updateLatency(directPing, false);
+            updateLatency(mirrorPing, true);
+        }
         var state = CointServerStatus.state();
         HubPing reply = state.ping();
         boolean online = reply != null;
@@ -180,7 +187,13 @@ public final class TitleFragment extends Fragment {
         buildBrand(canvas);
         buildReactor(canvas);
         buildStatus(canvas);
-        buildActions(canvas);
+        actions = new AbsoluteLayout(ctx);
+        routes = new AbsoluteLayout(ctx);
+        canvas.addView(actions, new AbsoluteLayout.LayoutParams(d(DW), d(DH), 0, 0));
+        canvas.addView(routes, new AbsoluteLayout.LayoutParams(d(DW), d(DH), 0, 0));
+        buildActions(actions);
+        buildRoutes(routes);
+        showRoutes(choosingRoute);
         buildFooter(canvas);
         displayed = null;
         updateStatus();
@@ -296,6 +309,60 @@ public final class TitleFragment extends Fragment {
             float x = i % 2 == 0 ? LEFT : COL_2;
             atPanel(canvas, actions[i], x, FIRST_ROW + (i / 2) * ROW_STEP, COL_W, ROW_H);
         }
+    }
+
+    void showRoutes(boolean show) {
+        if (routes == null) return;
+        choosingRoute = show;
+        actions.setVisibility(show ? View.GONE : View.VISIBLE);
+        routes.setVisibility(show ? View.VISIBLE : View.GONE);
+        if (show) {
+            updateLatency(directPing, false);
+            updateLatency(mirrorPing, true);
+        }
+    }
+
+    private void buildRoutes(AbsoluteLayout canvas) {
+        atPanel(canvas, text(L10n.tr("coint_ui.menu.route.title"), 34, INK, PANEL_W, true),
+                LEFT, 500, PANEL_W, 55);
+        directPing = routeButton(canvas, false, 578, CointServerStatus.primaryAvailable());
+        mirrorPing = routeButton(canvas, true, 732, CointServerStatus.mirrorAvailable());
+        MenuButton back = new MenuButton(ctx, s, L10n.tr("coint_ui.sp.back"), false, false,
+                VectorIcon.CLOSE, true, () -> CointTitleHook.showRoutes(false));
+        atPanel(canvas, back, LEFT, LAST_ROW, 224, ROW_H);
+    }
+
+    private TextView routeButton(AbsoluteLayout canvas, boolean mirror, float y, boolean available) {
+        String key = mirror ? "coint_ui.menu.route.mirror" : "coint_ui.menu.route.direct";
+        MenuButton button = MenuButton.route(ctx, s, L10n.tr(key), mirror, () -> {
+            Screen parent = CointTitleHook.currentTitle();
+            Minecraft mc = Minecraft.getInstance();
+            if (parent != null && mc.screen == parent && mc.level == null) {
+                CointServerStatus.connect(mirror, parent);
+            }
+        });
+        atPanel(canvas, button, LEFT, y, PANEL_W, 134);
+        String hint = L10n.tr(available ? key + "_hint" : "coint_ui.menu.route.unconfigured");
+        atFrame(button, text(hint, 19, MUTED, 500, false), 92, 72, 506, 34);
+        if (!available) {
+            button.setEnabled(false);
+            button.setAlpha(0.45F);
+            return null;
+        }
+        TextView latency = text("", 20, GREEN, 152, true);
+        latency.setGravity(Gravity.END | Gravity.CENTER_VERTICAL);
+        atFrame(button, latency, 606, 0, 154, 134);
+        return latency;
+    }
+
+    private void updateLatency(TextView view, boolean mirror) {
+        if (view == null) return;
+        long ms = CointServerStatus.latency(mirror);
+        String value = ms == HubPing.CHECKING ? "…" : ms == HubPing.NO_REPLY
+                ? L10n.tr("coint_ui.menu.route.no_reply") : L10n.tr("coint_ui.menu.ping", ms);
+        if (value.contentEquals(view.getText())) return;
+        view.setTextColor(ms > 0 ? GREEN : ms == HubPing.NO_REPLY ? 0xFFFFCA54 : MUTED);
+        updateLine(view, value, 20, 152);
     }
 
     private void buildFooter(AbsoluteLayout canvas) {

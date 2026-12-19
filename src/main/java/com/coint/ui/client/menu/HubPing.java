@@ -12,7 +12,7 @@ import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.TimeUnit;
 import java.util.regex.Pattern;
 
-/** Both addresses lead to the same lobby. Only ever display one reply. */
+/** Both addresses lead to the same lobby. Never sum their player counts. */
 record HubPing(boolean mirror, long millis, int online, int max, boolean network, Reactor reactor) {
     private static final Pattern TOTAL = Pattern.compile("coint:gto:1:([0-9]{1,7}):([0-9]{1,7})");
     private static final Pattern REACTOR = Pattern.compile(
@@ -61,6 +61,15 @@ record HubPing(boolean mirror, long millis, int online, int max, boolean network
             materials = new Reactor(paid, state, "demo".equals(match.group(3)));
         }
         return materials;
+    }
+
+    static final long CHECKING = -1L, NO_REPLY = 0L;
+
+    // Real RTTs are rounded up to 1 ms. A blocked status probe need not mean login is blocked.
+    static long latency(CompletableFuture<HubPing> probe) {
+        if (probe == null || !probe.isDone()) return CHECKING;
+        HubPing reply = probe.isCompletedExceptionally() ? null : probe.getNow(null);
+        return reply == null ? NO_REPLY : reply.millis();
     }
 
     // Prefer the direct route, but don't wait out a dead primary once the relay has replied.

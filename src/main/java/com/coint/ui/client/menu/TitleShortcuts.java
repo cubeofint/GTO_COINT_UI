@@ -23,6 +23,10 @@ public final class TitleShortcuts {
 
     @SubscribeEvent
     public static void onKey(ScreenEvent.KeyPressed.Post event) {
+        if (event.getKeyCode() == GLFW.GLFW_KEY_ESCAPE) {
+            CointTitleHook.showRoutes(false);
+            return;
+        }
         if (event.getKeyCode() != GLFW.GLFW_KEY_M) return;
         if ((event.getModifiers() & GLFW.GLFW_MOD_SHIFT) == 0) return;
 

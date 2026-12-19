@@ -19,6 +19,18 @@ class HubPingTest {
     private static final HubPing DIRECT = new HubPing(false, 40, 32, 165, true);
     private static final HubPing RELAY = new HubPing(true, 60, 32, 165, true);
 
+    @Test void routePickerKeepsBothMeasurementsEvenAfterStatusHasChosen() {
+        var direct = CompletableFuture.completedFuture(DIRECT);
+        var mirror = new CompletableFuture<HubPing>();
+        assertEquals(DIRECT, HubPing.select(direct, mirror).join());
+        assertEquals(HubPing.CHECKING, HubPing.latency(mirror));
+        mirror.complete(RELAY);
+        assertEquals(RELAY.millis(), HubPing.latency(mirror));
+        assertEquals(DIRECT.millis(), HubPing.latency(direct));
+        assertEquals(HubPing.NO_REPLY, HubPing.latency(CompletableFuture.completedFuture(null)));
+        assertEquals(HubPing.NO_REPLY, HubPing.latency(CompletableFuture.failedFuture(new IOException())));
+    }
+
     @Test void optionalReactorMarkerSurvivesRichMotd() throws IOException {
         String response = STATUS.replace("\"text\":\"GTO\"", """
                 "text":"GTO","extra":["caption",null,{"text":"", "insertion":"coint:reactor:1:6450:collecting:full"}]

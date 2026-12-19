@@ -54,6 +54,13 @@ public final class MenuButton extends FrameLayout {
         return new MenuButton(ctx, scale, text, play, iconKind == VectorIcon.EXIT, iconKind, path, play, true, action);
     }
 
+    static MenuButton route(Context ctx, float scale, String text, boolean mirror, Runnable action) {
+        MenuButton button = title(ctx, scale, text, mirror ? VectorIcon.SWAP : VectorIcon.RADIO, null, action);
+        button.label.setPadding(0, 0, 0, Math.round(40F * scale));
+        button.label.setTextColor(mirror ? 0xFF76E5F8 : 0xFF90BBFF);
+        return button;
+    }
+
     private MenuButton(Context ctx, float scale, CharSequence text, boolean primary, boolean danger,
                        int iconKind, String iconPath, boolean hero, boolean title, Runnable action) {
         super(ctx);

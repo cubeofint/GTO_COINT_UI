@@ -26,6 +26,12 @@ public final class CointTitleHook {
         return currentTitle;
     }
 
+    static void showRoutes(boolean show) {
+        if (currentTitle != null && net.minecraft.client.Minecraft.getInstance().screen == currentTitle) {
+            Mui.showRoutes(currentTitle, show);
+        }
+    }
+
     /** Callback for sub-screens (world list): ESC returns to the parent screen. */
     public static icyllis.modernui.mc.ScreenCallback subScreenCallback() {
         return Sub.CALLBACK;
@@ -93,6 +99,12 @@ public final class CointTitleHook {
                         return false;
                     }
                 };
+
+        private static void showRoutes(Screen screen, boolean show) {
+            if (screen instanceof icyllis.modernui.mc.MuiScreen mui && mui.getFragment() instanceof TitleFragment title) {
+                icyllis.modernui.mc.MuiModApi.postToUiThread(() -> title.showRoutes(show));
+            }
+        }
 
         private static void install(ScreenEvent.Opening event) {
             Screen parent = event.getNewScreen();

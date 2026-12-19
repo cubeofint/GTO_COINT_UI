@@ -40,8 +40,7 @@ public final class CointServerStatus {
     private static volatile State state = new State(null, true, 0, null);
     private static String lastDirect, lastRelay;
     private static boolean inFlight;
-    private static Screen pendingPlay;
-    private static long lastReply;
+    private static volatile CompletableFuture<HubPing> directProbe, mirrorProbe;
 
     private CointServerStatus() {}
 
@@ -74,10 +73,7 @@ public final class CointServerStatus {
 
     public static void tick() {
         Minecraft mc = Minecraft.getInstance();
-        if (mc.level != null || mc.screen == null || mc.screen != CointTitleHook.currentTitle()) {
-            pendingPlay = null;
-            return;
-        }
+        if (mc.level != null || mc.screen == null || mc.screen != CointTitleHook.currentTitle()) return;
         if (!inFlight && System.currentTimeMillis() >= state.nextPing()) refresh(mc);
     }
 
@@ -88,15 +84,15 @@ public final class CointServerStatus {
         });
     }
 
+    // Keep this entry point for CointCoreGTO's Shift + Play shortcut.
     static void play(Screen parent) {
         Minecraft mc = Minecraft.getInstance();
-        if (parent == null || mc.screen != parent || mc.level != null || pendingPlay != null) return;
-        if (state.ping() != null && !inFlight && System.currentTimeMillis() - lastReply < 5_000L) {
-            connect(state.ping().mirror(), parent);
-            return;
-        }
-        pendingPlay = parent;
-        if (!inFlight) refresh(mc);
+        if (parent == null || mc.screen != parent || mc.level != null) return;
+        CointTitleHook.showRoutes(true);
+    }
+
+    static long latency(boolean mirror) {
+        return HubPing.latency(mirror ? mirrorProbe : directProbe);
     }
 
     private static void refresh(Minecraft mc) {
@@ -110,17 +106,14 @@ public final class CointServerStatus {
         var first = probe(direct, false);
         var second = direct.equalsIgnoreCase(relay) ? CompletableFuture.<HubPing>completedFuture(null)
                 : probe(relay, true);
+        // Keep both probes for the picker. Only the status strip needs a preferred reply.
+        directProbe = first;
+        mirrorProbe = second;
         HubPing.select(first, second).whenComplete((reply, error) -> mc.execute(() -> {
             inFlight = false;
-            lastReply = System.currentTimeMillis();
+            long lastReply = System.currentTimeMillis();
             var construction = HubPing.Reactor.forMenu(reply == null ? null : reply.reactor(), state.construction());
             state = new State(reply, false, lastReply + (reply == null ? 10_000L : 30_000L), construction);
-            Screen parent = pendingPlay;
-            pendingPlay = null;
-            if (parent != null && mc.screen == parent && mc.level == null) {
-                // Some proxies allow login but disable status. Still allow one normal login.
-                connect(reply == null ? !primaryAvailable() : reply.mirror(), parent);
-            }
         }));
     }
 
