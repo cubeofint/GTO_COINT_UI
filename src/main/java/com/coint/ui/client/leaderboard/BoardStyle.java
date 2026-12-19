@@ -112,13 +112,7 @@ public final class BoardStyle {
         return switch (type == null ? LeaderboardPayload.COMBINED : type) {
             case LeaderboardPayload.WEALTH -> group(score) + " G";
             case LeaderboardPayload.ONLINE -> (score / 3600L) + " ч";
-            default -> {
-                long hours = score / 3600L;
-                long minutes = (score % 3600L) / 60L;
-                yield hours > 0L
-                        ? hours + " ч " + (minutes < 10L ? "0" : "") + minutes + " мин"
-                        : minutes + " мин";
-            }
+            default -> com.coint.ui.leaderboard.LeaderboardService.formatRaceTime(score);
         };
     }
 

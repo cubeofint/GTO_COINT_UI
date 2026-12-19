@@ -181,7 +181,8 @@ public final class LeaderboardBoardArt {
 
         boolean rewards = BoardStyle.hasRewards(type);
         int valueRight = rewards ? 400 : WIDTH - 18;
-        int valueWidth = 136;
+        // The tech race prints "STEAM · 1 ч 05 мин"; give that column a little more room.
+        int valueWidth = rewards ? 136 : 166;
         int valueX = valueRight - valueWidth;
         int rewardX = WIDTH - 18 - 122;
         int nameWidth = Math.max(90, valueX - 76 - 10);

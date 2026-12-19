@@ -26,7 +26,6 @@ import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.network.chat.Style;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.phys.Vec3;
-import net.minecraftforge.client.ForgeHooksClient;
 import org.joml.Matrix4f;
 
 import java.util.ArrayList;
@@ -148,8 +147,7 @@ public final class LeaderboardRenderer extends EntityRenderer<LeaderboardScreenE
     private static RenderType boardType(String name, ResourceLocation texture,
                                         RenderStateShard.WriteMaskStateShard mask) {
         RenderType.CompositeState state = RenderType.CompositeState.builder()
-                .setShaderState(new RenderStateShard.ShaderStateShard(
-                        ForgeHooksClient.ClientEvents::getEntityTranslucentUnlitShader))
+                .setShaderState(BoardShards.entityTranslucentShader())
                 .setTextureState(new RenderStateShard.TextureStateShard(texture, false, false))
                 .setTransparencyState(BoardShards.translucent())
                 .setCullState(BoardShards.noCull())
@@ -176,6 +174,17 @@ public final class LeaderboardRenderer extends EntityRenderer<LeaderboardScreenE
     private static final class BoardShards extends RenderStateShard {
         private BoardShards() {
             super("coint_board_shards", () -> {}, () -> {});
+        }
+
+        /**
+         * Vanilla translucent entity shader. Iris/Oculus replaces this shader with its own
+         * extended program when a shader pack is active, so the board is drawn through the
+         * pack's normal translucent-entity pipeline (normal alpha blending for the dark glass
+         * panels). Forge's custom unlit shader is not recognized by Oculus and gets masked out,
+         * while the emissive (spider-eyes) program drops the opaque dark fill.
+         */
+        static RenderStateShard.ShaderStateShard entityTranslucentShader() {
+            return RENDERTYPE_ENTITY_TRANSLUCENT_SHADER;
         }
 
         static RenderStateShard.TransparencyStateShard translucent() {

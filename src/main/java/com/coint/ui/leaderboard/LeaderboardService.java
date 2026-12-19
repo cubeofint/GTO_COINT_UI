@@ -113,14 +113,26 @@ public final class LeaderboardService {
             row.id = leader.id().toString();
             row.name = leader.name();
             row.score = leader.seconds();
-            long hours = leader.seconds() / 3600L;
-            row.value = leader.epochName() + " · " + hours + " ч";
+            row.value = leader.epochName() + " · " + formatRaceTime(leader.seconds());
             row.tier = "ЛИДЕР";
             // Tech race has no prize text: rewards are handled manually through the website.
             row.reward = "";
             snapshot.rows.add(row);
         }
         return snapshot;
+    }
+
+    /**
+     * Formats the tech-race "time to reach the epoch" value: whole minutes below an hour and
+     * {@code N ч MM мин} above it (never truncate to a misleading {@code 0 ч}).
+     */
+    public static String formatRaceTime(long seconds) {
+        long s = Math.max(0L, seconds);
+        if (s < 60L) return "<1 мин";
+        long hours = s / 3600L;
+        long minutes = (s % 3600L) / 60L;
+        if (hours > 0L) return hours + " ч " + (minutes < 10L ? "0" : "") + minutes + " мин";
+        return minutes + " мин";
     }
 
     /** Ranks and scores of every player in all three boards, built in one pass. */

@@ -19,7 +19,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraftforge.client.ForgeHooksClient;
 import org.joml.Matrix4f;
 
 import java.awt.AlphaComposite;
@@ -265,8 +264,7 @@ public final class ExchangerBoardArt {
 
     private static RenderType createType(ResourceLocation textureId) {
         RenderType.CompositeState state = RenderType.CompositeState.builder()
-                .setShaderState(new RenderStateShard.ShaderStateShard(
-                        ForgeHooksClient.ClientEvents::getEntityTranslucentUnlitShader))
+                .setShaderState(BoardShards.entityTranslucentShader())
                 .setTextureState(new RenderStateShard.TextureStateShard(textureId, false, false))
                 .setTransparencyState(BoardShards.translucent())
                 .setCullState(BoardShards.noCull())
@@ -921,6 +919,14 @@ public final class ExchangerBoardArt {
     private static final class BoardShards extends RenderStateShard {
         private BoardShards() {
             super("coint_trade_board_shards", () -> {}, () -> {});
+        }
+
+        /**
+         * Vanilla translucent entity shader; Iris/Oculus overrides it with its own program when
+         * shaders are active, unlike Forge's custom unlit shader.
+         */
+        static RenderStateShard.ShaderStateShard entityTranslucentShader() {
+            return RENDERTYPE_ENTITY_TRANSLUCENT_SHADER;
         }
 
         static RenderStateShard.TransparencyStateShard translucent() {

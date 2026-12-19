@@ -93,7 +93,7 @@ public final class RadioWidget {
         Minecraft mc = Minecraft.getInstance();
         float k = g.guiWidth() / 1920F;
         int w = width(g.guiWidth());
-        int h = Math.max(24, Math.round(w * (BASE_H / (float) BASE_W)));
+        int h = Math.max(1, Math.round(w * (BASE_H / (float) BASE_W)));
 
         // A saved position from a taller window can fall outside the 1920x1080 artboard;
         // reset it instead of rendering the widget off-screen.
@@ -215,7 +215,7 @@ public final class RadioWidget {
         int gw = mc.getWindow().getGuiScaledWidth();
         int gh = mc.getWindow().getGuiScaledHeight();
         int w = width(gw);
-        int h = Math.max(24, Math.round(w * (BASE_H / (float) BASE_W)));
+        int h = Math.max(1, Math.round(w * (BASE_H / (float) BASE_W)));
         repairBadPosition();
         int x = originX(gw, w);
         int y = originY(gw, gh, h);
@@ -260,7 +260,7 @@ public final class RadioWidget {
         int gw = mc.getWindow().getGuiScaledWidth();
         int gh = mc.getWindow().getGuiScaledHeight();
         int w = width(gw);
-        int h = Math.max(24, Math.round(w * (BASE_H / (float) BASE_W)));
+        int h = Math.max(1, Math.round(w * (BASE_H / (float) BASE_W)));
         dragX = (int) Math.round(mx - dragOffX);
         dragY = (int) Math.round(my - dragOffY);
         dragX = Math.max(0, Math.min(gw - w, dragX));
@@ -274,7 +274,7 @@ public final class RadioWidget {
         int gw = mc.getWindow().getGuiScaledWidth();
         int gh = mc.getWindow().getGuiScaledHeight();
         int w = width(gw);
-        int h = Math.max(24, Math.round(w * (BASE_H / (float) BASE_W)));
+        int h = Math.max(1, Math.round(w * (BASE_H / (float) BASE_W)));
         float k = gw / 1920F;
         int cx = Math.max(0, Math.min(gw - w, dragX));
         int cy = Math.max(0, Math.min(gh - h, dragY));
@@ -574,7 +574,10 @@ public final class RadioWidget {
         if (design <= 0) design = 300;
         float k = guiWidth / 1920F;
         float scale = k * ClientPrefs.uiScale();
-        return Math.max(160, Math.min(900, Math.round(design * scale)));
+        // Proportional to the design canvas: absolute pixel floors (the old 160 px min /
+        // 900 px max) swallowed several stepper steps on small windows or large UI scales,
+        // so shrinking looked stuck and the size only appeared to grow.
+        return Math.max(1, Math.round(design * scale));
     }
 
     private static void resize(int delta) {

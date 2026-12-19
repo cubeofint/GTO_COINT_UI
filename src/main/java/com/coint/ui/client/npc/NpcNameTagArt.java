@@ -23,7 +23,6 @@ import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.network.chat.Style;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.phys.EntityHitResult;
-import net.minecraftforge.client.ForgeHooksClient;
 import org.joml.Matrix4f;
 
 import java.util.ArrayList;
@@ -94,8 +93,7 @@ public final class NpcNameTagArt {
 
     private static RenderType tagType(String name, RenderStateShard.WriteMaskStateShard mask) {
         RenderType.CompositeState state = RenderType.CompositeState.builder()
-                .setShaderState(new RenderStateShard.ShaderStateShard(
-                        ForgeHooksClient.ClientEvents::getEntityTranslucentUnlitShader))
+                .setShaderState(TagShards.entityTranslucentShader())
                 .setTextureState(new RenderStateShard.TextureStateShard(WHITE_ID, false, false))
                 .setTransparencyState(TagShards.translucent())
                 .setCullState(TagShards.noCull())
@@ -315,6 +313,15 @@ public final class NpcNameTagArt {
     private static final class TagShards extends RenderStateShard {
         private TagShards() {
             super("coint_npc_tag_shards", () -> {}, () -> {});
+        }
+
+        /**
+         * Vanilla translucent entity shader, which Iris/Oculus replaces with its own program
+         * while shaders are active. Forge's unlit shader is masked out there, and the emissive
+         * (spider-eyes) program drops the dark opaque panel fill.
+         */
+        static RenderStateShard.ShaderStateShard entityTranslucentShader() {
+            return RENDERTYPE_ENTITY_TRANSLUCENT_SHADER;
         }
 
         static RenderStateShard.TransparencyStateShard translucent() {
