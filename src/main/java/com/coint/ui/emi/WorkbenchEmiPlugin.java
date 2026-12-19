@@ -213,8 +213,9 @@ public final class WorkbenchEmiPlugin implements EmiPlugin {
         private final int minSize;
         private final List<EmiIngredient> inputs;
         private final EmiStack output;
-        private final int displayW;
-        private final int displayH;
+
+        private static final int CELL = 18;
+        private static final int LABEL_H = 12;
 
         private WorkbenchEmiRecipe(CraftingRecipe recipe, EmiRecipeCategory category, int minSize) {
             this.recipe = recipe;
@@ -253,8 +254,38 @@ public final class WorkbenchEmiPlugin implements EmiPlugin {
             }
 
             this.inputs = cells;
-            this.displayW = grid * 18 + 56;
-            this.displayH = 16 + grid * 18;
+        }
+
+        /**
+         * Grid edge in EMI pixels. Large benches (11x11, 13x13) used to ask for a 214/250 px
+         * tall page while EMI only gives the recipe ~187 px (and less on small windows or high
+         * GUI scale), so the grid spilled out of the page. Scale the grid down just enough to
+         * fit the space EMI actually offers on this window.
+         */
+        private int gridPx() {
+            int grid = minSize;
+            int nominal = grid * CELL;
+            net.minecraft.client.Minecraft mc = net.minecraft.client.Minecraft.getInstance();
+            int guiW = 480;
+            int guiH = 270;
+            try {
+                if (mc.getWindow() != null) {
+                    guiW = Math.max(320, mc.getWindow().getGuiScaledWidth());
+                    guiH = Math.max(240, mc.getWindow().getGuiScaledHeight());
+                }
+            } catch (Throwable ignored) {
+                // window not ready: fall back to a conservative small-screen layout
+            }
+            int bgH = Math.min(dev.emi.emi.config.EmiConfig.maximumRecipeScreenHeight,
+                    guiH - 52 - dev.emi.emi.config.EmiConfig.verticalMargin);
+            int usableH = bgH - 46;
+            if (dev.emi.emi.config.EmiConfig.workstationLocation
+                    == dev.emi.emi.config.SidebarSide.BOTTOM) {
+                usableH -= 23;
+            }
+            int maxGridH = Math.max(52, usableH - LABEL_H - 2);
+            int maxGridW = Math.max(52, guiW - 88);
+            return Math.max(1, Math.min(nominal, Math.min(maxGridH, maxGridW)));
         }
 
         @Override
@@ -279,31 +310,126 @@ public final class WorkbenchEmiPlugin implements EmiPlugin {
 
         @Override
         public int getDisplayWidth() {
-            return displayW;
+            return gridPx() + 56;
         }
 
         @Override
         public int getDisplayHeight() {
-            return displayH;
+            return LABEL_H + gridPx() + 2;
         }
 
         @Override
         public void addWidgets(WidgetHolder widgets) {
             int grid = minSize;
+            int gridPx = gridPx();
+            float scale = gridPx / (float) (grid * CELL);
             widgets.addText(Component.literal(grid + "x" + grid), 0, 0, 0xFFFFFF, false);
-            int x0 = 0;
-            int y0 = 12;
-            for (int i = 0; i < inputs.size(); i++) {
-                widgets.addSlot(inputs.get(i), x0 + (i % grid) * 18, y0 + (i / grid) * 18)
-                        .recipeContext(this);
+            int y0 = LABEL_H;
+            List<dev.emi.emi.api.widget.SlotWidget> cells = new ArrayList<>(grid * grid);
+            for (int i = 0; i < grid * grid; i++) {
+                cells.add(new dev.emi.emi.api.widget.SlotWidget(
+                        i < inputs.size() ? inputs.get(i) : EmiStack.EMPTY,
+                        (i % grid) * CELL, (i / grid) * CELL).recipeContext(this));
             }
-            int arrowX = x0 + grid * 18 + 3;
-            int arrowY = y0 + (grid * 18) / 2 - 9;
+            widgets.add(new ScaledGridWidget(0, y0, gridPx, gridPx, grid, scale, cells, this));
+            int arrowX = gridPx + 4;
+            int arrowY = y0 + gridPx / 2 - 9;
             // Static vanilla-style arrow (addFillingArrow animates, crafting pages do not).
             widgets.addTexture(dev.emi.emi.api.render.EmiTexture.EMPTY_ARROW, arrowX, arrowY);
             widgets.addSlot(output, arrowX + 25, arrowY + 1)
                     .recipeContext(this)
                     .large(true);
+        }
+    }
+
+    /**
+     * A scaled 9x9..13x13 grid: draws ordinary EMI slot widgets under a scaled pose and forwards
+     * tooltips/clicks to the cell under the mouse in design coordinates.
+     */
+    private static final class ScaledGridWidget extends dev.emi.emi.api.widget.SlotWidget {
+        private static final int CELL = 18;
+        private final int gx;
+        private final int gy;
+        private final int gw;
+        private final int gh;
+        private final int grid;
+        private final float scale;
+        private final List<dev.emi.emi.api.widget.SlotWidget> cells;
+        private final EmiRecipe owner;
+        private int hovered = -1;
+
+        private ScaledGridWidget(int x, int y, int w, int h, int grid, float scale,
+                                 List<dev.emi.emi.api.widget.SlotWidget> cells, EmiRecipe owner) {
+            super(EmiStack.EMPTY, x, y);
+            this.gx = x;
+            this.gy = y;
+            this.gw = w;
+            this.gh = h;
+            this.grid = grid;
+            this.scale = scale;
+            this.cells = cells;
+            this.owner = owner;
+        }
+
+        @Override
+        public dev.emi.emi.api.widget.Bounds getBounds() {
+            return new dev.emi.emi.api.widget.Bounds(gx, gy, gw, gh);
+        }
+
+        private int cellAt(int mouseX, int mouseY) {
+            double lx = (mouseX - gx) / scale;
+            double ly = (mouseY - gy) / scale;
+            if (lx < 0 || ly < 0) return -1;
+            int col = (int) (lx / CELL);
+            int row = (int) (ly / CELL);
+            if (col < 0 || row < 0 || col >= grid || row >= grid) return -1;
+            return row * grid + col;
+        }
+
+        @Override
+        public void m_88315_(net.minecraft.client.gui.GuiGraphics draw, int mouseX, int mouseY,
+                            float delta) {
+            int idx = cellAt(mouseX, mouseY);
+            hovered = idx >= 0 && !cells.get(idx).getStack().isEmpty() ? idx : -1;
+            int dmx = (int) Math.floor((mouseX - gx) / scale);
+            int dmy = (int) Math.floor((mouseY - gy) / scale);
+            draw.pose().pushPose();
+            draw.pose().translate((float) gx, (float) gy, 0F);
+            draw.pose().scale(scale, scale, 1F);
+            for (dev.emi.emi.api.widget.SlotWidget cell : cells) {
+                cell.m_88315_(draw, dmx, dmy, delta);
+            }
+            draw.pose().popPose();
+        }
+
+        @Override
+        public List<net.minecraft.client.gui.screens.inventory.tooltip.ClientTooltipComponent>
+                getTooltip(int mouseX, int mouseY) {
+            int idx = cellAt(mouseX, mouseY);
+            if (idx < 0) return List.of();
+            int dmx = (int) Math.floor((mouseX - gx) / scale);
+            int dmy = (int) Math.floor((mouseY - gy) / scale);
+            return cells.get(idx).getTooltip(dmx, dmy);
+        }
+
+        @Override
+        public EmiIngredient getStack() {
+            if (hovered < 0 || hovered >= cells.size()) return EmiStack.EMPTY;
+            return cells.get(hovered).getStack();
+        }
+
+        @Override
+        public EmiRecipe getRecipe() {
+            return owner;
+        }
+
+        @Override
+        public boolean mouseClicked(int mouseX, int mouseY, int button) {
+            int idx = cellAt(mouseX, mouseY);
+            if (idx < 0 || cells.get(idx).getStack().isEmpty()) return false;
+            int dmx = (int) Math.floor((mouseX - gx) / scale);
+            int dmy = (int) Math.floor((mouseY - gy) / scale);
+            return cells.get(idx).mouseClicked(dmx, dmy, button);
         }
     }
 }
