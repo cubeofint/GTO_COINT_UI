@@ -88,9 +88,16 @@ public final class BpReward {
         return units;
     }
 
-    /** The item stack, or {@link ItemStack#EMPTY} for a money slot. */
+    /**
+     * A copy of the item stack, or {@link ItemStack#EMPTY} for a money slot.
+     *
+     * <p>The copy is mandatory: the same {@code BpReward} instance lives in the shared reward pool
+     * for every player, and {@code Inventory.add} consumes/shrinks the stack it is given. Handing
+     * out the internal stack emptied the reward for everyone else after the first claim until the
+     * next server restart.</p>
+     */
     public ItemStack stack() {
-        return stack == null ? ItemStack.EMPTY : stack;
+        return stack == null || stack.isEmpty() ? ItemStack.EMPTY : stack.copy();
     }
 
     /** True when the same slot would hand the player the same thing (used for no-op checks). */

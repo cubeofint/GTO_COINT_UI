@@ -108,6 +108,7 @@ public final class BpData {
         CompoundTag t = root(player);
         t.putInt(LEVEL, Math.max(1, Math.min(maxLevel(), level)));
         save(player, t);
+        notifyMetrics(player);
     }
 
     public static int getXp(Player player) {
@@ -127,13 +128,19 @@ public final class BpData {
     public static final int XP_BASE = 650;
     public static final double XP_GROWTH = 0.296;
     public static final int XP_SOFT_CAP = 12_000;
-    public static final int WEEKLY_XP_SOFT_CAP = 22_000;
+    public static final int WEEKLY_XP_SOFT_CAP = 9_000;
     public static final double WEEKLY_CAP_TAIL = 0.25;
     public static final int CONTRACT_DAY_SOFT_CAP = 800;
     public static final double CONTRACT_TAIL = 0.15;
     public static final int PASSIVE_DAY_CAP = 480;
     private static final java.time.LocalDate SEASON_START = java.time.LocalDate.of(2026, 12, 18);
     private static final int SEASON_DAYS = 62;
+    /** Daily and weekly XP guardrails roll over at 00:00 MSK (Europe/Moscow), like quests. */
+    private static final java.time.ZoneId MSK = java.time.ZoneId.of("Europe/Moscow");
+
+    private static java.time.LocalDate todayMsk() {
+        return java.time.LocalDate.now(MSK);
+    }
 
     /** Where the XP came from: passive time, quests, contracts or one-off achievements. */
     public enum Source { QUEST, CONTRACT, PASSIVE, ACHIEVEMENT, GENERIC }
@@ -172,7 +179,7 @@ public final class BpData {
         }
 
         CompoundTag tag = root(player);
-        java.time.LocalDate today = java.time.LocalDate.now();
+        java.time.LocalDate today = todayMsk();
         String day = today.toString();
         String week = today.getYear() + "-" + today.get(java.time.temporal.WeekFields.ISO.weekOfWeekBasedYear());
         if (!day.equals(tag.getString(DAY_KEY))) {
@@ -242,6 +249,7 @@ public final class BpData {
         tag.putInt(XP, Math.max(0, xp));
         tag.putInt(LEVEL, Math.max(1, Math.min(cap, level)));
         save(player, tag);
+        notifyMetrics(player);
         return gained;
     }
 
@@ -251,19 +259,20 @@ public final class BpData {
                 : Math.min(Math.max(0, xp), xpForLevel(getLevel(player)) - 1);
         t.putInt(XP, clamped);
         save(player, t);
+        notifyMetrics(player);
     }
 
     /** Passive (hourly) XP earned today, 0 after the daily rollover. */
     public static int passiveXpToday(Player player) {
         CompoundTag t = root(player);
-        String day = java.time.LocalDate.now().toString();
+        String day = todayMsk().toString();
         return day.equals(t.getString(DAY_KEY)) ? t.getInt(PASSIVE_XP) : 0;
     }
 
     /** Quest/contract XP earned this ISO week, 0 after the weekly rollover. */
     public static int weekXp(Player player) {
         CompoundTag t = root(player);
-        java.time.LocalDate today = java.time.LocalDate.now();
+        java.time.LocalDate today = todayMsk();
         String week = today.getYear() + "-"
                 + today.get(java.time.temporal.WeekFields.ISO.weekOfWeekBasedYear());
         return week.equals(t.getString(WEEK_KEY)) ? t.getInt(WEEK_XP) : 0;
@@ -280,6 +289,13 @@ public final class BpData {
         save(player, t);
         if (premium && !was && player instanceof net.minecraft.server.level.ServerPlayer online) {
             com.coint.ui.metrics.MetricsData.premiumBought(online);
+        }
+        notifyMetrics(player);
+    }
+
+    private static void notifyMetrics(Player player) {
+        if (player instanceof net.minecraft.server.level.ServerPlayer online) {
+            com.coint.ui.metrics.MetricsData.bpChanged(online);
         }
     }
 

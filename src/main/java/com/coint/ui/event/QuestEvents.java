@@ -80,7 +80,8 @@ public final class QuestEvents {
             }
         }
         if (state.is(BlockTags.LOGS)) both(player, Quests.Metric.WOOD, 1);
-        if (path.contains("diamond_ore")) both(player, Quests.Metric.DIAMOND, 1);
+        // GT diamonds drop raw diamond from gtceu diamond ore; accept any *diamond*ore* block id.
+        if (path.contains("diamond") && path.contains("ore")) both(player, Quests.Metric.DIAMOND, 1);
         if (state.getBlock() instanceof CropBlock) both(player, Quests.Metric.HARVEST, 1);
     }
 

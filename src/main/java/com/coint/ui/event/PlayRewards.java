@@ -12,13 +12,14 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.saveddata.SavedData;
 
 import java.time.LocalDate;
+import java.time.ZoneId;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
 
 /**
  * Online-time rewards: 15 gluons per full hour, and one Scrap case per 3 hours of daily play.
- * Daily counters reset at local midnight (server time zone).
+ * Daily counters reset at 00:00 MSK (Europe/Moscow), independent of the host time zone.
  */
 public final class PlayRewards extends SavedData {
     private static final String ID = "coint_play_rewards";
@@ -30,6 +31,8 @@ public final class PlayRewards extends SavedData {
     public static final int CASE_SECONDS = 3 * 3600;
     public static final int MAX_CASES = 1;
     private static final String DEFAULT_CASE = "scrap";
+    /** Daily rollover is tied to Moscow time, matching the UI label and chat clock. */
+    private static final ZoneId MSK = ZoneId.of("Europe/Moscow");
 
     public static final class Entry {
         public String name = "";
@@ -160,7 +163,7 @@ public final class PlayRewards extends SavedData {
     public static void tick(MinecraftServer server) {
         if (server == null) return;
         PlayRewards data = get(server);
-        long today = LocalDate.now().toEpochDay();
+        long today = LocalDate.now(MSK).toEpochDay();
         for (ServerPlayer player : server.getPlayerList().getPlayers()) {
             try {
                 UUID id = player.getUUID();

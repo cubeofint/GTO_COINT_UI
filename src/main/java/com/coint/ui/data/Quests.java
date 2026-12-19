@@ -49,9 +49,9 @@ public final class Quests {
 
     public static final int DAILY_COUNT = 5;
     public static final int WEEKLY_COUNT = 5;
-    // Season budget: quests are a supporting source (max 750/day, 6 250/week), not the main XP farm.
-    public static final int DAILY_XP = 150;
-    public static final int WEEKLY_XP = 1250;
+    // Season budget: quests are a supporting source (max 500/day, 3 500/week), not the main XP farm.
+    public static final int DAILY_XP = 100;
+    public static final int WEEKLY_XP = 700;
 
     /** Depth quests only count below this Y level. */
     public static final int DEEP_Y = -30;
@@ -60,8 +60,8 @@ public final class Quests {
     private static final ZoneId MSK = ZoneId.of("Europe/Moscow");
 
     public static final List<Def> DAILY = List.of(
-            new Def("d_blocks", Metric.BLOCKS, 350),
-            new Def("d_ores", Metric.ORES, 64),
+            new Def("d_blocks", Metric.BLOCKS, 4096),
+            new Def("d_ores", Metric.ORES, 4096),
             new Def("d_run", Metric.RUN, 1500),
             new Def("d_kills", Metric.KILLS, 40),
             new Def("d_hostile", Metric.HOSTILE, 15),
@@ -69,16 +69,16 @@ public final class Quests {
             new Def("d_smelt", Metric.SMELT, 128),
             new Def("d_food", Metric.FOOD, 32),
             new Def("d_depth", Metric.DEPTH, 600),        // seconds below Y = -30
-            new Def("d_biomes", Metric.BIOMES, 3),
+            new Def("d_biomes", Metric.BIOMES, 5),
             new Def("d_chests", Metric.CHESTS, 6),
             new Def("d_fish", Metric.FISH, 8),
-            new Def("d_gt_ores", Metric.GT_ORES, 32),
+            new Def("d_gt_ores", Metric.GT_ORES, 2048),
             new Def("d_ingots", Metric.INGOTS, 64),
             new Def("d_placed", Metric.PLACED, 128),
             new Def("d_harvest", Metric.HARVEST, 64),
             new Def("d_plant", Metric.PLANT, 16),
-            new Def("d_wood", Metric.WOOD, 128),
-            new Def("d_diamond", Metric.DIAMOND, 8),
+            new Def("d_wood", Metric.WOOD, 1024),
+            new Def("d_diamond", Metric.DIAMOND, 64),
             new Def("d_tools", Metric.TOOLS, 4),
             new Def("d_armor", Metric.ARMOR, 2),
             new Def("d_potions", Metric.POTIONS, 3),
@@ -92,8 +92,9 @@ public final class Quests {
     );
 
     public static final List<Def> WEEKLY = List.of(
-            new Def("w_blocks", Metric.BLOCKS, 12000),
-            new Def("w_ores", Metric.ORES, 1500),
+            // FTB Ultimine (up to 64 blocks per click) makes small mining targets trivial.
+            new Def("w_blocks", Metric.BLOCKS, 60000),
+            new Def("w_ores", Metric.ORES, 50000),
             new Def("w_run", Metric.RUN, 20000),
             new Def("w_kills", Metric.KILLS, 400),
             new Def("w_boss", Metric.BOSS, 10),
@@ -103,7 +104,7 @@ public final class Quests {
             new Def("w_depth", Metric.DEPTH, 10800),      // 3 hours below Y = -30
             new Def("w_plates", Metric.PLATES, 512),
             new Def("w_animals", Metric.ANIMALS, 1500),
-            new Def("w_wood", Metric.WOOD, 5000),
+            new Def("w_wood", Metric.WOOD, 25000),
             new Def("w_tools", Metric.TOOLS, 50),
             new Def("w_trade", Metric.TRADE, 500),
             new Def("w_nether", Metric.NETHER_TIME, 18000), // 5 hours in the Nether
