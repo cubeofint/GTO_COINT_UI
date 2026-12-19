@@ -90,7 +90,7 @@ public final class CaseService {
         int remaining = CaseInventory.count(player, def.id);
         CaseNetwork.result(player, def.id, reward, RESULT_INDEX, reel, remaining, guaranteed);
         CaseNetwork.sync(player);
-        com.coint.ui.metrics.MetricsData.caseOpened(player);
+        com.coint.ui.metrics.MetricsData.caseOpened(player, def.id);
 
         CointUiMod.LOGGER.info(
                 "[Cases] {} opening {} -> {} ({}) x{} nbt={} (left {}, pity {}{})",

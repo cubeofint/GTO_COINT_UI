@@ -33,7 +33,7 @@ public final class CaseInventory {
         if (next == 0) counts.remove(caseId);
         else counts.putInt(caseId, next);
         if (delta > 0 && player instanceof net.minecraft.server.level.ServerPlayer online) {
-            com.coint.ui.metrics.MetricsData.caseReceived(online, delta);
+            com.coint.ui.metrics.MetricsData.caseReceived(online, caseId, delta);
         }
     }
 

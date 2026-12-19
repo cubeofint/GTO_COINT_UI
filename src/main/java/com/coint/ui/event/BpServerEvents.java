@@ -38,6 +38,7 @@ public final class BpServerEvents {
     public static void onLogin(PlayerEvent.PlayerLoggedInEvent event) {
         if (event.getEntity() instanceof ServerPlayer sp) {
             BpData.ensureFirstJoin(sp);
+            com.coint.ui.metrics.MetricsData.bpChanged(sp);
             BpNetwork.sync(sp);
             BpNetwork.sendRewards(sp);
             Quests.ensurePeriod(sp);
