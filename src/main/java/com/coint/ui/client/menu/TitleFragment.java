@@ -101,6 +101,7 @@ public final class TitleFragment extends Fragment {
     private float s = 1F;
     private int laidOutW = -1;
     private int laidOutH = -1;
+    private boolean rebuildPosted;
 
     @Override
     public View onCreateView(LayoutInflater inflater, ViewGroup container, DataSet savedInstanceState) {
@@ -124,10 +125,27 @@ public final class TitleFragment extends Fragment {
             if (w > 0 && h > 0 && (w != laidOutW || h != laidOutH)) {
                 laidOutW = w;
                 laidOutH = h;
-                rebuild();
+                scheduleRebuild();
             }
         });
         return root;
+    }
+
+    /**
+     * Rebuild on the next UI-thread message instead of inside {@code onLayout}: removing the
+     * hovered view during layout detaches its ModernUI tooltip window from WindowGroup mid-loop,
+     * which crashes {@code WindowGroup.onLayout} with an NPE.
+     */
+    private void scheduleRebuild() {
+        if (root == null || rebuildPosted) return;
+        rebuildPosted = true;
+        if (!root.post(() -> {
+            rebuildPosted = false;
+            if (root == null || !root.isAttachedToWindow()) return;
+            rebuild();
+        })) {
+            rebuildPosted = false;
+        }
     }
 
     @Override
@@ -138,6 +156,10 @@ public final class TitleFragment extends Fragment {
 
     private void rebuild() {
         if (root == null || ctx == null) return;
+        if (root.isInLayout()) {
+            scheduleRebuild();
+            return;
+        }
         root.removeAllViews();
 
         DisplayMetrics dm = ctx.getResources().getDisplayMetrics();

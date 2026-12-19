@@ -60,11 +60,20 @@ public final class IconButton extends FrameLayout {
         addOnLayoutChangeListener((v, l, t, r, b, ol, ot, or, ob) -> {
             int side = Math.round(Math.min(r - l, b - t) * 0.52F);
             if (side <= 0) return;
-            FrameLayout.LayoutParams params = (FrameLayout.LayoutParams) icon.getLayoutParams();
-            if (params.width == side && params.height == side) return;
-            params.width = side;
-            params.height = side;
-            icon.setLayoutParams(params);
+            FrameLayout.LayoutParams current = (FrameLayout.LayoutParams) icon.getLayoutParams();
+            if (current != null && current.width == side && current.height == side) return;
+            // Never call setLayoutParams from a layout callback: it requests another layout while
+            // the current one is still running. Defer to the next UI-thread message instead.
+            if (!v.post(() -> {
+                if (icon.getParent() != v) return;
+                FrameLayout.LayoutParams params = (FrameLayout.LayoutParams) icon.getLayoutParams();
+                if (params == null || (params.width == side && params.height == side)) return;
+                params.width = side;
+                params.height = side;
+                icon.setLayoutParams(params);
+            })) {
+                // view is not attached yet; the next layout pass will schedule it again
+            }
         });
 
         setOnHoverListener((v, event) -> {

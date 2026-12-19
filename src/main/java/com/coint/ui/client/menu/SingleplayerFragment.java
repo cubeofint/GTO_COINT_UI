@@ -54,6 +54,7 @@ public final class SingleplayerFragment extends Fragment {
     private float s = 1F;
     private int laidOutW = -1;
     private int laidOutH = -1;
+    private boolean rebuildPosted;
     private List<LevelSummary> worlds;
     private boolean loading;
 
@@ -69,15 +70,32 @@ public final class SingleplayerFragment extends Fragment {
             if (w > 0 && h > 0 && (w != laidOutW || h != laidOutH)) {
                 laidOutW = w;
                 laidOutH = h;
-                rebuild();
+                scheduleRebuild();
             }
         });
         loadWorlds();
         return root;
     }
 
+    /** Rebuild on the next UI-thread message, never inside an active layout pass. */
+    private void scheduleRebuild() {
+        if (root == null || rebuildPosted) return;
+        rebuildPosted = true;
+        if (!root.post(() -> {
+            rebuildPosted = false;
+            if (root == null || !root.isAttachedToWindow()) return;
+            rebuild();
+        })) {
+            rebuildPosted = false;
+        }
+    }
+
     private void rebuild() {
         if (root == null || ctx == null) return;
+        if (root.isInLayout()) {
+            scheduleRebuild();
+            return;
+        }
         root.removeAllViews();
 
         DisplayMetrics dm = ctx.getResources().getDisplayMetrics();

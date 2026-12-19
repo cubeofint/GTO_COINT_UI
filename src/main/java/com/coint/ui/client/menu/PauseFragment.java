@@ -53,6 +53,7 @@ public final class PauseFragment extends Fragment {
     private float s = 1F;
     private int builtW = -1;
     private int builtH = -1;
+    private boolean rebuildPosted;
     private View hourFill;
     private View caseFill;
     private View claimHit;
@@ -85,14 +86,38 @@ public final class PauseFragment extends Fragment {
             int h = b - t;
             // onCreateView already built for the display size; only rebuild on a real size change.
             if (w > 0 && h > 0 && (w != builtW || h != builtH)) {
-                rebuild();
+                scheduleRebuild();
             }
         });
         return root;
     }
 
+    /**
+     * Defer rebuilds to the next UI-thread message. This listener runs inside
+     * {@code WindowGroup.onLayout}; rebuilding there removes hovered buttons synchronously, which
+     * hides their ModernUI tooltip popup (itself a window child of WindowGroup) while WindowGroup
+     * is still iterating its children, causing an NPE in {@code WindowGroup.onLayout}.
+     */
+    private void scheduleRebuild() {
+        if (root == null || rebuildPosted) return;
+        rebuildPosted = true;
+        if (!root.post(() -> {
+            rebuildPosted = false;
+            if (root == null || !root.isAttachedToWindow()) return;
+            int w = root.getWidth();
+            int h = root.getHeight();
+            if (w > 0 && h > 0 && (w != builtW || h != builtH)) rebuild();
+        })) {
+            rebuildPosted = false;
+        }
+    }
+
     private void rebuild() {
         if (root == null || ctx == null) return;
+        if (root.isInLayout()) {
+            scheduleRebuild();
+            return;
+        }
         root.removeAllViews();
         root.setBackground(MuiUi.solid(0xD9050912, 0F));
 
