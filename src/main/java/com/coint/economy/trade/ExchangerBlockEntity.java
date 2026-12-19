@@ -112,18 +112,26 @@ public class ExchangerBlockEntity extends BlockEntity implements IInWorldGridNod
      * seller as offline and made "remove lot" target the wrong block).
      */
     public void ensureRegistered(Player player) {
-        if (player != null && ownerUuid != null && ownerUuid.equals(player.getUUID())) {
+        if (player != null && ownerUuid != null && canEdit(player)) {
             registerConsole();
             adoptMarketLots();
         }
     }
 
     /**
-     * Lots and prices belong to the console owner only. Operators get no override here on purpose:
+     * Lots and prices belong to the owner's FTB team. Operators get no override here on purpose:
      * an admin must not be able to plant lots in someone else's shop just by opening it.
      */
     public boolean canEdit(Player player) {
-        return player != null && ownerUuid != null && ownerUuid.equals(player.getUUID());
+        if (player == null || ownerUuid == null) {
+            return false;
+        }
+        if (ownerUuid.equals(player.getUUID())) {
+            return true;
+        }
+        return player instanceof ServerPlayer serverPlayer && serverPlayer.getServer() != null
+                && com.coint.ui.leaderboard.FTBTeamsBridge.sameTeam(ownerUuid,
+                serverPlayer.getUUID());
     }
 
     public String getOwnerName() {
@@ -492,8 +500,9 @@ public class ExchangerBlockEntity extends BlockEntity implements IInWorldGridNod
             fail(seller, "У заявки нет владельца.");
             return false;
         }
-        if (ownerUuid.equals(seller.getUUID())) {
-            fail(seller, "Это твоя собственная заявка.");
+        if (ownerUuid.equals(seller.getUUID())
+                || ConsoleAccess.sameTeam(ownerUuid, seller.getUUID())) {
+            fail(seller, "Это заявка твоей команды.");
             return false;
         }
         if (sellerConsole == null || sellerConsole == this || !sellerConsole.canEdit(seller)) {
@@ -649,8 +658,9 @@ public class ExchangerBlockEntity extends BlockEntity implements IInWorldGridNod
         if (buyer == null) {
             return false;
         }
-        if (ownerUuid != null && ownerUuid.equals(buyer.getUUID())) {
-            fail(buyer, "Это твой собственный лот.");
+        if (ownerUuid != null && (ownerUuid.equals(buyer.getUUID())
+                || ConsoleAccess.sameTeam(ownerUuid, buyer.getUUID()))) {
+            fail(buyer, "Это лот твоей команды.");
             return false;
         }
         if (buyerConsole == null || buyerConsole == this || !buyerConsole.canEdit(buyer)) {

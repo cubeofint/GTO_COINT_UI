@@ -93,8 +93,8 @@ public final class TerminalBuyPacket {
         if (player.getServer() == null) {
             return null;
         }
-        ConsoleRegistry.Entry entry = ConsoleRegistry.get(player.serverLevel())
-                .consoleOf(player.getUUID());
+        ConsoleRegistry.Entry entry = ConsoleAccess.entryFor(player.getServer(),
+                player.getUUID());
         if (entry == null) {
             return null;
         }

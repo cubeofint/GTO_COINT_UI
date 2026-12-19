@@ -222,8 +222,8 @@ public class ExchangerBlock extends BaseEntityBlock {
             return;
         }
         if (player instanceof ServerPlayer serverPlayer
-                && hasConsole(serverPlayer.getServer(), serverPlayer.getUUID())) {
-            Notices.error(serverPlayer, "У тебя уже есть торгомат. Один игрок — один терминал.");
+                && ConsoleAccess.hasConsole(serverPlayer.getServer(), serverPlayer.getUUID())) {
+            Notices.error(serverPlayer, "У вашей команды уже есть торгомат. Один терминал на команду.");
             level.destroyBlock(pos, !player.isCreative());
             return;
         }
@@ -231,33 +231,6 @@ public class ExchangerBlock extends BaseEntityBlock {
             console.setOwner(player);
         }
         refreshFormed(level, pos, level.getBlockState(pos));
-    }
-
-    /** True while the player's registered console still exists (stale records are cleaned). */
-    private static boolean hasConsole(net.minecraft.server.MinecraftServer server,
-                                      java.util.UUID owner) {
-        if (server == null || owner == null) {
-            return false;
-        }
-        ConsoleRegistry registry = ConsoleRegistry.get(server.overworld());
-        ConsoleRegistry.Entry entry = registry.consoleOf(owner);
-        if (entry == null) {
-            return false;
-        }
-        net.minecraft.server.level.ServerLevel level = server.getLevel(
-                net.minecraft.resources.ResourceKey.create(
-                        net.minecraft.core.registries.Registries.DIMENSION, entry.dimension()));
-        if (level == null) {
-            return false;
-        }
-        if (!level.hasChunkAt(entry.pos())) {
-            return true;   // cannot verify, assume it still stands
-        }
-        if (level.getBlockEntity(entry.pos()) instanceof ExchangerBlockEntity) {
-            return true;
-        }
-        registry.unregister(owner, entry.pos());
-        return false;
     }
 
     @Override
@@ -278,8 +251,7 @@ public class ExchangerBlock extends BaseEntityBlock {
                     return InteractionResult.CONSUME;
                 }
             }
-            if (console.getOwnerUuid() != null
-                    && console.getOwnerUuid().equals(serverPlayer.getUUID())
+            if (console.canEdit(serverPlayer)
                     && TradeTiers.playerTier(serverPlayer) < TradeTiers.minConsoleTier()) {
                 Notices.error(serverPlayer, "Торгомат доступен с эпохи "
                         + TradeTiers.name(TradeTiers.minConsoleTier()) + ".");

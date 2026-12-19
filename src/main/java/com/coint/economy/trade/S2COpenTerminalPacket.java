@@ -92,8 +92,8 @@ public record S2COpenTerminalPacket(BlockPos selfPos, String owner, boolean canE
         MarketCatalog.Catalog catalog = MarketCatalog.build(player, console);
         List<BuyOrderEntry> buyOrders = MarketCatalog.buildBuyOrders(player, catalog.session());
         LotSessions.install(player.getUUID(), catalog.session());
-        ConsoleRegistry.Entry own = ConsoleRegistry.get(player.serverLevel())
-                .consoleOf(player.getUUID());
+        ConsoleRegistry.Entry own = ConsoleAccess.entryFor(player.getServer(),
+                player.getUUID());
         BlockPos ownPos = own == null ? null : own.pos();
         return new S2COpenTerminalPacket(console.getBlockPos(),
                 TradeText.clean(console.getOwnerName(), 24),

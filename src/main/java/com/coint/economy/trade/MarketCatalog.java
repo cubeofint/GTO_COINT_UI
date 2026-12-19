@@ -96,7 +96,8 @@ public final class MarketCatalog {
             boolean offline = block == null || !block.isOnline();
             List<TradeOffer> offers = block != null ? block.offers() : console.offers();
             String seller = TradeText.clean(block != null ? block.getOwnerName() : "", 24);
-            boolean own = console.owner().equals(viewer.getUUID());
+            boolean own = console.owner().equals(viewer.getUUID())
+                    || ConsoleAccess.sameTeam(console.owner(), viewer.getUUID());
             boolean here = block != null && block == selfConsole;
 
             for (int index = 0; index < offers.size() && rows.size() < MAX_ROWS; index++) {
@@ -183,7 +184,8 @@ public final class MarketCatalog {
             boolean offline = block == null || !block.isOnline();
             MEStorage ownerStorage = block == null || !block.meConnected() ? null : block.storage();
             String buyer = TradeText.clean(block != null ? block.getOwnerName() : "", 24);
-            boolean own = console.owner().equals(viewer.getUUID());
+            boolean own = console.owner().equals(viewer.getUUID())
+                    || ConsoleAccess.sameTeam(console.owner(), viewer.getUUID());
             String netKey = console.dimension() + "@" + console.pos().asLong() + "#";
 
             for (int index = 0; index < console.buys().size() && rows.size() < MAX_BUY_ROWS; index++) {

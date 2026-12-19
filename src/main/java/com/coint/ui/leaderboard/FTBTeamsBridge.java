@@ -16,6 +16,7 @@ public final class FTBTeamsBridge {
     private static Method playerTeamMethod;
     private static Method teamForPlayerMethod;
     private static Method ownerMethod;
+    private static Method teamIdMethod;
 
     private FTBTeamsBridge() {}
 
@@ -43,6 +44,27 @@ public final class FTBTeamsBridge {
         }
     }
 
+    /** True when both players resolve to the same FTB team (party, or the same player). */
+    public static boolean sameTeam(UUID a, UUID b) {
+        if (a == null || b == null) return false;
+        if (a.equals(b)) return true;
+        resolve();
+        if (!available || teamForPlayerMethod == null || teamIdMethod == null) return false;
+        try {
+            Object api = apiMethod.invoke(null);
+            Object manager = managerMethod.invoke(api);
+            Object oa = teamForPlayerMethod.invoke(manager, a);
+            Object ob = teamForPlayerMethod.invoke(manager, b);
+            if (!(oa instanceof Optional<?> ta) || ta.isEmpty()) return false;
+            if (!(ob instanceof Optional<?> tb) || tb.isEmpty()) return false;
+            Object ia = teamIdMethod.invoke(ta.get());
+            Object ib = teamIdMethod.invoke(tb.get());
+            return ia != null && ia.equals(ib);
+        } catch (Throwable ignored) {
+            return false;
+        }
+    }
+
     private static void resolve() {
         if (resolved) return;
         resolved = true;
@@ -56,6 +78,7 @@ public final class FTBTeamsBridge {
             playerTeamMethod = managerClass.getMethod("getPlayerTeamForPlayerID", UUID.class);
             teamForPlayerMethod = managerClass.getMethod("getTeamForPlayerID", UUID.class);
             ownerMethod = teamClass.getMethod("getOwner");
+            teamIdMethod = teamClass.getMethod("getId");
             available = true;
         } catch (Throwable ignored) {
             available = false;
