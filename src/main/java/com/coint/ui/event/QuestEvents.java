@@ -1,6 +1,7 @@
 package com.coint.ui.event;
 
 import com.coint.ui.data.Quests;
+import com.gregtechceu.gtceu.api.block.MetaMachineBlock;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.animal.Animal;
@@ -41,6 +42,7 @@ import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.registries.ForgeRegistries;
 
 import java.util.HashMap;
+import java.util.Locale;
 import java.util.Map;
 import java.util.UUID;
 
@@ -58,6 +60,48 @@ public final class QuestEvents {
     private static void both(ServerPlayer player, Quests.Metric metric, int amount) {
         Quests.add(player, metric, amount);
         com.coint.ui.data.Achievements.add(player, metric, amount);
+    }
+
+    private static boolean gtLikeNamespace(String ns) {
+        return !"minecraft".equals(ns) && (ns.contains("gt") || ns.contains("greg"));
+    }
+
+    /** Drums can be emptied and recrafted in a loop; they must not feed craft/master counters. */
+    private static boolean isRecraftableDrum(ResourceLocation key) {
+        if (key == null || !gtLikeNamespace(key.getNamespace())) return false;
+        return key.getPath().contains("drum");
+    }
+
+    private static boolean isNonMachineGtBlock(ResourceLocation key, String hoverName) {
+        String path = key.getPath();
+        if (path.contains("casing") || path.contains("hull") || path.contains("drum")
+                || path.contains("crate") || path.contains("barrel") || path.contains("hatch")
+                || path.contains("bus") || path.contains("pipe") || path.contains("cable")
+                || path.contains("wire") || path.contains("cover")) {
+            return true;
+        }
+        if (hoverName == null) return false;
+        String name = hoverName.toLowerCase(Locale.ROOT);
+        return name.contains("casing") || name.contains("hull") || name.contains("drum")
+                || name.contains("корпус") || name.contains("оболочк") || name.contains("бочк")
+                || name.contains("ящик");
+    }
+
+    /**
+     * Counts only actual GregTech machines, not every block from a GT namespace
+     * (drums, casings, hulls, cables, etc.). GTCEu/GTOCore machines use MetaMachineBlock;
+     * the id/name checks cover addon machine blocks that do not extend it.
+     */
+    private static boolean isGregTechMachine(ItemStack stack, ResourceLocation key) {
+        if (!(stack.getItem() instanceof BlockItem blockItem)) return false;
+        if (!gtLikeNamespace(key.getNamespace())) return false;
+        String hoverName = stack.getHoverName().getString();
+        if (isNonMachineGtBlock(key, hoverName)) return false;
+        if (blockItem.getBlock() instanceof MetaMachineBlock) return true;
+        if (key.getPath().contains("machine")) return true;
+        String name = hoverName.toLowerCase(Locale.ROOT);
+        return name.contains("machine") || name.contains("mechanism")
+                || name.contains("машин") || name.contains("механизм");
     }
 
     /* ------------------------------------------------------------- gathering */
@@ -148,11 +192,12 @@ public final class QuestEvents {
         if (!(event.getEntity() instanceof ServerPlayer player)) return;
         ItemStack stack = event.getCrafting();
         if (stack.isEmpty()) return;
+        ResourceLocation key = ForgeRegistries.ITEMS.getKey(stack.getItem());
+        if (key != null && isRecraftableDrum(key)) return;
         int count = Math.max(1, stack.getCount());
 
         both(player, Quests.Metric.CRAFT, count);
 
-        ResourceLocation key = ForgeRegistries.ITEMS.getKey(stack.getItem());
         if (key == null) return;
         String ns = key.getNamespace();
         String path = key.getPath();
@@ -161,8 +206,7 @@ public final class QuestEvents {
             com.coint.ui.data.Achievements.graduated(player);
         }
 
-        if (!"minecraft".equals(ns) && stack.getItem() instanceof BlockItem
-                && (ns.contains("gt") || ns.contains("greg"))) {
+        if (isGregTechMachine(stack, key)) {
             both(player, Quests.Metric.MACHINES, count);
         }
         if (path.contains("plate") || path.contains("wire")) {
